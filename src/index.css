@@ -47,7 +47,7 @@
   --accent-on-dark-fg: #0f0f12;
   --danger: #dc2626;
   --ok: #15803d;
-  --warn: #b45309;
+  --warn: #a84d08;
   --sel: #f1f1f4; /* selected row */
   --note: #fef3c7; /* highlight / sticky note */
 
@@ -434,8 +434,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .due[data-tone="today"] { color: var(--warn); font-weight: 500; }
   .due[data-tone="soon"] { color: var(--warn); }
   .due[data-tone="done"] { text-decoration: line-through; opacity: 0.6; }
-  /* A slanted last letter leans out of its box; without the room "3d" reads "3a". */
-  .due[data-inherited="true"] { opacity: 0.75; font-style: italic; padding-right: 0.2em; }
+  /* Italics alone say it is inherited: fading 12px text puts it under 4.5:1. A slanted
+     last letter leans out of its box; without the room "3d" reads "3a". */
+  .due[data-inherited="true"] { font-style: italic; padding-right: 0.2em; }
 
   /* skin picker swatches */
   .swatch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 2.5rem; width: 3.5rem; padding: 3px; border: var(--bw) solid var(--border); border-radius: var(--r-sm); }
@@ -543,7 +544,7 @@ html[data-skin="terminal"] {
   --accent-on-dark-fg: var(--accent-fg);
   --danger: #b42318;
   --ok: #0f7a3d;
-  --warn: #9a5b00;
+  --warn: #925600;
   --sel: #d9efe0;
   --note: #d9efe0;
   --font-body: var(--font-mono);
@@ -600,14 +601,14 @@ html[data-skin="soft"] {
   --border: #e4ddf4;
   --fg: #2a2540;
   --muted: #6d6687;
-  --accent: #7c5cff;
+  --accent: #6f4bf5;
   --accent-fg: #ffffff;
-  --accent-hover: #6b49f5;
-  --accent-2: #7c5cff;
+  --accent-hover: #5c38e0;
+  --accent-2: #6f4bf5;
   --accent-on-dark: var(--accent);
   --accent-on-dark-fg: var(--accent-fg);
-  --danger: #e5484d;
-  --ok: #30a46c;
+  --danger: #c4252d;
+  --ok: #1d7a4c;
   --warn: #9a5a00;
   --sel: #efe9ff;
   --note: #fff4d6;
@@ -659,13 +660,13 @@ html[data-skin="press"] {
   --border: #14140f;
   --fg: #0a0a0a;
   --muted: #5c5a54;
-  --accent: #e61919;
+  --accent: #cc1212;
   --accent-fg: #f4f4f0;
-  --accent-hover: #b81212;
-  --accent-2: #e61919;
+  --accent-hover: #a30e0e;
+  --accent-2: #cc1212;
   --accent-on-dark: var(--accent);
   --accent-on-dark-fg: var(--accent-fg);
-  --danger: #e61919;
+  --danger: #cc1212;
   /* No green anywhere: finished work is simply solid ink, and caution is the
      amber of industrial signage. Three readings, two pigments plus ink. */
   --ok: #14140f;
@@ -1093,7 +1094,6 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] input[type="checkbox"]:not(:checked) {
     appearance: none; width: 0.875rem; height: 0.875rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
   }
-  html[data-skin="paris"] .due[data-inherited="true"] { opacity: 1; }
   html[data-skin="paris"] .panel-head { background: none; }
   html[data-skin="paris"] .seg { background: none; }
   html[data-skin="paris"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
