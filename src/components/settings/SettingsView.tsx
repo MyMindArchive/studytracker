@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Download, FolderOpen, HardDriveDownload, Image as ImageIcon, Music, RefreshCw, Square, Upload, Volume2 } from "lucide-react";
 import { useApp } from "../../store/app";
 import { Field, NumberInput } from "../ui/Field";
@@ -11,6 +11,7 @@ import { backupCounts, type BackupFile } from "../../lib/backup";
 import { backupFromFiles, type PickedFile } from "../../lib/restore";
 import { mirrorFiles, writeMirror } from "../../lib/mirror";
 import { DB_FILENAME, rememberStoragePath } from "../../db";
+import { earlierFile } from "../../db/idb";
 import { PACE_PERIODS, ROLLUP_MODES, type PacePeriodDays, type Settings } from "../../types";
 import { ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { SKINS } from "../../lib/skins";
@@ -119,6 +120,11 @@ export function SettingsView() {
     }
   };
 
+  const [earlier, setEarlier] = useState<Uint8Array | null>(null);
+  useEffect(() => {
+    if (!isTauri()) earlierFile().then((b) => setEarlier(b ?? null), () => {});
+  }, []);
+
   const existingIds = new Set(nodes.map((n) => n.id));
 
   const [busy, setBusy] = useState<"image" | "audio" | null>(null);
@@ -175,7 +181,11 @@ export function SettingsView() {
           <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
             <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
             <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
-            <span>Daily backups: last 7 kept in <code>backups/</code></span>
+            {isTauri() ? (
+              <span>Daily backups: last 7 kept in <code>backups/</code></span>
+            ) : (
+              <span>No automatic backups in the browser. Download one below now and then.</span>
+            )}
           </div>
           <Field label="CSV mirror" hint="regenerate nodes.csv, sessions.csv, pct_history.csv, weekly_summary.csv on every write" inline>
             <Toggle checked={settings.csv_mirror} onChange={(v) => update("csv_mirror", v)} />
@@ -247,6 +257,15 @@ export function SettingsView() {
             <button className="btn" onClick={startRestore}>
               <Upload size={14} /> Restore from backup…
             </button>
+            {earlier && (
+              <button
+                className="btn"
+                title="Your data exactly as it was before the last upgrade of the app. Restore from backup… reads this file."
+                onClick={() => downloadBlob("studytracker-before-upgrade.db", earlier, "application/x-sqlite3")}
+              >
+                Download copy from before the upgrade
+              </button>
+            )}
             <input
               ref={restoreRef}
               type="file"
@@ -503,6 +522,12 @@ export function SettingsView() {
                 ))}
               </tbody>
             </table>
+            {pending.backup.schema_version > CURRENT_SCHEMA_VERSION && (
+              <p className="flex items-start gap-1.5 text-xs text-warn">
+                <AlertTriangle size={13} className="mt-px shrink-0" />
+                This file was written by a newer StudyTracker. Anything this version does not know yet will be left out, so keep the file.
+              </p>
+            )}
             {backupCounts(pending.backup).settings === 0 && (
               <p className="flex items-start gap-1.5 text-xs text-muted">
                 <AlertTriangle size={13} className="mt-px shrink-0" />
@@ -547,6 +572,16 @@ export function SettingsView() {
           </>
         }
       >
+        {preview?.some((r) => r.unreadable.length) && (
+          <p className="mb-3 flex items-start gap-1.5 text-xs text-warn">
+            <AlertTriangle size={13} className="mt-px shrink-0" />
+            <span>
+              Left out, because it could not be read:{" "}
+              {preview.filter((r) => r.unreadable.length).slice(0, 5).map((r) => `${r.name}: ${r.unreadable.join(", ")}`).join("; ")}
+              {preview.filter((r) => r.unreadable.length).length > 5 ? "; and more" : ""}. Dates work as 2026-12-31 or 31.12.2026.
+            </span>
+          </p>
+        )}
         {preview && (
           <div className="max-h-80 overflow-auto rounded border border-app">
             <table className="w-full text-xs">

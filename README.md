@@ -104,7 +104,14 @@ restore lands or none of it does — a failure part way leaves the database unto
 The desktop app also keeps seven daily copies of the database in `backups/`; the browser
 edition has no such folder, so the downloaded backup is the only copy there.
 
+Two browser tabs can be open at once: each takes in what the other saves. After an upgrade
+that rewrites the database, the browser edition also offers the file as it was before, in
+the same place.
+
 ## Data model
+
+The rules behind it, what the database itself refuses, and the books they come from are in
+[DATABASE.md](DATABASE.md).
 
 `nodes` — id, parent_id (null for subjects), name, depth, sort_order, est_effort,
 pct_complete (leaves only), deadline, planned_start, status, priority, note, created_at,
@@ -119,8 +126,7 @@ Medium 20, High 30, Urgent 40 and Emergency 50 — spaced by ten so a level can 
 in later without rewriting every row or invalidating backups already on disk. The column
 `CHECK`s the range (1–100) rather than the five exact values, so a file written by a
 future version with more levels still restores; anything between two known levels reads
-as the lower one. NULL means nothing was said, which is not the same as Low. A partial
-index (`WHERE priority IS NOT NULL`) covers it, since most rows never carry one. The CSV
+as the lower one. NULL means nothing was said, which is not the same as Low. The CSV
 mirror writes the word (`urgent`) for legibility and reads back either the word or the
 rank.
 
@@ -130,7 +136,12 @@ box loses focus. NULL means no note; clearing the box writes NULL, not an empty 
 It travels with backups, the CSV mirror, CSV merge (a blank cell leaves the note alone)
 and Duplicate. Rows with a note show a small note mark; hovering it shows the start.
 
-`pct_history` — one row per leaf percent change (id, node_id, pct, changed_at).
+`pct_history`: one row per percent change (id, node_id, pct, changed_at), one per task and
+moment. `nodes.pct_complete` is always its last row: triggers copy it across. Undoing a
+change takes its row out again.
+
+`status_history`: the same for being blocked (id, node_id, status, changed_at, note), with
+`nodes.status` as its last row.
 
 `checklist_items` — tick boxes under a leaf task (id, node_id, label, done, sort_order,
 created_at). While a task has items, its percent is derived: done ÷ total, each item
@@ -139,7 +150,9 @@ The slider and percent field are locked until the last item is removed.
 
 `sessions` — id, node_id (nullable), cycle_id (nullable), mode (`single`|`cycle`),
 planned_seconds, actual_seconds, started_at, ended_at, ended_reason
-(`completed`|`aborted_credited`|`aborted_discarded`), note. Discarded sessions are stored
+(`completed`|`aborted_credited`|`aborted_discarded`), note, source
+(`timer`|`manual`|`imported`|`unknown`), tz_offset (minutes east of UTC where and when it
+started, NULL if unknown). Discarded sessions are stored
 with `actual_seconds = 0` so no time is counted, but they still appear in completion rate.
 
 `settings` — key/value JSON. Schema is versioned with `PRAGMA user_version`; migrations

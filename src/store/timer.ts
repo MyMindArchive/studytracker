@@ -46,7 +46,8 @@ interface TimerState {
   askedTagThisRun: boolean;
 
   abortPrompt: boolean;
-  tagPrompt: PendingSession | null;
+  /** a session already saved to the inbox, waiting for "which task was that?" */
+  tagPrompt: Session | null;
   /** the session just saved, waiting for "how far are you now?" */
   checkIn: Session | null;
   tick: number;
@@ -108,16 +109,10 @@ export const useTimer = create<TimerState>((set, get) => {
    * know it. Mid-cycle the question waits until the run is over.
    */
   let heldCheckIn: Session | null = null;
-  const save = (session: PendingSession) => {
-    useApp
-      .getState()
-      .logSession(session)
-      .then((saved) => {
-        if (saved.node_id === null || saved.actual_seconds < 1) return;
-        if (get().phase === "idle") set({ checkIn: saved });
-        else if (get().mode === "cycle") heldCheckIn = saved;
-      })
-      .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
+  const askHowFar = (saved: Session) => {
+    if (saved.node_id === null || saved.actual_seconds < 1) return;
+    if (get().phase === "idle") set({ checkIn: saved });
+    else if (get().mode === "cycle") heldCheckIn = saved;
   };
 
   const beginBlock = (kind: BlockKind, seconds: number) => {
@@ -135,13 +130,18 @@ export const useTimer = create<TimerState>((set, get) => {
     startTicker();
   };
 
+  /**
+   * The time is written before anything is asked about it. A question can stay
+   * open for hours, and closing the page must not cost a finished session.
+   */
   const finishSession = (session: PendingSession) => {
-    const s = get();
-    if (session.node_id === null && !s.askedTagThisRun) {
-      set({ tagPrompt: session, askedTagThisRun: true });
-      return;
-    }
-    save(session);
+    const askTask = session.node_id === null && !get().askedTagThisRun;
+    if (askTask) set({ askedTagThisRun: true });
+    useApp
+      .getState()
+      .logSession(session)
+      .then((saved) => (askTask ? set({ tagPrompt: saved }) : askHowFar(saved)))
+      .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
   };
 
   const buildSession = (reason: Session["ended_reason"], actual: number): PendingSession => {
@@ -385,8 +385,13 @@ export const useTimer = create<TimerState>((set, get) => {
       // closing the pop-up (Skip, Assign or Esc) also silences the bell
       stopAlarm();
       set({ tagPrompt: null });
-      if (nodeId) set({ nodeId });
-      save({ ...p, node_id: nodeId });
+      if (!nodeId) return;
+      set({ nodeId });
+      useApp
+        .getState()
+        .assignSessions([p.id], nodeId)
+        .then(() => askHowFar({ ...p, node_id: nodeId }))
+        .catch((e) => useApp.getState().toast(`Could not tag the session, it is in the inbox: ${e instanceof Error ? e.message : e}`));
     },
 
     closeCheckIn() {
@@ -416,3 +421,10 @@ export const useTimer = create<TimerState>((set, get) => {
     },
   };
 });
+
+if (typeof window !== "undefined") {
+  // A running clock lives in this page only, so leaving it asks first.
+  window.addEventListener("beforeunload", (e) => {
+    if (useTimer.getState().phase !== "idle") e.preventDefault();
+  });
+}

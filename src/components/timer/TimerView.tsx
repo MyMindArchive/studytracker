@@ -265,7 +265,7 @@ function TagPrompt() {
       open={pending !== null}
       onOpenChange={(o) => !o && resolve(null)}
       title="Tag this session?"
-      description={pending ? `${fmtDuration(pending.actual_seconds)} is about to be saved without a task. Pick one now or leave it in the inbox.` : undefined}
+      description={pending ? `${fmtDuration(pending.actual_seconds)} is saved in the inbox. Pick its task now, or leave it there.` : undefined}
       footer={
         <>
           <button className="btn" onClick={() => resolve(null)}>

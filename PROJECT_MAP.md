@@ -36,6 +36,7 @@ scripts/release-win.sh     Windows cross-build: needs brew nsis/llvm/lld + cargo
 windows-launcher/          StudyTracker.cmd + serve.ps1 (PowerShell HttpListener static server on :4173,
                            opens Edge/Chrome --app window with its own profile) + README-Windows.txt
 README.md                  full spec: data model, roll-up rules, screens, skins, keyboard, assumptions
+DATABASE.md                the database rules, the book behind each, what is kept over time
 DESIGN.md                  the design rules, the book behind each, and where the app follows it
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
@@ -70,21 +71,26 @@ platform.ts                Tauri-vs-browser shim: homeDir, pickFolder/pickOpenFi
 driver.ts                  SqlDriver interface (select/execute/transaction/close/location)
                            + isTauri()
 params.ts                  normalizeParam(): undefined->NULL, bool->0/1, NaN->NULL, Date->ISO (both drivers)
-index.ts                   openDatabase(path): picks driver, runs migrate();
+index.ts                   openDatabase(path): picks driver, sets a copy aside, runs migrate();
                            storage-path memory in localStorage ("studytracker.storage_path");
                            DB_FILENAME = studytracker.db; defaultStoragePath = ~/StudyTracker/…
 tauri.ts                   TauriSqlDriver — tauri-plugin-sql; multi-statement writes go
                            through the Rust `sql_batch` command (pool would split BEGIN/COMMIT)
-sqljs.ts                   SqlJsDriver — sql.js in the browser, persisted to IndexedDB (debounced,
-                           saves chained in order, flushed on pagehide); execute() waits while a
+sqljs.ts                   SqlJsDriver: sql.js in the browser, saved through idb.ts (debounced,
+                           chained in order, flushed on pagehide); execute() waits while a
                            transaction is open; nested transaction() joins the outer one;
-                           also used in-memory by the tests
+                           remembers unsaved writes and does them again on top when another
+                           tab saved first; also used in-memory by the tests
+idb.ts                     FileStore: the file and its revision in IndexedDB, save only if the
+                           revision is still the expected one, news of other tabs' saves
 migrations.ts              versioned schema via PRAGMA user_version; MIGRATIONS array,
                            CURRENT_SCHEMA_VERSION, migrate() (version bump inside the same
                            transaction as the DDL; refuses newer-schema or foreign SQLite files).
-                           Never edit a shipped entry.
-repo.ts                    every SQL call: nodes CRUD, setPct (+ pct_history), setStatus
-                           (+ status_history), snapshotSubtree/restoreSubtree (undo),
+                           Never edit a shipped entry. v7 holds the CHECKs and the triggers
+                           that keep nodes.pct_complete / nodes.status at the last history row
+repo.ts                    every SQL call: nodes CRUD, setPct/undoPct (pct_history), setStatus/
+                           undoStatus (status_history), snapshotSubtree/restoreSubtree (undo),
+                           mergeNodes (CSV merge),
                            moveNode, duplicateNode, checklist CRUD + checklistPct/
                            syncChecklistPct, sessions (insert/assign/note/delete; every
                            insert carries `source` and `tz_offset`), loadSettings/saveSetting,
@@ -110,7 +116,10 @@ backups), NULL = none set. Integer rather than TEXT because the field exists to
 be ordered and a text column sorts 'emergency' < 'high' < 'low'. The CHECK
 guards the range 1-100, not the five exact values, so a file from a later
 version restores; a rank between two known levels displays as the lower one.
-Indexed partially (WHERE priority IS NOT NULL) — most rows never carry one.
+
+Schema v7 moved the rules into the database (STRICT tables, CHECKs, one history row
+per task and moment, triggers) and repaired what earlier versions let through. Why, and
+what was left alone, is in `DATABASE.md`.
 
 ### src/store/ — zustand state (the hub; read these two first)
 ```
@@ -165,6 +174,8 @@ treeSort.ts TreeSortKey (manual | priority | urgency | due | progress | remainin
             "urgency" is the computed score that used to be called priority --
             the stored sort key moved to studytracker.tree_sort.v2 so anyone who
             had the old one selected keeps the sort they chose.
+clean.ts    cleanInstant/cleanDay/cleanAmount/cleanWhole: what a value must look like
+            to be stored; null when it cannot be read
 csv.ts      csvEscape/toCsv, the column lists (NODE_COLUMNS, SESSION_COLUMNS, …),
             per-table csv writers, parseCsv + parseNodesCsv (merge import), and the
             full-fidelity readers used by a restore: csvRows/csvHasColumns,
@@ -245,6 +256,8 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes
                            and the pace charts
+database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
+                           broken data, two tabs on one file
 design.test.ts             the five text sizes of DESIGN.md are the only ones in use
 ```
 
@@ -289,6 +302,8 @@ vite from a shell.
 ## Conventions worth keeping
 
 - Schema changes = a new entry in `MIGRATIONS`; never edit a shipped one.
+- Database changes follow `DATABASE.md`. Never write `nodes.pct_complete` or `nodes.status`
+  directly on an existing node: add a history row and the trigger does the rest.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
 - New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.

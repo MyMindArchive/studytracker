@@ -1,10 +1,7 @@
 import type { SqlDriver, ExecResult } from "./driver";
 import type { Database, SqlJsStatic } from "sql.js";
 import { normalizeParam } from "./params";
-
-const IDB_NAME = "studytracker";
-const IDB_STORE = "db";
-const IDB_KEY = "main";
+import { browserStore, type FileStore } from "./idb";
 
 async function loadSqlJs(): Promise<SqlJsStatic> {
   const mod = (await import("sql.js")) as unknown as Record<string, unknown>;
@@ -20,69 +17,46 @@ async function loadSqlJs(): Promise<SqlJsStatic> {
   return initSqlJs();
 }
 
-function idbOpen(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
+const OUTDATED = "a newer StudyTracker is open in another tab. Reload this page to go on";
 
-async function idbLoad(): Promise<Uint8Array | null> {
-  if (typeof indexedDB === "undefined") return null;
-  const db = await idbOpen();
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-      req.onsuccess = () => resolve((req.result as Uint8Array) ?? null);
-      req.onerror = () => reject(req.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
-async function idbSave(bytes: Uint8Array): Promise<void> {
-  if (typeof indexedDB === "undefined") return;
-  const db = await idbOpen();
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error ?? new Error("IndexedDB transaction aborted"));
-    });
-  } finally {
-    db.close();
-  }
-}
+type Write = { sql: string; params: unknown[] };
 
 export class SqlJsDriver implements SqlDriver {
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private inTx = false;
   private txQueue: Promise<void> = Promise.resolve();
   private saving: Promise<void> = Promise.resolve();
-  private dirty = false;
-  /** Called when the debounced IndexedDB write fails (quota, private mode…). */
+  /** Writes since the last save, one entry per transaction, so they can be done again on another tab's copy. */
+  private unsaved: Write[][] = [];
+  private openTx: Write[] | null = null;
+  private rev = 0;
+  /** Set when another tab has moved the file to a schema this code does not know. */
+  private outdated = false;
+  /** Called when the debounced browser write fails (quota, private mode…). */
   onPersistError: ((e: unknown) => void) | null = null;
+  /** Called after another tab's changes were taken in; `lost` counts own writes that no longer fit. */
+  onChangedElsewhere: ((lost: number) => void) | null = null;
   readonly location: string;
 
   private constructor(
+    private SQL: SqlJsStatic,
     private db: Database,
-    private persist: boolean,
+    private store: FileStore | null,
   ) {
-    this.location = persist ? "Browser storage (IndexedDB)" : "In-memory";
+    this.location = store ? "Browser storage (IndexedDB)" : "In-memory";
+    this.db.run("PRAGMA foreign_keys = ON");
   }
 
-  /** Persistent browser database (IndexedDB backed). */
-  static async openPersistent(): Promise<SqlJsDriver> {
+  /** The browser's own database, shared with every other open tab. */
+  static async openPersistent(store: FileStore = browserStore()): Promise<SqlJsDriver> {
     const SQL = await loadSqlJs();
-    const existing = await idbLoad();
-    const db = existing ? new SQL.Database(existing) : new SQL.Database();
-    return new SqlJsDriver(db, true);
+    const file = await store.load();
+    const driver = new SqlJsDriver(SQL, new SQL.Database(file.bytes ?? undefined), store);
+    driver.rev = file.rev;
+    store.onSavedElsewhere((rev) => {
+      if (rev > driver.rev) driver.chain(() => (driver.rev < rev ? driver.takeStored() : Promise.resolve())).catch((e) => driver.onPersistError?.(e));
+    });
+    return driver;
   }
 
   /**
@@ -91,20 +65,22 @@ export class SqlJsDriver implements SqlDriver {
    */
   static async openBytes(bytes: Uint8Array): Promise<SqlJsDriver> {
     const SQL = await loadSqlJs();
-    let db: Database;
     try {
-      db = new SQL.Database(bytes);
-      db.run("PRAGMA foreign_keys = ON");
+      return new SqlJsDriver(SQL, new SQL.Database(bytes), null);
     } catch {
       throw new Error("That file is not a SQLite database.");
     }
-    return new SqlJsDriver(db, false);
   }
 
   /** Throwaway in-memory database (tests). */
   static async openMemory(): Promise<SqlJsDriver> {
     const SQL = await loadSqlJs();
-    return new SqlJsDriver(new SQL.Database(), false);
+    return new SqlJsDriver(SQL, new SQL.Database(), null);
+  }
+
+  /** Put the file aside as it is now, before a schema upgrade rewrites it. */
+  async keepEarlier(): Promise<void> {
+    await this.store?.keepEarlier(this.exportBytes());
   }
 
   private runSelect<T>(sql: string, params: unknown[]): T[] {
@@ -123,8 +99,14 @@ export class SqlJsDriver implements SqlDriver {
     this.db.run(sql, params.map(normalizeParam) as never);
     const rowsAffected = this.db.getRowsModified();
     const [{ id }] = this.runSelect<{ id: number }>("SELECT last_insert_rowid() AS id", []);
-    this.dirty = true;
-    this.scheduleSave();
+    if (this.store) {
+      const write = { sql, params };
+      if (this.openTx) this.openTx.push(write);
+      else {
+        this.unsaved.push([write]);
+        this.scheduleSave();
+      }
+    }
     return { rowsAffected, lastInsertId: id };
   }
 
@@ -157,6 +139,7 @@ export class SqlJsDriver implements SqlDriver {
     const run = async () => {
       this.db.run("BEGIN");
       this.inTx = true;
+      const writes: Write[] = (this.openTx = []);
       try {
         await fn(tx);
         this.db.run("COMMIT");
@@ -165,9 +148,12 @@ export class SqlJsDriver implements SqlDriver {
         throw e;
       } finally {
         this.inTx = false;
+        this.openTx = null;
       }
-      this.dirty = true;
-      this.scheduleSave();
+      if (this.store && writes.length) {
+        this.unsaved.push(writes);
+        this.scheduleSave();
+      }
     };
     const next = this.txQueue.then(run, run);
     this.txQueue = next.catch(() => {});
@@ -176,6 +162,7 @@ export class SqlJsDriver implements SqlDriver {
 
   async close(): Promise<void> {
     await this.flush();
+    this.store?.close();
     this.db.close();
   }
 
@@ -191,40 +178,88 @@ export class SqlJsDriver implements SqlDriver {
     return bytes;
   }
 
-  /** Write pending changes to IndexedDB now. */
+  /** Write pending changes to browser storage now. */
   async flush(): Promise<void> {
-    if (!this.persist) return;
-    if (this.saveTimer) {
-      clearTimeout(this.saveTimer);
-      this.saveTimer = null;
-    }
-    while (this.inTx) await this.txQueue;
-    await this.saving;
-    if (!this.dirty) return;
-    this.dirty = false;
-    await idbSave(this.exportBytes());
+    if (!this.store) return;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    await this.chain(() => this.save());
   }
 
   private scheduleSave() {
-    if (!this.persist) return;
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => {
       this.saveTimer = null;
-      if (this.inTx) {
-        this.scheduleSave();
-        return;
-      }
-      if (!this.dirty) return;
-      this.dirty = false;
-      const bytes = this.exportBytes();
-      // saves are chained so an older snapshot can never overwrite a newer one
-      this.saving = this.saving
-        .then(() => idbSave(bytes))
-        .catch((e) => {
-          this.dirty = true;
-          console.error("persist failed", e);
-          this.onPersistError?.(e);
-        });
+      this.chain(() => this.save()).catch((e) => {
+        console.error("persist failed", e);
+        this.onPersistError?.(e);
+      });
     }, 250);
+  }
+
+  /** Saving and taking in another tab's copy never overlap. */
+  private chain(step: () => Promise<void>): Promise<void> {
+    const next = this.saving.then(step);
+    this.saving = next.catch(() => {});
+    return next;
+  }
+
+  private async save(): Promise<void> {
+    while (this.unsaved.length) {
+      if (this.outdated) throw new Error(OUTDATED);
+      while (this.inTx) await this.txQueue;
+      const writes = this.unsaved;
+      this.unsaved = [];
+      let rev: number | null;
+      try {
+        rev = await this.store!.save(this.exportBytes(), this.rev);
+      } catch (e) {
+        this.unsaved = [...writes, ...this.unsaved];
+        throw e;
+      }
+      if (rev !== null) this.rev = rev;
+      else {
+        this.unsaved = [...writes, ...this.unsaved];
+        await this.takeStored();
+      }
+    }
+  }
+
+  /**
+   * Another tab saved first. Take its file and do this tab's unsaved writes again
+   * on top of it, so both sets of changes are kept. A write that no longer fits
+   * (its task was deleted over there) is left out and counted.
+   */
+  private async takeStored(): Promise<void> {
+    const file = await this.store!.load();
+    while (this.inTx) await this.txQueue;
+    const next = new this.SQL.Database(file.bytes ?? undefined);
+    const version = (d: Database) => d.exec("PRAGMA user_version")[0].values[0][0];
+    if (version(next) !== version(this.db)) {
+      next.close();
+      this.outdated = true;
+      throw new Error(OUTDATED);
+    }
+    next.run("PRAGMA foreign_keys = ON");
+    let lost = 0;
+    this.unsaved = this.unsaved.filter((writes) => {
+      // The other tab has already done the schema upgrade this one did.
+      if (writes.some((w) => w.sql.startsWith("PRAGMA user_version"))) return false;
+      next.run("BEGIN");
+      try {
+        for (const w of writes) next.run(w.sql, w.params.map(normalizeParam) as never);
+        next.run("COMMIT");
+        return true;
+      } catch {
+        next.run("ROLLBACK");
+        lost++;
+        return false;
+      }
+    });
+    this.db.close();
+    this.db = next;
+    this.rev = file.rev;
+    this.onChangedElsewhere?.(lost);
+    if (this.unsaved.length) this.scheduleSave();
   }
 }
