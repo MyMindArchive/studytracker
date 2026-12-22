@@ -1078,7 +1078,8 @@ describe("skins", () => {
       expect(sanitizeSettings({ skin: skin.id }).skin).toBe(skin.id);
     }
     expect(sanitizeSettings({ skin: "not-a-skin" }).skin).toBe(DEFAULT_SETTINGS.skin);
-    expect(sanitizeSettings({ skin: "rythme" }).skin).toBe("louvre"); // removed after a short life
+    // removed skins, still saved in someone's settings or backup
+    for (const skin of ["rythme", "terminal", "soft", "press"]) expect(sanitizeSettings({ skin }).skin).toBe("louvre");
   });
 
   it("each skin defines the tokens the picker swatch needs", () => {

@@ -97,7 +97,7 @@ export function TimerView() {
     <div className="timer-stage" data-tone={bgUrl ? tone : undefined} style={{ "--stage-overlay": overlay } as React.CSSProperties}>
       {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
       <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
-        <div className="timer-layout" data-goal={countUp}>
+        <div className="timer-layout">
           <div className="timer-dial flex flex-col items-center">
             <div className="dial-wrap">
               <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
@@ -181,8 +181,6 @@ export function TimerView() {
             )}
           </div>
 
-          {countUp && <GoalFigure hours={elapsed / 3600} goal={goal} color={color} />}
-
           <div className="timer-side flex min-w-0 flex-col gap-5">
             {/* mode toggle */}
             <div className="seg seg-lg self-start">
@@ -237,7 +235,7 @@ export function TimerView() {
               </div>
             )}
 
-            {countUp && <GoalPicker goal={goal} />}
+            {countUp && <Goal hours={elapsed / 3600} goal={goal} color={color} />}
 
             {/* tag */}
             <div>
@@ -279,22 +277,25 @@ export function TimerView() {
   );
 }
 
-/** The count-up against its goal: the skin's own figure, filling as the clock runs. */
-function GoalFigure({ hours, goal, color }: { hours: number; goal: number; color: string }) {
+/** The count-up against its goal: the skin's own figure, filling as the clock runs, beside the buttons that set how far. */
+function Goal({ hours, goal, color }: { hours: number; goal: number; color: string }) {
   const share = Math.min(1, hours / goal);
   const parts = share > 0 ? [{ from: 0, to: share, color }] : [];
   return (
-    <figure className="goal-figure">
+    <div className="goal">
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
         <Tower share={share} className="tower" />
         <span className="goal-line" />
         <Pyramid parts={parts} />
         <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />
       </div>
-      <figcaption>
-        <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-sm text-muted">{share < 1 ? `of ${goal}h` : `counted, past your ${goal}h`}</span>
-      </figcaption>
-    </figure>
+      <div className="grid gap-2">
+        <p>
+          <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-sm text-muted">{share < 1 ? `of ${goal}h` : `counted, past your ${goal}h`}</span>
+        </p>
+        <GoalPicker goal={goal} />
+      </div>
+    </div>
   );
 }
 
@@ -309,8 +310,10 @@ function GoalPicker({ goal }: { goal: number }) {
           {h}h
         </button>
       ))}
-      <NumberInput value={goal} min={0.25} max={max} step={0.25} className="input w-20 text-right" ariaLabel="Goal in hours" onChange={(v) => v && update("countup_goal_hours", v)} />
-      <span className="text-sm text-muted">hours</span>
+      <span className="flex items-center gap-1.5">
+        <NumberInput value={goal} min={0.25} max={max} step={0.25} className="input w-16 text-right" ariaLabel="Goal in hours" onChange={(v) => v && update("countup_goal_hours", v)} />
+        <span className="text-sm text-muted">h</span>
+      </span>
     </div>
   );
 }

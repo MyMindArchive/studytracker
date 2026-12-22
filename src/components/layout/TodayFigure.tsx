@@ -33,7 +33,7 @@ export function TodayFigure() {
   const week = useMemo(() => dayMeasures(nodes, sessions, target, ARCHES), [nodes, sessions, target]);
   const days = week.slice(0, DAYS);
   return (
-    <div className="today-figure max-[999px]:hidden">
+    <div className="today-figure @max-[9rem]/nav:hidden">
       <p className="today-text">
         <span className="stat text-2xl">{fmtHours(hoursToday(sessions))}</span> <span className="text-xs text-muted">of {fmtHours(target, target % 1 ? 1 : 0)} today</span>
       </p>
@@ -55,7 +55,7 @@ export function TodayFigure() {
           .map((day, ago) => (
             <li key={day.key} title={day.title} data-today={ago === 0}>
               <span>{weekday(ago)}</span>
-              <Arch parts={day.parts} />
+              <Arch parts={day.parts} reflection />
             </li>
           ))
           .reverse()}

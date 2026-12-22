@@ -222,8 +222,8 @@ inherited by everything beneath it.
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch (the ring sweeps once an hour) towards a goal in hours, set
-  beside the clock and kept as a setting. The skin's figure (tower, pyramid or ring) fills up to
-  it. Reaching the goal rings once and the clock goes on. Nothing is
+  beside the clock and kept as a setting. A small figure next to the goal (tower, pyramid or
+  ring, by skin) fills up to it. Reaching the goal rings once and the clock goes on. Nothing is
   written until you press Finish (or Abort and credit it), and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
@@ -259,31 +259,34 @@ the days it took, counted from the day the project started, so a project started
 morning reads as a day's work rather than an hour's. A pace that rests on a single period
 says so.
 
+## The menu
+
+The menu stands on the left. Drag its edge to make it wider, or narrow enough that only the icons
+stay; double-click the edge to reset it, or focus it and use ← →. The width is remembered per
+device. In a window under 1000px it is always icons.
+
 ## Skins
 
 The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
 
-Six skins restyle the whole app without touching layout or data, each in light and dark:
+Three skins restyle the whole app without touching layout or data, each in light and dark:
 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
   is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
   Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
-  project is an arch of a bridge with water in it, and the navigation lies along the top. Red
-  appears only for a project past its deadline; a late task is filled amber, one due soon is plain amber.
-* **Clean**: the original, quiet greys.
-* **Terminal**: monospace, square, phosphor green.
-* **Soft**: rounded pastel cards.
-* **Press**: newsprint and hazard red, heavy rules.
+  project is an arch of a bridge with water in it, and the menu is the pier it springs from, with
+  the last seven days at its foot. Red appears only for a project past its deadline; a late task is
+  filled amber, one due soon is plain amber.
+* **Clean**: the original, quiet greys. Progress is rings, one per project, all of the same area so
+  that one percent takes the same amount of colour on each.
 
-The other four show progress as rings, one per project, all of the same area so that one
-percent takes the same amount of colour on each. The rings, the pyramid and the bridge are
-charts of the same numbers. All are drawn and the skin shows one, so the rule below holds. Someone
-whose saved skin no longer exists gets the default.
+The rings, the pyramid and the bridge are charts of the same numbers. All are drawn and the skin
+shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
-border widths, shadows, paper texture) on `:root`, a set of semantic component classes
+border widths, shadows) on `:root`, a set of semantic component classes
 (`.btn`, `.input`, `.card`, `.seg`, `.nav-item`, `.menu`, `.dialog`, `.toast`, `.pill`,
 `.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
 one `html[data-skin="…"]` block per skin that overrides the tokens plus a few class-level

@@ -87,7 +87,7 @@ export function DashboardView() {
   for (const r of pva) if (r.level === "leaf") leavesBySubject.set(r.subjectId, [...(leavesBySubject.get(r.subjectId) ?? []), r]);
 
   return (
-    <div className="h-full overflow-y-auto p-5">
+    <div className="dash h-full overflow-y-auto p-5">
       <div className="dash-grid grid grid-cols-12 gap-4">
         <Outlook velocity={vel} />
 

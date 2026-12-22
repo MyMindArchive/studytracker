@@ -32,10 +32,9 @@ cover, so where the book itself says otherwise, the book wins.
    read as one quiet surface. (Albers)
 8. **Red is for trouble.** A colour means what people agreed it means, so red marks a
    missed or missing deadline, a high priority and deleting, and nothing neutral. New
-   projects are never given red by the app. The
-   Louvre skin's house red is darker and stays on surfaces and controls, never on a result
-   that could then be read as bad news. The Press skin breaks this on purpose: it prints in
-   one red. (Pastoureau)
+   projects are never given red by the app. The Louvre skin's house red is darker and stays
+   on surfaces and controls, never on a result that could then be read as bad news.
+   (Pastoureau)
 9. **The words beside a picture decide how it is read.** Every card's title is followed by
    what it found, not by how it was made. The wording lives in `src/lib/findings.ts`.
    (Berger)
@@ -62,23 +61,27 @@ that says nothing about the work.
 * **Paris**: zinc grey, with the blue hour painted on it like a printed poster.
   * *A quiet ground, one painted picture.* The page is the grey of the roofs, with a little of
     the blue in it, because plain grey next to blue looks dead. Blue is kept for what is
-    painted or pressed: the poster, the bar at the top, the timer's dial, buttons. A colour
+    painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
-  * *One warm light.* The lamps: the lit part of the tower, today's arch in the header and the
+  * *One warm light.* The lamps: the lit part of the tower, today's arch in the menu and the
     water marks in the timer. (Müller-Brockmann)
   * *The picture is the chart.* The tower is all work together, lit from the ground up to the
     share that is done. Each arch of the bridge is one project and its water is what is done,
-    paler up to where the pace lands it. The small bridge in the header is the last seven days
+    paler up to where the pace lands it. The small bridge at the foot of the menu is the last seven days
     against the daily target, seven arches like the
     [Pont des Arts](https://www.napoleon.org/en/magazine/places/pont-des-arts-bridge/). The
-    timer's basin is today, and a count-up lights a second tower up to its goal. Parisians have read the Seine against a statue for a long time:
+    timer's basin is today, and a count-up lights a small second tower up
+    to its goal. Parisians have read the Seine against a statue for a long time:
     [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
     (Tufte, Berger)
+  * *One piece of iron.* The menu has the blue of the bridge's deck and touches it, so the
+    dashboard reads as one picture and not as a picture beside a menu. The open screen is an
+    arch cut through to the page. (Müller-Brockmann)
   * *A French letter.* Headings are narrow and tall like poster lettering, set in
     [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/), drawn in France with
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)

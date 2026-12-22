@@ -32,24 +32,6 @@ export const SKINS: SkinDef[] = [
     blurb: "The original. Quiet greys, graphite accent, light or dark.",
     swatch: ["#f7f7f8", "#ffffff", "#1c1c22", "#6b6b76"],
   },
-  {
-    id: "terminal",
-    label: "Terminal",
-    blurb: "Monospace, square corners, phosphor green. Light or dark.",
-    swatch: ["#0b0f0c", "#101511", "#39ff88", "#d6f5e1"],
-  },
-  {
-    id: "soft",
-    label: "Soft",
-    blurb: "Rounded pastel cards with gentle shadows. Light or dark.",
-    swatch: ["#f4f1fb", "#ffffff", "#6f4bf5", "#2a2540"],
-  },
-  {
-    id: "press",
-    label: "Press",
-    blurb: "Newsprint and hazard red. Square corners, heavy rules, hard shadows.",
-    swatch: ["#eae8e3", "#f4f4f0", "#cc1212", "#0a0a0a"],
-  },
 ];
 
 /** Every id the registry defines — the single source of truth for validation. */

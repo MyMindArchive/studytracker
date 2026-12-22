@@ -63,13 +63,7 @@
   --bw: 1px;
 
   /* depth */
-  --shadow-card: none;
-  --shadow-btn: none;
   --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
-
-  /* surface texture */
-  --paper: none;
-  --paper-size: 24px 24px;
 
   /* what a list sits on: tree, focus, inbox */
   --list: transparent;
@@ -131,8 +125,6 @@ html, body, #root { height: 100%; }
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: var(--paper);
-  background-size: var(--paper-size);
   color: var(--fg);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -173,7 +165,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
     display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
     padding: 0.375rem 0.75rem; font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500;
     border: var(--bw) solid var(--border); border-radius: var(--r-sm);
-    background: var(--panel); color: var(--fg); box-shadow: var(--shadow-btn);
+    background: var(--panel); color: var(--fg);
     font-family: var(--font-body); user-select: none; cursor: default;
     transition: background-color 120ms, color 120ms, transform 100ms, box-shadow 100ms;
   }
@@ -220,7 +212,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .card {
     position: relative; padding: 1rem;
     background: var(--panel); border: var(--bw) solid var(--border); border-radius: var(--r-lg);
-    box-shadow: var(--shadow-card);
   }
   .section-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-sm); }
   /* what the card found, on the same line as its title and one tone back */
@@ -334,16 +325,23 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .chip { display: inline-block; padding: 0 0.375rem; font-size: var(--text-xs); line-height: 1.5; border: var(--bw) solid var(--border); border-radius: var(--r-pill); background: var(--note); color: var(--fg); }
   .dot { display: inline-block; flex-shrink: 0; border-radius: var(--r-pill); }
 
-  /* the frame: sidebar and page. A skin may lay the sidebar along the top instead. */
+  /* the frame: sidebar and page */
   .app-shell { display: flex; height: 100%; }
-  .sidebar { display: flex; flex-direction: column; flex-shrink: 0; width: 13rem; }
+  /* --nav-w is dragged; a share of the window caps it, so the page keeps room for the tree */
+  .sidebar { container: nav / inline-size; position: relative; z-index: 2; display: flex; flex-direction: column; flex-shrink: 0; width: min(var(--nav-w, 13rem), 22vw); }
   .brand-block { padding: 1.25rem 1rem 0.75rem; }
   .nav-list { display: flex; flex-direction: column; gap: 0.125rem; padding: 0 0.5rem; }
   .nav-keys { display: flex; flex-direction: column; gap: 0.25rem; margin-top: auto; padding: 0 1rem 1rem; }
+  .nav-resizer { position: absolute; inset: 0 -4px 0 auto; width: 8px; cursor: col-resize; touch-action: none; }
+  .nav-resizer:is(:hover, :focus-visible, [data-active="true"]) { outline: none; background: linear-gradient(90deg, transparent 2.5px, var(--accent-2) 0 5.5px, transparent 0); }
   @media (max-width: 999px) {
     .sidebar { width: 3.5rem; }
+    .nav-resizer { display: none; }
+  }
+  @container nav (width < 9rem) {
     .brand-block { padding-inline: 0; text-align: center; }
   }
+  .dash { container: dash / inline-size; }
 
   .brand { font-size: var(--text-sm); line-height: 1.25rem; font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; }
   .sidebar { background: var(--panel); border-right: var(--bw) solid var(--border); }
@@ -467,21 +465,12 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
      gets narrower than 900px, so the two always fit side by side: the dial gives way first. */
   .timer-layout { display: grid; min-height: 100%; grid-template-columns: minmax(min-content, auto) minmax(18rem, 27rem); gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem); align-items: center; justify-content: center; }
   .dial-wrap { position: relative; container-type: inline-size; width: clamp(18rem, min(42vw, 100cqw - 21rem - 5vw, 100vh - 15rem), 31rem); aspect-ratio: 1; }
-  /* A count-up has a goal, and the skin's figure fills up to it: beside the dial where
-     there is room, above the controls where there is not. */
-  .goal-figure { display: grid; justify-items: center; gap: 0.75rem; text-align: center; }
-  .goal-stage { position: relative; display: grid; place-items: center; width: 11rem; }
+  /* A count-up has a goal, and the skin's figure fills up to it: small, beside the buttons
+     that set the goal, so the clock stays the largest thing and never moves between modes. */
+  .goal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1.25rem; align-items: center; }
+  .goal-stage { position: relative; display: grid; place-items: center; width: 6.5rem; }
   .goal-line { display: none; }
-  .timer-layout[data-goal="true"] { grid-template: "dial goal" auto "dial side" auto / minmax(min-content, auto) minmax(18rem, 27rem); align-content: center; }
-  .timer-layout[data-goal="true"] > .timer-dial { grid-area: dial; }
-  .timer-layout[data-goal="true"] > .goal-figure { grid-area: goal; align-self: end; }
-  .timer-layout[data-goal="true"] > .timer-side { grid-area: side; align-self: start; }
   .timer-stage { container: stage / inline-size; }
-  @container stage (min-width: 1300px) {
-    .timer-layout[data-goal="true"] { grid-template: "dial goal side" auto / minmax(min-content, auto) auto minmax(18rem, 24rem); }
-    .timer-layout[data-goal="true"] > :is(.goal-figure, .timer-side) { align-self: center; }
-    .goal-stage { width: 14rem; }
-  }
   /* Focus screen backdrop: image + translucent wash under the timer. With a dark
      wash the tokens are re-pointed to light values so every control stays readable. */
   .timer-stage { position: relative; height: 100%; }
@@ -540,225 +529,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* =====================================================================
-   Skin: Terminal — monospace, square, phosphor green
-   ===================================================================== */
-html[data-skin="terminal"] {
-  --bg: #f1f5f2;
-  --panel: #fafdfb;
-  --panel-2: #e3ebe5;
-  --border: #35553f;
-  --fg: #10201a;
-  --muted: #4f6e5b;
-  --accent: #0f7a3d;
-  --accent-fg: #ffffff;
-  --accent-hover: #0c6332;
-  --accent-2: #0f7a3d;
-  --accent-on-dark: var(--accent);
-  --accent-on-dark-fg: var(--accent-fg);
-  --danger: #b42318;
-  --ok: #0f7a3d;
-  --warn: #925600;
-  --sel: #d9efe0;
-  --note: #d9efe0;
-  --font-body: var(--font-mono);
-  --font-heading: var(--font-mono);
-  --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-pill: 0px;
-  --shadow-card: none; --shadow-btn: none; --shadow-pop: 0 0 0 1px var(--border);
-  --dial-glow: 0px;
-}
-html[data-skin="terminal"].dark {
-  --bg: #0b0f0c;
-  --panel: #101511;
-  --panel-2: #172019;
-  --border: #274232;
-  --fg: #d6f5e1;
-  --muted: #76a187;
-  --accent: #39ff88;
-  --accent-fg: #06110a;
-  --accent-hover: #63ffa3;
-  --accent-2: #39ff88;
-  --danger: #ff6b6b;
-  --ok: #39ff88;
-  --warn: #ffd166;
-  --sel: #15301f;
-  --note: #15301f;
-  --paper: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
-  --paper-size: 100% 3px;
-  --shadow-pop: 0 0 0 1px var(--accent);
-}
-@layer components {
-  html[data-skin="terminal"] .btn { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--text-xs); }
-  html[data-skin="terminal"] .btn-primary { background: transparent; color: var(--accent); border-color: var(--accent); }
-  html[data-skin="terminal"] .btn-primary:hover { background: var(--accent); color: var(--accent-fg); filter: none; }
-  html[data-skin="terminal"] .section-title::before { content: "> "; color: var(--accent); }
-  html[data-skin="terminal"] .brand::before { content: "$ "; color: var(--accent); }
-  html[data-skin="terminal"] .nav-item[data-active="true"] { background: transparent; box-shadow: inset 3px 0 0 var(--accent); color: var(--accent); }
-  html[data-skin="terminal"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
-  html[data-skin="terminal"] .tree-row[data-selected="true"] { box-shadow: inset 3px 0 0 var(--accent); }
-  html[data-skin="terminal"] .table-head { letter-spacing: 0.1em; }
-  html[data-skin="terminal"] .progress { border: 1px solid var(--border); }
-  html[data-skin="terminal"] .switch-thumb { border-radius: 0; }
-  html[data-skin="terminal"] .range::-webkit-slider-thumb { border-radius: 0; box-shadow: none; }
-  html[data-skin="terminal"] .range::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 1px var(--border); }
-  html[data-skin="terminal"] .timer-digits { font-weight: 400; letter-spacing: 0; }
-  html[data-skin="terminal"] .round-btn { text-transform: uppercase; letter-spacing: 0.06em; }
-  html[data-skin="terminal"] .round-btn:not([data-primary], :focus-visible) { box-shadow: inset 0 0 0 1px var(--tint); background: transparent; }
-}
-
-/* =====================================================================
-   Skin: Soft — rounded pastel cards, gentle shadows
-   ===================================================================== */
-html[data-skin="soft"] {
-  --bg: #f4f1fb;
-  --panel: #ffffff;
-  --panel-2: #efeaf9;
-  --border: #e4ddf4;
-  --fg: #2a2540;
-  --muted: #6d6687;
-  --accent: #6f4bf5;
-  --accent-fg: #ffffff;
-  --accent-hover: #5c38e0;
-  --accent-2: #6f4bf5;
-  --accent-on-dark: var(--accent);
-  --accent-on-dark-fg: var(--accent-fg);
-  --danger: #c4252d;
-  --ok: #1d7a4c;
-  --warn: #9a5a00;
-  --sel: #efe9ff;
-  --note: #fff4d6;
-  --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
-  --shadow-card: 0 10px 30px -18px rgba(60, 40, 120, 0.35);
-  --shadow-btn: 0 1px 2px rgba(60, 40, 120, 0.08);
-  --shadow-pop: 0 24px 60px -24px rgba(60, 40, 120, 0.5);
-}
-html[data-skin="soft"].dark {
-  --bg: #17142a;
-  --panel: #1f1b36;
-  --panel-2: #2a2547;
-  --border: #352f57;
-  --fg: #ece8ff;
-  --muted: #a39bc7;
-  --accent: #a48bff;
-  --accent-fg: #17142a;
-  --accent-hover: #b9a5ff;
-  --accent-2: #a48bff;
-  --danger: #ff7b7b;
-  --ok: #5fd39a;
-  --warn: #ffc46b;
-  --sel: #2f2854;
-  --note: #3d3420;
-  --shadow-card: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
-  --shadow-pop: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
-}
-@layer components {
-  html[data-skin="soft"] .btn { border-color: transparent; background: var(--panel-2); }
-  html[data-skin="soft"] .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgba(60, 40, 120, 0.4); }
-  html[data-skin="soft"] .btn-primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ff8bd1)); }
-  html[data-skin="soft"] .card { border-color: transparent; }
-  html[data-skin="soft"] .nav-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-card); }
-  html[data-skin="soft"] .seg { background: var(--panel-2); border-color: transparent; }
-  html[data-skin="soft"] .seg-item[data-active="true"] { background: var(--panel); box-shadow: var(--shadow-btn); }
-}
-
-/* =====================================================================
-   Skin: Press — Swiss industrial print. Unbleached paper, carbon rules,
-   one hazard red. Square everything, visible compartmentalisation, hard
-   offset shadows. The loud one: structure is the decoration.
-   ===================================================================== */
-html[data-skin="press"] {
-  --bg: #eae8e3;
-  --panel: #f4f4f0;
-  --panel-2: #e0ded7;
-  /* Borders are carbon, not a tint of the background: compartments are meant
-     to be seen, which is the whole grammar of a printed manual. */
-  --border: #14140f;
-  --fg: #0a0a0a;
-  --muted: #5c5a54;
-  --accent: #cc1212;
-  --accent-fg: #f4f4f0;
-  --accent-hover: #a30e0e;
-  --accent-2: #cc1212;
-  --accent-on-dark: var(--accent);
-  --accent-on-dark-fg: var(--accent-fg);
-  --danger: #cc1212;
-  /* No green anywhere: finished work is simply solid ink, and caution is the
-     amber of industrial signage. Three readings, two pigments plus ink. */
-  --ok: #14140f;
-  --warn: #8a5600;
-  --sel: #d8d5cc;
-  --note: #f2e8c9;
-
-  --r-sm: 0; --r-md: 0; --r-lg: 0; --r-pill: 0;
-  --bw: 2px;
-
-  --shadow-card: 3px 3px 0 var(--border);
-  --shadow-btn: 2px 2px 0 var(--border);
-  --shadow-pop: 6px 6px 0 var(--border);
-
-  /* Halftone: a dot screen rather than a smooth wash, so the substrate reads
-     as something that went through a press. */
-  --paper: radial-gradient(circle at 1px 1px, rgba(20, 20, 15, 0.13) 1px, transparent 0);
-  --paper-size: 4px 4px;
-  --dial-glow: 0;
-}
-html[data-skin="press"].dark {
-  --bg: #121210;
-  --panel: #1a1a18;
-  --panel-2: #24241f;
-  --border: #8a857a;
-  --fg: #f0ede6;
-  --muted: #98938a;
-  --accent: #ff2a2a;
-  --accent-fg: #121210;
-  --accent-hover: #ff5555;
-  --accent-2: #ff2a2a;
-  --danger: #ff2a2a;
-  --ok: #f0ede6;
-  --warn: #e0a030;
-  --sel: #2c2c26;
-  --note: #33301f;
-  /* A hard black offset is invisible on a carbon substrate, so on this side the
-     2px rules carry the structure on their own. */
-  --shadow-card: none;
-  --shadow-btn: none;
-  --shadow-pop: 0 0 0 2px var(--border);
-  --paper: radial-gradient(circle at 1px 1px, rgba(240, 237, 230, 0.07) 1px, transparent 0);
-  --paper-size: 4px 4px;
-}
-@layer components {
-  /* Type is the structure: headings are heavy uppercase blocks with negative
-     tracking, metadata is wide-tracked small caps. */
-  html[data-skin="press"] .brand { text-transform: uppercase; font-weight: 800; letter-spacing: -0.02em; }
-  html[data-skin="press"] .section-title { text-transform: uppercase; font-weight: 800; letter-spacing: 0.01em; }
-  html[data-skin="press"] .section-title::before { content: "//"; margin-right: 0.375rem; color: var(--accent); }
-  html[data-skin="press"] .table-head { letter-spacing: 0.12em; color: var(--fg); }
-  html[data-skin="press"] .h1, html[data-skin="press"] .stat { font-weight: 800; letter-spacing: -0.03em; }
-  html[data-skin="press"] .timer-digits { font-weight: 800; letter-spacing: -0.05em; }
-
-  html[data-skin="press"] .btn { text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; font-size: var(--text-xs); }
-  /* The press: the button travels onto its own shadow instead of scaling. */
-  html[data-skin="press"] .btn:active { transform: translate(2px, 2px); box-shadow: none; }
-  html[data-skin="press"] .btn-primary { border-color: var(--border); }
-  html[data-skin="press"] .choice:active { transform: none; }
-
-  /* Selection is a solid stamp, not a tint. */
-  html[data-skin="press"] .nav-item[data-active="true"] { background: var(--fg); color: var(--bg); font-weight: 700; }
-  html[data-skin="press"] .nav-item { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--text-xs); }
-  html[data-skin="press"] .seg-item { text-transform: uppercase; letter-spacing: 0.06em; }
-  html[data-skin="press"] .seg-item[data-active="true"] { background: var(--fg); color: var(--bg); }
-  html[data-skin="press"] :is(.tree-row[data-selected="true"], .pick-row[aria-pressed="true"]) { background: transparent; box-shadow: inset 4px 0 0 var(--accent); }
-
-  html[data-skin="press"] .progress { border: var(--bw) solid var(--border); }
-  html[data-skin="press"] .switch-thumb { border-radius: 0; box-shadow: none; }
-  html[data-skin="press"] .range::-webkit-slider-thumb { border-radius: 0; box-shadow: none; }
-  html[data-skin="press"] .range::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 var(--bw) var(--border); }
-  html[data-skin="press"] .pill, html[data-skin="press"] .tag { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
-  html[data-skin="press"] .round-btn { text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
-  html[data-skin="press"] .round-btn:not([data-primary], :focus-visible) { box-shadow: inset 0 0 0 2px var(--tint); background: transparent; }
-  html[data-skin="press"] .round-btn:active { transform: translate(2px, 2px); }
 }
 
 /* =====================================================================
@@ -844,7 +614,7 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .pyramid { display: block; }
   html[data-skin="louvre"] :is(.outlook-disc, .sidebar .disc, .empty-figure.disc) { display: none; }
   html[data-skin="louvre"] .goal-stage .disc { display: none; }
-  html[data-skin="louvre"] .goal-stage { width: 17rem; padding: 1.25rem 1.25rem 1rem; background: var(--disc-stage); }
+  html[data-skin="louvre"] .goal-stage { width: 8.5rem; padding: 0.625rem 0.625rem 0.5rem; background: var(--disc-stage); }
   html[data-skin="louvre"] .goal-stage .pane-lit { fill: var(--gilt); }
   html[data-skin="louvre"] .today-text { position: static; display: block; padding: 0 1rem 0.5rem; }
   html[data-skin="louvre"] .outlook-stage { place-items: stretch; padding: 1.5rem 1.75rem; }
@@ -886,8 +656,8 @@ html[data-skin="louvre"].dark {
    Skin: Paris. The blue hour, painted like a poster of the twenties: one
    blue run from night to light as if sprayed, iron with a sheen, and one
    warm thing, the lights of the Eiffel Tower. They climb as the work gets
-   done. The bar along the top is the deck of a bridge and the open screen
-   an arch cut into it. Headings are narrow and tall like the tower. The
+   done. The menu is the pier the bridge on the dashboard springs from, and
+   the open screen an arch cut through it to the page. Headings are narrow and tall like the tower. The
    light theme is dusk, the dark one night.
    ===================================================================== */
 html[data-skin="paris"] {
@@ -932,7 +702,6 @@ html[data-skin="paris"] {
   --shadow-pop: 0 24px 60px -16px rgba(0, 12, 30, 0.75);
   /* the grain of a printed poster */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .92 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
-  --paper: none;
 
   --dial-glow: 0px;
   --dial-fade: 1;
@@ -940,10 +709,6 @@ html[data-skin="paris"] {
   --deck: #03203f;
   --metal: linear-gradient(90deg, #0b3b69, #187acd 22%, #8cc4ee 48%, #187acd 74%, #0b3b69);
   --sky: linear-gradient(#08305a, #0c4d86 58%, #1467ae);
-  --tower: 29rem;
-  /* bright only right behind the iron: the figure beside it has to stay readable */
-  --halo-at: calc(100% - 8.5rem) calc(100% - 15rem);
-  --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #7cc0ee, #58a5da 9%, #2673b2 21%, #17609f 45%, transparent 85%);
   --opening: #0f5896;
   --stone-line: #6fa9d6;
   --stream: linear-gradient(#0e5a9b, #0a3a68);
@@ -977,7 +742,6 @@ html[data-skin="paris"].dark {
   --deck: #021225;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
   --sky: linear-gradient(#041a34, #083157 58%, #0d4c83);
-  --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #4a99d2, #3480b9 9%, #17588f 21%, #0f4877 45%, transparent 85%);
   --opening: #0a3b69;
   --stone-line: #447cab;
   --stream: linear-gradient(#0a3f6f, #051f3d);
@@ -1009,31 +773,30 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] .basin-note { display: inline; }
   html[data-skin="paris"] .empty-figure.tower { width: auto; height: 11rem; }
 
-  /* the deck: navigation along the top, the week at its far end */
-  html[data-skin="paris"] .app-shell { flex-direction: column; }
+  /* the pier: same iron blue as the deck of the bridge, so on the dashboard the two are one piece */
   html[data-skin="paris"] .sidebar {
     --panel-2: rgba(205, 237, 254, 0.1); --opening: #0d416f; --stone-line: transparent;
-    position: relative; z-index: 2; flex-direction: row; align-items: flex-end; width: 100%; height: 3.75rem; padding: 0 1.25rem;
     background: var(--deck); border: 0;
   }
-  html[data-skin="paris"] .brand-block { padding: 0 2rem 0.4375rem 0; }
   html[data-skin="paris"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
-  html[data-skin="paris"] :is(.brand-note, .nav-keys) { display: none; }
-  html[data-skin="paris"] .nav-list { flex-direction: row; gap: 0.125rem; padding: 0; }
-  html[data-skin="paris"] .nav-item { height: 2.875rem; padding: 0.25rem 1rem 0; border: 0; border-radius: 1.4rem 1.4rem 0 0; }
-  html[data-skin="paris"] .nav-item[data-active="true"] { --muted: var(--tab-fg); --accent: var(--tab-fg); --accent-fg: var(--tab); background: var(--tab); box-shadow: inset 0 1.5px 0 var(--tab-edge, transparent); color: var(--tab-fg); font-weight: 600; }
-  /* the open tab is an arch through to the page, so it has the page's colour: on the dashboard that is the sky */
+  html[data-skin="paris"] .nav-list { padding-right: 0; }
+  /* the open screen is an arch lying on its side, through to the page, so it has the page's colour: on the dashboard that is the sky */
+  html[data-skin="paris"] .nav-item { border: 0; border-radius: 1.4rem 0 0 1.4rem; padding-left: 0.875rem; }
+  @container nav (width < 9rem) { html[data-skin="paris"] .nav-item { padding-inline: 0 0.5rem; } }
+  html[data-skin="paris"] .nav-item[data-active="true"] { --muted: var(--tab-fg); --accent: var(--tab-fg); --accent-fg: var(--tab); background: var(--tab); color: var(--tab-fg); font-weight: 600; }
   html[data-skin="paris"] { --tab: #e6e9ec; --tab-fg: #12293f; }
   html[data-skin="paris"].dark { --tab: #16191c; --tab-fg: #ffffff; }
-  html[data-skin="paris"]:has(.card.outlook) { --tab: #08305a; --tab-fg: #ffffff; --tab-edge: var(--glint); }
-  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #041a34; }
+  html[data-skin="paris"]:has(.card.outlook) { --tab: #0b4274; --tab-fg: #ffffff; }
+  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #072a4d; }
 
-  html[data-skin="paris"] .today-figure { display: flex; align-items: flex-end; gap: 1.25rem; margin-left: auto; }
-  html[data-skin="paris"] .today-text { position: static; display: block; margin-bottom: 0.4375rem; white-space: nowrap; }
-  html[data-skin="paris"] .week-bridge { display: flex; gap: 0.3125rem; }
-  html[data-skin="paris"] .week-bridge li { width: 1.5rem; font-size: var(--text-xs); line-height: 1rem; text-align: center; color: var(--muted); }
+  /* at its foot, the last seven days: a small bridge with the river running under it */
+  html[data-skin="paris"] .today-text { position: static; display: block; padding: 0 1rem 0.625rem; }
+  html[data-skin="paris"] .week-bridge { --mirror: 1.5rem; display: flex; gap: 0.25rem; padding: 0 1rem; background: var(--stream) no-repeat 0 100% / 100% var(--mirror); }
+  html[data-skin="paris"] .week-bridge li { flex: 1; font-size: var(--text-xs); line-height: 1rem; text-align: center; color: var(--muted); }
   html[data-skin="paris"] .week-bridge li[data-today="true"] { color: #ffffff; font-weight: 600; }
-  html[data-skin="paris"] .week-bridge .arch { height: 2rem; margin-top: 0.125rem; }
+  html[data-skin="paris"] .week-bridge .arch { height: 2.25rem; margin-top: 0.25rem; }
+  html[data-skin="paris"] .week-bridge .arch-mirror { height: var(--mirror); margin-top: 0; }
+  html[data-skin="paris"] .week-bridge .water { shape-rendering: crispEdges; }
   html[data-skin="paris"] .week-bridge .water { fill: var(--glint); }
   html[data-skin="paris"] .week-bridge [data-today="true"] .water { fill: var(--lamp); }
 
@@ -1054,11 +817,17 @@ html[data-skin="paris"].dark {
 
   /* the poster: finding and next steps in the sky, the bridge, the tower on the quay, the river */
   html[data-skin="paris"] .card.outlook {
-    --foot: 9.5rem; --side: 24rem;
+    --foot: 9.5rem; --side: 24rem; --tower: 29rem;
+    /* bright only right behind the iron: the figure beside it has to stay readable */
+    --halo-at: calc(100% - 8.5rem) calc(100% - 15rem);
+    --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #7cc0ee, #58a5da 9%, #2673b2 21%, #17609f 45%, transparent 85%);
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.75rem; border: 0; border-radius: 0;
     /* the sky is never lower than the tower */
     grid-template: "head head ." auto "projects next ." minmax(calc(var(--tower) - var(--foot) - 3.5rem), 1fr) "stage stage stage" auto / minmax(0, 6fr) minmax(0, 5fr) var(--side);
     background: var(--grain), var(--halo), var(--sky);
+  }
+  html[data-skin="paris"].dark .card.outlook {
+    --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #4a99d2, #3480b9 9%, #17588f 21%, #0f4877 45%, transparent 85%);
   }
   html[data-skin="paris"] .outlook-head { padding: 1.75rem 0 0 1.25rem; }
   html[data-skin="paris"] .outlook-projects { padding: 1.5rem 0 2.75rem 1.25rem; }
@@ -1089,16 +858,18 @@ html[data-skin="paris"].dark {
     display: grid; justify-items: end; padding: 0 calc(var(--tower) * 0.24) 0.25rem 0; border-bottom: 1.5px solid var(--lamp); color: #ffffff; line-height: 1.1; white-space: nowrap;
   }
 
-  @media (max-width: 1199px) {
-    html[data-skin="paris"] .card.outlook { --side: 18.5rem; grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
-    html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
-    html[data-skin="paris"] .outlook-next { padding-left: 1.25rem; }
+  /* less room, from a narrow window or a wide menu: first the tower steps back, then the next steps go under the projects */
+  @container dash (width < 72rem) {
+    html[data-skin="paris"] .card.outlook { --side: 18.5rem; --tower: 24rem; --halo-at: calc(100% - 6.25rem) calc(100% - 13.5rem); }
+    html[data-skin="paris"] .outlook-next { padding-left: 2rem; }
     html[data-skin="paris"] .quay::before { width: 4rem; }
     html[data-skin="paris"] .quay .tower { right: 1rem; }
     html[data-skin="paris"] .tower-level { right: calc(1rem + var(--tower) * 0.218); }
-    html[data-skin="paris"] .brand-block { padding-right: 1rem; }
-    html[data-skin="paris"] .nav-item { padding-inline: 0.75rem; }
-    html[data-skin="paris"] .today-text { display: none; }
+  }
+  @container dash (width < 62rem) {
+    html[data-skin="paris"] .card.outlook { --side: 16.75rem; --tower: 21rem; --halo-at: calc(100% - 5.6rem) calc(100% - 12.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
+    html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
+    html[data-skin="paris"] .outlook-next { padding-left: 1.25rem; }
   }
 
   /* cards: a strip of metal on top, no box */
@@ -1123,25 +894,15 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] .timer-digits { font-size: 22cqw; font-weight: 500; }
   html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
   /* a window on the blue hour: the tower lights up to the goal, and a line runs across at the height reached */
-  html[data-skin="paris"] .goal-stage .tower { height: 15rem; }
+  html[data-skin="paris"] .goal-stage .tower { height: var(--tall); }
   html[data-skin="paris"] .goal-stage {
-    --tall: 15rem; width: 11rem; padding: 2.75rem 0 0.75rem; overflow: hidden; border-radius: 5.5rem 5.5rem 0 0;
-    background: linear-gradient(transparent calc(100% - 0.75rem), var(--deck) 0), var(--grain), radial-gradient(9rem 10rem at 50% 78%, #58a5da, #2673b2 40%, transparent), var(--sky);
+    --tall: 8rem; width: 5.5rem; padding: 1.25rem 0 0.375rem; overflow: hidden; border-radius: 2.75rem 2.75rem 0 0;
+    background: linear-gradient(transparent calc(100% - 0.375rem), var(--deck) 0), var(--grain), radial-gradient(4.5rem 5rem at 50% 78%, #58a5da, #2673b2 40%, transparent), var(--sky);
   }
-  html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.75rem + var(--tall) * var(--share)); height: 1.5px; background: var(--lamp); }
-  @container stage (min-width: 1300px) {
-    html[data-skin="paris"] .goal-stage { --tall: 23rem; width: 14rem; padding-top: 4rem; border-radius: 7rem 7rem 0 0; }
-    html[data-skin="paris"] .goal-stage .tower { height: 23rem; }
-  }
+  html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.375rem + var(--tall) * var(--share)); height: 1.5px; background: var(--lamp); }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }
-@media (max-width: 1199px) {
-  html[data-skin="paris"] { --tower: 24rem; --halo-at: calc(100% - 6.25rem) calc(100% - 13.5rem); }
-}
-/* Outside the layers, because these answer utilities in the markup. The bar has room for
-   its words in a narrow window, and a card's own side padding only makes sense in a box. */
-html[data-skin="paris"] :is(.nav-label, .brand:first-child) { display: block; }
-html[data-skin="paris"] .brand + .brand { display: none; }
+/* Outside the layers, because it answers utilities in the markup: a card's own side padding only makes sense in a box. */
 html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }
 /* Late and nearly late are both amber here, so late is the one that is filled in. Hollow when it
    comes from a task below, the way the priority chips do it. */
