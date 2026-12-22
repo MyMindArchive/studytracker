@@ -76,7 +76,7 @@ sessions.csv
 pct_history.csv
 checklist.csv
 weekly_summary.csv
-backups/               daily copy of the .db, last seven kept
+backups/               daily copy of the .db, last seven kept, plus one from before each upgrade
 ```
 
 The chosen path is remembered in the webview's localStorage; change it under Settings.
@@ -101,12 +101,12 @@ A restore replaces everything currently in the app, so it shows what the file ho
 what is there now and offers to save a copy of the current data first. Either the whole
 restore lands or none of it does — a failure part way leaves the database untouched.
 
-The desktop app also keeps seven daily copies of the database in `backups/`; the browser
-edition has no such folder, so the downloaded backup is the only copy there.
+The desktop app also keeps seven daily copies of the database in `backups/`, and one named
+`before-upgrade-from-v6-<date>.db` whenever a new version rewrites the file. The browser
+edition has no such folder: it offers the file as it was before the last upgrade in the same
+place in Settings, and otherwise the downloaded backup is the only copy.
 
-Two browser tabs can be open at once: each takes in what the other saves. After an upgrade
-that rewrites the database, the browser edition also offers the file as it was before, in
-the same place.
+Two browser tabs can be open at once: each takes in what the other saves.
 
 ## Data model
 

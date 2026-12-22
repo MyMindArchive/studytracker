@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeUpgradePath } from "../db";
 import type { FileStore } from "../db/idb";
 import { SqlJsDriver } from "../db/sqljs";
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS, migrate } from "../db/migrations";
@@ -493,5 +494,15 @@ describe("two tabs on the same data", () => {
     await repo.createNode(a, { parent_id: null, name: "from the old page" });
     await expect(a.flush()).rejects.toThrow(/newer StudyTracker/);
     await expect(a.flush()).rejects.toThrow(/newer StudyTracker/);
+  });
+});
+
+describe("copy from before a desktop upgrade", () => {
+  it("has its own name, so the daily clean-up never takes it for one of the seven", () => {
+    const at = new Date("2026-12-22T18:05:09.123Z");
+    expect(beforeUpgradePath("/home/a/StudyTracker/studytracker.db", 6, at)).toBe("/home/a/StudyTracker/backups/before-upgrade-from-v6-20261222-180509.db");
+    expect(beforeUpgradePath("C:\\Users\\a\\StudyTracker\\studytracker.db", 6, at)).toBe(
+      "C:\\Users\\a\\StudyTracker\\backups\\before-upgrade-from-v6-20261222-180509.db",
+    );
   });
 });

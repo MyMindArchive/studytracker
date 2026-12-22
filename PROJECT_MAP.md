@@ -281,7 +281,7 @@ gen/                tauri-generated schemas (gitignored)
 ## Data on disk (desktop)
 
 `~/StudyTracker/` — `studytracker.db` (WAL), the five CSV mirrors, `backups/` (7 daily
-copies). Path is remembered in webview localStorage, changeable in Settings.
+copies, and one from before each schema upgrade). Path is remembered in webview localStorage, changeable in Settings.
 
 ## Commands
 

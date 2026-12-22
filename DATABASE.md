@@ -78,9 +78,14 @@ Add a version to `MIGRATIONS`, never edit a shipped one. The upgrade is one tran
 has to accept every row an earlier version could have stored, because a row it refuses
 locks someone out of their data. `src/test/database.test.ts` feeds it deliberately broken
 databases (`SEED=5 ROUNDS=700 npx vitest run src/test/database.test.ts` for more of them)
-and checks that good data comes out unchanged. Before an upgrade the desktop app writes its
-daily backup, and the browser edition keeps the old file: Settings, Backup & restore,
-"Download copy from before the upgrade".
+and checks that good data comes out unchanged. Before an upgrade the desktop app
+copies the file to `backups/before-upgrade-from-v6-<date>.db`, and the browser edition keeps
+the old file: Settings, Backup & restore, "Download copy from before the upgrade".
+
+On the desktop an upgrade runs on a connection of its own, and the one that was open before
+keeps the old column order in mind. So the app opens a new one afterwards. Try every new
+version in the real desktop app with a folder of the version before: the browser and the
+in-memory tests cannot show this.
 
 A backup from a newer version still restores. What this version does not know is left out,
 and the dialog says so.

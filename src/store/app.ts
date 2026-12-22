@@ -291,6 +291,7 @@ export const useApp = create<AppState>((set, get) => {
             .then((p) => p && console.info("backup written", p))
             .catch((e) => console.warn("backup failed", e));
         if (isTauri()) {
+          runBackup();
           backupTimer = setInterval(runBackup, 60 * 60 * 1000);
         }
       } catch (e) {
