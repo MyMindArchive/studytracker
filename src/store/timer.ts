@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { CycleDefaults, Session } from "../types";
 import { DEFAULT_SETTINGS } from "../types";
+import { upNext } from "../lib/focus";
 import { uid } from "../lib/ids";
 import { notify, playChime, stopChime } from "../platform";
 import { useApp } from "./app";
@@ -30,6 +31,8 @@ interface TimerState {
   singleMinutes: number;
   cycle: CycleDefaults;
   nodeId: string | null;
+  /** "Untagged" was picked by hand, so no task is suggested over it */
+  untagged: boolean;
 
   phase: Phase;
   blockKind: BlockKind;
@@ -59,6 +62,8 @@ interface TimerState {
   setSingleMinutes(m: number): void;
   setCycle(c: Partial<CycleDefaults>): void;
   setNode(id: string | null): void;
+  /** With no task on the idle timer, put the first one of the Focus order on it. */
+  suggestTask(): void;
   loadDefaults(): void;
 
   start(): void;
@@ -245,6 +250,7 @@ export const useTimer = create<TimerState>((set, get) => {
     singleMinutes: 25,
     cycle: DEFAULT_SETTINGS.cycle_defaults,
     nodeId: null,
+    untagged: false,
     phase: "idle",
     blockKind: "work",
     plannedSeconds: 25 * 60,
@@ -265,7 +271,14 @@ export const useTimer = create<TimerState>((set, get) => {
     setMode: (mode) => get().phase === "idle" && set({ mode }),
     setSingleMinutes: (m) => set({ singleMinutes: Math.max(1, Math.min(600, Math.round(m))) }),
     setCycle: (c) => set((s) => ({ cycle: { ...s.cycle, ...c } })),
-    setNode: (nodeId) => set({ nodeId }),
+    setNode: (nodeId) => set({ nodeId, untagged: nodeId === null }),
+    suggestTask() {
+      const s = get();
+      const { nodes, rollup, settings } = useApp.getState();
+      if (s.phase !== "idle" || s.untagged || nodes.some((n) => n.id === s.nodeId)) return;
+      const [first] = upNext({ nodes, rollup, dailyTargetHours: settings.daily_target_hours, today: new Date() }, 1);
+      set({ nodeId: first?.node.id ?? null });
+    },
     loadDefaults() {
       const st = useApp.getState().settings;
       set({ cycle: st.cycle_defaults, singleMinutes: st.timer_presets[0] ?? 25 });
@@ -291,7 +304,7 @@ export const useTimer = create<TimerState>((set, get) => {
       const s = get();
       const app = useApp.getState();
       if (s.phase === "idle") {
-        set({ nodeId });
+        set({ nodeId, untagged: false });
         get().start();
       } else if (s.nodeId !== nodeId) {
         // Moving the tag would hand the time already counted to another task.

@@ -57,6 +57,11 @@ export function TimerView() {
   const idle = t.phase === "idle";
   const isBreak = t.blockKind !== "work";
   const node = nodes.find((n) => n.id === t.nodeId);
+  // Untagged time has to be sorted out in the inbox later, so it is a choice and not the default.
+  const { suggestTask } = t;
+  useEffect(() => {
+    if (idle) suggestTask();
+  }, [idle, nodes, suggestTask]);
   const subject = node ? subjectIndex(nodes).get(node.id) : undefined;
   const color = isBreak ? "var(--ok)" : subject?.color ?? "var(--accent)";
   // The dial draws what is left; a count-up has no end, so its arc grows through each hour instead.

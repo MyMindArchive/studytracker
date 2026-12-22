@@ -260,6 +260,12 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .start-btn { display: inline-flex; align-items: center; justify-content: center; width: 1.625rem; height: 1.625rem; border: var(--bw) solid var(--border); border-radius: var(--r-pill); background: var(--panel); color: var(--muted); transition: background-color 120ms, color 120ms, transform 100ms; }
   .start-btn:hover, .start-btn:focus-visible { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
   .start-btn:active { transform: scale(0.94); }
+  /* On a row of the tree it shows once the row is reached for. Without a pointer that can
+     hover it is always there. */
+  @media (hover: hover) {
+    .row-start:not(:focus-visible) { opacity: 0; }
+    .tree-row:is(:hover, [data-selected="true"]) .row-start { opacity: 1; }
+  }
 
   .list-pane { background: var(--list); }
 
@@ -1120,3 +1126,5 @@ html[data-skin="paris"].dark {
 html[data-skin="paris"] :is(.nav-label, .brand:first-child) { display: block; }
 html[data-skin="paris"] .brand + .brand { display: none; }
 html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }
+/* no frames, so the space between two cards has to be clearly wider than the space inside one */
+html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }

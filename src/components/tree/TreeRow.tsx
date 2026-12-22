@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
-import { CheckSquare, ChevronDown, ChevronRight, GripVertical, StickyNote } from "lucide-react";
+import { CheckSquare, ChevronDown, ChevronRight, GripVertical, Play, StickyNote } from "lucide-react";
 import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -71,6 +71,7 @@ export function TreeRow({
   const pctRef = useRef<InlineNumberHandle>(null);
   const isLeaf = !hasChildren;
   const pct = roll?.pct ?? 0;
+  const done = roll?.status === "Done";
 
   useEffect(() => setNameDraft(node.name), [node.name]);
 
@@ -198,7 +199,7 @@ export function TreeRow({
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <span className={cn("truncate", node.parent_id === null && "font-medium", roll?.status === "Done" && "text-muted line-through decoration-1")} title={node.name}>
+              <span className={cn("truncate", node.parent_id === null && "font-medium", done && "text-muted line-through decoration-1")} title={node.name}>
                 {node.name}
               </span>
             )}
@@ -217,6 +218,20 @@ export function TreeRow({
               <span className="chip ml-1.5 shrink-0" title="Weight among siblings">
                 ×{fmtEffort(weightOf(node))}
               </span>
+            )}
+            {isLeaf && !done && (
+              <button
+                className="start-btn row-start ml-auto shrink-0"
+                aria-label={`Start the timer on ${node.name}`}
+                title="Start the timer on this task"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startTimerHere();
+                }}
+                onDoubleClick={(e) => e.stopPropagation()}
+              >
+                <Play size={12} />
+              </button>
             )}
           </div>
 
@@ -312,7 +327,7 @@ export function TreeRow({
 
           <div className="text-right">
             {due ? (
-              <DueLabel due={due} today={today} done={roll?.status === "Done"} />
+              <DueLabel due={due} today={today} done={done} />
             ) : (
               <span className="due" title="No deadline. Set one in the details pane.">
                 –

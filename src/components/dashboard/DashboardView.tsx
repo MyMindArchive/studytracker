@@ -88,7 +88,7 @@ export function DashboardView() {
 
   return (
     <div className="h-full overflow-y-auto p-5">
-      <div className="grid grid-cols-12 gap-4">
+      <div className="dash-grid grid grid-cols-12 gap-4">
         <Outlook velocity={vel} />
 
         <section className="card col-span-12 flex flex-col lg:col-span-5">

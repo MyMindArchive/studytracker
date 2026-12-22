@@ -30,9 +30,11 @@ function loadSort(): FocusSort {
 
 /** Start · name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
 const GRID =
-  "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_7rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_9rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
+  "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_7rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_10.25rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
 /** The spare days need a list with room for them, whatever the window: the details pane takes its share. */
 const SPARE = "hidden text-right @min-[60rem]:block";
+/** Numbers end where the bars begin, so the two need more than the column gap between them. */
+const APART = "@min-[60rem]:pl-5";
 
 export function FocusView() {
   const nodes = useApp((s) => s.nodes);
@@ -127,6 +129,7 @@ export function FocusView() {
             </div>
           ) : (
             <div className="py-2">
+              <p className="px-4 pb-3 pt-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
               <div className={cn("table-head px-4 pb-1", GRID)}>
                 <span />
                 <span>Task</span>
@@ -139,10 +142,9 @@ export function FocusView() {
                 <span className={SPARE} title="Days a task can wait and still be finished on time at your daily target">
                   Spare
                 </span>
-                <span className="max-[699px]:hidden">Progress</span>
+                <span className={cn("max-[699px]:hidden", APART)}>Progress</span>
                 <span className="text-right">%</span>
               </div>
-              <p className="px-4 pb-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
               {items.map((it) => (
                 <FocusRow
                   key={it.node.id}
@@ -293,7 +295,7 @@ function FocusRow({
           {item.deadline ? <DueLabel due={{ date: item.deadline, inherited: item.deadlineInherited }} today={today} done={false} /> : <span className="due">–</span>}
         </div>
         <div className={cn(SPARE, "text-xs tabular-nums", item.days !== null && item.spare <= 0 ? "text-warn" : "text-muted")}>{spareLabel(item)}</div>
-        <div className="flex items-center max-[699px]:hidden" onClick={(e) => e.stopPropagation()}>
+        <div className={cn("flex items-center max-[699px]:hidden", APART)} onClick={(e) => e.stopPropagation()}>
           {isLeaf && !fromChecklist ? (
             <RangeSlider value={Math.round(item.pct)} onCommit={(v) => setPct(node.id, v)} className="w-full" color={color} ariaLabel={`Percent complete of ${node.name}`} />
           ) : (

@@ -12,12 +12,14 @@ import { TodayFigure } from "./TodayFigure";
 import { unassignedHours } from "../../lib/stats";
 import { fmtClock } from "../../lib/time";
 import { childrenOf } from "../../lib/rollup";
+import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
 
-const NAV: { id: View; label: string; icon: typeof ListTree }[] = [
-  { id: "tree", label: "Tree", icon: ListTree },
+/** `keys` goes in the tooltip: a skin with the navigation on top has no room for the list of shortcuts. */
+const NAV: { id: View; label: string; icon: typeof ListTree; keys?: string }[] = [
+  { id: "tree", label: "Tree", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
   { id: "focus", label: "Focus", icon: Target },
-  { id: "timer", label: "Timer", icon: TimerIcon },
+  { id: "timer", label: "Timer", icon: TimerIcon, keys: "Space start / pause" },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
   { id: "settings", label: "Settings", icon: SettingsIcon },
@@ -89,7 +91,9 @@ export function AppShell() {
         if (!focusFromPointer && within(e.target, CONTROL)) return;
         e.preventDefault();
         useTimer.getState().toggle();
-        if (app.view !== "timer" && useTimer.getState().phase !== "idle") app.toast("Timer " + (useTimer.getState().phase === "running" ? "running" : "paused"));
+        const { phase, nodeId } = useTimer.getState();
+        const task = app.nodes.find((n) => n.id === nodeId)?.name;
+        if (app.view !== "timer" && phase !== "idle") app.toast(`Timer ${phase}${task ? ` on "${task}"` : ""}`);
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         if (app.view !== "tree") app.setView("tree");
@@ -128,7 +132,7 @@ export function AppShell() {
           <div className="brand-note text-xs text-muted max-[999px]:hidden">local-first</div>
         </div>
         <ul className="nav-list">
-          {NAV.map(({ id, label, icon: Icon }) => (
+          {NAV.map(({ id, label, icon: Icon, keys }) => (
             <li key={id}>
               <button
                 onClick={() => setView(id)}
@@ -136,7 +140,7 @@ export function AppShell() {
                 data-active={view === id}
                 aria-current={view === id ? "page" : undefined}
                 aria-label={label}
-                title={label}
+                title={keys ? `${label}\n${keys}` : label}
               >
                 <Icon size={16} className="shrink-0" />
                 <span className="nav-label flex-1 text-left max-[999px]:hidden">{label}</span>
@@ -167,7 +171,7 @@ export function AppShell() {
             <span className="kbd">E</span> edit percent
           </div>
           <div>
-            <span className="kbd">⌘Z</span> undo
+            <span className="kbd">{MOD}Z</span> undo
           </div>
         </div>
         <TodayFigure />
