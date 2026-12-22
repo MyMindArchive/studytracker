@@ -141,9 +141,9 @@ stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             and reworkRate (percent changes that went backwards). quantile/median
             live here too — nothing user-facing is reported as a mean.
 focus.ts    Focus list: focusItems (deepest open node with its own priority or
-            deadline; both inherited downward when missing), priorityScore,
-            deadlineScore (h/day left vs daily target, calendar fallback without an
-            estimate, overdue = 100), sortFocus, upNext (Timer panel + NodePicker)
+            deadline; both inherited downward when missing), spareDays (days
+            left minus days of work at the daily target), headStartDays (priority
+            as days), sortFocus, upNext (Timer panel + NodePicker)
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts

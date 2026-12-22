@@ -175,11 +175,15 @@ export function FocusView() {
   );
 }
 
-function scoreTitle(it: FocusItem): string {
-  const parts = [`Score ${Math.round(it.score)} = half priority (${Math.round(it.priorityScore)}) + half deadline (${Math.round(it.deadlineScore)})`];
-  if (it.days !== null && it.days < 0) parts.push("Overdue counts as the full deadline score");
-  else if (it.hoursPerDay !== null) parts.push(`${fmtEffort(Math.round(it.hoursPerDay * 10) / 10)} h/day left until due`);
-  else if (it.noEstimate) parts.push("No estimate: the deadline part is read off the days left");
+/** Why a task sits where it does in the combined order, for the row tooltip. */
+function rankTitle(it: FocusItem): string {
+  const d = (n: number) => `${fmtEffort(Math.round(n * 10) / 10)} day${Math.round(n * 10) / 10 === 1 ? "" : "s"}`;
+  const parts: string[] = [];
+  if (it.days === null) parts.push(`No deadline: ranked as if it were due in ${d(it.spare)}`);
+  else if (it.days < 0) parts.push("Overdue: comes before work that can still be on time");
+  else parts.push(`${d(it.spare)} to spare${it.workDays > 0 ? `, after ${d(it.workDays)} of work at your daily target` : ""}`);
+  if (it.noEstimate) parts.push("No estimate, so the work left is not counted");
+  if (it.headStart > 0) parts.push(`Priority moves it ${d(it.headStart)} forward`);
   return parts.join("\n");
 }
 
@@ -229,7 +233,7 @@ function FocusRow({
         className={cn("tree-row group px-4 py-1.5 text-sm", GRID)}
         data-selected={selected}
         onClick={() => select(node.id)}
-        title={sort === "combined" ? scoreTitle(item) : undefined}
+        title={sort === "combined" ? rankTitle(item) : undefined}
       >
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
@@ -244,7 +248,7 @@ function FocusRow({
               </span>
             )}
             {item.noEstimate && (
-              <span className="chip ml-1 shrink-0 text-muted" title="No estimated effort, so the deadline part of the score is read off the days left">
+              <span className="chip ml-1 shrink-0 text-muted" title="No estimated effort, so the combined order cannot count the work left">
                 no estimate
               </span>
             )}

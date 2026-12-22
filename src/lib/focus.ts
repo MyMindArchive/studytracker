@@ -1,4 +1,5 @@
-import type { DbNode } from "../types";
+import type { DbNode, Priority } from "../types";
+import { priorityOfRank } from "../types";
 import { childrenOf, hoursPerUnit, type NodeRollup } from "./rollup";
 import { daysUntil } from "./treeSort";
 
@@ -15,7 +16,7 @@ import { daysUntil } from "./treeSort";
 export type FocusSort = "combined" | "priority" | "due";
 
 export const FOCUS_SORT_OPTIONS: { id: FocusSort; label: string; hint: string }[] = [
-  { id: "combined", label: "Combined", hint: "Half priority, half how much work is left per day until it is due" },
+  { id: "combined", label: "Combined", hint: "Fewest spare days first, with a head start for higher priority" },
   { id: "priority", label: "Priority", hint: "Highest priority first, then the earliest deadline" },
   { id: "due", label: "Deadline", hint: "Earliest deadline first, then the highest priority" },
 ];
@@ -24,8 +25,18 @@ export function isFocusSort(v: unknown): v is FocusSort {
   return v === "combined" || v === "priority" || v === "due";
 }
 
-/** Days out at which a deadline without an estimate scores 50 (see deadlineScore). */
-const HALF_LIFE_DAYS = 7;
+/**
+ * How many days earlier each level counts in the combined order. Up to High the
+ * head start is short enough that a nearer deadline still wins; Urgent is a
+ * week and Emergency two, because that is what the words mean.
+ */
+export const HEAD_START_DAYS: Record<Priority, number> = { low: 1, medium: 2, high: 3, urgent: 7, emergency: 14 };
+
+/** A marked task with no deadline ranks as if it were this far out. */
+export const NO_DEADLINE_DAYS = 14;
+
+/** Where overdue work stands: before anything that can still be on time. */
+const OVERDUE_DAYS = -1;
 
 export interface FocusItem {
   node: DbNode;
@@ -43,16 +54,16 @@ export interface FocusItem {
   days: number | null;
   pct: number;
   blocked: boolean;
-  /** remaining effort could not be turned into hours, so the deadline score fell back to days */
+  /** has a deadline, but the work left could not be turned into hours */
   noEstimate: boolean;
-  /** remaining hours per day until due, when it could be computed */
-  hoursPerDay: number | null;
-  /** 0..100 */
-  priorityScore: number;
-  /** 0..100 */
-  deadlineScore: number;
-  /** 0..100, half of each */
-  score: number;
+  /** work left in days at the daily target; 0 when there is no estimate */
+  workDays: number;
+  /** days it can wait and still be finished on time (see spareDays) */
+  spare: number;
+  /** days its priority moves it forward */
+  headStart: number;
+  /** spare − headStart; the combined order is this, smallest first */
+  rankDays: number;
 }
 
 export interface FocusContext {
@@ -62,28 +73,26 @@ export interface FocusContext {
   today: Date;
 }
 
-/** Priority rank (10..50) onto 0..100: Low 20, Medium 40, High 60, Urgent 80, Emergency 100. */
-export function priorityScore(rank: number | null): number {
-  if (rank === null) return 0;
-  return Math.max(0, Math.min(100, rank * 2));
+/** Days a stored rank moves a task forward; nothing set moves it nowhere. */
+export function headStartDays(rank: number | null): number {
+  const level = priorityOfRank(rank);
+  return level ? HEAD_START_DAYS[level.id] : 0;
 }
 
 /**
- * Deadline onto 0..100. With an estimate it is the remaining hours per day
- * until due measured against the daily target: needing your whole daily
- * target every day scores 100. Without one it falls back to the calendar,
- * 100 today and 50 a week out. Anything overdue is 100 either way, because a
- * small task past its date is not less late than a big one.
+ * Days a task can wait and still be finished on time: the days left, today
+ * included, minus the days its remaining work takes at the daily target.
+ *
+ * Everything is in days on one scale. The version before this scored estimated
+ * work in hours per day and unestimated work on the calendar, so leaving the
+ * estimate out could move a task up. Here a missing estimate counts as no work,
+ * which can only move it down. Work that no longer fits stops at 0, and overdue
+ * work is one step before that however late or large it is.
  */
-export function deadlineScore(days: number | null, remainingHours: number | null, dailyTargetHours: number): { score: number; hoursPerDay: number | null } {
-  if (days === null) return { score: 0, hoursPerDay: null };
-  if (days < 0) return { score: 100, hoursPerDay: remainingHours !== null ? remainingHours : null };
-  if (remainingHours !== null && remainingHours > 0) {
-    const perDay = remainingHours / (days + 1);
-    const target = dailyTargetHours > 0 ? dailyTargetHours : 4;
-    return { score: Math.min(100, (perDay / target) * 100), hoursPerDay: perDay };
-  }
-  return { score: (100 * HALF_LIFE_DAYS) / (HALF_LIFE_DAYS + days), hoursPerDay: null };
+export function spareDays(days: number | null, workDays: number): number {
+  if (days === null) return NO_DEADLINE_DAYS;
+  if (days < 0) return OVERDUE_DAYS;
+  return Math.max(0, days + 1 - workDays);
 }
 
 export function focusItems(ctx: FocusContext): FocusItem[] {
@@ -120,8 +129,9 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
     const factor = hoursPerUnit(subject);
     const remainingUnits = r ? Math.max(0, r.estTotal - r.doneTotal) : 0;
     const remainingHours = r && r.estTotal > 0 && factor !== null ? remainingUnits * factor : null;
-    const d = deadlineScore(days, remainingHours, ctx.dailyTargetHours);
-    const p = priorityScore(pr.value);
+    const workDays = (remainingHours ?? 0) / (ctx.dailyTargetHours > 0 ? ctx.dailyTargetHours : 4);
+    const spare = spareDays(days, workDays);
+    const headStart = headStartDays(pr.value);
     return {
       node: n,
       subject,
@@ -134,10 +144,10 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
       pct: r?.pct ?? 0,
       blocked: n.status === "blocked",
       noEstimate: days !== null && remainingHours === null,
-      hoursPerDay: d.hoursPerDay,
-      priorityScore: p,
-      deadlineScore: d.score,
-      score: (p + d.score) / 2,
+      workDays,
+      spare,
+      headStart,
+      rankDays: spare - headStart,
     };
   };
 
@@ -168,7 +178,7 @@ export function sortFocus(items: FocusItem[], key: FocusSort): FocusItem[] {
       case "due":
         return byDue(a, b) || byPriority(a, b) || byName(a, b);
       default:
-        return b.score - a.score || byDue(a, b) || byName(a, b);
+        return a.rankDays - b.rankDays || byDue(a, b) || byPriority(a, b) || byName(a, b);
     }
   };
   return [...items].sort(cmp);

@@ -189,9 +189,11 @@ inherited by everything beneath it.
   it is Urgent too, only Part A is listed, and Chapter 1 comes back once Part A is finished.
   A listed task without its own priority or deadline takes the nearest ancestor's. Three
   orders: **Priority** (ties on the deadline), **Deadline** (ties on priority) and
-  **Combined**, half priority (Low 20 … Emergency 100) and half deadline — remaining hours
-  per day until due against the daily target, capped at 100; overdue is 100; a task with no
-  estimate falls back to the calendar (100 today, 50 a week out) and says *no estimate*.
+  **Combined**, fewest *spare days* first. Spare days are the days left (today included) minus
+  the days the remaining work takes at the daily target, never below 0; overdue work comes
+  just before that. Priority is a head start on the same scale: Low 1 day, Medium 2, High 3,
+  Urgent 7, Emergency 14. No deadline counts as 14 days out. A task with no estimate counts
+  as no work and says *no estimate*, so leaving the estimate out never moves a task up.
   Blocked work sits at the bottom. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
   progress slider as the tree; clicking a row opens the details pane. The Timer shows the
