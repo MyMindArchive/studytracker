@@ -28,6 +28,18 @@ export function sector(cx: number, cy: number, inner: number, outer: number, fro
   return `M${at(outer, from)}A${outer} ${outer} 0 ${large} 1 ${at(outer, end)}L${at(inner, end)}A${inner} ${inner} 0 ${large} 0 ${at(inner, from)}Z`;
 }
 
+/**
+ * Radii of `n` concentric rings that all have the same area, outermost first, and
+ * last the radius of the clear middle. Rings of equal width would give the outer
+ * one several times the colour of the inner one for the same percentage. No ring
+ * is wider than `maxRing`, so a few rings leave a larger middle.
+ */
+export function ringRadii(n: number, outer: number, hole: number, maxRing = Infinity): number[] {
+  const widest = outer ** 2 - Math.max(0, outer - maxRing) ** 2;
+  const area = Math.min((outer ** 2 - hole ** 2) / Math.max(1, n), widest);
+  return Array.from({ length: n + 1 }, (_, i) => Math.sqrt(outer ** 2 - area * i));
+}
+
 /** One per project: how far it is, then how much further the pace takes it by its own deadline. */
 export function projectMeasures(rows: VelocityRow[]): Measure[] {
   return rows.map((v) => {

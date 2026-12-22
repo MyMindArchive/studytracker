@@ -99,8 +99,8 @@ function useHorizontalDrag() {
 function HeadStat({ value, label, big, title }: { value: string; label: string; big?: boolean; title?: string }) {
   return (
     <div className="flex flex-col leading-tight" title={title}>
-      <span className={cn("stat tabular-nums", big ? "text-xl" : "text-sm")}>{value}</span>
-      <span className="text-[11px] text-muted">{label}</span>
+      <span className={cn("stat tabular-nums", big ? "text-2xl" : "text-sm")}>{value}</span>
+      <span className="text-xs text-muted">{label}</span>
     </div>
   );
 }
@@ -285,7 +285,7 @@ export function TreeView() {
           {rows.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
               <EmptyFigure />
-              <h2 className="h1 text-xl text-fg">Start with your first project</h2>
+              <h2 className="h1 text-2xl text-fg">Start with your first project</h2>
               <p className="max-w-sm text-sm">A course, a paper, an exam. Add its chapters and tasks below it, and the app keeps the percent and the hours.</p>
               <button className="btn btn-primary" onClick={() => addSubject()}>
                 <Plus size={14} /> New project
@@ -318,7 +318,7 @@ export function TreeView() {
                 </span>
               </div>
               {!manual && (
-                <p className="px-4 pb-1 text-[11px] text-muted">
+                <p className="px-4 pb-1 text-xs text-muted">
                   Sorted by {sortOption.label.toLowerCase()} within each group. Switch to manual order to drag rows.
                 </p>
               )}

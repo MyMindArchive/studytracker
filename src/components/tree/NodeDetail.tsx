@@ -126,7 +126,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <div className="flex items-center gap-2">
           {isSubject && <span className="dot h-3 w-3" style={{ background: color ?? "var(--accent)" }} />}
           <input
-            className="input w-full text-base font-semibold"
+            className="input w-full text-lg font-semibold"
             key={node.id + node.name}
             defaultValue={node.name}
             onBlur={(e) => {
@@ -381,7 +381,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
             <span className="section-title">Waiting on something?</span>
             <InfoTip text="Blocked work is waiting on something outside your hands — a book, a reply, a grade. It is kept apart from work that simply went quiet, and the time it spends waiting is recorded." />
           </span>
-          {blockedSince && <span className="text-[10px] text-muted">since {blockedSince.toLocaleDateString()}</span>}
+          {blockedSince && <span className="text-xs text-muted">since {blockedSince.toLocaleDateString()}</span>}
         </div>
         {node.status === "blocked" ? (
           <div className="flex items-center gap-2">
@@ -451,15 +451,15 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
               <li key={s.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
                 <div className="w-28 shrink-0 text-xs text-muted">{fromIso(s.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
                 <div className="w-16 shrink-0 tabular-nums">{fmtDuration(s.actual_seconds)}</div>
-                <span className={cn("shrink-0 text-[10px]", s.ended_reason === "completed" ? "text-ok" : s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>
+                <span className={cn("shrink-0 text-xs", s.ended_reason === "completed" ? "text-ok" : s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>
                   {s.ended_reason === "completed" ? "done" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}
                 </span>
                 {s.source !== "timer" && (
-                  <span className="shrink-0 text-[10px] text-muted" title={SOURCE_HINT[s.source]}>
+                  <span className="shrink-0 text-xs text-muted" title={SOURCE_HINT[s.source]}>
                     {s.source === "manual" ? "typed" : s.source === "imported" ? "imported" : "\u2014"}
                   </span>
                 )}
-                {s.node_id !== node.id && <span className="min-w-0 flex-1 truncate text-[10px] text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
+                {s.node_id !== node.id && <span className="min-w-0 flex-1 truncate text-xs text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
                 {/* On a line of its own: squeezed in beside the rest it was 18px wide. */}
                 <input
                   className="input input-quiet order-last w-full py-0.5 text-xs"
@@ -499,10 +499,11 @@ function WeeklyBars({ data, color }: { data: { week: string; hours: number }[]; 
   const max = Math.max(1, ...data.map((d) => d.hours));
   return (
     <div className="flex h-20 items-end gap-1.5">
-      {data.map((d) => (
-        <div key={d.week} className="flex flex-1 flex-col items-center gap-1" title={`Week of ${fmtKeyShort(d.week)}: ${fmtHours(d.hours)}`}>
+      {data.map((d, i) => (
+        <div key={d.week} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`Week of ${fmtKeyShort(d.week)}: ${fmtHours(d.hours)}`}>
           <div className="progress-fill w-full rounded-t bg-panel-2" style={{ height: `${Math.max(2, (d.hours / max) * 60)}px`, background: d.hours > 0 ? color ?? "var(--accent)" : undefined }} />
-          <span className="whitespace-nowrap text-[9px] text-muted">{fmtKeyShort(d.week)}</span>
+          {/* every second week, counted back from this one, so the dates never touch */}
+          <span className="h-4 whitespace-nowrap text-xs text-muted">{(data.length - 1 - i) % 2 === 0 ? fmtKeyShort(d.week) : ""}</span>
         </div>
       ))}
     </div>

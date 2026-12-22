@@ -194,7 +194,8 @@ inherited by everything beneath it.
   just before that. Priority is a head start on the same scale: Low 1 day, Medium 2, High 3,
   Urgent 7, Emergency 14. No deadline counts as 14 days out. A task with no estimate counts
   as no work and says *no estimate*, so leaving the estimate out never moves a task up.
-  Blocked work sits at the bottom. The project column opens the branch above the task
+  Blocked work sits at the bottom. The list shows the spare days in a column of their own
+  when it is wide enough. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
   progress slider as the tree; clicking a row opens the details pane, and the play button
   at its start runs the timer on it in one click. The Timer shows the top five as
@@ -220,30 +221,36 @@ inherited by everything beneath it.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
   depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
-  Start button. Then today gauge, this week per subject with a "behind two full weeks" flag,
-  stacked time by subject (day/week/month, always with an Unassigned bucket), planned vs
-  actual with an overrun flag (hours > estimate while < 80 %), pace against the deadline,
-  session stats and hour-of-day heatmap.
+  Start button. Every card below names its subject and then what it found: this week's hours
+  against each weekly target; study time by day, week or month against the target; open
+  tasks that need attention, drawn from the day they were started, pale since they went
+  quiet; pace, one small chart per project; hours spent against planned, with a diamond at
+  what the finished work was worth and a warning past the plan under 80% done; how far
+  estimates were off; sessions with an hour-of-day heatmap.
 * **Settings** — storage folder, daily target, presets, cycle defaults, badge threshold,
   default roll-up rule, skin, theme, sound, CSV mirror, xlsx export, CSV merge with preview,
   and **Backup & restore**.
 
 ### Pace & finish
 
-Each project shows the pace it is actually moving at, the pace it *needs* from today to
-finish by its deadline, and where today's pace lands it on the day — under 100 % means
-it misses. The deadline is the project's own, or the nearest one among its unfinished
-tasks, so dating the chapter rather than the subject works. Pace is points gained divided
-by the days it took, counted from the day the project started, so a project started this
-morning reads as a day's work rather than an hour's; the dot beside it says how much
-history it rests on.
+Each project gets a small chart on axes they all share: what is done, a dashed line for
+where the current pace leads, a thin line for what the deadline *needs*, and a bar on the
+day itself for the gap between the two. Only the project's own deadline counts here, as at
+the top of the dashboard; a date on one of its tasks shows in the tooltip. A deadline very
+far out is cut at the edge so the others stay readable. Pace is points gained divided by
+the days it took, counted from the day the project started, so a project started this
+morning reads as a day's work rather than an hour's. A pace that rests on a single period
+says so.
 
 ## Skins
 
+The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
+
 Six skins restyle the whole app without touching layout or data, each in light and dark:
 
-* **Rythme** (the default): rings of full colour after the abstract discs painted in Paris
-  in the 1910s, set in Jost.
+* **Rythme** (the default): rings of full colour on dark jewel tones, after the abstract
+  discs painted in Paris in the 1910s, set in Jost. Every ring has the same area, so one
+  percent takes the same amount of colour on each.
 * **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
 * **Clean**: the original, quiet greys.
@@ -257,7 +264,7 @@ shows one, so the rule below holds.
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows, paper texture) on `:root`, a set of semantic component classes
 (`.btn`, `.input`, `.card`, `.seg`, `.nav-item`, `.menu`, `.dialog`, `.toast`, `.pill`,
-`.tile`, `.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
+`.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
 one `html[data-skin="…"]` block per skin that overrides the tokens plus a few class-level
 tweaks. Components never branch on the skin. The registry of skins is
 `src/lib/skins.ts`; `applyTheme()` in `src/store/app.ts` sets `data-skin` and the

@@ -266,7 +266,7 @@ export function TreeRow({
             ) : (
               <span className="text-muted">{fmtEffort(roll?.estTotal ?? 0)}</span>
             )}
-            <span className="w-8 truncate text-left text-[10px] text-muted" title={unit}>
+            <span className="w-8 truncate text-left text-xs text-muted" title={unit}>
               {shortUnit(unit)}
             </span>
           </div>

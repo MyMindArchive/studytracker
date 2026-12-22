@@ -28,7 +28,7 @@ export function Modal({
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Dialog.Title className="h1 text-base">{title}</Dialog.Title>
+              <Dialog.Title className="h1 text-lg">{title}</Dialog.Title>
               {description && <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>}
             </div>
             <Dialog.Close className="btn btn-ghost btn-sm -mr-2 -mt-1" aria-label="Close">

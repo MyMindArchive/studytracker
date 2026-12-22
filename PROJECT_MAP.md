@@ -36,6 +36,7 @@ scripts/release-win.sh     Windows cross-build: needs brew nsis/llvm/lld + cargo
 windows-launcher/          StudyTracker.cmd + serve.ps1 (PowerShell HttpListener static server on :4173,
                            opens Edge/Chrome --app window with its own profile) + README-Windows.txt
 README.md                  full spec: data model, roll-up rules, screens, skins, keyboard, assumptions
+DESIGN.md                  the design rules, the book behind each, and where the app follows it
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -50,9 +51,9 @@ src-tauri/target/          Rust build cache (gitignored, multi-GB; `cargo clean`
 ```
 main.tsx                   ReactDOM root; in DEV exposes window.__app / window.__timer
 App.tsx                    boot gate: phase booting | pick-storage | ready | error
-index.css                  ALL styling: design tokens on :root, semantic classes
+index.css                  ALL styling: the five text sizes, design tokens on :root, semantic classes
                            (.btn .input .card .seg .nav-item .menu .dialog .toast .pill
-                           .tile .choice .progress .round-btn), then one
+                           .choice .progress .round-btn), then one
                            html[data-skin="…"] block per skin. Components never branch on skin.
 types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings (incl.
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
@@ -146,10 +147,12 @@ focus.ts    Focus list: focusItems (deepest open node with its own priority or
             left minus days of work at the daily target), headStartDays (priority
             as days), sortFocus, upNext (Timer panel + NodePicker)
 outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
-            deadline of their own, worst first
+            deadline of their own, worst first; byOutlook puts all projects in that order
+findings.ts the words after each dashboard card's title: what it found
+pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)
 measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then
             the projection), dayMeasures (a day against the target, by project); sector()
-            is the ring geometry
+            and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
@@ -212,8 +215,10 @@ timer/CheckIn.tsx          card after a tagged run: how far is the task now, plu
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign
 dashboard/Outlook.tsx      top of the dashboard: disc or pyramids, deadline table, do next
-dashboard/DashboardView.tsx (335) today gauge, week-by-subject, stacked time, planned vs
-                           actual, velocity, session stats, hour-of-day heatmap (Recharts)
+dashboard/DashboardView.tsx (626) the cards: this week, study time (Recharts), needs
+                           attention, pace, hours, estimates, sessions with a heatmap
+dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
+                           its card shares
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
                            (backdrop, overlay, bell), roll-up rule, skin/theme/sound,
                            CSV mirror, xlsx export, CSV merge w/ preview,
@@ -238,7 +243,9 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            (missing parents, bad depth, failed restore leaves the
                            database untouched)
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
-figures.test.ts            the dashboard headline, the measures and the pyramid's panes
+figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes
+                           and the pace charts
+design.test.ts             the five text sizes of DESIGN.md are the only ones in use
 ```
 
 ## src-tauri/ — desktop shell (Rust)
@@ -283,7 +290,7 @@ vite from a shell.
 
 - Schema changes = a new entry in `MIGRATIONS`; never edit a shipped one.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
-- Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
+- New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.
 - Multi-statement desktop writes must use `sql_batch`, not a front-end BEGIN/COMMIT.
 - Only a tree row's name is draggable (sliders/inputs keep their pointer gestures); the

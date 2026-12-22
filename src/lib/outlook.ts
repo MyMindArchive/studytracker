@@ -49,3 +49,10 @@ export function outlookSummary(velocity: VelocityRow[]): OutlookSummary {
   }
   return { rows, title: rows.length === 1 ? "On pace for your deadline" : `On pace for all ${rows.length} deadlines`, detail: "Your recent pace finishes the work in time." };
 }
+
+/** Every project, in the order the dashboard opens with: own deadlines worst first, then the rest, finished ones last. */
+export function byOutlook(velocity: VelocityRow[]): VelocityRow[] {
+  const { rows } = outlookSummary(velocity);
+  const rest = velocity.filter((v) => !rows.includes(v));
+  return [...rows, ...rest.filter((v) => v.status !== "done"), ...rest.filter((v) => v.status === "done")];
+}

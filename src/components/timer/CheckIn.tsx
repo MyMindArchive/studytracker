@@ -51,7 +51,7 @@ export function CheckIn() {
         save();
       }}
     >
-      <h2 className="h1 text-base">{typed ? "How far are you now?" : items.length > 0 ? "What did you finish?" : "Session saved"}</h2>
+      <h2 className="h1 text-lg">{typed ? "How far are you now?" : items.length > 0 ? "What did you finish?" : "Session saved"}</h2>
       <p className="mt-0.5 text-xs text-muted">
         {fmtDuration(session.actual_seconds)} on {node.name}
       </p>

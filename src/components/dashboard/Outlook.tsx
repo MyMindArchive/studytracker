@@ -13,14 +13,15 @@ import { Pyramid } from "../ui/Pyramid";
 /** More rings than this would be too thin to read as rings. */
 const MAX_SHOWN = 8;
 
-/** The top of the dashboard: will the deadlines be met, and what to do next. */
+/** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const nodes = useApp((s) => s.nodes);
   const rollup = useApp((s) => s.rollup);
+  const overall = useApp((s) => s.root.pct);
   const dailyTargetHours = useApp((s) => s.settings.daily_target_hours);
   const [active, setActive] = useState<string | null>(null);
-  const { title, detail, rows } = useMemo(() => outlookSummary(velocity), [velocity]);
-  const shown = useMemo(() => [...rows, ...velocity.filter((v) => !rows.includes(v) && v.status !== "done")].slice(0, MAX_SHOWN), [rows, velocity]);
+  const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
+  const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
   const measures = useMemo(() => projectMeasures(shown), [shown]);
   const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours, today: new Date() }, 3), [nodes, rollup, dailyTargetHours]);
 
@@ -28,7 +29,15 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
     <section className="card outlook col-span-12 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden p-0">
       {/* The same numbers as the table beside it, as a disc and as a court of pyramids; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
-        <Disc className="outlook-disc" rings={measures.length > 0 ? measures : undefined} active={active} />
+        <div className="outlook-disc">
+          <Disc rings={measures.length > 0 ? measures : undefined} active={active} />
+          {measures.length > 0 && (
+            <p className="disc-number">
+              <span className="stat text-4xl">{Math.round(overall)}%</span>
+              <span className="text-xs text-muted">of all work done</span>
+            </p>
+          )}
+        </div>
         <div className="outlook-court">
           {measures.length === 0 && <Pyramid parts={[]} className="col-span-full w-full" />}
           {measures.map((m, i) => (
@@ -44,7 +53,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
       </div>
       <div className="flex min-w-0 flex-col p-6 lg:px-8">
         <h2 className="outlook-title">{title}</h2>
-        <p className="mt-2 max-w-[60ch] text-sm text-muted">{detail}</p>
+        <p className="mt-2 max-w-[60ch] text-balance text-sm text-muted">{detail}</p>
         {shown.length > 0 && (
           <table className="mt-4 w-full text-sm">
             <thead className="table-head text-left">

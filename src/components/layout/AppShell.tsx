@@ -125,7 +125,7 @@ export function AppShell() {
         <div className="px-4 pt-5 pb-3 max-[999px]:px-0 max-[999px]:text-center">
           <div className="brand max-[999px]:hidden">StudyTracker</div>
           <div className="brand min-[1000px]:hidden" title="StudyTracker">ST</div>
-          <div className="text-[11px] text-muted max-[999px]:hidden">local-first</div>
+          <div className="text-xs text-muted max-[999px]:hidden">local-first</div>
         </div>
         <ul className="flex flex-col gap-0.5 px-2">
           {NAV.map(({ id, label, icon: Icon }) => (
@@ -148,7 +148,7 @@ export function AppShell() {
                 )}
                 {id === "timer" && phase !== "idle" && (
                   <>
-                    <span className={cn("font-mono text-[11px] max-[999px]:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
+                    <span className={cn("font-mono text-xs max-[999px]:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
                     <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 min-[1000px]:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
                   </>
                 )}
@@ -156,7 +156,7 @@ export function AppShell() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-col gap-1 px-4 pb-4 text-[11px] text-muted max-[999px]:hidden">
+        <div className="mt-auto flex flex-col gap-1 px-4 pb-4 text-xs text-muted max-[999px]:hidden">
           <div>
             <span className="kbd">space</span> start / pause
           </div>

@@ -63,7 +63,7 @@ export function InboxView() {
       {unassigned.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
           <EmptyFigure />
-          <h2 className="h1 text-xl text-fg">Nothing left to sort</h2>
+          <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
         </div>
       ) : (
@@ -96,7 +96,7 @@ export function InboxView() {
                   <td className="whitespace-nowrap px-2 py-1.5 text-muted">{fromIso(s.started_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                   <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
                     {fmtDuration(s.actual_seconds)}
-                    <span className="ml-1 text-[10px] text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
+                    <span className="ml-1 text-xs text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
                   </td>
                   <td className="px-2 py-1.5 text-muted">{s.mode}</td>
                   <td className="px-2 py-1.5">
