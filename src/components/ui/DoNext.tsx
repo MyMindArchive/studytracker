@@ -17,7 +17,7 @@ export function DoNext({ limit = 3 }: { limit?: number }) {
       {next.length === 0 ? (
         <p className="mt-2 text-sm text-muted">Nothing is marked. Give a task a priority or a deadline and it shows up here.</p>
       ) : (
-        <ul className="mt-1 flex flex-col">
+        <ul className="@container mt-1 flex flex-col">
           {next.map((i) => {
             const due = i.deadline ? relativeDue(i.deadline) : null;
             return (
@@ -27,10 +27,18 @@ export function DoNext({ limit = 3 }: { limit?: number }) {
                   <span className="block truncate text-sm font-medium" title={i.node.name}>
                     {i.node.name}
                   </span>
-                  {i.subject.id !== i.node.id && <span className="block truncate text-xs text-muted">{i.subject.name}</span>}
+                  {/* in a narrow pane the date goes under the name, which needs the width more */}
+                  <span className="flex items-baseline gap-2 text-xs text-muted">
+                    {i.subject.id !== i.node.id && <span className="truncate">{i.subject.name}</span>}
+                    {due && (
+                      <span className="due @min-[24rem]:hidden" data-tone={due.tone}>
+                        {due.label}
+                      </span>
+                    )}
+                  </span>
                 </span>
                 {due && (
-                  <span className="due" data-tone={due.tone}>
+                  <span className="due hidden @min-[24rem]:inline" data-tone={due.tone}>
                     {due.label}
                   </span>
                 )}

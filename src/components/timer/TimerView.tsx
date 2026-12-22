@@ -20,11 +20,9 @@ import { Tower } from "../ui/Tower";
 import { dayMeasures } from "../../lib/measure";
 import { hoursToday } from "../../lib/stats";
 
-/** Rings inside the dial, one per day. */
-const RING_DAYS = 7;
-/** Where they start and stop in the dial's 400 unit box, clear of the countdown and of the digits. */
+/** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
-const DISC_HOLE = 104;
+const DISC_HOLE = 144;
 /** One click goals for a count-up, in hours. */
 const GOALS = [1, 2, 3, 4];
 
@@ -38,7 +36,7 @@ export function TimerView() {
   const sessions = useApp((s) => s.sessions);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const goal = useApp((s) => s.settings.countup_goal_hours);
-  const week = useMemo(() => dayMeasures(nodes, sessions, dailyTarget, RING_DAYS), [nodes, sessions, dailyTarget]);
+  const todayRing = useMemo(() => dayMeasures(nodes, sessions, dailyTarget, 1), [nodes, sessions, dailyTarget]);
   // A blob: URL keeps the (possibly large) data: URL out of the DOM; revoked when it changes.
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -103,7 +101,7 @@ export function TimerView() {
           <div className="timer-dial flex flex-col items-center">
             <div className="dial-wrap">
               <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
-              <Disc className="pointer-events-none absolute inset-0" rings={week} outer={DISC_OUTER} hole={DISC_HOLE} />
+              <Disc className="pointer-events-none absolute inset-0" rings={todayRing} outer={DISC_OUTER} hole={DISC_HOLE} />
               <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
               <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <div className={cn("timer-digits", t.phase === "paused" && "opacity-50")} data-long={digits.length > 5}>
@@ -128,7 +126,7 @@ export function TimerView() {
             {/* controls */}
             <div className="mt-5 flex items-center gap-6">
               {idle ? (
-                <button className="round-btn" data-primary style={{ "--tint": "var(--ok)" } as React.CSSProperties} onClick={t.start}>
+                <button className="round-btn" data-primary onClick={t.start}>
                   <Play size={18} />
                   <span>Start</span>
                 </button>
@@ -139,7 +137,7 @@ export function TimerView() {
                     <span>{isBreak ? "End" : "Abort"}</span>
                   </button>
                   {countUp ? (
-                    <button className="round-btn" data-primary style={{ "--tint": "var(--ok)" } as React.CSSProperties} onClick={t.finish} title="Stop and log the time counted">
+                    <button className="round-btn" data-primary onClick={t.finish} title="Stop and log the time counted">
                       <Check size={18} />
                       <span>Finish</span>
                     </button>
@@ -158,7 +156,7 @@ export function TimerView() {
                     )}
                   </div>
                   )}
-                  <button className="round-btn" data-primary={running ? undefined : true} style={{ "--tint": running ? "var(--warn)" : "var(--ok)" } as React.CSSProperties} onClick={running ? t.pause : t.resume}>
+                  <button className="round-btn" data-primary={running ? undefined : true} style={running ? ({ "--tint": "var(--warn)" } as React.CSSProperties) : undefined} onClick={running ? t.pause : t.resume}>
                     {running ? <Pause size={18} /> : <Play size={18} />}
                     <span>{running ? "Pause" : "Resume"}</span>
                   </button>
@@ -170,7 +168,7 @@ export function TimerView() {
               <br />
               {/* what the figure in the dial shows; the skin that has the figure shows its line */}
               <span className="disc-note">
-                The rings are your last {RING_DAYS} days, today outermost. Once round is {fmtHours(dailyTarget)}.
+                The inner ring is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
               </span>
               <span className="basin-note">
                 The water is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.

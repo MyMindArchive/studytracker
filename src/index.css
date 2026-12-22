@@ -423,6 +423,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .tree-row { min-height: 34px; transition: background-color 80ms; }
   .tree-row:hover { background: color-mix(in srgb, var(--panel-2) 60%, transparent); }
   .tree-row[data-selected="true"] { background: var(--sel); }
+  /* a full bar is the longest on the screen, and finished work the last thing to look at */
+  .tree-row[data-done="true"]:not(:hover, [data-selected="true"]) :is(.range, .progress-fill) { opacity: 0.35; }
   .tree-row[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent); }
   .tree-row[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
   .tree-row[data-drop="inside"] { background: color-mix(in srgb, var(--accent) 15%, transparent); }
@@ -492,7 +494,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .timer-stage[data-tone="dark"] .timer-digits { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
   .timer-stage-content { position: relative; }
   /* no wider than the clear middle of the disc */
-  .dial-state { max-width: 42cqw; font-size: var(--text-sm); line-height: 1.25rem; color: var(--muted); }
+  .dial-state { max-width: 54cqw; font-size: var(--text-sm); line-height: 1.25rem; color: var(--muted); }
   .dial-tick { stroke: var(--fg); opacity: 0.18; }
   .dial-tick[data-major="true"] { opacity: 0.35; }
   .dial-track { stroke: var(--panel-2); }
@@ -506,6 +508,10 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
     transition: transform 100ms, filter 120ms, background-color 120ms;
   }
   .round-btn:hover { filter: brightness(1.06); background: color-mix(in srgb, var(--tint) 22%, var(--panel)); }
+  /* starts the clock, so it is dressed like every other Start */
+  .round-btn[data-primary] { background: var(--primary, var(--accent)); color: var(--primary-fg, var(--accent-fg)); font-weight: 600; }
+  .round-btn[data-primary]:not(:focus-visible) { box-shadow: none; }
+  .round-btn[data-primary]:hover { filter: none; background: var(--primary-hover, var(--accent-hover)); }
   .round-btn:active { transform: scale(0.95); }
   .round-btn:disabled { opacity: 0.4; pointer-events: none; }
   .round-btn-sm { width: 56px; height: 56px; font-size: var(--text-xs); }
@@ -594,7 +600,8 @@ html[data-skin="terminal"].dark {
   html[data-skin="terminal"] .range::-webkit-slider-thumb { border-radius: 0; box-shadow: none; }
   html[data-skin="terminal"] .range::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 1px var(--border); }
   html[data-skin="terminal"] .timer-digits { font-weight: 400; letter-spacing: 0; }
-  html[data-skin="terminal"] .round-btn { box-shadow: inset 0 0 0 1px var(--tint); background: transparent; text-transform: uppercase; letter-spacing: 0.06em; }
+  html[data-skin="terminal"] .round-btn { text-transform: uppercase; letter-spacing: 0.06em; }
+  html[data-skin="terminal"] .round-btn:not([data-primary], :focus-visible) { box-shadow: inset 0 0 0 1px var(--tint); background: transparent; }
 }
 
 /* =====================================================================
@@ -745,7 +752,8 @@ html[data-skin="press"].dark {
   html[data-skin="press"] .range::-webkit-slider-thumb { border-radius: 0; box-shadow: none; }
   html[data-skin="press"] .range::-webkit-slider-runnable-track { box-shadow: inset 0 0 0 var(--bw) var(--border); }
   html[data-skin="press"] .pill, html[data-skin="press"] .tag { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
-  html[data-skin="press"] .round-btn { box-shadow: inset 0 0 0 2px var(--tint); background: transparent; text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+  html[data-skin="press"] .round-btn { text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+  html[data-skin="press"] .round-btn:not([data-primary], :focus-visible) { box-shadow: inset 0 0 0 2px var(--tint); background: transparent; }
   html[data-skin="press"] .round-btn:active { transform: translate(2px, 2px); }
 }
 
@@ -860,8 +868,8 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .timer-digits[data-long="true"] { font-size: 14cqw; }
   html[data-skin="louvre"] .dial-readout { --fg: #ffffff; --muted: #c3ced5; --accent: var(--gilt); --border: #55656f; color: #ffffff; }
   html[data-skin="louvre"] .dial-wrap .disc { --muted: #a9b3ba; } /* untagged time, on slate */
-  html[data-skin="louvre"] .round-btn { border-radius: 999px; font-weight: 600; box-shadow: none; }
-  html[data-skin="louvre"] .round-btn[data-primary] { background: var(--tint); color: var(--panel); }
+  html[data-skin="louvre"] .round-btn { border-radius: 999px; font-weight: 600; }
+  html[data-skin="louvre"] .round-btn:not(:focus-visible) { box-shadow: none; }
   html[data-skin="louvre"] .round-dot { border-radius: 999px; }
 }
 

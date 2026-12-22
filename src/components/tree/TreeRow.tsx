@@ -152,6 +152,7 @@ export function TreeRow({
         <div
           className="tree-row group tree-grid px-4 py-1 text-sm"
           data-selected={selected}
+          data-done={done}
           data-drop={drop ?? undefined}
           onDragOver={onDragOver}
           onDragLeave={() => setDrop(null)}
