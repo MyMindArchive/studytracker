@@ -2,6 +2,8 @@ import { useId, useRef, type PointerEvent } from "react";
 
 const MAX_DIAL_MINUTES = 120;
 const TICKS = 60;
+/** Drawn in a 400 unit box; the page decides how large it is shown. */
+const SIZE = 400;
 
 /**
  * Timer ring in the spirit of the iOS Timer: a faint minute-tick halo, a thin
@@ -10,14 +12,12 @@ const TICKS = 60;
  * 120 minutes).
  */
 export function Dial({
-  size,
   progress,
   color,
   interactive,
   minutes,
   onMinutes,
 }: {
-  size: number;
   progress: number; // 0..1 completed
   color: string;
   interactive: boolean;
@@ -26,13 +26,13 @@ export function Dial({
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const gid = useId();
-  const stroke = 12;
+  const stroke = 16;
   const tickRing = 14; // space reserved outside the arc for the tick marks
-  const r = size / 2 - tickRing - stroke / 2;
+  const r = SIZE / 2 - tickRing - stroke / 2;
   const c = 2 * Math.PI * r;
   const shown = interactive ? Math.min(1, minutes / MAX_DIAL_MINUTES) : 1 - Math.max(0, Math.min(1, progress));
   const dash = Math.max(0.001, c * shown);
-  const cx = size / 2;
+  const cx = SIZE / 2;
 
   const minutesFromEvent = (e: PointerEvent) => {
     const rect = ref.current!.getBoundingClientRect();
@@ -60,7 +60,7 @@ export function Dial({
   const ticks = Array.from({ length: TICKS }, (_, i) => {
     const a = (i / TICKS) * Math.PI * 2;
     const major = i % 5 === 0;
-    const outer = size / 2 - 1;
+    const outer = SIZE / 2 - 1;
     const inner = outer - (major ? 9 : 5);
     return { i, major, x1: cx + inner * Math.sin(a), y1: cx - inner * Math.cos(a), x2: cx + outer * Math.sin(a), y2: cx - outer * Math.cos(a) };
   });
@@ -68,9 +68,8 @@ export function Dial({
   return (
     <svg
       ref={ref}
-      width={size}
-      height={size}
-      className={interactive ? "cursor-pointer select-none" : "select-none"}
+      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      className={interactive ? "block w-full cursor-pointer select-none" : "block w-full select-none"}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
@@ -82,7 +81,7 @@ export function Dial({
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={color} />
-          <stop offset="100%" stopColor={color} stopOpacity={0.55} />
+          <stop offset="100%" stopColor={color} style={{ stopOpacity: "var(--dial-fade)" }} />
         </linearGradient>
       </defs>
       <g strokeWidth={1.5} strokeLinecap="round">

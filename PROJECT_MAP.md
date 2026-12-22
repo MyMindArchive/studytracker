@@ -122,7 +122,8 @@ app.ts    (555)  useApp — db handle, nodes/sessions/history/checklist/settings
 timer.ts  (294)  useTimer — single vs cycle mode, phase idle/running/paused,
                  blockKind work/break/longbreak, wall-clock endsAt (survives throttling),
                  pause/resume/extend/abort(credit|discard)/skipBreak/stopCycle,
-                 tag prompt for untagged sessions. Writes sessions through useApp.
+                 tag prompt for untagged sessions, startFor(id) (one-click start; refuses
+                 to retag a running timer), checkIn. Writes sessions through useApp.
 ```
 
 ### src/lib/ — pure logic (all unit-testable, no React)
@@ -144,6 +145,12 @@ focus.ts    Focus list: focusItems (deepest open node with its own priority or
             deadline; both inherited downward when missing), spareDays (days
             left minus days of work at the daily target), headStartDays (priority
             as days), sortFocus, upNext (Timer panel + NodePicker)
+outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
+            deadline of their own, worst first
+measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then
+            the projection), dayMeasures (a day against the target, by project); sector()
+            is the ring geometry
+pyramid.ts  the 100 panes of the pyramid, in the order they light up
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -170,7 +177,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
 xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
-skins.ts    SKINS registry: clean | terminal | soft | press (label, blurb, swatch)
+skins.ts    SKINS registry: rythme | louvre | clean | terminal | soft | press (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -182,6 +189,7 @@ cn.ts       clsx wrapper
 ### src/components/ — UI, grouped by screen
 ```
 layout/AppShell.tsx        nav + view switch + global keyboard (space, N, E, ⌘Z, Alt+↑/↓ reorder)
+layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -195,11 +203,15 @@ tree/NodeDetail.tsx  (409) right panel: fields, checklist editor, sessions, week
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        single/cycle controls, presets, abort & tag dialogs; .timer-stage
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right;
+                           single/cycle controls, presets, abort & tag dialogs; .timer-stage
                            wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
+timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
+                           (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign
+dashboard/Outlook.tsx      top of the dashboard: disc or pyramids, deadline table, do next
 dashboard/DashboardView.tsx (335) today gauge, week-by-subject, stacked time, planned vs
                            actual, velocity, session stats, hour-of-day heatmap (Recharts)
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
@@ -208,6 +220,9 @@ settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Foc
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
+ui/Disc.tsx, ui/Pyramid.tsx  the two figures that draw a Measure. Both are always in the
+                           page and CSS shows the one the skin asks for (.disc / .pyramid);
+                           EmptyFigure is either with nothing done, for empty screens
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Sparkline, Toasts (Radix primitives underneath)
 ```
@@ -223,6 +238,7 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            (missing parents, bad depth, failed restore leaves the
                            database untouched)
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
+figures.test.ts            the dashboard headline, the measures and the pyramid's panes
 ```
 
 ## src-tauri/ — desktop shell (Rust)

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, CheckSquare, Target, X } from "lucide-react";
+import { ChevronDown, ChevronRight, CheckSquare, Play, X } from "lucide-react";
 import { startOfDay } from "date-fns";
 import { useApp } from "../../store/app";
+import { useTimer } from "../../store/timer";
 import { childrenOf } from "../../lib/rollup";
 import { FOCUS_SORT_OPTIONS, focusItems, isFocusSort, sortFocus, type FocusItem, type FocusSort } from "../../lib/focus";
 import type { DbNode } from "../../types";
@@ -10,6 +11,7 @@ import { DueLabel, NoteMark, PriorityChip, fmtEffort } from "../tree/TreeRow";
 import { ProgressBar } from "../ui/ProgressBar";
 import { RangeSlider } from "../ui/RangeSlider";
 import { Modal } from "../ui/Modal";
+import { EmptyFigure } from "../ui/EmptyFigure";
 import { cn } from "../../lib/cn";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 
@@ -26,8 +28,8 @@ function loadSort(): FocusSort {
   }
 }
 
-/** Name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
-const GRID = "grid grid-cols-[minmax(0,1fr)_minmax(0,9rem)_2rem_5.5rem_7rem_2.75rem] items-center gap-x-3 max-[699px]:grid-cols-[minmax(0,1fr)_2rem_5rem_2.75rem]";
+/** Start · name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
+const GRID = "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_7rem_2.75rem] items-center gap-x-3 max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
 
 export function FocusView() {
   const nodes = useApp((s) => s.nodes);
@@ -113,19 +115,22 @@ export function FocusView() {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        <section className="min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
+        <section className="list-pane min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
-              <Target size={28} className="opacity-50" />
-              <p className="max-w-sm text-sm">Nothing is marked yet. Give a task a priority or a deadline in the tree (right-click → Priority, or the details pane) and it shows up here.</p>
+              <EmptyFigure />
+              <h2 className="h1 text-xl text-fg">Nothing is marked yet</h2>
+              <p className="max-w-sm text-sm">Give a task a priority or a deadline in the tree (right-click → Priority, or the details pane) and it shows up here.</p>
             </div>
           ) : (
             <div className="py-2">
               <div className={cn("table-head px-4 pb-1", GRID)}>
+                <span />
                 <span>Task</span>
                 <span className="max-[699px]:hidden">Project</span>
-                <span className="text-center" title="Priority">
-                  Pr.
+                <span className="max-[1099px]:text-center">
+                  <span className="chip-word">Priority</span>
+                  <span className="chip-letter">Pr.</span>
                 </span>
                 <span className="text-right">Due</span>
                 <span className="max-[699px]:hidden">Progress</span>
@@ -235,6 +240,17 @@ function FocusRow({
         onClick={() => select(node.id)}
         title={sort === "combined" ? rankTitle(item) : undefined}
       >
+        <button
+          className="start-btn"
+          aria-label={`Start the timer on ${node.name}`}
+          title="Start the timer on this task"
+          onClick={(e) => {
+            e.stopPropagation();
+            useTimer.getState().startFor(node.id);
+          }}
+        >
+          <Play size={12} />
+        </button>
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate" title={node.name}>
@@ -256,7 +272,7 @@ function FocusRow({
           <div className="min-[700px]:hidden">{project}</div>
         </div>
         <div className="min-w-0 max-[699px]:hidden">{project}</div>
-        <div className="flex justify-center">
+        <div className="flex max-[1099px]:justify-center">
           {item.priority !== null ? <PriorityChip priority={{ rank: item.priority, inherited: item.priorityInherited }} /> : <span className="due">–</span>}
         </div>
         <div className="text-right">

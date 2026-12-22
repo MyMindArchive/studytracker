@@ -7,6 +7,7 @@ import type { DbNode } from "../../types";
 import { TreeRow } from "./TreeRow";
 import { NodeDetail } from "./NodeDetail";
 import { Modal } from "../ui/Modal";
+import { EmptyFigure } from "../ui/EmptyFigure";
 import { fmtHours } from "../../lib/time";
 import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
@@ -280,10 +281,12 @@ export function TreeView() {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        <section className="min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && useApp.getState().select(null)}>
+        <section className="list-pane min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && useApp.getState().select(null)}>
           {rows.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
-              <p className="text-sm">No projects yet. Create one to start structuring your workload.</p>
+              <EmptyFigure />
+              <h2 className="h1 text-xl text-fg">Start with your first project</h2>
+              <p className="max-w-sm text-sm">A course, a paper, an exam. Add its chapters and tasks below it, and the app keeps the percent and the hours.</p>
               <button className="btn btn-primary" onClick={() => addSubject()}>
                 <Plus size={14} /> New project
               </button>

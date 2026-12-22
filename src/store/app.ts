@@ -743,7 +743,7 @@ let mediaBound = false;
  * of its styling lives in CSS. Unknown skin ids (e.g. one that was removed)
  * fall back to the first skin.
  */
-export function applyTheme(theme: Settings["theme"], skin: SkinId = "clean") {
+export function applyTheme(theme: Settings["theme"], skin: SkinId = DEFAULT_SETTINGS.skin) {
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const def = SKINS.find((s) => s.id === skin) ?? SKINS[0];

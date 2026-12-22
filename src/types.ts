@@ -42,18 +42,22 @@ export interface PriorityLevel {
   /** stored value; higher is more important */
   rank: number;
   label: string;
-  /** single letter for the tree chip, where there is no room for a word */
+  /** single letter for the chip when the window is too narrow for the word */
   short: string;
   color: string;
 }
 
-/** Ordered least to most important. */
+/**
+ * Ordered least to most important. The colours are one ramp, grey to red, so
+ * they read as more and less of one thing; they used to be five of the project
+ * colours, and amber could mean High or a project. All carry white text.
+ */
 export const PRIORITY_LEVELS: PriorityLevel[] = [
-  { id: "low", rank: 10, label: "Low", short: "L", color: "#64748b" },
-  { id: "medium", rank: 20, label: "Medium", short: "M", color: "#0ea5e9" },
-  { id: "high", rank: 30, label: "High", short: "H", color: "#f59e0b" },
-  { id: "urgent", rank: 40, label: "Urgent", short: "U", color: "#f97316" },
-  { id: "emergency", rank: 50, label: "Emergency", short: "E", color: "#ef4444" },
+  { id: "low", rank: 10, label: "Low", short: "L", color: "#566074" },
+  { id: "medium", rank: 20, label: "Medium", short: "M", color: "#7d4f63" },
+  { id: "high", rank: 30, label: "High", short: "H", color: "#a33a4a" },
+  { id: "urgent", rank: 40, label: "Urgent", short: "U", color: "#c0283a" },
+  { id: "emergency", rank: 50, label: "Emergency", short: "E", color: "#de1a2c" },
 ];
 
 export const PRIORITIES: Priority[] = PRIORITY_LEVELS.map((p) => p.id);
@@ -202,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "clean" | "terminal" | "soft" | "press";
+export type SkinId = "rythme" | "louvre" | "clean" | "terminal" | "soft" | "press";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {
@@ -252,7 +256,7 @@ export const DEFAULT_SETTINGS: Settings = {
     longBreakMinutes: 15,
   },
   theme: "system",
-  skin: "clean",
+  skin: "rythme",
   sound: true,
   unassigned_badge_threshold_hours: 1,
   csv_mirror: true,

@@ -196,8 +196,9 @@ inherited by everything beneath it.
   as no work and says *no estimate*, so leaving the estimate out never moves a task up.
   Blocked work sits at the bottom. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
-  progress slider as the tree; clicking a row opens the details pane. The Timer shows the
-  top five as **Up next**, and its task picker lists them above the tree.
+  progress slider as the tree; clicking a row opens the details pane, and the play button
+  at its start runs the timer on it in one click. The Timer shows the top five as
+  **Up next**, and its task picker lists them above the tree.
 * **Timer** — Single (dial or typed duration, editable presets) or Cycle (work, break,
   rounds, long break every N). Each work block writes its own session row sharing a
   `cycle_id`; breaks are never logged. Pause/resume, +5/+10, abort with credit or discard.
@@ -209,9 +210,17 @@ inherited by everything beneath it.
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
   Untagged sessions trigger one skippable tag prompt per run.
+  A tagged run ends with a small card that asks how far the task is now (a percent, or its
+  checklist) and takes a note; a cycle asks once, at the end. A timer that is already
+  running is never moved to another task: starting a second one says so and changes nothing.
+  Inside the dial, seven rings show the last seven days by project, today outermost; once
+  round is the daily target.
 * **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
   when untagged time exceeds the threshold setting.
-* **Dashboard** — today gauge, this week per subject with a "behind two full weeks" flag,
+* **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
+  depending on the skin) per project with what is done and, lighter, where the pace lands
+  it by its own deadline, the same numbers as a table, and the next three tasks with a
+  Start button. Then today gauge, this week per subject with a "behind two full weeks" flag,
   stacked time by subject (day/week/month, always with an Unassigned bucket), planned vs
   actual with an overrun flag (hours > estimate while < 80 %), pace against the deadline,
   session stats and hour-of-day heatmap.
@@ -231,9 +240,19 @@ history it rests on.
 
 ## Skins
 
-Three skins restyle the whole app without touching layout or data: **Clean** (the original,
-light/dark), **Terminal** (monospace, square, phosphor green; light/dark) and **Soft**
-(rounded pastel cards; light/dark).
+Six skins restyle the whole app without touching layout or data, each in light and dark:
+
+* **Rythme** (the default): rings of full colour after the abstract discs painted in Paris
+  in the 1910s, set in Jost.
+* **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
+  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
+* **Clean**: the original, quiet greys.
+* **Terminal**: monospace, square, phosphor green.
+* **Soft**: rounded pastel cards.
+* **Press**: newsprint and hazard red, heavy rules.
+
+The rings and the pyramid are charts of the same numbers. Both are drawn and the skin
+shows one, so the rule below holds.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows, paper texture) on `:root`, a set of semantic component classes

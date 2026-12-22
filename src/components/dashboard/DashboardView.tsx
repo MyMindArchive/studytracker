@@ -29,6 +29,7 @@ import type { SessionSource } from "../../types";
 import { ProgressBar } from "../ui/ProgressBar";
 import { cn } from "../../lib/cn";
 import { InfoTip } from "../ui/Field";
+import { Outlook } from "./Outlook";
 
 const UNASSIGNED_COLOR = "#9ca3af";
 
@@ -86,6 +87,8 @@ export function DashboardView() {
   return (
     <div className="h-full overflow-y-auto p-5">
       <div className="grid grid-cols-12 gap-4">
+        <Outlook velocity={vel} />
+
         {/* Today gauge */}
         <section className="card col-span-12 flex flex-col md:col-span-5 lg:col-span-4">
           <h2 className="section-title">Today</h2>
@@ -618,10 +621,11 @@ function fmtEta(d: Date, now = new Date()): string {
 function paceDot(color: string, lastIndex: number) {
   return function Dot(props: { cx?: number; cy?: number; index?: number; key?: string }) {
     const { cx, cy, index } = props;
-    if (cx == null || cy == null) return <g />;
+    if (cx == null || cy == null) return <g key={index} />;
     const latest = index === lastIndex;
     return (
       <circle
+        key={index}
         cx={cx}
         cy={cy}
         r={latest ? 5 : 2.5}

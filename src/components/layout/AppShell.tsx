@@ -8,6 +8,7 @@ import { TimerView } from "../timer/TimerView";
 import { InboxView } from "../inbox/InboxView";
 import { DashboardView } from "../dashboard/DashboardView";
 import { SettingsView } from "../settings/SettingsView";
+import { TodayFigure } from "./TodayFigure";
 import { unassignedHours } from "../../lib/stats";
 import { fmtClock } from "../../lib/time";
 import { childrenOf } from "../../lib/rollup";
@@ -122,8 +123,8 @@ export function AppShell() {
       {/* Below 1000px the sidebar keeps only its icons, so the tree gets the width. */}
       <nav className="sidebar flex w-52 shrink-0 flex-col max-[999px]:w-14">
         <div className="px-4 pt-5 pb-3 max-[999px]:px-0 max-[999px]:text-center">
-          <div className="brand text-sm max-[999px]:hidden">StudyTracker</div>
-          <div className="brand text-sm min-[1000px]:hidden" title="StudyTracker">ST</div>
+          <div className="brand max-[999px]:hidden">StudyTracker</div>
+          <div className="brand min-[1000px]:hidden" title="StudyTracker">ST</div>
           <div className="text-[11px] text-muted max-[999px]:hidden">local-first</div>
         </div>
         <ul className="flex flex-col gap-0.5 px-2">
@@ -155,7 +156,7 @@ export function AppShell() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto px-4 pb-4 text-[11px] text-muted leading-5 max-[999px]:hidden">
+        <div className="mt-auto flex flex-col gap-1 px-4 pb-4 text-[11px] text-muted max-[999px]:hidden">
           <div>
             <span className="kbd">space</span> start / pause
           </div>
@@ -169,6 +170,7 @@ export function AppShell() {
             <span className="kbd">⌘Z</span> undo
           </div>
         </div>
+        <TodayFigure />
       </nav>
       <main className="min-w-0 flex-1 overflow-hidden">
         {view === "tree" && <TreeView />}

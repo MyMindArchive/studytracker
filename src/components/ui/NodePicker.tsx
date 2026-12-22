@@ -6,6 +6,7 @@ import type { DbNode } from "../../types";
 
 /** Indented <select> over the whole tree. */
 export function NodePicker({
+  id,
   value,
   onChange,
   allowEmpty = true,
@@ -16,6 +17,7 @@ export function NodePicker({
   exclude,
   upNextFirst = false,
 }: {
+  id?: string;
   value: string | null;
   onChange: (id: string | null) => void;
   allowEmpty?: boolean;
@@ -58,7 +60,7 @@ export function NodePicker({
   ));
 
   return (
-    <select className={className} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} autoFocus={autoFocus}>
+    <select id={id} className={className} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} autoFocus={autoFocus}>
       {allowEmpty && <option value="">{emptyLabel}</option>}
       {next.length > 0 && (
         <optgroup label="Up next">
