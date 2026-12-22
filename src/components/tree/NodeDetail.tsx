@@ -9,7 +9,7 @@ import { ProgressBar } from "../ui/ProgressBar";
 import { RangeSlider } from "../ui/RangeSlider";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import type { DbNode } from "../../types";
-import { PRIORITY_LEVELS, priorityOfRank, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
+import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
 import { computeRollup, subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { pctAsOf, creditedSessions } from "../../lib/stats";
 import { fmtDuration, fmtHours, fmtKeyShort, fromIso, weekKey } from "../../lib/time";
@@ -118,10 +118,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
   const blockedSince = node.status === "blocked" && lastStatusChange ? fromIso(lastStatusChange.changed_at) : null;
   const blockedNote = node.status === "blocked" ? lastStatusChange?.note ?? null : null;
 
-  const startTimer = () => {
-    useTimer.getState().setNode(node.id);
-    useApp.getState().setView("timer");
-  };
+  const startTimer = () => useTimer.getState().startFor(node.id);
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -205,7 +202,6 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
           <select
             className="input w-full"
             value={node.priority ?? ""}
-            style={{ color: priorityOfRank(node.priority)?.color }}
             onChange={(e) => patchNode(node.id, { priority: e.target.value === "" ? null : Number(e.target.value) })}
           >
             <option value="">None</option>
