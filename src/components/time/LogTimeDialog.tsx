@@ -83,7 +83,7 @@ export function LogTimeDialog({
     if (!isValid(from) || !isValid(to)) return { error: "Pick a valid date", days: 0, perDay: [] as number[] };
     const days = differenceInCalendarDays(to, from) + 1;
     if (days < 1) return { error: "The end date is before the start date", days: 0, perDay: [] };
-    if (days > MAX_DAYS) return { error: `That range covers ${days} days — ${MAX_DAYS} is the most in one go`, days, perDay: [] };
+    if (days > MAX_DAYS) return { error: `That range covers ${days} days, ${MAX_DAYS} is the most in one go`, days, perDay: [] };
     if (totalSeconds <= 0) return { error: null, days, perDay: [] };
     return { error: null, days, perDay: split(totalSeconds, days) };
   }, [date, endDate, spread, totalSeconds]);
@@ -150,7 +150,7 @@ export function LogTimeDialog({
     >
       <div className="flex flex-col gap-1">
         <Field label="Task" hint="leave empty to sort it out from the inbox later">
-          <NodePicker value={target} onChange={setTarget} emptyLabel="— Inbox (unassigned) —" className="input w-full" />
+          <NodePicker value={target} onChange={setTarget} emptyLabel="Inbox (unassigned)" className="input w-full" />
         </Field>
 
         <Field label="How much" hint="total across the whole range">
@@ -190,7 +190,7 @@ export function LogTimeDialog({
               }}
             />
           </Field>
-          <Field label="Starting at" hint="ordering only — typed times stay out of the hour-of-day heatmap">
+          <Field label="Starting at" help="Only used to put the day's sessions in order. Typed times stay out of the hour-of-day heatmap.">
             <input type="time" className="input w-full" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
           </Field>
         </div>
@@ -250,7 +250,7 @@ export function LogTimeDialog({
           )}
         </div>
         <p className="text-xs leading-4 text-muted">
-          This records <em>time</em>. Percent complete is separate — set that on the task itself, and the pace chart picks it up.
+          This records <em>time</em>. Percent complete is separate: set that on the task itself, and the pace chart picks it up.
         </p>
       </div>
     </Modal>

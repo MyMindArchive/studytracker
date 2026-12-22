@@ -359,7 +359,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
     <div className="card w-full p-2">
       <div className="flex items-center justify-between px-1 pb-1">
         <span className="table-head">Up next</span>
-        <button className="text-xs text-muted hover:text-fg" onClick={() => setView("focus")}>
+        <button className="min-h-6 text-xs text-muted hover:text-fg" onClick={() => setView("focus")}>
           See all →
         </button>
       </div>

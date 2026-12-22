@@ -10,7 +10,7 @@ export function NodePicker({
   value,
   onChange,
   allowEmpty = true,
-  emptyLabel = "— none —",
+  emptyLabel = "None",
   leavesOnly = false,
   className = "input",
   autoFocus,

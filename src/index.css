@@ -133,6 +133,7 @@ body {
   accent-color: var(--accent);
 }
 input, textarea, [contenteditable] { user-select: text; }
+input[type="checkbox"] { width: 1rem; height: 1rem; }
 h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance; }
 /* Keeps a lone word off the last line of the explanatory notes under each card. */
 @layer base { p { text-wrap: pretty; } }
@@ -178,7 +179,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .btn-primary:hover { background: var(--accent-hover); }
   .btn-danger { color: var(--danger); }
   .btn-ghost { border-color: transparent; background: transparent; box-shadow: none; }
-  .btn-sm { padding: 0.25rem 0.5rem; font-size: var(--text-xs); line-height: 1rem; }
+  .btn-sm { min-height: 1.5rem; padding: 0.25rem 0.5rem; font-size: var(--text-xs); line-height: 1rem; }
   .btn-lg { padding: 0.625rem 1.25rem; font-size: var(--text-sm); }
 
   .input {
@@ -192,6 +193,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 25%, transparent); }
 
   /* A field that repeats down a list: the box appears once you reach for it. */
+  .input-quiet { min-height: 1.5rem; }
   .input-quiet:not(:hover, :focus) { border-color: transparent; background: transparent; }
 
   /* One ring for every control that is not a text field. The inner panel-coloured
@@ -362,7 +364,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .dialog { padding: 1.25rem; outline: none; border: var(--bw) solid var(--border); border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow-pop); }
   .toast { padding: 0.5rem 0.75rem; border: var(--bw) solid var(--border); border-radius: var(--r-md); background: var(--panel); box-shadow: var(--shadow-pop); animation: toast-in 160ms ease-out; }
 
-  .explainer > summary { width: fit-content; cursor: pointer; list-style: none; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .explainer > summary { width: fit-content; padding-block: 0.25rem; cursor: pointer; list-style: none; text-decoration: underline dotted; text-underline-offset: 3px; }
   .explainer > summary::-webkit-details-marker { display: none; }
   .explainer > summary:hover { color: var(--fg); }
   .explainer > summary:focus-visible { outline: none; border-radius: var(--r-sm); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 60%, transparent); }
@@ -387,7 +389,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
     --range-fill: 0%;
     --range-h: 0.5rem;
     appearance: none; -webkit-appearance: none; background: transparent;
-    height: 1rem; margin: 0; cursor: pointer;
+    height: 1.5rem; margin: 0; cursor: pointer;
   }
   .range::-webkit-slider-runnable-track {
     height: var(--range-h); border-radius: var(--r-pill);
@@ -443,7 +445,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .due[data-tone="overdue"] { color: var(--danger); font-weight: 500; }
   .due[data-tone="today"] { color: var(--warn); font-weight: 500; }
   .due[data-tone="soon"] { color: var(--warn); }
-  .due[data-tone="done"] { text-decoration: line-through; opacity: 0.6; }
+  .due[data-tone="done"] { text-decoration: line-through; }
   /* Italics alone say it is inherited: fading 12px text puts it under 4.5:1. A slanted
      last letter leans out of its box; without the room "3d" reads "3a". */
   .due[data-inherited="true"] { font-style: italic; padding-right: 0.2em; }
@@ -886,7 +888,7 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; border-radius: 2px; background: #c2161d; font-weight: 600; }
   html[data-skin="paris"] .btn-primary:hover { background: var(--primary-hover); }
   html[data-skin="paris"] input[type="checkbox"]:not(:checked) {
-    appearance: none; width: 0.875rem; height: 0.875rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
+    appearance: none; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
   }
   html[data-skin="paris"] .panel-head { background: none; }
   html[data-skin="paris"] .seg { background: none; }

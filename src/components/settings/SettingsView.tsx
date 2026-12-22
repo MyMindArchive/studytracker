@@ -114,7 +114,7 @@ export function SettingsView() {
       setPending(null);
       toast(`Restored ${plural(c.nodes, "project or task", "projects and tasks")}, ${plural(c.sessions, "session")}, ${plural(c.history, "history row")}`, undefined, 8000);
     } catch (e) {
-      toast(`Restore failed — nothing was changed: ${e instanceof Error ? e.message : String(e)}`, undefined, 12000);
+      toast(`Restore failed, nothing was changed: ${e instanceof Error ? e.message : String(e)}`, undefined, 12000);
     } finally {
       setRestoring(false);
     }
@@ -166,7 +166,7 @@ export function SettingsView() {
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
           <div className="flex items-center gap-2">
-            <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB) — running outside the desktop shell"} />
+            <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
             {isTauri() && (
               <>
                 <button className="btn" onClick={changeFolder}>
@@ -282,7 +282,7 @@ export function SettingsView() {
             />
           </div>
           <p className="mt-2 text-xs text-muted">
-            Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs — select <code>nodes.csv</code> together with{" "}
+            Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs. Select <code>nodes.csv</code> together with{" "}
             <code>sessions.csv</code> and the rest in one go, and the sessions and history come back with them.
           </p>
         </Section>

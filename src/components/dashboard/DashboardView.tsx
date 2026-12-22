@@ -196,7 +196,7 @@ export function DashboardView() {
         <section className="card col-span-12">
           <CardTitle finding={attentionFinding(aging)}>Needs attention</CardTitle>
           {aging.length === 0 ? (
-            <Empty>Nothing is overdue, blocked, running long or gone quiet.</Empty>
+            <Empty>No single task is overdue, blocked, running long or gone quiet.</Empty>
           ) : (
             <AgingTable
               rows={aging.slice(0, 12)}
