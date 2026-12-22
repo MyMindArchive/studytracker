@@ -246,8 +246,9 @@ tweaks. Components never branch on the skin. The registry of skins is
 
 ## Keyboard
 
-`space` start/pause timer · `N` new task under the selected node (or a new subject) ·
-`E` edit percent of the selected row · `⌘Z` undo (delete, percent edits, session delete) ·
+`space` start/pause timer · `N` new task: inside the selected project or group, or
+right below the selected task (with nothing selected, a new project) ·
+`E` edit percent of the selected row · `⌘Z` undo (added tasks, delete, percent edits, session delete) ·
 `Alt+↑` / `Alt+↓` move the selected row among its siblings (manual order only).
 
 ## Assumptions carried from the spec

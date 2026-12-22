@@ -181,7 +181,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <button className="btn btn-primary flex-1" onClick={startTimer}>
           <Play size={14} /> Start timer
         </button>
-        <button className="btn" onClick={() => addChild(node.id)} title="Add child (N)">
+        <button className="btn" onClick={() => addChild(node.id)} title="Add a task inside this one">
           <Plus size={14} /> Child
         </button>
         <button className="btn btn-danger" onClick={() => onDelete(node)} title="Delete">
@@ -452,7 +452,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         ) : (
           <ul className="flex max-h-72 flex-col divide-y divide-[var(--border)] overflow-y-auto text-sm">
             {nodeSessions.slice(0, 100).map((s) => (
-              <li key={s.id} className="flex items-center gap-2 py-1.5">
+              <li key={s.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
                 <div className="w-28 shrink-0 text-xs text-muted">{fromIso(s.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
                 <div className="w-16 shrink-0 tabular-nums">{fmtDuration(s.actual_seconds)}</div>
                 <span className={cn("shrink-0 text-[10px]", s.ended_reason === "completed" ? "text-ok" : s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>
@@ -463,10 +463,12 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
                     {s.source === "manual" ? "typed" : s.source === "imported" ? "imported" : "\u2014"}
                   </span>
                 )}
-                {s.node_id !== node.id && <span className="truncate text-[10px] text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
+                {s.node_id !== node.id && <span className="min-w-0 flex-1 truncate text-[10px] text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
+                {/* On a line of its own: squeezed in beside the rest it was 18px wide. */}
                 <input
-                  className="input min-w-0 flex-1 py-0.5 text-xs"
-                  placeholder="note"
+                  className="input input-quiet order-last w-full py-0.5 text-xs"
+                  placeholder="Add a note"
+                  aria-label="Session note"
                   key={s.id + (s.note ?? "")}
                   defaultValue={s.note ?? ""}
                   onBlur={(e) => {
@@ -474,7 +476,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
                     if (v !== s.note) updateSessionNote(s.id, v);
                   }}
                 />
-                <button className="btn btn-ghost btn-sm text-muted" title="Delete session" onClick={() => deleteSession(s.id)}>
+                <button className="btn btn-ghost btn-sm ml-auto text-muted" title="Delete session" aria-label="Delete session" onClick={() => deleteSession(s.id)}>
                   <Trash2 size={12} />
                 </button>
               </li>

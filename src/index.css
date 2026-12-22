@@ -149,6 +149,9 @@ p { text-wrap: pretty; }
      keyboard, so a mouse user never sees a ring they did not ask for. */
   .input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 25%, transparent); }
 
+  /* A field that repeats down a list: the box appears once you reach for it. */
+  .input-quiet:not(:hover, :focus) { border-color: transparent; background: transparent; }
+
   /* One ring for every control that is not a text field. The inner panel-coloured
      band leaves a gap so the ring stays legible on panel and on panel-2 alike. */
   .btn:focus-visible,

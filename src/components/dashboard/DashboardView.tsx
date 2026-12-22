@@ -685,7 +685,7 @@ function PaceRow({ v }: { v: VelocityRow }) {
       <td className="py-1 text-right tabular-nums">
         {o === null || o.needed === null ? <span className="text-muted">&ndash;</span> : o.verdict === "done" ? <span className="text-muted">&ndash;</span> : fmtPts(o.needed)}
       </td>
-      <td className="py-1 text-right">
+      <td className="py-1 pl-4 text-right">
         {o === null ? (
           <span className="text-muted" title="Set a deadline on this project, or on one of its tasks, to see this.">
             no deadline
@@ -700,7 +700,7 @@ function PaceRow({ v }: { v: VelocityRow }) {
           </span>
         )}
       </td>
-      <td className="py-1 text-right">
+      <td className="py-1 pl-4 text-right">
         {v.status === "done" ? (
           <span className="text-ok">done</span>
         ) : v.status === "stalled" || v.etaDate === null ? (

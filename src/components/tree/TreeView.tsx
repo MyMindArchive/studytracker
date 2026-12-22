@@ -288,7 +288,7 @@ export function TreeView() {
                 <Plus size={14} /> New project
               </button>
               <p className="text-xs">
-                Tip: press <span className="kbd">N</span> anywhere to add a task under the selected node.
+                Tip: press <span className="kbd">N</span> anywhere to add a task inside the selected project, or below the selected task.
               </p>
             </div>
           ) : (

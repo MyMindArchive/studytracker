@@ -28,6 +28,10 @@ function isEditingTarget(el: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
 }
 
+const CONTROL = "button, a[href], summary, [role='button'], [role='tab'], [role='switch']";
+const OVERLAY = "[role='dialog'], [role='alertdialog'], [role='menu']";
+const within = (el: EventTarget | null, selector: string): boolean => el instanceof Element && el.closest(selector) !== null;
+
 export function AppShell() {
   const view = useApp((s) => s.view);
   const setView = useApp((s) => s.setView);
@@ -43,7 +47,14 @@ export function AppShell() {
 
   // Global keyboard shortcuts
   useEffect(() => {
+    // A mouse click leaves focus on the button it hit, and Space should still
+    // reach the timer then. Focus the keyboard moved there belongs to the control.
+    let focusFromPointer = false;
+    const onPointer = () => {
+      focusFromPointer = true;
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") focusFromPointer = false;
       const meta = e.metaKey || e.ctrlKey;
       if (meta && e.key.toLowerCase() === "z" && !e.shiftKey) {
         if (isEditingTarget(e.target)) return;
@@ -52,6 +63,8 @@ export function AppShell() {
         return;
       }
       if (isEditingTarget(e.target) || meta) return;
+      // Inside a dialog or menu the keys work that dialog or menu, not the app behind it.
+      if (e.key !== "Escape" && within(e.target, OVERLAY)) return;
       const app = useApp.getState();
       if (e.altKey) {
         // Alt+Up / Alt+Down: move the selected row among its siblings (manual order only)
@@ -72,14 +85,14 @@ export function AppShell() {
         return;
       }
       if (e.key === " " || e.code === "Space") {
+        if (!focusFromPointer && within(e.target, CONTROL)) return;
         e.preventDefault();
         useTimer.getState().toggle();
         if (app.view !== "timer" && useTimer.getState().phase !== "idle") app.toast("Timer " + (useTimer.getState().phase === "running" ? "running" : "paused"));
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         if (app.view !== "tree") app.setView("tree");
-        const sel = app.selectedNodeId;
-        if (sel) app.addChild(sel);
+        if (app.selectedNodeId) app.addNear(app.selectedNodeId);
         else app.addSubject();
       } else if (e.key.toLowerCase() === "e") {
         if (app.view === "tree" && app.selectedNodeId) {
@@ -92,7 +105,11 @@ export function AppShell() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
   }, []);
 
   // Window title mirrors the countdown

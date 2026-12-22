@@ -6,7 +6,7 @@ import * as repo from "../db/repo";
 import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, SkinId, StatusHistory } from "../types";
 import { DEFAULT_SETTINGS, SUBJECT_COLORS } from "../types";
 import { SKINS } from "../lib/skins";
-import { computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
+import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
 import { writeMirror } from "../lib/mirror";
 import { backupDatabase, dirname, isTauri } from "../platform";
 import { buildWorkbook, workbookBytes } from "../lib/xlsx";
@@ -26,7 +26,8 @@ export interface Toast {
   ttl: number;
 }
 
-type UndoEntry = { label: string; run: () => Promise<void> };
+/** `quiet`: the entry shows its own message, so undo() adds none. */
+type UndoEntry = { label: string; run: () => Promise<void>; quiet?: boolean };
 
 /**
  * v2 of the key: "priority" used to mean the computed effort-per-day score,
@@ -94,6 +95,8 @@ interface AppState {
   // nodes
   addSubject(name?: string): Promise<DbNode>;
   addChild(parentId: string, name?: string): Promise<DbNode>;
+  /** What N does: inside a project or group, right below a task. */
+  addNear(id: string, name?: string): Promise<DbNode>;
   renameNode(id: string, name: string): Promise<void>;
   patchNode(id: string, patch: repo.NodePatch): Promise<void>;
   setPct(id: string, pct: number): Promise<void>;
@@ -161,6 +164,56 @@ export const useApp = create<AppState>((set, get) => {
   const pushUndo = (entry: UndoEntry) => {
     const stack = [...get().undoStack, entry].slice(-20);
     set({ undoStack: stack });
+  };
+
+  /** Delete a subtree and hand back a one-shot function that puts it back. */
+  const removeSubtree = async (id: string) => {
+    const db = requireDb();
+    const snap = await repo.snapshotSubtree(db, id);
+    const sessionMap: Record<string, string> = {};
+    for (const s of get().sessions) if (s.node_id && snap.nodes.some((n) => n.id === s.node_id)) sessionMap[s.id] = s.node_id;
+    await repo.deleteNode(db, id);
+    let restored = false;
+    const restore = async () => {
+      // reachable from both the toast button and ⌘Z; a second run would
+      // INSERT OR REPLACE the subtree and cascade-delete edits made since
+      if (restored) return;
+      restored = true;
+      await repo.restoreSubtree(db, snap, sessionMap);
+      await afterWrite();
+    };
+    return { snap, restore };
+  };
+
+  /**
+   * Select a node that was just created, open the branch above it, and make it
+   * undoable. Undo offers a way back, because renames and estimates typed into
+   * the new node since are not on the undo stack themselves.
+   */
+  const afterAdd = async (node: DbNode) => {
+    const previous = get().selectedNodeId;
+    pushUndo({
+      label: "added task",
+      quiet: true,
+      run: async () => {
+        const current = get().nodes.find((n) => n.id === node.id);
+        if (!current) return;
+        const { restore } = await removeSubtree(node.id);
+        await afterWrite();
+        set((s) => ({ selectedNodeId: s.nodes.some((n) => n.id === previous) ? previous : null }));
+        get().toast(`Removed "${current.name}"`, {
+          label: "Put back",
+          run: () => {
+            restore().catch((e) => get().toast(`Could not put it back: ${e}`));
+          },
+        });
+      },
+    });
+    await afterWrite();
+    const byId = new Map(get().nodes.map((n) => [n.id, n]));
+    const open = new Set(get().expanded);
+    for (let p = node.parent_id; p; p = byId.get(p)?.parent_id ?? null) open.add(p);
+    set({ selectedNodeId: node.id, expanded: open });
   };
 
   return {
@@ -292,17 +345,35 @@ export const useApp = create<AppState>((set, get) => {
         unit: "hours",
         color: SUBJECT_COLORS[count % SUBJECT_COLORS.length],
       });
-      await afterWrite();
-      set((s) => ({ selectedNodeId: node.id, expanded: new Set([...s.expanded, node.id]) }));
+      await afterAdd(node);
+      set((s) => ({ expanded: new Set([...s.expanded, node.id]) }));
       return node;
     },
 
     async addChild(parentId, name = "New task") {
       const db = requireDb();
+      const own = get().rollup.get(parentId);
+      const parent = get().nodes.find((n) => n.id === parentId);
       const node = await repo.createNode(db, { parent_id: parentId, name, est_effort: 1 });
-      await afterWrite();
-      set((s) => ({ selectedNodeId: node.id, expanded: new Set([...s.expanded, parentId]) }));
+      await afterAdd(node);
+      // A task that gains its first child stops using its own percent. Say so, or
+      // the progress looks lost; it is kept and comes back when the child goes.
+      if (parent && own?.isLeaf && own.pct > 0) {
+        get().toast(`"${parent.name}" is a group now, so its ${Math.round(own.pct)}% is read from the tasks inside. Undo brings it back.`, undefined, 8000);
+      }
       return node;
+    },
+
+    async addNear(id, name = "New task") {
+      const node = get().nodes.find((n) => n.id === id);
+      const isTask = node?.parent_id && (get().rollup.get(id)?.isLeaf ?? true);
+      if (!node || !isTask) return get().addChild(id, name);
+      const db = requireDb();
+      const sibs = childrenOf(get().nodes).get(node.parent_id) ?? [];
+      const created = await repo.createNode(db, { parent_id: node.parent_id, name, est_effort: 1 });
+      await repo.moveNode(db, created.id, node.parent_id, sibs.findIndex((n) => n.id === id) + 1);
+      await afterAdd(created);
+      return created;
     },
 
     async renameNode(id, name) {
@@ -346,21 +417,8 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async deleteNode(id) {
-      const db = requireDb();
-      const snap = await repo.snapshotSubtree(db, id);
-      const sessionMap: Record<string, string> = {};
-      for (const s of get().sessions) if (s.node_id && snap.nodes.some((n) => n.id === s.node_id)) sessionMap[s.id] = s.node_id;
-      await repo.deleteNode(db, id);
+      const { snap, restore } = await removeSubtree(id);
       const name = snap.nodes.find((n) => n.id === id)?.name ?? "node";
-      let restored = false;
-      const restore = async () => {
-        // reachable from both the toast button and ⌘Z; a second run would
-        // INSERT OR REPLACE the subtree and cascade-delete edits made since
-        if (restored) return;
-        restored = true;
-        await repo.restoreSubtree(db, snap, sessionMap);
-        await afterWrite();
-      };
       pushUndo({ label: `delete ${name}`, run: restore });
       if (get().selectedNodeId && snap.nodes.some((n) => n.id === get().selectedNodeId)) set({ selectedNodeId: null });
       await afterWrite();
@@ -661,7 +719,7 @@ export const useApp = create<AppState>((set, get) => {
       set({ undoStack: stack.slice(0, -1) });
       try {
         await last.run();
-        get().toast(`Undid ${last.label}`);
+        if (!last.quiet) get().toast(`Undid ${last.label}`);
       } catch (e) {
         get().toast(`Undo failed: ${e}`);
       }
