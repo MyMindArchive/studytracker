@@ -165,6 +165,7 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
 water.ts    how high water stands in an arch or a circle when it covers a share of the area
+montDrawing.ts  the shapes of Mont-Saint-Michel in four inks and gold, measured off a photograph
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -210,8 +211,8 @@ keys.ts     MOD: the modifier key as this machine prints it, for labels and tool
 layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list …); nav (its width is dragged,
                            localStorage studytracker.nav_w) + view switch + global keyboard
                            (space, N, E, ⌘Z, Alt+↑/↓ reorder)
-layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar; for the
-                           Paris skin a bridge of the last seven days, for the Mont skin their tides (.tides)
+layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar, as the
+                           skin's symbol: half ring, pyramid, tower or Mont
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -251,8 +252,8 @@ ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All a
                            the page and CSS shows the one the skin asks for (.disc / .pyramid /
                            .bridge); Arch.tsx also has Basin, the water inside the timer's dial
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
-ui/Mont.tsx                Mont-Saint-Michel, out of the mist up to a share of its area (.mont);
-                           its outline is measured in lib/water.ts, so redraw both together
+ui/Mont.tsx                Mont-Saint-Michel, inked up to a share of its area (.mont). The shapes are in
+                           lib/montDrawing.ts, its widths in lib/water.ts: redraw both together
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,

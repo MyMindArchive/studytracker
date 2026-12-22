@@ -32,16 +32,16 @@ export const archLevel = levels((h) => (h <= SPRING ? 1 : Math.sqrt(1 - ((h - SP
 export const circleLevel = levels((h) => 2 * Math.sqrt(h * (1 - h)));
 
 /**
- * Width of the drawing of Mont-Saint-Michel at evenly spaced heights, from the sand to the
- * archangel. Measured off the picture in ui/Mont.tsx: redraw one and the other has to follow.
+ * Width of the drawing of Mont-Saint-Michel at evenly spaced heights, from the foot of the
+ * walls to the archangel. Measured off lib/montDrawing.ts: redraw one and the other has to follow.
  */
 const MONT = [
-  303, 301, 299, 293, 286, 279, 270, 263, 255, 255, 253, 247, 238, 230, 219, 215, 209, 203, 185, 175,
-  174, 174, 174, 174, 174, 170, 162, 154, 154, 154, 154, 153, 152, 131, 122, 77, 71, 57, 29, 28,
-  30, 29, 24, 16, 10, 8, 7, 7, 6, 5, 5, 4, 4, 3, 3, 2, 1, 4, 5, 5,
-  0,
+  0, 38, 95, 234, 405, 593, 680, 714, 720, 733, 760, 779, 831, 857, 865, 871, 874, 853, 836, 802,
+  744, 705, 682, 662, 624, 601, 585, 539, 495, 447, 429, 408, 368, 362, 359, 355, 346, 314, 301, 287,
+  197, 180, 172, 126, 89, 73, 50, 46, 34, 24, 14, 14, 12, 8, 6, 5, 4, 4, 4, 7,
+  1,
 ];
-/** How far up the Mont the mist has cleared when `share` of its stone shows. */
+/** How far up the Mont is inked when `share` of it is. */
 export const montLevel = levels((h) => {
   const x = h * (MONT.length - 1);
   const i = Math.min(MONT.length - 2, Math.floor(x));

@@ -42,7 +42,7 @@ describe("the menu of the Mont-Saint-Michel skin", () => {
 
   it("holds no red and nothing near it, in either theme", () => {
     // every rule that paints the menu, and the tokens those rules read
-    const rules = skin.split("\n").filter((l) => /\.(sidebar|nav-|tides|brand|today-)|--(sea|sea-2|foam|gilt|gilt-ink|tab|tab-fg):/.test(l));
+    const rules = skin.split("\n").filter((l) => /\.(sidebar|nav-|brand|today-)|--(sea|sea-2|gilt|lime|lime-ink|tab|tab-fg):/.test(l));
     const block = skin.match(/:is\(\.sidebar, \.outlook-next\) \{([^}]*)\}/)![1];
     const colours = [...(rules.join("\n") + block).matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0]);
     expect(colours.length).toBeGreaterThan(12);
@@ -52,7 +52,7 @@ describe("the menu of the Mont-Saint-Michel skin", () => {
     });
     expect(red).toEqual([]);
     // what is red elsewhere has another colour in the menu
-    for (const token of ["--danger", "--warn", "--accent"]) expect(block).toContain(`${token}: var(--gilt)`);
+    for (const token of ["--danger", "--warn"]) expect(block).toContain(`${token}: var(--gilt)`);
   });
 });
 

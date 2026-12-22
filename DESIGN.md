@@ -68,14 +68,12 @@ that says nothing about the work.
     does not look like one due tomorrow. Deleting is plain ink, and priority
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
-  * *One warm light.* The lamps: the lit part of the tower, today's arch in the menu and the
+  * *One warm light.* The lamps: the lit part of the towers and the
     water marks in the timer. (Müller-Brockmann)
   * *The picture is the chart.* The tower is all work together, lit from the ground up to the
     share that is done. Each arch of the bridge is one project and its water is what is done,
-    paler up to where the pace lands it. The small bridge at the foot of the menu is the last seven days
-    against the daily target, seven arches like the
-    [Pont des Arts](https://www.napoleon.org/en/magazine/places/pont-des-arts-bridge/). The
-    timer's basin is today, and a count-up lights a small second tower up
+    paler up to where the pace lands it. The tower at the foot of the menu is
+    today against the daily target. The timer's basin is today too, and a count-up lights a small second tower up
     to its goal. Parisians have read the Seine against a statue for a long time:
     [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
     (Tufte, Berger)
@@ -87,11 +85,17 @@ that says nothing about the work.
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
-* **Mont-Saint-Michel**: the bay at low water, sea green, sand and granite.
-  * *No red in the menu.* The menu holds no red and nothing near it, in either theme. What is
-    red elsewhere is gold there, and the tides at its foot have two fixed colours, so a project
-    that was given red by hand does not bring it in. `src/test/design.test.ts` checks the
-    colours. On the page red still means trouble. (Pastoureau)
+* **Mont-Saint-Michel**: a relief print of the bay in limestone, slate and tide grey.
+  * *Drawn from the real one.* The outline, the abbey, the ramparts and the village only on its
+    sheltered side were measured off
+    [a photograph from the south](https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg).
+    The first version was drawn from memory: far too steep, symmetrical, one house stamped forty
+    times. Drawing what is there and not the idea of it is the whole difference. (Edwards)
+  * *A print, not an illustration.* Four flat inks and gold, light from the left, shapes without
+    outlines and with the uneven edge of a cut block. No gradient, no glow, no reflection. (Jones)
+  * *No red in the menu.* The menu holds no red and nothing near it, in either theme, and what is
+    red elsewhere is gold there. `src/test/design.test.ts` checks the colours. On the page red
+    still means trouble. (Pastoureau)
   * *The picture is the table.* The other skins show a percentage in the table and again in a
     figure. Here every row of the table carries its own crossing of the bay: a solid line for
     what is done, steps for where the pace leads by the deadline, water for what is still missing
@@ -99,20 +103,18 @@ that says nothing about the work.
   * *A picture that explains itself.* The bay has to be crossed before the tide is back, as work
     has to be done before its deadline. The three marks are named right under the rows, so
     nobody has to know the bay to read them. (Norman, Krug)
-  * *The Mont is all work together.* It comes out of the mist from the sand up. Like the water
-    in an arch it goes by area: the rock and the village hold most of the stone and the spire
-    almost none, so half the work is about a quarter of the height. The number stands on the
-    line for that reason. The archangel is the last to show. (Tufte, Wilkinson)
+  * *The Mont is all work together.* It is inked from the water up; the rest is the same print in
+    tones so close to the sky that it reads as one shape. Like the water in an arch it goes by
+    area: the walls and the village hold most of it and the spire almost none, so half the work
+    is less than a third of the height. The number beside the spire says it exactly. The
+    archangel is the last to be inked. (Tufte, Wilkinson, Gombrich)
   * *The sea is one shape.* The menu and the band under the opening are the same water, and the
-    abbey stands in it. That band holds the next tasks, so the strongest contrast on the screen
+    walls stand in it. That band holds the next tasks, so the strongest contrast on the screen
     is where the hand should go. (Arnheim)
-  * *One warm light.* Sea green, sand and the violet grey of granite are quiet next to each other.
-    Gold is kept for the archangel, today's tide and the Start buttons on the water. (Itten, Albers)
+  * *Gold is for two things.* The archangel, and trouble in the menu. Buttons on the water are
+    the colour of the lit stone. (Itten, Albers)
   * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working
     (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
-  * *Detail for the second look.* One roof, one window and one pointed arch, repeated at several
-    sizes, make the whole town. The part in the mist has the same detail in tones so close that
-    it reads as one shape. (Jones, Alexander, Gombrich)
   * *Cut letters.* Headings are set in Grenze, half roman and half blackletter, for the
     manuscripts the abbey was known for. Text is set in Ysabeau, a Garamond without its serifs.
     Both have the Vietnamese letters. (Lupton)

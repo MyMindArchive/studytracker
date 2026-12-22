@@ -29,8 +29,8 @@ export const SKINS: SkinDef[] = [
   {
     id: "mont",
     label: "Mont-Saint-Michel",
-    blurb: "Sea green, sand and granite. Projects cross the bay before the tide, and the abbey comes out of the mist. Light or dark.",
-    swatch: ["#123f40", "#dfe3df", "#4c5264", "#eec35a"],
+    blurb: "A print of the bay in limestone, slate and tide grey. Projects cross before the tide, and the abbey is inked as the work gets done. Light or dark.",
+    swatch: ["#22343b", "#dcdedb", "#57626a", "#e6dfd0"],
   },
   {
     id: "clean",

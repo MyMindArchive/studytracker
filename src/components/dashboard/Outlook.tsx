@@ -3,7 +3,6 @@ import { useApp } from "../../store/app";
 import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
-import { montLevel } from "../../lib/water";
 import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
 import { DoNext } from "../ui/DoNext";
@@ -79,11 +78,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             )}
           </div>
         </div>
-        <div className="outlook-mont" style={{ "--level": montLevel(overall / 100) } as React.CSSProperties}>
+        <div className="outlook-mont">
           <Mont share={overall / 100} />
-          <div className="mont-mirror">
-            <Mont share={overall / 100} />
-          </div>
           {measures.length > 0 && (
             <p className="mont-share">
               <span className="stat text-4xl">{Math.round(overall)}%</span>

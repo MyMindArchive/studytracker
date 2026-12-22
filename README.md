@@ -276,16 +276,17 @@ Four skins restyle the whole app without touching layout or data, each in light 
   is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
   Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
-  project is an arch of a bridge with water in it, and the menu is the pier it springs from, with
-  the last seven days at its foot. Red appears only for a project past its deadline; a late task is
+  project is an arch of a bridge with water in it, and the menu is the pier it springs from. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber.
-* **Mont-Saint-Michel**: sea green, sand and granite, headings in Grenze. Every project is a
+* **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
-  pace leads by the deadline, water for what is still missing then. The abbey comes out of the mist
-  by the share of all work that is done. The last seven days are tides at the foot of the menu, with
-  the daily target as high water. The menu never holds red.
+  pace leads by the deadline, water for what is still missing then. The island is inked from
+  the water up by the share of all work that is done. The menu never holds red.
 * **Clean**: the original, quiet greys. Progress is rings, one per project, all of the same area so
   that one percent takes the same amount of colour on each.
+
+At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
+the tower, the Mont, or a half ring in Clean.
 
 The rings, the pyramid, the bridge and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
