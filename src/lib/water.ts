@@ -30,3 +30,20 @@ export const SPRING = 0.45;
 
 export const archLevel = levels((h) => (h <= SPRING ? 1 : Math.sqrt(1 - ((h - SPRING) / (1 - SPRING)) ** 2)));
 export const circleLevel = levels((h) => 2 * Math.sqrt(h * (1 - h)));
+
+/**
+ * Width of the drawing of Mont-Saint-Michel at evenly spaced heights, from the sand to the
+ * archangel. Measured off the picture in ui/Mont.tsx: redraw one and the other has to follow.
+ */
+const MONT = [
+  303, 301, 299, 293, 286, 279, 270, 263, 255, 255, 253, 247, 238, 230, 219, 215, 209, 203, 185, 175,
+  174, 174, 174, 174, 174, 170, 162, 154, 154, 154, 154, 153, 152, 131, 122, 77, 71, 57, 29, 28,
+  30, 29, 24, 16, 10, 8, 7, 7, 6, 5, 5, 4, 4, 3, 3, 2, 1, 4, 5, 5,
+  0,
+];
+/** How far up the Mont the mist has cleared when `share` of its stone shows. */
+export const montLevel = levels((h) => {
+  const x = h * (MONT.length - 1);
+  const i = Math.min(MONT.length - 2, Math.floor(x));
+  return MONT[i] + (MONT[i + 1] - MONT[i]) * (x - i);
+});

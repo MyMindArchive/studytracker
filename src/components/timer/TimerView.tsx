@@ -15,6 +15,7 @@ import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
 import { Basin } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
+import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
 import { dayMeasures } from "../../lib/measure";
@@ -286,6 +287,7 @@ function Goal({ hours, goal, color }: { hours: number; goal: number; color: stri
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
         <Tower share={share} className="tower" />
         <span className="goal-line" />
+        <Mont share={share} />
         <Pyramid parts={parts} />
         <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />
       </div>

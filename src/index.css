@@ -285,7 +285,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 
   /* The pyramid and the bridge tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
-  .pyramid, .outlook-court, .bridge, .tower, .basin, .basin-note { display: none; }
+  .pyramid, .outlook-court, .bridge, .tower, .basin, .basin-note, .mont, .outlook-mont, .tides, .crossing, .crossing-key { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -910,3 +910,200 @@ html[data-skin="paris"] :is(.due[data-tone="overdue"], .tag.text-danger) { paddi
 html[data-skin="paris"] .due[data-tone="overdue"][data-inherited="true"] { background: none; box-shadow: inset 0 0 0 1px currentColor; color: var(--danger); }
 /* no frames, so the space between two cards has to be clearly wider than the space inside one */
 html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }
+
+/* =====================================================================
+   Skin: Mont-Saint-Michel. The bay at low water. The menu is the sea, and it
+   runs on under the dashboard's opening, so the abbey stands in it. Sand and
+   sky have no horizon between them, only mist, and the Mont comes out of it
+   as the work gets done. Each project crosses the bay on foot and has to be
+   over before the tide. Headings are cut like the letters of its
+   scriptorium. One warm thing, the gilded archangel. The menu is never red.
+   ===================================================================== */
+html[data-skin="mont"] {
+  --sea: #123f40;
+  --sea-2: #1d5554;
+  --foam: #a9d3cb;
+  --gilt: #eec35a;
+  --gilt-ink: #2b2410;
+
+  --bg: #dfe3df;
+  --panel: #f5f7f4;
+  --panel-2: #cdd6d2;
+  --border: #bcc6c1;
+  --fg: #182a2b;
+  --muted: #4a5a5b;
+  --accent: #17595a;
+  --accent-fg: #ffffff;
+  --accent-hover: #0f4344;
+  --accent-2: #17595a;
+  --accent-on-dark: var(--gilt);
+  --accent-on-dark-fg: var(--gilt-ink);
+  --danger: #a92a1f;
+  --warn: #7a5000;
+  --ok: #1d6646;
+  --sel: #cfe0da;
+  --note: #f2e3b4;
+  --list: var(--panel);
+  /* an order, so it runs from light to dark in one colour, the violet of the granite */
+  --prio-low: #6d7383; --prio-medium: #62657d; --prio-high: #514f6e; --prio-urgent: #3e3a5c; --prio-emergency: #262345;
+
+  --font-body: "Ysabeau Variable", "Gill Sans", var(--font-sans);
+  --font-heading: "Grenze", "Alegreya", Georgia, serif;
+  --r-sm: 2px; --r-md: 3px; --r-lg: 3px;
+  --shadow-pop: 0 20px 48px -16px rgba(10, 40, 42, 0.55);
+  --dial-glow: 0px;
+  --dial-fade: 1;
+
+  --sky: linear-gradient(#c3d3d6, #dbe2df 46%, #e6e6dd 72%, #d3d2c8);
+  --sun: radial-gradient(26rem 20rem at calc(100% - 12rem) 42%, rgba(255, 244, 208, 0.9), transparent 72%);
+  --water: #2c7b7b;
+  --mont-line: #a87411;
+  --mist-rock: #b9c3c6; --mist-tree: #b3bfc0; --mist-wall: #cdd5d6; --mist-shade: #bfc9cc; --mist-roof: #afbac0; --mist-dark: #b3bec3; --mist-gold: #cfc9b1;
+  --stone-rock: #7c7884; --stone-tree: #4a6a55; --stone-wall: #d2c9bf; --stone-shade: #9c94a3; --stone-roof: #4b5265; --stone-dark: #383d50; --stone-gold: #dba21c;
+
+  --basin-sky-1: #d3dfe0; --basin-sky-2: #eceade; --basin-water: #9cc4bd; --basin-ink: #15292a; --basin-ink-2: #37494a;
+  --lamp: #a87411;
+}
+/* the same bay at night, the abbey lit */
+html[data-skin="mont"].dark {
+  --sea: #0a2829;
+  --sea-2: #164242;
+  --bg: #121818;
+  --panel: #1b2323;
+  --panel-2: #293333;
+  --border: #3a4747;
+  --fg: #ebeeea;
+  --muted: #a7b5b2;
+  --accent: #eec35a;
+  --accent-fg: var(--gilt-ink);
+  --accent-hover: #f7d683;
+  --accent-2: #eec35a;
+  --danger: #ff9385;
+  --warn: #efbd62;
+  --ok: #86cfa6;
+  --sel: #24423f;
+  --note: #453b1c;
+  --prio-low: #4b5160; --prio-medium: #5b5e78; --prio-high: #6e6c94; --prio-urgent: #aaa5cf; --prio-urgent-fg: #1a1830; --prio-emergency: #dedaf6; --prio-emergency-fg: #1a1830;
+  --shadow-pop: 0 20px 48px -16px rgba(0, 0, 0, 0.85);
+  --sky: linear-gradient(#0f1c22, #1b2d32 50%, #2a3b3b 78%, #26322f);
+  --sun: radial-gradient(26rem 20rem at calc(100% - 12rem) 45%, rgba(238, 195, 90, 0.2), transparent 72%);
+  --water: #4fa09b;
+  --mont-line: #eec35a;
+  --mist-rock: #2c3c41; --mist-tree: #293a3c; --mist-wall: #384a4f; --mist-shade: #304146; --mist-roof: #27373c; --mist-dark: #27373c; --mist-gold: #4a5148;
+  --stone-rock: #4d4a5a; --stone-tree: #2d4a3d; --stone-wall: #d8b97e; --stone-shade: #8d7464; --stone-roof: #333a4d; --stone-dark: #3a2c25; --stone-gold: #ffd874;
+  --basin-sky-1: #15262b; --basin-sky-2: #2c3f40; --basin-water: #14504f; --basin-ink: #f3f5f0; --basin-ink-2: #c4d2ce;
+  --lamp: #eec35a;
+}
+@layer components {
+  html[data-skin="mont"] body { font-size-adjust: 0.46; font-weight: 450; font-feature-settings: "lnum"; }
+  html[data-skin="mont"] :is(.brand, .h1, .stat, .section-title, .outlook-title) { font-size-adjust: none; font-weight: 600; letter-spacing: 0; }
+  html[data-skin="mont"] .stat { font-size-adjust: 0.46; }
+  html[data-skin="mont"] .section-title { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="mont"] .finding { font-weight: 500; }
+  html[data-skin="mont"] .outlook-title { font-size: var(--text-4xl); line-height: 1.05; }
+  html[data-skin="mont"] .table-head { text-transform: none; letter-spacing: 0; }
+
+  /* its figures */
+  html[data-skin="mont"] :is(.disc, .outlook-disc, .disc-note) { display: none; }
+  html[data-skin="mont"] :is(.mont, .basin, .outlook-mont) { display: block; }
+  html[data-skin="mont"] .basin-note { display: inline; }
+  html[data-skin="mont"] .empty-figure.mont { width: 14rem; }
+  .mont-mist { --mont-rock: var(--mist-rock); --mont-tree: var(--mist-tree); --mont-wall: var(--mist-wall); --mont-shade: var(--mist-shade); --mont-roof: var(--mist-roof); --mont-dark: var(--mist-dark); --mont-gold: var(--mist-gold); }
+  .mont-stone { --mont-rock: var(--stone-rock); --mont-tree: var(--stone-tree); --mont-wall: var(--stone-wall); --mont-shade: var(--stone-shade); --mont-roof: var(--stone-roof); --mont-dark: var(--stone-dark); --mont-gold: var(--stone-gold); }
+  .mont-level { stroke: var(--mont-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+  /* what lies in the sea carries light text, whatever the theme; nothing here is red, trouble is gold */
+  html[data-skin="mont"] :is(.sidebar, .outlook-next) {
+    --panel: var(--sea); --panel-2: var(--sea-2); --border: #3f7370; --fg: #f4f8f5; --muted: #b9d3cd;
+    --accent: var(--gilt); --accent-fg: var(--gilt-ink); --accent-hover: #f8d987; --accent-2: var(--gilt);
+    --danger: var(--gilt); --warn: var(--gilt); --ok: var(--foam);
+    color: var(--fg); background: var(--sea);
+  }
+
+  /* the menu: pages that belong together stand together, and the open one is part of the page */
+  html[data-skin="mont"] .sidebar { border: 0; }
+  html[data-skin="mont"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="mont"] .nav-list { padding-right: 0; }
+  html[data-skin="mont"] .nav-list li:is(:nth-child(3), :nth-child(5), :nth-child(6)) { margin-top: 0.75rem; }
+  html[data-skin="mont"] .nav-item { border: 0; border-radius: 3px 0 0 3px; }
+  @container nav (width < 9rem) { html[data-skin="mont"] .nav-item { padding-inline: 0 0.5rem; } }
+  html[data-skin="mont"] .nav-item[data-active="true"] { --accent: var(--tab-fg); --accent-fg: var(--tab); --muted: var(--tab-fg); background: var(--tab); color: var(--tab-fg); font-weight: 700; }
+  html[data-skin="mont"] { --tab: #dfe3df; --tab-fg: #123f40; }
+  html[data-skin="mont"].dark { --tab: #121818; --tab-fg: #ffffff; }
+
+  /* the tides: a day fills up to high water, which is the target */
+  html[data-skin="mont"] .today-text { position: static; display: block; padding: 0 1rem; }
+  html[data-skin="mont"] .tides { display: grid; grid-template-columns: repeat(7, 1fr); height: 6.5rem; margin-top: 0.5rem; background: linear-gradient(var(--foam), var(--foam)) no-repeat 0 1.5rem / 100% 1px; }
+  html[data-skin="mont"] .tides li { position: relative; padding-top: 0.125rem; font-size: var(--text-xs); line-height: 1rem; text-align: center; color: var(--muted); }
+  html[data-skin="mont"] .tides li::before { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--tide) * 5rem); background: linear-gradient(var(--foam) 2px, #3b8583 0); }
+  html[data-skin="mont"] .tides li[data-today="true"] { color: #ffffff; font-weight: 700; }
+  html[data-skin="mont"] .tides li[data-today="true"]::before { background: var(--gilt); }
+
+  /* the opening: finding and crossings on the sand, the Mont where they lead, next steps in the sea */
+  html[data-skin="mont"] .card.outlook {
+    --mont: 26rem;
+    position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; border: 0; border-radius: 0;
+    grid-template: "head stage" auto "projects stage" 1fr "next next" auto / minmax(0, 1fr) var(--mont);
+    background: var(--sun), var(--sky);
+  }
+  html[data-skin="mont"] .outlook-head { padding: 1.75rem 0 0 1.75rem; }
+  html[data-skin="mont"] .outlook-projects { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem 0 1.25rem 1.75rem; }
+  html[data-skin="mont"] .outlook-stage { place-items: end center; padding: 1.5rem 0.75rem 0 0; background: none; }
+  html[data-skin="mont"] .outlook-mont { position: relative; width: 100%; }
+  html[data-skin="mont"] .outlook-mont .mont { width: 100%; }
+  /* upside down in the water, and broken up by it further out */
+  html[data-skin="mont"] .mont-mirror { position: absolute; z-index: 1; inset: 100% 0 auto; height: 2.75rem; overflow: hidden; opacity: 0.4; mask: linear-gradient(#000, transparent 95%), repeating-linear-gradient(#000 0 4px, transparent 4px 6px); mask-composite: intersect; }
+  html[data-skin="mont"] .mont-mirror .mont { transform: scaleY(-1); }
+  /* stands on the line that marks how far the mist has cleared */
+  html[data-skin="mont"] .mont-share { position: absolute; right: 0.25rem; bottom: min(calc(var(--level) * 100%), 82%); display: grid; justify-items: end; padding-bottom: 0.25rem; line-height: 1.1; }
+
+  html[data-skin="mont"] .outlook-table tr { position: relative; }
+  html[data-skin="mont"] .crossing { display: block; position: absolute; inset: auto 0 0.625rem; height: 0.5rem; background: linear-gradient(var(--border), var(--border)) no-repeat 0 100% / 100% 1px; }
+  html[data-skin="mont"] .crossing > i { position: absolute; top: 0; bottom: 0; }
+  html[data-skin="mont"] .crossing-done { left: 0; width: calc(var(--now) * 100%); background: var(--way); }
+  html[data-skin="mont"] .crossing-steps { left: calc(var(--now) * 100%); width: calc((var(--lands) - var(--now)) * 100%); background: radial-gradient(circle at 5px 50%, var(--way) 2.5px, transparent 3px) 0 0 / 10px 100% repeat-x; }
+  html[data-skin="mont"] .crossing-sea { left: calc(var(--lands) * 100%); right: 0; background: var(--water); }
+  html[data-skin="mont"] .crossing[data-tide="false"] .crossing-sea { display: none; }
+  html[data-skin="mont"] .crossing-sea, html[data-skin="mont"] .crossing-key-sea::before { background: var(--water); mask: var(--waves) 0 50% / 16px 8px repeat-x; }
+  html[data-skin="mont"] { --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 3Q4 -1 8 3T16 3M0 7Q4 3 8 7T16 7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E"); }
+  html[data-skin="mont"] .crossing-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  html[data-skin="mont"] .crossing-key > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+  html[data-skin="mont"] .crossing-key > span::before { content: ""; width: 1.25rem; height: 0.5rem; }
+  html[data-skin="mont"] .crossing-key-done::before { background: var(--fg); }
+  html[data-skin="mont"] .crossing-key-steps::before { background: radial-gradient(circle at 5px 50%, var(--fg) 2.5px, transparent 3px) 0 0 / 10px 100% repeat-x; }
+
+  html[data-skin="mont"] .outlook-next { position: relative; padding: 1.25rem 1.75rem 1rem; }
+
+  /* cards */
+  html[data-skin="mont"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
+  html[data-skin="mont"] .card.outlook { padding: 0; }
+  html[data-skin="mont"] aside .card { padding: 1rem 0 0; background: none; border-width: 1px 0 0; border-color: var(--border); border-radius: 0; }
+  html[data-skin="mont"] :is(.btn-primary, .nav-item, .seg-item[data-active="true"]) { font-weight: 650; }
+  html[data-skin="mont"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
+  html[data-skin="mont"] .due[data-inherited="true"] { opacity: 1; }
+
+  /* the timer: the bay through a round window, and the tide is today */
+  html[data-skin="mont"] .timer-digits { font-family: var(--font-heading); font-weight: 500; font-size: 21cqw; letter-spacing: -0.01em; font-size-adjust: none; }
+  html[data-skin="mont"] .timer-digits[data-long="true"] { font-size: 15cqw; }
+  html[data-skin="mont"] .basin { inset: 9%; width: 82%; height: 82%; }
+  html[data-skin="mont"] .dial-readout { --fg: var(--basin-ink); --muted: var(--basin-ink-2); color: var(--fg); }
+  /* over a photo the window stays the bay, so the digits need no shadow */
+  html[data-skin="mont"] .timer-stage .timer-digits { text-shadow: none; }
+  html[data-skin="mont"] .goal-stage { width: 9rem; padding: 0.5rem 0.5rem 0; border-bottom: 0.5rem solid var(--sea); background: var(--sky); }
+
+  /* room comes from the window and from how wide the menu is: the Mont steps back first */
+  @container dash (width >= 84rem) {
+    html[data-skin="mont"] .card.outlook { --mont: 31rem; }
+  }
+  @container dash (width < 62rem) {
+    html[data-skin="mont"] .card.outlook { --mont: 19rem; }
+  }
+}
+/* outside the layers, because these answer utilities in the markup */
+html[data-skin="mont"] .outlook-table td { padding-bottom: 1.375rem; }
+/* the letters hang lower than the line is tall */
+html[data-skin="mont"] .truncate { padding-bottom: 0.2em; margin-bottom: -0.2em; }
+@container dash (width >= 62rem) {
+  html[data-skin="mont"] .outlook-next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
+  html[data-skin="mont"] .outlook-next li { border-top: 0; }
+}

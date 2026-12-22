@@ -1,7 +1,7 @@
 # Design rules
 
 How StudyTracker decides what a screen looks like. Each rule comes from one of nine
-books. They were read through published summaries, notes and excerpts, not cover to
+books, and one skin draws on a longer list named at the end. The nine were read through published summaries, notes and excerpts, not cover to
 cover, so where the book itself says otherwise, the book wins.
 
 ## Rules
@@ -19,7 +19,7 @@ cover, so where the book itself says otherwise, the book wins.
 4. **The ink matches the number.** One lit pane of the pyramid is one percent. All rings
    of the disc have the same area, because rings of equal width make the outer one look
    further along than it is. The water in an arch or in the timer's basin covers its share
-   of the opening, not of its height, because an arch narrows towards the top. The Eiffel
+   of the opening, not of its height, because an arch narrows towards the top, and so does the Mont. The Eiffel
    Tower is read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
@@ -87,6 +87,35 @@ that says nothing about the work.
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
+* **Mont-Saint-Michel**: the bay at low water, sea green, sand and granite.
+  * *No red in the menu.* The menu holds no red and nothing near it, in either theme. What is
+    red elsewhere is gold there, and the tides at its foot have two fixed colours, so a project
+    that was given red by hand does not bring it in. `src/test/design.test.ts` checks the
+    colours. On the page red still means trouble. (Pastoureau)
+  * *The picture is the table.* The other skins show a percentage in the table and again in a
+    figure. Here every row of the table carries its own crossing of the bay: a solid line for
+    what is done, steps for where the pace leads by the deadline, water for what is still missing
+    then. All crossings have one length, so they compare by position. (Few, Bertin, Tufte)
+  * *A picture that explains itself.* The bay has to be crossed before the tide is back, as work
+    has to be done before its deadline. The three marks are named right under the rows, so
+    nobody has to know the bay to read them. (Norman, Krug)
+  * *The Mont is all work together.* It comes out of the mist from the sand up. Like the water
+    in an arch it goes by area: the rock and the village hold most of the stone and the spire
+    almost none, so half the work is about a quarter of the height. The number stands on the
+    line for that reason. The archangel is the last to show. (Tufte, Wilkinson)
+  * *The sea is one shape.* The menu and the band under the opening are the same water, and the
+    abbey stands in it. That band holds the next tasks, so the strongest contrast on the screen
+    is where the hand should go. (Arnheim)
+  * *One warm light.* Sea green, sand and the violet grey of granite are quiet next to each other.
+    Gold is kept for the archangel, today's tide and the Start buttons on the water. (Itten, Albers)
+  * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working
+    (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
+  * *Detail for the second look.* One roof, one window and one pointed arch, repeated at several
+    sizes, make the whole town. The part in the mist has the same detail in tones so close that
+    it reads as one shape. (Jones, Alexander, Gombrich)
+  * *Cut letters.* Headings are set in Grenze, half roman and half blackletter, for the
+    manuscripts the abbey was known for. Text is set in Ysabeau, a Garamond without its serifs.
+    Both have the Vietnamese letters. (Lupton)
 
 ## Books and what was read about them
 
@@ -100,6 +129,7 @@ that says nothing about the work.
 | Michel Pastoureau, *Blue: The History of a Color* | [publisher's page](https://press.princeton.edu/isbn/9780691251356), [review excerpt](https://muse.jhu.edu/article/46397) |
 | John Berger, *Ways of Seeing* | [study notes](https://pzwiki.wdka.nl/mediadesign/John_Berger_-_Ways_of_Seeing), [overview](https://www.ebsco.com/research-starters/literature-and-writing/ways-seeing-john-berger) |
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
+| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 
 On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).

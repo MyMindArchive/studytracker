@@ -222,8 +222,8 @@ inherited by everything beneath it.
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch (the ring sweeps once an hour) towards a goal in hours, set
-  beside the clock and kept as a setting. A small figure next to the goal (tower, pyramid or
-  ring, by skin) fills up to it. Reaching the goal rings once and the clock goes on. Nothing is
+  beside the clock and kept as a setting. A small figure next to the goal (tower, pyramid,
+  abbey or ring, by skin) fills up to it. Reaching the goal rings once and the clock goes on. Nothing is
   written until you press Finish (or Abort and credit it), and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
@@ -269,7 +269,7 @@ device. In a window under 1000px it is always icons.
 
 The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
 
-Three skins restyle the whole app without touching layout or data, each in light and dark:
+Four skins restyle the whole app without touching layout or data, each in light and dark:
 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
@@ -279,10 +279,15 @@ Three skins restyle the whole app without touching layout or data, each in light
   project is an arch of a bridge with water in it, and the menu is the pier it springs from, with
   the last seven days at its foot. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber.
+* **Mont-Saint-Michel**: sea green, sand and granite, headings in Grenze. Every project is a
+  crossing of the bay inside its own table row: a solid line for what is done, steps for where the
+  pace leads by the deadline, water for what is still missing then. The abbey comes out of the mist
+  by the share of all work that is done. The last seven days are tides at the foot of the menu, with
+  the daily target as high water. The menu never holds red.
 * **Clean**: the original, quiet greys. Progress is rings, one per project, all of the same area so
   that one percent takes the same amount of colour on each.
 
-The rings, the pyramid and the bridge are charts of the same numbers. All are drawn and the skin
+The rings, the pyramid, the bridge and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,

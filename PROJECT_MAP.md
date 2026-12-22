@@ -193,7 +193,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
 xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
-skins.ts    SKINS registry: louvre | paris | clean (label, blurb, swatch)
+skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -211,7 +211,7 @@ layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list
                            localStorage studytracker.nav_w) + view switch + global keyboard
                            (space, N, E, ⌘Z, Alt+↑/↓ reorder)
 layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar; for the
-                           Paris skin a bridge of the last seven days
+                           Paris skin a bridge of the last seven days, for the Mont skin their tides (.tides)
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -234,8 +234,9 @@ timer/Dial.tsx             draggable SVG dial for the duration
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign
-dashboard/Outlook.tsx      top of the dashboard: disc, pyramids or bridge and tower (one shown per
-                           skin), deadline table, do next
+dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, bridge and tower or the Mont (one
+                           shown per skin), deadline table with a Crossing in each row (.crossing,
+                           Mont skin only), do next
 dashboard/DashboardView.tsx (626) the cards: this week, study time (Recharts), needs
                            attention, pace, hours, estimates, sessions with a heatmap
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
@@ -250,6 +251,8 @@ ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All a
                            the page and CSS shows the one the skin asks for (.disc / .pyramid /
                            .bridge); Arch.tsx also has Basin, the water inside the timer's dial
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
+ui/Mont.tsx                Mont-Saint-Michel, out of the mist up to a share of its area (.mont);
+                           its outline is measured in lib/water.ts, so redraw both together
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
@@ -273,7 +276,8 @@ figures.test.ts            the dashboard headline, the measures, the rings, the 
                            and the pace charts
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file
-design.test.ts             the five text sizes of DESIGN.md are the only ones in use
+design.test.ts             the five text sizes of DESIGN.md are the only ones in use; no red in the
+                           menu of the Mont skin
 ```
 
 ## src-tauri/ — desktop shell (Rust)

@@ -23,8 +23,8 @@ const half = (v: number) => -0.25 + v / 2;
 
 /**
  * Today's hours against the daily target, at the foot of the sidebar on every
- * screen. Drawn as a half disc, as a pyramid and as a bridge over the last seven
- * days; the skin shows one.
+ * screen. Drawn as a half disc, as a pyramid, and as a bridge or the tides over the
+ * last seven days; the skin shows one.
  */
 export function TodayFigure() {
   const nodes = useApp((s) => s.nodes);
@@ -56,6 +56,16 @@ export function TodayFigure() {
             <li key={day.key} title={day.title} data-today={ago === 0}>
               <span>{weekday(ago)}</span>
               <Arch parts={day.parts} reflection />
+            </li>
+          ))
+          .reverse()}
+      </ol>
+      {/* one tide a day: high water is the target */}
+      <ol className="tides" aria-label={`The last ${ARCHES} days against the daily target`}>
+        {week
+          .map((day, ago) => (
+            <li key={day.key} title={day.title} data-today={ago === 0} style={{ "--tide": day.parts.at(-1)?.to ?? 0 } as React.CSSProperties}>
+              <span>{weekday(ago)}</span>
             </li>
           ))
           .reverse()}

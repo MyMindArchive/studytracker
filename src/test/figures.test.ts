@@ -5,7 +5,7 @@ import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
 import { PANES } from "../lib/pyramid";
-import { archLevel, circleLevel, SPRING } from "../lib/water";
+import { archLevel, circleLevel, montLevel, SPRING } from "../lib/water";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
 
 function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
@@ -251,5 +251,20 @@ describe("water in the arches and the basin", () => {
       const heights = Array.from({ length: 101 }, (_, i) => level(i / 100));
       expect(heights.every((h, i) => i === 0 || h > heights[i - 1])).toBe(true);
     }
+  });
+});
+
+describe("the Mont", () => {
+  it("comes out of the mist from the sand to the archangel, without a step back", () => {
+    expect(montLevel(0)).toBe(0);
+    expect(montLevel(1)).toBe(1);
+    const climb = Array.from({ length: 101 }, (_, i) => montLevel(i / 100));
+    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]);
+  });
+
+  it("goes by the stone that shows and not by the height, because the spire holds next to none", () => {
+    expect(montLevel(0.5)).toBeGreaterThan(0.2);
+    expect(montLevel(0.5)).toBeLessThan(0.3);
+    expect(montLevel(0.95)).toBeLessThan(0.65);
   });
 });
