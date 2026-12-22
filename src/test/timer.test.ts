@@ -71,6 +71,61 @@ describe("counting up to a goal", () => {
     await vi.waitFor(() => expect(useApp.getState().sessions).toMatchObject([{ actual_seconds: 5400, ended_reason: "completed" }]));
   });
 
+  it("goes on after \"Keep going\", but only if it was running", () => {
+    vi.advanceTimersByTime(10 * MINUTE);
+    timer().requestAbort();
+    expect(timer().phase).toBe("paused");
+    timer().cancelAbort();
+    expect(timer().phase).toBe("running");
+    timer().pause();
+    timer().requestAbort();
+    timer().cancelAbort();
+    expect(timer().phase).toBe("paused");
+    expect(timer().elapsed()).toBeCloseTo(600, 0);
+  });
+
+  it("comes back paused after a crash with all but the last seconds, and is gone once finished", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
+    vi.advanceTimersByTime(80 * MINUTE + 5_000);
+    // the page is gone without a word: what is left is what was noted
+    const noted = new Map(store);
+    timer().finish();
+    expect(store.get("studytracker.clock")).toBe("null");
+    timer().recover();
+    expect(timer().phase).toBe("idle");
+
+    for (const [k, v] of noted) store.set(k, v);
+    timer().recover();
+    expect(timer()).toMatchObject({ phase: "paused", mode: "countup", nodeId: null });
+    expect(timer().elapsed()).toBeGreaterThan(80 * 60 - 1);
+    vi.advanceTimersByTime(60 * MINUTE);
+    timer().resume();
+    vi.advanceTimersByTime(MINUTE);
+    expect(timer().elapsed()).toBeLessThan(82 * 60);
+  });
+
+  it("ignores a note it cannot read", () => {
+    timer().finish();
+    for (const bad of ["{", "{}", '{"startedAt":"x","mode":"countup","nodeId":null,"plannedSeconds":1,"elapsed":9}']) {
+      vi.stubGlobal("localStorage", { getItem: () => bad, setItem() {} });
+      timer().recover();
+      expect(timer().phase).toBe("idle");
+    }
+  });
+
+  it("starts in the mode it was last set to, and in count up the first time", async () => {
+    vi.useRealTimers();
+    timer().finish();
+    expect((await loadSettings(useApp.getState().db!)).timer_mode).toBe("countup");
+    timer().setMode("cycle");
+    await vi.waitFor(() => expect(useApp.getState().settings.timer_mode).toBe("cycle"));
+    useTimer.setState({ mode: "single" });
+    timer().loadDefaults();
+    expect(timer().mode).toBe("cycle");
+    expect(sanitizeSettings({ timer_mode: "sideways" }).timer_mode).toBe("countup");
+  });
+
   it("remembers the goal and keeps it between a quarter hour and the cap", async () => {
     vi.useRealTimers();
     await useApp.getState().updateSetting("countup_goal_hours", 3.5);

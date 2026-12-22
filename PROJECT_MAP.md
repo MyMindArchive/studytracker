@@ -132,9 +132,12 @@ app.ts    (555)  useApp — db handle, nodes/sessions/history/checklist/settings
 timer.ts  (294)  useTimer — single vs cycle mode, phase idle/running/paused,
                  blockKind work/break/longbreak, wall-clock endsAt (survives throttling),
                  pause/resume/extend/abort(credit|discard)/skipBreak/stopCycle,
+                 mode kept in settings.timer_mode,
                  count-up: rings once at settings.countup_goal_hours, stops at 12 h,
                  tag prompt for untagged sessions, startFor(id) (one-click start; refuses
                  to retag a running timer), checkIn. Writes sessions through useApp.
+clockRecord.ts   the running clock, noted in localStorage (studytracker.clock) so a crash does not
+                 lose it; a Web Lock tells a lost clock from one running in another tab
 ```
 
 ### src/lib/ — pure logic (all unit-testable, no React)
@@ -232,6 +235,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
+timer/useToday.ts          today against the daily target with the running clock in it: menu and dial
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign

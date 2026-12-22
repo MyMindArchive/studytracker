@@ -73,7 +73,7 @@ that says nothing about the work.
   * *The picture is the chart.* The tower is all work together, lit from the ground up to the
     share that is done. Each arch of the bridge is one project and its water is what is done,
     paler up to where the pace lands it. The tower at the foot of the menu is
-    today against the daily target. The timer's basin is today too, and a count-up lights a small second tower up
+    today against the daily target. The timer's basin is today too, and a count-up lights a second tower up
     to its goal. Parisians have read the Seine against a statue for a long time:
     [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
     (Tufte, Berger)
