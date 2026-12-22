@@ -1,5 +1,7 @@
 # Builds installers for macOS (universal) and Windows and attaches them to a
-# draft GitHub release, for macOS also as StudyTracker-mac.zip. Trigger: push a tag like v1.0.0, or run it manually.
+# draft GitHub release, for macOS also as StudyTracker-mac.zip. Trigger: push a tag
+# like v1.0.0, or run it by hand on main: the release then gets the app's version,
+# and GitHub creates the tag when the draft is published.
 name: release
 on:
   push:
@@ -10,7 +12,23 @@ permissions:
   contents: write
 
 jobs:
+  # Publishing a draft creates its tag, which must not build the same version again.
+  needed:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.look.outputs.build }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          build=true
+          if [ "$GITHUB_REF_TYPE" = tag ] && gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" >/dev/null 2>&1; then build=false; fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: needed
+    if: needs.needed.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -42,15 +60,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'manual' }}
-          releaseName: StudyTracker ${{ github.ref_type == 'tag' && github.ref_name || 'manual build' }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: StudyTracker ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseDraft: true
           args: ${{ matrix.args }}
       - name: Check that the Mac app is signed and starts, then attach it as a zip
-        if: runner.os == 'macOS' && github.ref_type == 'tag'
+        if: runner.os == 'macOS'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          tag="v$(node -p "require('./package.json').version")"
           cd src-tauri/target/universal-apple-darwin/release/bundle/macos
           codesign --verify --deep --strict --verbose=2 StudyTracker.app
           lipo -archs StudyTracker.app/Contents/MacOS/*
@@ -59,4 +78,4 @@ jobs:
           pgrep -fl StudyTracker.app/Contents/MacOS
           pkill -f StudyTracker.app/Contents/MacOS
           ditto -c -k --keepParent StudyTracker.app StudyTracker-mac.zip
-          gh release upload "$GITHUB_REF_NAME" StudyTracker-mac.zip "$GITHUB_WORKSPACE/INSTALL.txt" --clobber
+          gh release upload "$tag" StudyTracker-mac.zip "$GITHUB_WORKSPACE/INSTALL.txt" --clobber

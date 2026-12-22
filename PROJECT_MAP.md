@@ -25,7 +25,7 @@ Two runtimes from one React codebase:
                            "studytracker-dist" (python http.server on dist, :4173)
 .github/workflows/
   pages.yml                pushes browser build to GitHub Pages on push to main
-  release.yml              on tag v* builds macOS universal .app + Windows NSIS -> draft release
+  release.yml              on tag v*, or by hand, builds macOS universal .app + Windows NSIS -> draft release
 index.html                 vite entry, mounts #root
 vite.config.ts             react + tailwind v4 plugins; base "./"; dev port 1420 (strictPort);
                            vitest config lives here (environment node, src/**/*.test.ts)
