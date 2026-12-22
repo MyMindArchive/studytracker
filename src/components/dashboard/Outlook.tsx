@@ -4,6 +4,7 @@ import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
 import { courtColumns } from "../../lib/pyramid";
 import type { VelocityRow } from "../../lib/stats";
+import { projectColor } from "../../lib/projectColor";
 import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
 import { DoNext } from "../ui/DoNext";
@@ -152,10 +153,10 @@ function OutlookRow({ v, parts, dim, onHover }: { v: VelocityRow; parts: Part[];
     <tr className="outlook-row tabular-nums" data-dim={dim} onPointerEnter={() => onHover(v.subjectId)} onPointerLeave={() => onHover(null)}>
       <td className="max-w-0 py-1.5" style={{ width: "50%" }}>
         <span className="flex items-center gap-3">
-          <span className="dot h-3 w-3" style={{ background: v.color ?? "var(--accent)" }} />
+          <span className="dot h-3 w-3" style={{ background: projectColor(v.color) }} />
           <span className="truncate font-medium">{v.name}</span>
         </span>
-        <Crossing parts={parts} tide={o !== null} color={v.color ?? "var(--accent)"} />
+        <Crossing parts={parts} tide={o !== null} color={projectColor(v.color)} />
       </td>
       <td className="py-1.5 pl-3 text-right">{Math.round(v.currentPct)}%</td>
       <td className={`py-1.5 pl-3 text-right ${!o ? "text-muted" : o.verdict === "on-track" ? "text-ok" : o.verdict === "tight" ? "text-warn" : "text-danger"}`}>

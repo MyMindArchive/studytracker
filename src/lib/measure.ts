@@ -1,5 +1,6 @@
 import type { DbNode, Session } from "../types";
 import { timeBySubject, UNASSIGNED, type VelocityRow } from "./stats";
+import { projectColor } from "./projectColor";
 
 /** One coloured stretch of a measure, from 0 (nothing) to 1 (all of it). */
 export interface Part {
@@ -43,7 +44,7 @@ export function ringRadii(n: number, outer: number, hole: number, maxRing = Infi
 /** One per project: how far it is, then how much further the pace takes it by its own deadline. */
 export function projectMeasures(rows: VelocityRow[]): Measure[] {
   return rows.map((v) => {
-    const color = v.color ?? "var(--accent)";
+    const color = projectColor(v.color);
     const now = clamp(v.currentPct / 100);
     const lands = v.outlook && !v.outlook.inherited ? clamp(v.outlook.projectedPct / 100) : now;
     const parts: Part[] = [];
@@ -60,7 +61,7 @@ export function projectMeasures(rows: VelocityRow[]): Measure[] {
 export function dayMeasures(nodes: DbNode[], sessions: Session[], targetHours: number, days: number, now = new Date()): Measure[] {
   const { keys, rows } = timeBySubject(nodes, sessions, "day", now, days);
   return rows.reverse().map((row) => {
-    const hours = keys.map((k) => ({ color: k.key === UNASSIGNED ? "var(--muted)" : k.color ?? "var(--accent)", h: Number(row[k.key]) || 0 }));
+    const hours = keys.map((k) => ({ color: k.key === UNASSIGNED ? "var(--muted)" : projectColor(k.color), h: Number(row[k.key]) || 0 }));
     const total = hours.reduce((a, k) => a + k.h, 0);
     const full = Math.max(total, targetHours, 0.01);
     let at = 0;

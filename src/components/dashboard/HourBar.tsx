@@ -1,3 +1,4 @@
+import { projectColor } from "../../lib/projectColor";
 /**
  * Hours against a target, drawn on a scale the whole card shares: twice as long is
  * twice the hours, in any row. The pale track runs to the target and an upright line
@@ -24,7 +25,7 @@ export function HourBar({
   return (
     <div className="hour-bar" data-thin={thin} aria-hidden>
       {target !== null && <span className="hour-track" style={{ width: at(target) }} />}
-      <span className="hour-fill" style={{ width: at(hours), background: color ?? "var(--accent)" }} />
+      <span className="hour-fill" style={{ width: at(hours), background: projectColor(color) }} />
       {target !== null && target > 0 && <span className="hour-target" style={{ left: at(target) }} />}
       {done !== undefined && done > 0 && <span className="hour-done" style={{ left: at(done) }} />}
     </div>

@@ -294,7 +294,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
   Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
-  project is an arch of a bridge with water in it, and the menu is the pier it springs from. Red appears only for a project past its deadline; a late task is
+  project is an arch of a bridge with water in it, in a softer tone of its own colour, and the menu is the pier it springs from. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the

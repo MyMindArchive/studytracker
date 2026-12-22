@@ -23,6 +23,7 @@ import { ViewHeader } from "../layout/ViewHeader";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import { timerFinding } from "../../lib/findings";
 import { sessionsToday } from "../../lib/stats";
+import { projectColor } from "../../lib/projectColor";
 
 /** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
@@ -67,7 +68,7 @@ export function TimerView() {
     if (idle) suggestTask();
   }, [idle, nodes, suggestTask]);
   const subject = node ? subjectIndex(nodes).get(node.id) : undefined;
-  const color = isBreak ? "var(--ok)" : subject?.color ?? "var(--accent)";
+  const color = isBreak ? "var(--ok)" : projectColor(subject?.color);
   // The dial draws what is left of a countdown. A count-up fills it: once round is the goal, and past it the ring stays full.
   const progress = countUp ? 1 - elapsed / (goal * 3600) : idle ? 0 : 1 - remaining / Math.max(1, t.plannedSeconds);
 
@@ -394,7 +395,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
             title={`Tag the timer with ${i.node.name}`}
             aria-pressed={active}
           >
-            <span className="dot h-3 w-3 shrink-0" style={{ background: i.subject.color ?? "var(--accent)" }} />
+            <span className="dot h-3 w-3 shrink-0" style={{ background: projectColor(i.subject.color) }} />
             <span className="min-w-0 flex-1">
               <span className="block truncate" title={i.node.name}>
                 {i.node.name}

@@ -4,6 +4,7 @@ import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
 import { upNext } from "../../lib/focus";
 import { relativeDue } from "../../lib/time";
+import { projectColor } from "../../lib/projectColor";
 
 /** The first few tasks of the Focus order, each one click from a running timer. */
 export function DoNext({ limit = 3 }: { limit?: number }) {
@@ -22,7 +23,7 @@ export function DoNext({ limit = 3 }: { limit?: number }) {
             const due = i.deadline ? relativeDue(i.deadline) : null;
             return (
               <li key={i.node.id} className="flex items-center gap-3 border-t border-app py-2 first:border-t-0">
-                <span className="dot h-3 w-3" style={{ background: i.subject.color ?? "var(--accent)" }} />
+                <span className="dot h-3 w-3" style={{ background: projectColor(i.subject.color) }} />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-sm font-medium" title={i.node.name}>
                     {i.node.name}

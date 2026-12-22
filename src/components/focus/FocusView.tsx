@@ -15,6 +15,7 @@ import { Modal } from "../ui/Modal";
 import { EmptyFigure } from "../ui/EmptyFigure";
 import { cn } from "../../lib/cn";
 import { PANE, paneFit, useWidth } from "../../lib/resize";
+import { projectColor } from "../../lib/projectColor";
 
 const SORT_KEY = "studytracker.focus_sort";
 /** The list keeps this much beside the details pane, which opens on demand and otherwise lies over it. */
@@ -244,7 +245,7 @@ function FocusRow({
       title={`${path}\nClick to ${open ? "hide" : "show"} where it sits`}
       aria-expanded={open}
     >
-      <span className="dot h-2 w-2 shrink-0" style={{ background: color ?? "var(--accent)" }} />
+      <span className="dot h-2 w-2 shrink-0" style={{ background: projectColor(color) }} />
       <span className="truncate text-xs">{subject.id === node.id ? "(project)" : subject.name}</span>
       {open ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0 opacity-60" />}
     </button>
@@ -319,7 +320,7 @@ function Context({ item, siblings }: { item: FocusItem; siblings: DbNode[] }) {
   const rollup = useApp((s) => s.rollup);
   const select = useApp((s) => s.select);
   const selectedNodeId = useApp((s) => s.selectedNodeId);
-  const color = item.subject.color ?? "var(--accent)";
+  const color = projectColor(item.subject.color);
   const line = (n: DbNode, depth: number, kind: "ancestor" | "self" | "sibling") => {
     const pct = rollup.get(n.id)?.pct ?? 0;
     return (

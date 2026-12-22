@@ -87,10 +87,19 @@ that says nothing about the work.
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *One warm light.* The lamps: the lit part of the towers and the
-    water marks in the timer. (Müller-Brockmann)
+    water marks in the timer. The dusty rose along the horizon is what is left of the day. It
+    stays darker than the lamps, and dark enough for the white number that stands on it when
+    little is done yet. (Müller-Brockmann)
+  * *Projects in ink.* A project keeps its hue but not its full strength, because four arches in
+    neon outshone the tower they stand beside. There are two mixes, light ones on the blue and
+    dark ones on the zinc, since one tone cannot show on both. New projects get their colours in
+    a fixed order, and any two that follow each other stay apart for a colour-blind reader too.
+    `src/test/design.test.ts` checks that every tone shows on its ground. The stored colour is
+    never changed. (Albers, Itten)
   * *The picture is the chart.* The tower is all work together, lit from the ground up to the
     share that is done. Each arch of the bridge is one project and its water is what is done,
-    paler up to where the pace lands it. The tower at the foot of the menu is
+    in ripples up to where the pace lands it. It used to be a paler fill, and orange thinned out
+    on blue turns to mud. The water is brightest at its surface, the line that is read. The tower at the foot of the menu is
     today against the daily target. The timer's basin is today too, and a count-up lights a second tower up
     to its goal. Parisians have read the Seine against a statue for a long time:
     [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).

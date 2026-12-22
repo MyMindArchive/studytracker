@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { projectColor } from "../lib/projectColor";
+import { SUBJECT_COLORS } from "../types";
 
 // read from disk: the test runner hands out stylesheets empty
 const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
@@ -56,3 +58,33 @@ describe("the menu of the Mont-Saint-Michel skin", () => {
   });
 });
 
+describe("the project colours of the Paris skin", () => {
+  const light = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Mont-Saint-Michel"));
+  /** a token's value, in the order the themes are written: light, then dark */
+  const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
+  const [bg, bgDark] = token("bg");
+  const [opening, openingDark] = token("opening");
+
+  it("has two mixes of every swatch, and each shows on what it is painted on", () => {
+    for (const c of SUBJECT_COLORS) {
+      const mixes = token(`project-${c.slice(1)}`);
+      expect(mixes, c).toHaveLength(2);
+      const [onPage, onBlue] = mixes;
+      expect(contrast(onPage, bg), `${c} on the page`).toBeGreaterThanOrEqual(3);
+      for (const ground of [bgDark, opening, openingDark]) expect(contrast(onBlue, ground), `${c} on ${ground}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("falls back to the stored colour in every other skin", () => {
+    expect(projectColor("#84CC16")).toBe("var(--project-84cc16, #84cc16)");
+    expect(projectColor("#123456")).toBe("#123456"); // not a swatch
+    expect(projectColor(null)).toBe("var(--accent)");
+    expect(projectColor(projectColor("#84cc16"))).toBe(projectColor("#84cc16"));
+    expect(css.slice(0, css.indexOf("Skin: Paris"))).not.toContain("--project-");
+  });
+});

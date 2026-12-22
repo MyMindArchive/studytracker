@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
+import { projectColor } from "../../lib/projectColor";
 
 /**
  * Range input that shows live feedback while dragging but calls onCommit
@@ -63,7 +64,7 @@ export function RangeSlider({
       onChange={(e) => setDraft(Number(e.target.value))}
       onClick={(e) => e.stopPropagation()}
       className={cn("range", className)}
-      style={{ "--range-color": color ?? "var(--accent)", "--range-fill": `${fill}%` } as React.CSSProperties}
+      style={{ "--range-color": projectColor(color), "--range-fill": `${fill}%` } as React.CSSProperties}
       aria-label={ariaLabel}
     />
   );

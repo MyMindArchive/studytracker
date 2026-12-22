@@ -712,8 +712,8 @@ html[data-skin="louvre"].dark {
 
 /* =====================================================================
    Skin: Paris. The blue hour, painted like a poster of the twenties: one
-   blue run from night to light as if sprayed, iron with a sheen, and one
-   warm thing, the lights of the Eiffel Tower. They climb as the work gets
+   blue run from night to light as if sprayed, a last trace of rose along the
+   horizon, iron with a sheen, and one warm thing, the lights of the Eiffel Tower. They climb as the work gets
    done. The menu is the pier the bridge on the dashboard springs from, and
    the open screen an arch cut through it to the page. Headings are narrow and tall like the tower. The
    light theme is dusk, the dark one night.
@@ -723,8 +723,8 @@ html[data-skin="paris"] {
   --glint: #7db8e4;
   --light: #cdedfe;
   --lamp: #ffc778;
-  --glass: linear-gradient(105deg, #7bb4de, #d9f1fe 34%, #9fd2f6 62%, #6faddc);
-  --glass-hover: linear-gradient(105deg, #a7d3f2, #ffffff 34%, #cdedfe 62%, #93c8ee);
+  --glass: linear-gradient(105deg, #a9d2ec, #cfe9f8 40%, #a2cce8);
+  --glass-hover: linear-gradient(105deg, #cde8f8, #f2fbff 40%, #c4e2f4);
   --thumb: #ffffff;
 
   /* The page is the grey of the zinc roofs, with a little of the blue in it. A quiet ground
@@ -766,12 +766,15 @@ html[data-skin="paris"] {
 
   --deck: #03203f;
   --metal: linear-gradient(90deg, #0b3b69, #187acd 22%, #8cc4ee 48%, #187acd 74%, #0b3b69);
-  --sky: linear-gradient(#08305a, #0c4d86 58%, #1467ae);
-  --opening: #0f5896;
+  /* the sky, the light still left along the horizon, and the last dusty rose under it */
+  --sky: linear-gradient(#0e2350, #12407a 50%, #1f6ba3);
+  --horizon: #6fa9cf, #3a80b5 11%, #2a6ba4 24%, rgba(38, 104, 160, 0.55) 52%, transparent;
+  --dusk: rgba(232, 152, 132, 0.62), rgba(186, 108, 124, 0.42) 20%, rgba(150, 100, 140, 0.28) 50%, transparent;
+  --opening: #0c4176;
   --stone-line: #6fa9d6;
-  --stream: linear-gradient(#0e5a9b, #0a3a68);
-  --basin-sky-1: #0a3560; --basin-sky-2: #2f86c6; --basin-water: #06274a;
-  --iron-dark-1: #052548; --iron-dark-2: #0e4a80; --iron-dark-3: #2c7cbd; --iron-dark-line: #7dbbe8; --iron-dark-floor: #063056;
+  --stream: linear-gradient(#14558c, #0c2f5e);
+  --basin-sky-1: #112a5c; --basin-sky-2: #2a78b0; --basin-water: #07204a;
+  --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #3f7fb3;
   --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
   color-scheme: light;
 }
@@ -799,13 +802,26 @@ html[data-skin="paris"].dark {
   --prio-urgent: #8cc4ee; --prio-urgent-fg: var(--night); --prio-emergency: #dff3ff; --prio-emergency-fg: var(--night);
   --deck: #021225;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
-  --sky: linear-gradient(#041a34, #083157 58%, #0d4c83);
-  --opening: #0a3b69;
+  --sky: linear-gradient(#070f2b, #0b2a52 50%, #124a78);
+  --horizon: #3d7ba6, #245f8f 26%, rgba(22, 72, 115, 0.55) 55%, transparent;
+  --dusk: rgba(190, 122, 122, 0.5), rgba(130, 92, 130, 0.34) 45%, transparent;
+  --opening: #0a3158;
   --stone-line: #447cab;
-  --stream: linear-gradient(#0a3f6f, #051f3d);
-  --basin-sky-1: #041a33; --basin-sky-2: #1a5c93; --basin-water: #021428;
-  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #2a6298;
+  --stream: linear-gradient(#0d3c66, #061a38);
+  --basin-sky-1: #091632; --basin-sky-2: #195682; --basin-water: #030f28;
+  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #35709f;
   color-scheme: dark;
+}
+/* The projects' colours, mixed like printer's inks: the hue stays, so a project is still known by it,
+   and the strength goes, so that nothing outshines the lamps. Two mixes, because a tone that shows
+   on zinc is lost on the blue. Checked for neighbours that a colour-blind reader would confuse. */
+html[data-skin="paris"], html[data-skin="paris"].dark .timer-stage[data-tone="light"] {
+  --project-6366f1: #5d57a6; --project-0ea5e9: #008eb9; --project-10b981: #00734d; --project-f59e0b: #b56f19; --project-ef4444: #b8433f;
+  --project-ec4899: #9a3569; --project-8b5cf6: #8f66c4; --project-14b8a6: #008d79; --project-f97316: #91472a; --project-84cc16: #598b20;
+}
+html[data-skin="paris"].dark, html[data-skin="paris"] :is(.card.outlook, .timer-stage[data-tone="dark"]) {
+  --project-6366f1: #8a86dc; --project-0ea5e9: #52caf9; --project-10b981: #58a876; --project-f59e0b: #eaae5b; --project-ef4444: #f0857c;
+  --project-ec4899: #cd7192; --project-8b5cf6: #b6a5fd; --project-14b8a6: #49d4c1; --project-f97316: #c78451; --project-84cc16: #92c977;
 }
 @layer components {
   /* narrow and tall, for everything that is read from a distance */
@@ -844,8 +860,8 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] .nav-item[data-active="true"] { --muted: var(--tab-fg); --accent: var(--tab-fg); --accent-fg: var(--tab); background: var(--tab); color: var(--tab-fg); font-weight: 600; }
   html[data-skin="paris"] { --tab: #e6e9ec; --tab-fg: #12293f; }
   html[data-skin="paris"].dark { --tab: #16191c; --tab-fg: #ffffff; }
-  html[data-skin="paris"]:has(.card.outlook) { --tab: #0b4274; --tab-fg: #ffffff; }
-  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #072a4d; }
+  html[data-skin="paris"]:has(.card.outlook) { --tab: #153e75; --tab-fg: #ffffff; }
+  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #0e284e; }
 
   /* at its foot, today: the tower on the quay, lit up to the target */
   html[data-skin="paris"] .today-text { position: static; display: block; padding: 0 1rem 0.625rem; }
@@ -857,7 +873,9 @@ html[data-skin="paris"].dark {
   .arch-open { fill: var(--opening); }
   .arch-ring { fill: none; stroke: var(--stone-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .water { fill: var(--water); }
-  .water-soft { fill: color-mix(in srgb, var(--water) 45%, var(--opening)); }
+  .water-soft { fill: color-mix(in srgb, var(--water) 14%, var(--opening)); }
+  .water-ripple { fill: var(--water); opacity: 0.7; }
+  .water-depth { stop-color: #04102a; }
   /* upside down, so the foot of the box is the water line; ripples cut the picture as it sinks */
   :is(.arch-mirror, .tower-mirror) {
     transform: scaleY(-1);
@@ -865,27 +883,26 @@ html[data-skin="paris"].dark {
     mask-composite: intersect;
   }
   .arch-mirror { opacity: 0.6; }
-  .tower-lit { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--lamp) 55%, transparent)); }
+  .tower { overflow: visible; } /* its glow reaches past the drawing */
+  .tower-lit { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lamp) 60%, transparent)) drop-shadow(0 0 26px color-mix(in srgb, var(--lamp) 45%, transparent)); }
 
   /* the poster: finding and next steps in the sky, the bridge, the tower on the quay, the river */
   html[data-skin="paris"] .card.outlook {
     --foot: 9.5rem; --side: 24rem; --tower: 29rem;
     /* bright only right behind the iron: the figure beside it has to stay readable */
-    --halo-at: calc(100% - 8.5rem) calc(100% - 15rem);
-    --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #7cc0ee, #58a5da 9%, #2673b2 21%, #17609f 45%, transparent 85%);
+    --halo-x: calc(100% - 8.5rem); --halo-y: calc(100% - 15rem);
+    --halo: radial-gradient(calc(var(--tower) * 1.05) calc(var(--tower) * 0.3) at var(--halo-x) calc(100% - 7.5rem), var(--dusk)),
+      radial-gradient(calc(var(--tower) * 1.35) calc(var(--tower) * 0.66) at var(--halo-x) var(--halo-y), var(--horizon));
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.75rem; border: 0; border-radius: 0;
     /* the sky is never lower than the tower */
     grid-template: "head head ." auto "projects next ." minmax(calc(var(--tower) - var(--foot) - 3.5rem), 1fr) "stage stage stage" auto / minmax(0, 6fr) minmax(0, 5fr) var(--side);
     background: var(--grain), var(--halo), var(--sky);
   }
-  html[data-skin="paris"].dark .card.outlook {
-    --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #4a99d2, #3480b9 9%, #17588f 21%, #0f4877 45%, transparent 85%);
-  }
   html[data-skin="paris"] .outlook-head { padding: 1.75rem 0 0 1.25rem; }
   html[data-skin="paris"] .outlook-projects { padding: 1.5rem 0 2.75rem 1.25rem; }
   html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 2.75rem 3rem; }
   html[data-skin="paris"] .outlook-stage { z-index: -1; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: 0; background: none; }
-  html[data-skin="paris"] .outlook-bridge { display: flex; background: var(--stream) no-repeat 0 var(--foot); }
+  html[data-skin="paris"] .outlook-bridge { display: flex; background: radial-gradient(calc(var(--tower) * 0.8) 5.5rem at var(--halo-x) 0, var(--dusk)) no-repeat 0 var(--foot), var(--stream) no-repeat 0 var(--foot); }
 
   html[data-skin="paris"] .span { position: relative; flex: 1 1 0; min-width: 0; max-width: 26rem; padding: 0.875rem 0.4375rem 0; background: linear-gradient(var(--deck) var(--foot), transparent 0); }
   html[data-skin="paris"] .span:first-child { padding-left: 1.25rem; }
@@ -912,14 +929,14 @@ html[data-skin="paris"].dark {
 
   /* less room, from a narrow window or a wide menu: first the tower steps back, then the next steps go under the projects */
   @container dash (width < 72rem) {
-    html[data-skin="paris"] .card.outlook { --side: 18.5rem; --tower: 24rem; --halo-at: calc(100% - 6.25rem) calc(100% - 13.5rem); }
+    html[data-skin="paris"] .card.outlook { --side: 18.5rem; --tower: 24rem; --halo-x: calc(100% - 6.25rem); --halo-y: calc(100% - 13.5rem); }
     html[data-skin="paris"] .outlook-next { padding-left: 2rem; }
     html[data-skin="paris"] .quay::before { width: 4rem; }
     html[data-skin="paris"] .quay .tower { right: 1rem; }
     html[data-skin="paris"] .tower-level { right: calc(1rem + var(--tower) * 0.218); }
   }
   @container dash (width < 62rem) {
-    html[data-skin="paris"] .card.outlook { --side: 16.75rem; --tower: 21rem; --halo-at: calc(100% - 5.6rem) calc(100% - 12.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
+    html[data-skin="paris"] .card.outlook { --side: 16.75rem; --tower: 21rem; --halo-x: calc(100% - 5.6rem); --halo-y: calc(100% - 12.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
     html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
     html[data-skin="paris"] .outlook-next { padding-left: 1.25rem; }
   }
@@ -950,9 +967,12 @@ html[data-skin="paris"].dark {
   html[data-skin="paris"] .goal-stage .tower { height: var(--tall); }
   html[data-skin="paris"] .goal-stage {
     --tall: 8rem; width: 5.5rem; padding: 1.25rem 0 0.375rem; overflow: hidden; border-radius: 2.75rem 2.75rem 0 0;
-    background: linear-gradient(transparent calc(100% - 0.375rem), var(--deck) 0), var(--grain), radial-gradient(4.5rem 5rem at 50% 78%, #58a5da, #2673b2 40%, transparent), var(--sky);
+    background: linear-gradient(transparent calc(100% - 0.375rem), var(--deck) 0), var(--grain), radial-gradient(calc(var(--tall) * 0.62) calc(var(--tall) * 0.26) at 50% calc(100% - 0.375rem), var(--dusk)), radial-gradient(calc(var(--tall) * 0.75) calc(var(--tall) * 0.6) at 50% 74%, var(--horizon)), var(--sky);
   }
-  html[data-skin="paris"] .goal[data-large="true"] .goal-stage { --tall: 15rem; width: 10rem; padding-top: 2rem; border-radius: 5rem 5rem 0 0; }
+  html[data-skin="paris"] .goal[data-large="true"] .goal-stage {
+    /* as large as the height allows with the goal and the task still under it, and lighter than the dial: the clock comes first */
+    --tall: clamp(12rem, 100vh - 26rem, 23rem); width: calc(var(--tall) * 0.76); padding-top: calc(var(--tall) * 0.12); border-radius: 50rem 50rem 0 0;
+  }
   html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.375rem + var(--tall) * var(--share)); height: 1.5px; background: var(--lamp); }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }

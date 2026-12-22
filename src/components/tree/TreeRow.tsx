@@ -13,6 +13,7 @@ import type { FlatRow } from "./TreeView";
 import { subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
 import type { EffectiveDeadline, EffectivePriority } from "../../lib/treeSort";
 import { relativeDue } from "../../lib/time";
+import { projectColor } from "../../lib/projectColor";
 
 type DropZone = "before" | "after" | "inside" | null;
 
@@ -182,7 +183,7 @@ export function TreeRow({
             >
               {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
-            {node.parent_id === null && <span className="dot mr-1 h-2.5 w-2.5" style={{ background: color ?? "var(--accent)" }} />}
+            {node.parent_id === null && <span className="dot mr-1 h-2.5 w-2.5" style={{ background: projectColor(color) }} />}
             {editingName ? (
               <input
                 autoFocus

@@ -199,6 +199,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             No-op outside Tauri.
 xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts, zipped with fflate.
             Only writes; nothing in the app reads .xlsx files
+projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
 skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
