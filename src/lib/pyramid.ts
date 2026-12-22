@@ -18,6 +18,12 @@ export const PANES: { d: string; tone: number }[] = Array.from({ length: ROWS },
   });
 });
 
+/**
+ * How many small pyramids stand side by side. Never one alone in a second row, never wider than a
+ * third of the court, so that the large one stays the large one; up to eight are shown.
+ */
+export const courtColumns = (projects: number): number => (projects <= 3 || projects === 6 ? 3 : projects === 5 ? 5 : 4);
+
 /** The bars: diagonals only, which is what turns the triangles into the pyramid's diamonds. */
 export const PYRAMID_LEAD = Array.from({ length: ROWS + 1 }, (_, i) => {
   const x = i * 2 * U;

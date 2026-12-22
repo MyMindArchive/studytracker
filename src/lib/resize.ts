@@ -1,4 +1,4 @@
-import { useCallback, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 /** Widths someone has dragged live in localStorage: they belong to the screen, not to the study data. */
 export function readJson<T>(key: string, fallback: T, check: (v: unknown) => v is T): T {
@@ -29,6 +29,33 @@ export const navStep = (w: number, dir: 1 | -1) => {
   if (w === NAV.icons) return dir > 0 ? NAV.min : w;
   return w === NAV.min && dir < 0 ? NAV.icons : clamp(w + dir * 16, NAV.min, NAV.max);
 };
+
+/** The details pane in pixels. It is dragged between min and max and never takes the list below `list`. */
+export const PANE = { min: 300, normal: 340, max: 640, drawer: 380 };
+/**
+ * How wide a docked details pane can be beside a list that needs `list` pixels for its names,
+ * or null when both do not fit and the pane has to lie over the list as a drawer. The pane
+ * gives way before the names do. It goes by the room there is and not by the window, because
+ * the menu can be dragged from 56 to 320.
+ */
+export const paneFit = (room: number, wanted: number, list: number): number | null =>
+  room - PANE.min < list ? null : Math.min(clamp(wanted, PANE.min, PANE.max), room - list);
+
+/** The width of an element, kept up to date. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setWidth(el.clientWidth);
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
 
 /**
  * Horizontal drag helper shared by the menu, the tree's columns and its details pane.

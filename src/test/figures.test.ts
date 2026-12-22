@@ -3,10 +3,10 @@ import type { DbNode, Session } from "../types";
 import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
-import { attentionFinding, estimateFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
-import { PANES } from "../lib/pyramid";
+import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
+import { courtColumns, PANES } from "../lib/pyramid";
 import { archLevel, circleLevel, montLevel, SPRING } from "../lib/water";
-import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
+import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
 function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
   return {
@@ -154,6 +154,20 @@ describe("findings", () => {
     expect(attentionFinding([flags("idle"), flags("late", "idle"), flags("idle")])).toBe("1 overdue, 2 gone quiet");
     expect(attentionFinding([])).toBe("");
   });
+
+  it("sums up the tree, and adds hours up only where the projects can be added", () => {
+    const root = { pct: 30.6, estHours: 194, remainingHours: 134.6, subjectCount: 4 };
+    expect(treeFinding(root, 102.4)).toBe("31% done, 102.4h logged, 134.6h of 194h left");
+    expect(treeFinding({ ...root, estHours: null, remainingHours: null }, 2)).toBe("31% done, 2h logged");
+    expect(treeFinding({ pct: 0, estHours: null, remainingHours: null, subjectCount: 0 }, 0)).toBe("no projects yet");
+  });
+
+  it("says something at the top of the timer and beside the folded cards also when nothing is logged", () => {
+    expect([0, 1, 2].map(timerFinding)).toEqual(["nothing logged yet today", "1 session logged today", "2 sessions logged today"]);
+    const stats = (count: number, totalHours: number, daysLogged: number) => ({ count, totalHours, daysLogged }) as SessionStats;
+    expect(lookBackFinding(stats(120, 102.4, 47))).toBe("102h studied over 47 days");
+    expect(lookBackFinding(stats(0, 0, 0))).toBe("nothing logged yet");
+  });
 });
 
 describe("measures", () => {
@@ -217,6 +231,14 @@ describe("figures", () => {
     expect(PANES).toHaveLength(100);
     expect(new Set(PANES.map((p) => p.d)).size).toBe(100);
     expect(PANES.slice(0, 19).every((p) => p.d.includes(" 124"))).toBe(true);
+  });
+
+  it("the small pyramids never leave one alone in a second row", () => {
+    for (let n = 1; n <= 8; n++) {
+      const last = n % courtColumns(n);
+      expect(n <= courtColumns(n) || last !== 1, `${n} projects`).toBe(true);
+      expect(courtColumns(n)).toBeGreaterThanOrEqual(3); // a project never as large as all the work
+    }
   });
 
   it("a full ring keeps an area instead of collapsing", () => {

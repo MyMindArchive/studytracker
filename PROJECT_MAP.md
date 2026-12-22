@@ -161,7 +161,7 @@ focus.ts    Focus list: focusItems (deepest open node with its own priority or
             as days), sortFocus, upNext (Timer panel + NodePicker)
 outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
             deadline of their own, worst first; byOutlook puts all projects in that order
-findings.ts the words after each dashboard card's title: what it found
+findings.ts the words after the title of each screen and dashboard card: what it found
 pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)
 measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then
             the projection), dayMeasures (a day against the target, by project); sector()
@@ -204,8 +204,8 @@ ids.ts      uid(), nowIso()
 media.ts    pickMedia(image|audio) (native dialog in Tauri, <input type=file> in browser),
             shrinkImage (canvas, longest side 1920 for 1080p / 2560 for 2K, JPEG), data: URL helpers, size limits
 cn.ts       clsx wrapper
-resize.ts   useHorizontalDrag, the menu's widths (NAV, navWidth, navStep), readJson/writeJson for
-            widths kept in localStorage
+resize.ts   useHorizontalDrag, the menu's widths (NAV, navWidth, navStep), the details pane's (PANE,
+            paneFit: docked or drawer), useWidth, readJson/writeJson for widths kept in localStorage
 keys.ts     MOD: the modifier key as this machine prints it, for labels and tooltips
 ```
 
@@ -214,12 +214,15 @@ keys.ts     MOD: the modifier key as this machine prints it, for labels and tool
 layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list …); nav (its width is dragged,
                            localStorage studytracker.nav_w) + view switch + global keyboard
                            (space, N, E, ⌘Z, Alt+↑/↓ reorder)
+layout/ViewHeader.tsx      the strip every screen but the dashboard opens with: name, finding
+                           (lib/findings), actions on the right; its left edge is 1.25rem, as in rows
 layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar, as the
                            skin's symbol: half ring, pyramid, tower or Mont
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
-                           tree_detail_w; grid template via --tree-cols on the list container)
+                           tree_detail_w; grid template via --tree-cols on the list container, in
+                           cqw). The pane is docked or a drawer by paneFit(), from the room measured
 tree/TreeRow.tsx           one row: name (only draggable part, manual order only), effort,
                            percent slider/input, checklist chip, Due column (relative label,
                            inherited = earliest open task below), context menu.
@@ -242,8 +245,9 @@ inbox/InboxView.tsx        untagged sessions, single and bulk assign
 dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, bridge and tower or the Mont (one
                            shown per skin), deadline table with a Crossing in each row (.crossing,
                            Mont skin only), do next
-dashboard/DashboardView.tsx (626) the cards: this week, study time (Recharts), needs
-                           attention, pace, hours, estimates, sessions with a heatmap
+dashboard/DashboardView.tsx the cards: needs attention, this week, study time (Recharts), pace,
+                           and under Look back (localStorage studytracker.look_back) hours,
+                           estimates, sessions with a heatmap
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
                            its card shares
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen

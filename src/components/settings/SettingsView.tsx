@@ -17,6 +17,7 @@ import { ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { SKINS } from "../../lib/skins";
 import { cn } from "../../lib/cn";
 import { SqlJsDriver } from "../../db/sqljs";
+import { ViewHeader } from "../layout/ViewHeader";
 
 const PACE_PERIOD_LABEL: Record<PacePeriodDays, string> = { 2: "2 days", 3: "3 days", 7: "Week" };
 const PACE_PERIOD_HELP: Record<PacePeriodDays, string> = {
@@ -162,317 +163,320 @@ export function SettingsView() {
   };
 
   return (
-    <div className="h-full overflow-y-auto p-5">
-      <div className="mx-auto flex max-w-3xl flex-col gap-4">
-        <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
-          <div className="flex items-center gap-2">
-            <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
-            {isTauri() && (
-              <>
-                <button className="btn" onClick={changeFolder}>
-                  <FolderOpen size={14} /> Change…
-                </button>
-                <button className="btn" onClick={() => openPath(dbPath)} title="Reveal in Finder">
-                  Reveal
-                </button>
-              </>
-            )}
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
-            <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
-            <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
-            {isTauri() ? (
-              <span>Daily backups: last 7 kept in <code>backups/</code></span>
-            ) : (
-              <span>No automatic backups in the browser. Download one below now and then.</span>
-            )}
-          </div>
-          <Field label="CSV mirror" hint="regenerate nodes.csv, sessions.csv, pct_history.csv, weekly_summary.csv on every write" inline>
-            <Toggle checked={settings.csv_mirror} onChange={(v) => update("csv_mirror", v)} />
-          </Field>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              className="btn"
-              onClick={async () => {
-                if (isTauri() && dbPath) {
-                  await writeMirror(dirname(dbPath), { nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode });
-                  toast("CSV mirror regenerated");
-                } else {
-                  for (const [name, text] of Object.entries(mirrorFiles({ nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode })))
-                    downloadBlob(name, text, "text/csv");
-                }
-              }}
-            >
-              <RefreshCw size={14} /> {isTauri() ? "Regenerate CSV mirror now" : "Download CSVs"}
-            </button>
-            <button
-              className="btn"
-              onClick={async () => {
-                const p = await exportXlsx();
-                if (p) toast(`Workbook saved: ${p}`);
-              }}
-            >
-              <Download size={14} /> Export .xlsx
-            </button>
-            <button className="btn" onClick={startImport}>
-              <Upload size={14} /> Merge nodes from CSV…
-            </button>
-            {!isTauri() && db instanceof SqlJsDriver && (
-              <button className="btn" onClick={() => downloadBlob(DB_FILENAME, db.exportBytes(), "application/x-sqlite3")}>
-                Download .db
-              </button>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (f) setPreview(parseNodesCsv(await f.text()));
-                e.target.value = "";
-              }}
-            />
-          </div>
-        </Section>
-
-        <Section
-          title="Backup & restore"
-          desc="One file with everything in it: projects, tasks, logged time, history, checklists and settings. Restoring replaces what is in the app now."
-        >
-          <div className="flex flex-wrap gap-2">
-            <button
-              className="btn btn-primary"
-              onClick={async () => {
-                try {
-                  const p = await exportBackup();
-                  if (p) toast(isTauri() ? `Backup saved: ${p}` : `Backup downloaded: ${p}`);
-                } catch (e) {
-                  toast(`Could not write the backup: ${e instanceof Error ? e.message : String(e)}`, undefined, 10000);
-                }
-              }}
-            >
-              <HardDriveDownload size={14} /> Download backup
-            </button>
-            <button className="btn" onClick={startRestore}>
-              <Upload size={14} /> Restore from backup…
-            </button>
-            {earlier && (
+    <div className="flex h-full flex-col">
+      <ViewHeader title="Settings" finding="every change is saved at once" />
+      <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <div className="settings-cards">
+          <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
+            <div className="flex items-center gap-2">
+              <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
+              {isTauri() && (
+                <>
+                  <button className="btn" onClick={changeFolder}>
+                    <FolderOpen size={14} /> Change…
+                  </button>
+                  <button className="btn" onClick={() => openPath(dbPath)} title="Reveal in Finder">
+                    Reveal
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
+              <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
+              <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
+              {isTauri() ? (
+                <span>Daily backups: last 7 kept in <code>backups/</code></span>
+              ) : (
+                <span>No automatic backups in the browser. Download one below now and then.</span>
+              )}
+            </div>
+            <Field label="CSV mirror" hint="regenerate nodes.csv, sessions.csv, pct_history.csv, weekly_summary.csv on every write" inline>
+              <Toggle checked={settings.csv_mirror} onChange={(v) => update("csv_mirror", v)} />
+            </Field>
+            <div className="mt-2 flex flex-wrap gap-2">
               <button
                 className="btn"
-                title="Your data exactly as it was before the last upgrade of the app. Restore from backup… reads this file."
-                onClick={() => downloadBlob("studytracker-before-upgrade.db", earlier, "application/x-sqlite3")}
+                onClick={async () => {
+                  if (isTauri() && dbPath) {
+                    await writeMirror(dirname(dbPath), { nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode });
+                    toast("CSV mirror regenerated");
+                  } else {
+                    for (const [name, text] of Object.entries(mirrorFiles({ nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode })))
+                      downloadBlob(name, text, "text/csv");
+                  }
+                }}
               >
-                Download copy from before the upgrade
+                <RefreshCw size={14} /> {isTauri() ? "Regenerate CSV mirror now" : "Download CSVs"}
               </button>
-            )}
-            <input
-              ref={restoreRef}
-              type="file"
-              multiple
-              accept=".json,.db,.sqlite,.csv,application/json,text/csv"
-              className="hidden"
-              onChange={async (e) => {
-                const list = [...(e.target.files ?? [])];
-                e.target.value = "";
-                if (!list.length) return;
-                const files: PickedFile[] = await Promise.all(list.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
-                await readPicked(files, files.map((f) => f.name).join(", "));
-              }}
-            />
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs. Select <code>nodes.csv</code> together with{" "}
-            <code>sessions.csv</code> and the rest in one go, and the sessions and history come back with them.
-          </p>
-        </Section>
-
-        <Section title="Targets">
-          <div className="grid grid-cols-2 gap-x-6">
-            <Field label="Daily target" hint="hours">
-              <NumberInput value={settings.daily_target_hours} min={0} className="input w-full" onChange={(v) => update("daily_target_hours", Math.max(0, v ?? 0))} />
-            </Field>
-            <Field label="Inbox badge threshold" hint="hours of untagged time">
-              <NumberInput value={settings.unassigned_badge_threshold_hours} min={0} className="input w-full" onChange={(v) => update("unassigned_badge_threshold_hours", Math.max(0, v ?? 0))} />
-            </Field>
-          </div>
-        </Section>
-
-        <Section title="Timer">
-          <Field label="Single-mode presets" hint="minutes, comma separated">
-            <input
-              className="input w-full"
-              value={presetsDraft ?? settings.timer_presets.join(", ")}
-              onChange={(e) => setPresetsDraft(e.target.value)}
-              onBlur={() => {
-                if (presetsDraft === null) return;
-                const list = presetsDraft
-                  .split(/[,\s]+/)
-                  .map((x) => Number(x))
-                  .filter((n) => Number.isFinite(n) && n > 0)
-                  .map((n) => Math.round(n));
-                if (list.length) update("timer_presets", [...new Set(list)]);
-                setPresetsDraft(null);
-              }}
-              onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-            />
-          </Field>
-          <div className="grid grid-cols-5 gap-3">
-            <Field label="Work" hint="min">
-              <NumberInput value={settings.cycle_defaults.workMinutes} min={1} className="input w-full" onChange={(v) => setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
-            </Field>
-            <Field label="Break" hint="min">
-              <NumberInput value={settings.cycle_defaults.breakMinutes} min={0} className="input w-full" onChange={(v) => setCycle({ breakMinutes: Math.max(0, v ?? 0) })} />
-            </Field>
-            <Field label="Rounds">
-              <NumberInput value={settings.cycle_defaults.rounds} min={1} className="input w-full" onChange={(v) => setCycle({ rounds: Math.max(1, Math.round(v ?? 1)) })} />
-            </Field>
-            <Field label="Long break every">
-              <NumberInput value={settings.cycle_defaults.longBreakEvery} min={0} className="input w-full" onChange={(v) => setCycle({ longBreakEvery: Math.max(0, Math.round(v ?? 0)) })} />
-            </Field>
-            <Field label="Long break" hint="min">
-              <NumberInput value={settings.cycle_defaults.longBreakMinutes} min={0} className="input w-full" onChange={(v) => setCycle({ longBreakMinutes: Math.max(0, v ?? 0) })} />
-            </Field>
-          </div>
-        </Section>
-
-        <Section title="Focus screen" desc="Backdrop and bell for the countdown. Both are stored inside your database, so they follow the storage folder.">
-          <Field label="Backdrop resolution" hint="longest side is capped here when you choose an image; re-choose the image to apply a new cap">
-            <div className="seg">
-              {IMAGE_QUALITIES.map((q) => (
-                <button key={q} onClick={() => update("timer_background_quality", q)} className="seg-item" data-active={settings.timer_background_quality === q} style={{ textTransform: "none" }}>
-                  {IMAGE_QUALITY_LABEL[q]}
+              <button
+                className="btn"
+                onClick={async () => {
+                  const p = await exportXlsx();
+                  if (p) toast(`Workbook saved: ${p}`);
+                }}
+              >
+                <Download size={14} /> Export .xlsx
+              </button>
+              <button className="btn" onClick={startImport}>
+                <Upload size={14} /> Merge nodes from CSV…
+              </button>
+              {!isTauri() && db instanceof SqlJsDriver && (
+                <button className="btn" onClick={() => downloadBlob(DB_FILENAME, db.exportBytes(), "application/x-sqlite3")}>
+                  Download .db
                 </button>
-              ))}
-            </div>
-          </Field>
-          <Field label="Background image" hint={`JPG, PNG or WebP · shrunk to ${IMAGE_QUALITY_SIDE[settings.timer_background_quality]}px`}>
-            <div className="flex items-center gap-3">
-              {settings.timer_background ? (
-                <img src={settings.timer_background.data} alt="" className="h-14 w-24 shrink-0 rounded-md border border-app object-cover" />
-              ) : (
-                <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-md border border-app bg-panel-2 text-muted">
-                  <ImageIcon size={18} />
-                </div>
               )}
-              <div className="min-w-0 flex-1 text-xs text-muted">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setPreview(parseNodesCsv(await f.text()));
+                  e.target.value = "";
+                }}
+              />
+            </div>
+          </Section>
+
+          <Section
+            title="Backup & restore"
+            desc="One file with everything in it: projects, tasks, logged time, history, checklists and settings. Restoring replaces what is in the app now."
+          >
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="btn btn-primary"
+                onClick={async () => {
+                  try {
+                    const p = await exportBackup();
+                    if (p) toast(isTauri() ? `Backup saved: ${p}` : `Backup downloaded: ${p}`);
+                  } catch (e) {
+                    toast(`Could not write the backup: ${e instanceof Error ? e.message : String(e)}`, undefined, 10000);
+                  }
+                }}
+              >
+                <HardDriveDownload size={14} /> Download backup
+              </button>
+              <button className="btn" onClick={startRestore}>
+                <Upload size={14} /> Restore from backup…
+              </button>
+              {earlier && (
+                <button
+                  className="btn"
+                  title="Your data exactly as it was before the last upgrade of the app. Restore from backup… reads this file."
+                  onClick={() => downloadBlob("studytracker-before-upgrade.db", earlier, "application/x-sqlite3")}
+                >
+                  Download copy from before the upgrade
+                </button>
+              )}
+              <input
+                ref={restoreRef}
+                type="file"
+                multiple
+                accept=".json,.db,.sqlite,.csv,application/json,text/csv"
+                className="hidden"
+                onChange={async (e) => {
+                  const list = [...(e.target.files ?? [])];
+                  e.target.value = "";
+                  if (!list.length) return;
+                  const files: PickedFile[] = await Promise.all(list.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+                  await readPicked(files, files.map((f) => f.name).join(", "));
+                }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs. Select <code>nodes.csv</code> together with{" "}
+              <code>sessions.csv</code> and the rest in one go, and the sessions and history come back with them.
+            </p>
+          </Section>
+
+          <Section title="Targets">
+            <div className="grid grid-cols-2 gap-x-6">
+              <Field label="Daily target" hint="hours">
+                <NumberInput value={settings.daily_target_hours} min={0} className="input w-full" onChange={(v) => update("daily_target_hours", Math.max(0, v ?? 0))} />
+              </Field>
+              <Field label="Inbox badge threshold" hint="untagged hours">
+                <NumberInput value={settings.unassigned_badge_threshold_hours} min={0} className="input w-full" onChange={(v) => update("unassigned_badge_threshold_hours", Math.max(0, v ?? 0))} />
+              </Field>
+            </div>
+          </Section>
+
+          <Section title="Timer">
+            <Field label="Single-mode presets" hint="minutes, comma separated">
+              <input
+                className="input w-full"
+                value={presetsDraft ?? settings.timer_presets.join(", ")}
+                onChange={(e) => setPresetsDraft(e.target.value)}
+                onBlur={() => {
+                  if (presetsDraft === null) return;
+                  const list = presetsDraft
+                    .split(/[,\s]+/)
+                    .map((x) => Number(x))
+                    .filter((n) => Number.isFinite(n) && n > 0)
+                    .map((n) => Math.round(n));
+                  if (list.length) update("timer_presets", [...new Set(list)]);
+                  setPresetsDraft(null);
+                }}
+                onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+              />
+            </Field>
+            <div className="grid grid-cols-5 gap-3">
+              <Field label="Work" hint="min">
+                <NumberInput value={settings.cycle_defaults.workMinutes} min={1} className="input w-full" onChange={(v) => setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
+              </Field>
+              <Field label="Break" hint="min">
+                <NumberInput value={settings.cycle_defaults.breakMinutes} min={0} className="input w-full" onChange={(v) => setCycle({ breakMinutes: Math.max(0, v ?? 0) })} />
+              </Field>
+              <Field label="Rounds">
+                <NumberInput value={settings.cycle_defaults.rounds} min={1} className="input w-full" onChange={(v) => setCycle({ rounds: Math.max(1, Math.round(v ?? 1)) })} />
+              </Field>
+              <Field label="Long break every">
+                <NumberInput value={settings.cycle_defaults.longBreakEvery} min={0} className="input w-full" onChange={(v) => setCycle({ longBreakEvery: Math.max(0, Math.round(v ?? 0)) })} />
+              </Field>
+              <Field label="Long break" hint="min">
+                <NumberInput value={settings.cycle_defaults.longBreakMinutes} min={0} className="input w-full" onChange={(v) => setCycle({ longBreakMinutes: Math.max(0, v ?? 0) })} />
+              </Field>
+            </div>
+          </Section>
+
+          <Section title="Focus screen" desc="Backdrop and bell for the countdown. Both are stored inside your database, so they follow the storage folder.">
+            <Field label="Backdrop resolution" hint="longest side is capped here when you choose an image; re-choose the image to apply a new cap">
+              <div className="seg">
+                {IMAGE_QUALITIES.map((q) => (
+                  <button key={q} onClick={() => update("timer_background_quality", q)} className="seg-item" data-active={settings.timer_background_quality === q} style={{ textTransform: "none" }}>
+                    {IMAGE_QUALITY_LABEL[q]}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Background image" hint={`JPG, PNG or WebP · shrunk to ${IMAGE_QUALITY_SIDE[settings.timer_background_quality]}px`}>
+              <div className="flex items-center gap-3">
                 {settings.timer_background ? (
-                  <>
-                    <span className="block truncate text-fg">{settings.timer_background.name}</span>
-                    {fmtBytes(dataUrlBytes(settings.timer_background.data))}
-                  </>
+                  <img src={settings.timer_background.data} alt="" className="h-14 w-24 shrink-0 rounded-md border border-app object-cover" />
                 ) : (
-                  "Plain panel"
+                  <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-md border border-app bg-panel-2 text-muted">
+                    <ImageIcon size={18} />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 text-xs text-muted">
+                  {settings.timer_background ? (
+                    <>
+                      <span className="block truncate text-fg">{settings.timer_background.name}</span>
+                      {fmtBytes(dataUrlBytes(settings.timer_background.data))}
+                    </>
+                  ) : (
+                    "Plain panel"
+                  )}
+                </div>
+                <button className="btn" onClick={chooseBackground} disabled={busy !== null}>
+                  {busy === "image" ? <RefreshCw size={14} className="animate-spin" /> : <ImageIcon size={14} />} Choose…
+                </button>
+                {settings.timer_background && (
+                  <button className="btn btn-ghost" onClick={() => update("timer_background", null)}>
+                    Remove
+                  </button>
                 )}
               </div>
-              <button className="btn" onClick={chooseBackground} disabled={busy !== null}>
-                {busy === "image" ? <RefreshCw size={14} className="animate-spin" /> : <ImageIcon size={14} />} Choose…
-              </button>
-              {settings.timer_background && (
-                <button className="btn btn-ghost" onClick={() => update("timer_background", null)}>
-                  Remove
-                </button>
-              )}
-            </div>
-          </Field>
-          {settings.timer_background && (
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Overlay" hint="dark keeps text light; light keeps the theme's text">
-                <div className="seg">
-                  {(["dark", "light"] as const).map((t) => (
-                    <button key={t} onClick={() => update("timer_overlay_tone", t)} className="seg-item" data-active={settings.timer_overlay_tone === t}>
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-              <Field label="Overlay strength" hint={`${Math.round(settings.timer_overlay * 100)}%`}>
-                <input
-                  type="range"
-                  min={0}
-                  max={90}
-                  step={5}
-                  className="range range-thumb w-full"
-                  style={{ "--range-fill": `${(settings.timer_overlay * 100 / 90) * 100}%` } as React.CSSProperties}
-                  value={Math.round(settings.timer_overlay * 100)}
-                  onChange={(e) => update("timer_overlay", Number(e.target.value) / 100)}
-                  aria-label="Overlay strength"
-                />
-              </Field>
-            </div>
-          )}
-          <Field label="Sound at end of block" inline>
-            <Toggle checked={settings.sound} onChange={(v) => update("sound", v)} />
-          </Field>
-          <Field label="Bell" hint={`MP3, WAV, OGG or M4A · up to ${fmtBytes(MAX_AUDIO_BYTES)}`}>
-            <div className="flex items-center gap-3">
-              <Music size={16} className="shrink-0 text-muted" />
-              <span className="min-w-0 flex-1 truncate text-sm">{settings.bell ? settings.bell.name : "Built-in chime"}</span>
-              <button className="btn btn-ghost btn-sm" onClick={() => (previewing ? stopChime() : previewBell(settings.bell?.data))} title={previewing ? "Stop" : "Play it"}>
-                {previewing ? <Square size={14} /> : <Volume2 size={14} />} {previewing ? "Stop" : "Preview"}
-              </button>
-              <button className="btn" onClick={chooseBell} disabled={busy !== null}>
-                {busy === "audio" ? <RefreshCw size={14} className="animate-spin" /> : <Upload size={14} />} Choose…
-              </button>
-              {settings.bell && (
-                <button className="btn btn-ghost" onClick={() => update("bell", null)}>
-                  Reset
-                </button>
-              )}
-            </div>
-          </Field>
-        </Section>
-
-        <Section title="Roll-up" desc="How a parent's percent is computed from its children. Any project or group can override this from its detail panel.">
-          <div className="grid gap-2 md:grid-cols-3">
-            {ROLLUP_MODES.map((m) => (
-              <button key={m} className="choice" data-active={settings.rollup_mode === m} onClick={() => update("rollup_mode", m)}>
-                <span className="block text-sm font-medium">{ROLLUP_LABEL[m]}</span>
-                <span className="mt-0.5 block text-xs text-muted">{ROLLUP_HELP[m]}</span>
-              </button>
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Pace period" desc="How the dashboard counts pace and Needed, and how often the pace chart takes a reading. Pace also looks back six periods at most.">
-          <div className="grid gap-2 md:grid-cols-3">
-            {PACE_PERIODS.map((p) => (
-              <button key={p} className="choice" data-active={settings.pace_period_days === p} onClick={() => update("pace_period_days", p)}>
-                <span className="block text-sm font-medium">{PACE_PERIOD_LABEL[p]}</span>
-                <span className="mt-0.5 block text-xs text-muted">{PACE_PERIOD_HELP[p]}</span>
-              </button>
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
-          <Field label="Skin">
-            <div className="grid gap-2 sm:grid-cols-3">
-              {SKINS.map((s) => (
-                <button key={s.id} className="choice flex items-center gap-3" data-active={settings.skin === s.id} onClick={() => update("skin", s.id)}>
-                  <span className="swatch shrink-0" aria-hidden>
-                    {s.swatch.map((c, i) => (
-                      <span key={i} style={{ background: c }} />
+            </Field>
+            {settings.timer_background && (
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Overlay" hint="dark keeps text light; light keeps the theme's text">
+                  <div className="seg">
+                    {(["dark", "light"] as const).map((t) => (
+                      <button key={t} onClick={() => update("timer_overlay_tone", t)} className="seg-item" data-active={settings.timer_overlay_tone === t}>
+                        {t}
+                      </button>
                     ))}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium">{s.label}</span>
-                    <span className="block text-xs text-muted">{s.blurb}</span>
-                  </span>
+                  </div>
+                </Field>
+                <Field label="Overlay strength" hint={`${Math.round(settings.timer_overlay * 100)}%`}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={90}
+                    step={5}
+                    className="range range-thumb w-full"
+                    style={{ "--range-fill": `${(settings.timer_overlay * 100 / 90) * 100}%` } as React.CSSProperties}
+                    value={Math.round(settings.timer_overlay * 100)}
+                    onChange={(e) => update("timer_overlay", Number(e.target.value) / 100)}
+                    aria-label="Overlay strength"
+                  />
+                </Field>
+              </div>
+            )}
+            <Field label="Sound at end of block" inline>
+              <Toggle checked={settings.sound} onChange={(v) => update("sound", v)} />
+            </Field>
+            <Field label="Bell" hint={`MP3, WAV, OGG or M4A · up to ${fmtBytes(MAX_AUDIO_BYTES)}`}>
+              <div className="flex items-center gap-3">
+                <Music size={16} className="shrink-0 text-muted" />
+                <span className="min-w-0 flex-1 truncate text-sm">{settings.bell ? settings.bell.name : "Built-in chime"}</span>
+                <button className="btn btn-ghost btn-sm" onClick={() => (previewing ? stopChime() : previewBell(settings.bell?.data))} title={previewing ? "Stop" : "Play it"}>
+                  {previewing ? <Square size={14} /> : <Volume2 size={14} />} {previewing ? "Stop" : "Preview"}
+                </button>
+                <button className="btn" onClick={chooseBell} disabled={busy !== null}>
+                  {busy === "audio" ? <RefreshCw size={14} className="animate-spin" /> : <Upload size={14} />} Choose…
+                </button>
+                {settings.bell && (
+                  <button className="btn btn-ghost" onClick={() => update("bell", null)}>
+                    Reset
+                  </button>
+                )}
+              </div>
+            </Field>
+          </Section>
+
+          <Section title="Roll-up" desc="How a parent's percent is computed from its children. Any project or group can override this from its detail panel.">
+            <div className="grid gap-2 md:grid-cols-3">
+              {ROLLUP_MODES.map((m) => (
+                <button key={m} className="choice" data-active={settings.rollup_mode === m} onClick={() => update("rollup_mode", m)}>
+                  <span className="block text-sm font-medium">{ROLLUP_LABEL[m]}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{ROLLUP_HELP[m]}</span>
                 </button>
               ))}
             </div>
-          </Field>
-          <Field label="Theme" inline>
-            <div className="seg">
-              {(["system", "light", "dark"] as const).map((t) => (
-                <button key={t} onClick={() => update("theme", t)} className="seg-item" data-active={settings.theme === t}>
-                  {t}
+          </Section>
+
+          <Section title="Pace period" desc="How the dashboard counts pace and Needed, and how often the pace chart takes a reading. Pace also looks back six periods at most.">
+            <div className="grid gap-2 md:grid-cols-3">
+              {PACE_PERIODS.map((p) => (
+                <button key={p} className="choice" data-active={settings.pace_period_days === p} onClick={() => update("pace_period_days", p)}>
+                  <span className="block text-sm font-medium">{PACE_PERIOD_LABEL[p]}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{PACE_PERIOD_HELP[p]}</span>
                 </button>
               ))}
             </div>
-          </Field>
-        </Section>
+          </Section>
+
+          <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
+            <Field label="Skin">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {SKINS.map((s) => (
+                  <button key={s.id} className="choice flex items-center gap-3" data-active={settings.skin === s.id} onClick={() => update("skin", s.id)}>
+                    <span className="swatch shrink-0" aria-hidden>
+                      {s.swatch.map((c, i) => (
+                        <span key={i} style={{ background: c }} />
+                      ))}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{s.label}</span>
+                      <span className="block text-xs text-muted">{s.blurb}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Theme" inline>
+              <div className="seg">
+                {(["system", "light", "dark"] as const).map((t) => (
+                  <button key={t} onClick={() => update("theme", t)} className="seg-item" data-active={settings.theme === t}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </Field>
+          </Section>
+        </div>
       </div>
 
       <Modal

@@ -235,7 +235,7 @@ export function LogTimeDialog({
                   to <span className="font-medium text-fg">{targetName}</span>
                 </>
               ) : (
-                " to the unassigned inbox"
+                " to the inbox"
               )}
               {plan.days > 1 ? (
                 <>

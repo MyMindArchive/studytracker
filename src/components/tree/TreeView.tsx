@@ -8,13 +8,13 @@ import { TreeRow } from "./TreeRow";
 import { NodeDetail } from "./NodeDetail";
 import { Modal } from "../ui/Modal";
 import { EmptyFigure } from "../ui/EmptyFigure";
-import { fmtHours } from "../../lib/time";
+import { treeFinding } from "../../lib/findings";
+import { ViewHeader } from "../layout/ViewHeader";
 import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
 import { effectiveDeadlines, effectivePriorities, sortSiblings, TREE_SORT_OPTIONS, type EffectiveDeadline, type EffectivePriority } from "../../lib/treeSort";
 import { cn } from "../../lib/cn";
-import { clamp, isNumber, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
-import { useMediaQuery } from "../../lib/useMediaQuery";
+import { clamp, isNumber, PANE, paneFit, readJson, useHorizontalDrag, useWidth, writeJson } from "../../lib/resize";
 
 export interface FlatRow {
   node: DbNode;
@@ -30,29 +30,22 @@ type ColWidths = Record<ColKey, number>;
 const COL_DEFAULT: ColWidths = { pct: 56, est: 76, weight: 56, due: 84 };
 const COL_MIN: ColWidths = { pct: 48, est: 64, weight: 48, due: 64 };
 const COL_MAX = 480;
-const NAME_MIN = 160;
-const PROGRESS_MIN = 100;
-const PROGRESS_MAX = 180;
+/**
+ * Who gets the room that the numbers leave, in this order: names up to where most of them fit,
+ * then bars, then long names, then longer bars. Past that the row stops growing, because a name
+ * and its bar that are half a screen apart no longer read as one row.
+ */
+const NAME = { min: 160, most: 352, max: 544 };
+const PROGRESS = { min: 100, normal: 180, max: 352 };
+/** Left and right of every row, 1.25rem each: the edge all screens share. */
+const ROW_PADDING = 40;
+/** The list keeps this much beside a docked details pane. */
+const LIST_MIN = 750;
 const COLS_KEY = "studytracker.tree_cols";
 const DETAIL_KEY = "studytracker.tree_detail_w";
-const DETAIL_DEFAULT = 340;
-const DETAIL_MIN = 280;
-const DETAIL_MAX = 640;
-/** Below this the tree and a docked details pane cannot both fit, so the pane
- *  becomes a drawer over the tree that opens only while something is selected. */
-const DRAWER_QUERY = "(max-width: 1099px)";
 
 const isColWidths = (v: unknown): v is ColWidths =>
   typeof v === "object" && v !== null && (Object.keys(COL_DEFAULT) as ColKey[]).every((k) => typeof (v as Record<string, unknown>)[k] === "number");
-
-function HeadStat({ value, label, big, title }: { value: string; label: string; big?: boolean; title?: string }) {
-  return (
-    <div className="flex flex-col leading-tight" title={title}>
-      <span className={cn("stat tabular-nums", big ? "text-2xl" : "text-sm")}>{value}</span>
-      <span className="text-xs text-muted">{label}</span>
-    </div>
-  );
-}
 
 export function TreeView() {
   const nodes = useApp((s) => s.nodes);
@@ -125,13 +118,15 @@ export function TreeView() {
 
   /* ---------------------------------------------------- resizable layout */
   const [cols, setCols] = useState<ColWidths>(() => readJson(COLS_KEY, COL_DEFAULT, isColWidths));
-  const [detailW, setDetailW] = useState<number>(() => clamp(readJson(DETAIL_KEY, DETAIL_DEFAULT, isNumber), DETAIL_MIN, DETAIL_MAX));
+  const [detailW, setDetailW] = useState<number>(() => clamp(readJson(DETAIL_KEY, PANE.normal, isNumber), PANE.min, PANE.max));
   const colsRef = useRef(cols);
   colsRef.current = cols;
   const detailRef = useRef(detailW);
   detailRef.current = detailW;
   const drag = useHorizontalDrag();
-  const drawer = useMediaQuery(DRAWER_QUERY);
+  const [bodyRef, room] = useWidth<HTMLDivElement>();
+  /** null: no room for both, so the pane lies over the tree and opens only while something is selected */
+  const paneW = paneFit(room, detailW, LIST_MIN);
 
   const startColResize = (e: ReactPointerEvent, key: ColKey) => {
     const from = colsRef.current[key];
@@ -148,23 +143,24 @@ export function TreeView() {
     writeJson(COLS_KEY, next);
   };
   const startPaneResize = (e: ReactPointerEvent) => {
-    const from = detailRef.current;
+    const from = paneW ?? detailRef.current;
     drag.start(
       e,
       "pane",
-      (dx) => setDetailW(clamp(Math.round(from - dx), DETAIL_MIN, DETAIL_MAX)),
+      (dx) => setDetailW(clamp(Math.round(from - dx), PANE.min, PANE.max)),
       () => writeJson(DETAIL_KEY, detailRef.current),
     );
   };
 
   const gridStyle = useMemo<CSSProperties>(() => {
     const weightCol = showWeight ? `${cols.weight}px ` : "";
-    const fixed = PROGRESS_MIN + cols.pct + cols.est + (showWeight ? cols.weight : 0) + cols.due;
     const gaps = (showWeight ? 5 : 4) * 12; // column-gap 0.75rem between the columns
+    const taken = cols.pct + cols.est + (showWeight ? cols.weight : 0) + cols.due + gaps + ROW_PADDING;
+    const room = `100cqw - ${taken}px`; // cqw: the list, not the window
+    const name = `clamp(${NAME.min}px, max(min(${NAME.most}px, ${room} - ${PROGRESS.min}px), ${room} - ${PROGRESS.normal}px), ${NAME.max}px)`;
     return {
-      // Progress keeps its own flexible width (like before); the numeric columns are resizable
-      "--tree-cols": `minmax(${NAME_MIN}px,1fr) minmax(${PROGRESS_MIN}px,${PROGRESS_MAX}px) ${cols.pct}px ${cols.est}px ${weightCol}${cols.due}px`,
-      "--tree-min-w": `${NAME_MIN + fixed + gaps + 32}px`,
+      "--tree-cols": `${name} minmax(${PROGRESS.min}px,${PROGRESS.max}px) ${cols.pct}px ${cols.est}px ${weightCol}${cols.due}px`,
+      "--tree-min-w": `${NAME.min + PROGRESS.min + taken}px`,
     } as CSSProperties;
   }, [cols, showWeight]);
 
@@ -185,52 +181,39 @@ export function TreeView() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="panel-head flex flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap px-4 py-2.5">
-        {/* Each figure sits over its label so the summary takes a third of the
-            width it did as a sentence, and the controls stay on the same line. */}
-        <HeadStat value={`${root.pct.toFixed(1)}%`} label={`overall · ${root.subjectCount} project${root.subjectCount === 1 ? "" : "s"}`} big title={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`} />
-        <div className="divider h-8 w-px" />
-        <HeadStat value={fmtHours(totalHours)} label="logged" />
-        {root.estHours !== null && (
-          <>
-            <HeadStat value={fmtHours(root.estHours)} label="estimated" />
-            <HeadStat value={fmtHours(root.remainingHours ?? 0)} label="remaining" />
-          </>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          <label className="flex items-center gap-1 text-xs text-muted" title={sortOption.hint}>
-            <ArrowUpDown size={14} className={cn(!manual && "text-fg")} aria-hidden />
-            <select className={cn("input", !manual && "font-medium")} value={treeSort} onChange={(e) => setTreeSort(e.target.value as typeof treeSort)} aria-label="Sort tree">
-              {TREE_SORT_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <select className="input" value={subjectFilter ?? ""} onChange={(e) => setSubjectFilter(e.target.value || null)} aria-label="Filter by project">
-            <option value="">All projects</option>
-            {subjects.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
+      <ViewHeader title="Tree" finding={treeFinding(root, totalHours)} hint={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`}>
+        <label className="flex items-center gap-1 text-xs text-muted" title={sortOption.hint}>
+          <ArrowUpDown size={14} className={cn(!manual && "text-fg")} aria-hidden />
+          <select className={cn("input", !manual && "font-medium")} value={treeSort} onChange={(e) => setTreeSort(e.target.value as typeof treeSort)} aria-label="Sort tree">
+            {TREE_SORT_OPTIONS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
               </option>
             ))}
           </select>
-          <button
-            className="btn btn-ghost btn-sm"
-            title={anyExpanded ? "Collapse all" : "Expand all"}
-            onClick={() => (anyExpanded ? useApp.setState({ expanded: new Set() }) : expandAll(allIds))}
-          >
-            {anyExpanded ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
-          </button>
-          <button className="btn btn-primary" onClick={() => addSubject()}>
-            <Plus size={14} /> Project
-          </button>
-        </div>
-      </header>
+        </label>
+        <select className="input" value={subjectFilter ?? ""} onChange={(e) => setSubjectFilter(e.target.value || null)} aria-label="Filter by project">
+          <option value="">All projects</option>
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <button
+          className="btn btn-ghost btn-sm"
+          title={anyExpanded ? "Collapse all" : "Expand all"}
+          onClick={() => (anyExpanded ? useApp.setState({ expanded: new Set() }) : expandAll(allIds))}
+        >
+          {anyExpanded ? <ChevronsDownUp size={16} /> : <ChevronsUpDown size={16} />}
+        </button>
+        <button className="btn btn-primary" onClick={() => addSubject()}>
+          <Plus size={14} /> Project
+        </button>
+      </ViewHeader>
 
-      <div className="relative flex min-h-0 flex-1">
-        <section className="list-pane min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && useApp.getState().select(null)}>
+      <div ref={bodyRef} className="relative flex min-h-0 flex-1">
+        <section className="list-pane @container min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && useApp.getState().select(null)}>
           {rows.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
               <EmptyFigure />
@@ -245,7 +228,7 @@ export function TreeView() {
             </div>
           ) : (
             <div className="py-2" style={gridStyle}>
-              <div className="table-head tree-grid px-4 pb-1">
+              <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
                 <span>Progress</span>
                 <span className="relative text-right">
@@ -267,7 +250,7 @@ export function TreeView() {
                 </span>
               </div>
               {!manual && (
-                <p className="px-4 pb-1 text-xs text-muted">
+                <p className="px-5 pb-1 text-xs text-muted">
                   Sorted by {sortOption.label.toLowerCase()} within each group. Switch to manual order to drag rows.
                 </p>
               )}
@@ -287,9 +270,9 @@ export function TreeView() {
             </div>
           )}
         </section>
-        {drawer ? (
+        {paneW === null ? (
           selectedNodeId && (
-            <aside className="drawer absolute inset-y-0 right-0 z-20 overflow-y-auto border-l border-app bg-panel" style={{ width: Math.min(detailW, 380) }}>
+            <aside className="drawer absolute inset-y-0 right-0 z-20 overflow-y-auto border-l border-app bg-panel" style={{ width: Math.min(detailW, PANE.drawer) }}>
               <div className="panel-head sticky top-0 z-10 flex items-center justify-between py-1.5 pl-4 pr-2">
                 <span className="table-head">Details</span>
                 <button className="btn btn-ghost btn-sm" onClick={() => useApp.getState().select(null)} aria-label="Close details" title="Close (Esc)">
@@ -310,11 +293,11 @@ export function TreeView() {
               title="Drag to resize · double-click to reset"
               onPointerDown={startPaneResize}
               onDoubleClick={() => {
-                setDetailW(DETAIL_DEFAULT);
-                writeJson(DETAIL_KEY, DETAIL_DEFAULT);
+                setDetailW(PANE.normal);
+                writeJson(DETAIL_KEY, PANE.normal);
               }}
             />
-            <aside className="shrink-0 overflow-y-auto border-l border-app bg-panel" style={{ width: detailW }}>
+            <aside className="shrink-0 overflow-y-auto border-l border-app bg-panel" style={{ width: paneW }}>
               <NodeDetail onDelete={requestDelete} />
             </aside>
           </>
@@ -325,7 +308,7 @@ export function TreeView() {
         open={pendingDelete !== null}
         onOpenChange={(o) => !o && setPendingDelete(null)}
         title={`Delete "${pendingDelete?.name}"?`}
-        description="Child tasks and their percent history are removed. Sessions logged against them are kept and moved to the Unassigned inbox. You can undo this."
+        description="Child tasks and their percent history are removed. Sessions logged against them are kept and moved to the Inbox. You can undo this."
         footer={
           <>
             <button className="btn" onClick={() => setPendingDelete(null)}>

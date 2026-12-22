@@ -6,6 +6,7 @@ import { useTimer } from "../../store/timer";
 import { childrenOf } from "../../lib/rollup";
 import { FOCUS_SORT_OPTIONS, focusItems, isFocusSort, sortFocus, type FocusItem, type FocusSort } from "../../lib/focus";
 import type { DbNode } from "../../types";
+import { ViewHeader } from "../layout/ViewHeader";
 import { NodeDetail } from "../tree/NodeDetail";
 import { DueLabel, NoteMark, PriorityChip, fmtEffort } from "../tree/TreeRow";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -13,11 +14,11 @@ import { RangeSlider } from "../ui/RangeSlider";
 import { Modal } from "../ui/Modal";
 import { EmptyFigure } from "../ui/EmptyFigure";
 import { cn } from "../../lib/cn";
-import { useMediaQuery } from "../../lib/useMediaQuery";
+import { PANE, paneFit, useWidth } from "../../lib/resize";
 
 const SORT_KEY = "studytracker.focus_sort";
-const DRAWER_QUERY = "(max-width: 1099px)";
-const PANE_W = 340;
+/** The list keeps this much beside the details pane, which opens on demand and otherwise lies over it. */
+const LIST_MIN = 820;
 
 function loadSort(): FocusSort {
   try {
@@ -30,9 +31,9 @@ function loadSort(): FocusSort {
 
 /** Start · name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
 const GRID =
-  "grid grid-cols-[1.75rem_minmax(0,1.7fr)_minmax(0,1fr)_5rem_5.5rem_6rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_10rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
+  "grid grid-cols-[1.75rem_minmax(0,1.7fr)_minmax(0,1fr)_5rem_5.5rem_6rem_2.75rem] items-center gap-x-3 @min-[64rem]:grid-cols-[1.75rem_minmax(0,34rem)_minmax(0,12rem)_5rem_5.5rem_5rem_10rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
 /** The spare days need a list with room for them, whatever the window: the details pane takes its share. */
-const SPARE = "hidden text-right @min-[60rem]:block";
+const SPARE = "hidden text-right @min-[64rem]:block";
 /** Numbers end where the bars begin, so the two need more than the column gap between them. */
 const APART = "pl-4";
 
@@ -47,7 +48,8 @@ export function FocusView() {
   const [sort, setSortState] = useState<FocusSort>(loadSort);
   const [openId, setOpenId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<DbNode | null>(null);
-  const drawer = useMediaQuery(DRAWER_QUERY);
+  const [bodyRef, room] = useWidth<HTMLDivElement>();
+  const paneW = paneFit(room, PANE.normal, LIST_MIN);
   const todayMs = startOfDay(new Date()).getTime();
 
   const setSort = (v: FocusSort) => {
@@ -82,8 +84,8 @@ export function FocusView() {
 
   const detail = selectedNodeId && (
     <aside
-      className={cn("overflow-y-auto border-l border-app bg-panel", drawer ? "drawer absolute inset-y-0 right-0 z-20" : "shrink-0")}
-      style={{ width: drawer ? Math.min(PANE_W, 380) : PANE_W }}
+      className={cn("overflow-y-auto border-l border-app bg-panel", paneW === null ? "drawer absolute inset-y-0 right-0 z-20" : "shrink-0")}
+      style={{ width: paneW ?? PANE.normal }}
     >
       <div className="panel-head sticky top-0 z-10 flex items-center justify-between py-1.5 pl-4 pr-2">
         <span className="table-head">Details</span>
@@ -97,29 +99,29 @@ export function FocusView() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="panel-head flex flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap px-4 py-2.5">
-        <div className="flex flex-col leading-tight">
-          <span className="stat text-2xl tabular-nums">{items.length}</span>
-          <span className="text-xs text-muted">marked task{items.length === 1 ? "" : "s"}</span>
+      <ViewHeader
+        title="Focus"
+        finding={
+          <>
+            {items.length} marked task{items.length === 1 ? "" : "s"}
+            {overdue > 0 && (
+              <>
+                , <span className="font-medium text-danger">{overdue} overdue</span>
+              </>
+            )}
+          </>
+        }
+      >
+        <div className="seg" role="tablist" aria-label="Order">
+          {FOCUS_SORT_OPTIONS.map((o) => (
+            <button key={o.id} role="tab" aria-selected={sort === o.id} className="seg-item" data-active={sort === o.id} title={o.hint} onClick={() => setSort(o.id)}>
+              {o.label}
+            </button>
+          ))}
         </div>
-        {overdue > 0 && (
-          <div className="flex flex-col leading-tight">
-            <span className="stat text-sm tabular-nums text-danger">{overdue}</span>
-            <span className="text-xs text-muted">overdue</span>
-          </div>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          <div className="seg" role="tablist" aria-label="Order">
-            {FOCUS_SORT_OPTIONS.map((o) => (
-              <button key={o.id} role="tab" aria-selected={sort === o.id} className="seg-item" data-active={sort === o.id} title={o.hint} onClick={() => setSort(o.id)}>
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
+      </ViewHeader>
 
-      <div className="relative flex min-h-0 flex-1">
+      <div ref={bodyRef} className="relative flex min-h-0 flex-1">
         <section className="list-pane @container min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
@@ -129,8 +131,8 @@ export function FocusView() {
             </div>
           ) : (
             <div className="py-2">
-              <p className="px-4 pb-3 pt-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
-              <div className={cn("table-head px-4 pb-1", GRID)}>
+              <p className="px-5 pb-3 pt-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
+              <div className={cn("table-head px-5 pb-1", GRID)}>
                 <span />
                 <span>Task</span>
                 <span className="max-[699px]:hidden">Project</span>
@@ -166,7 +168,7 @@ export function FocusView() {
         open={pendingDelete !== null}
         onOpenChange={(o) => !o && setPendingDelete(null)}
         title={`Delete "${pendingDelete?.name}"?`}
-        description="Child tasks and their percent history are removed. Sessions logged against them are kept and moved to the Unassigned inbox. You can undo this."
+        description="Child tasks and their percent history are removed. Sessions logged against them are kept and moved to the Inbox. You can undo this."
         footer={
           <>
             <button className="btn" onClick={() => setPendingDelete(null)}>
@@ -249,10 +251,11 @@ function FocusRow({
   );
 
   return (
-    <div className={cn(item.blocked && "opacity-60")}>
+    <div>
       <div
-        className={cn("tree-row group px-4 py-1.5 text-sm", GRID)}
+        className={cn("tree-row group px-5 py-1.5 text-sm", GRID)}
         data-selected={selected}
+        data-blocked={item.blocked}
         onClick={() => select(node.id)}
         title={sort === "combined" ? rankTitle(item) : undefined}
       >
@@ -269,7 +272,7 @@ function FocusRow({
         </button>
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
-            <span className="truncate" title={node.name}>
+            <span className={cn("truncate", item.blocked && "text-muted")} title={node.name}>
               {node.name}
             </span>
             {node.note && <NoteMark note={node.note} />}
@@ -340,7 +343,7 @@ function Context({ item, siblings }: { item: FocusItem; siblings: DbNode[] }) {
   };
   const depth = item.ancestors.length;
   return (
-    <div className="mx-4 mb-1.5 rounded border border-app bg-panel py-1">
+    <div className="mx-5 mb-1.5 rounded border border-app bg-panel py-1">
       {item.ancestors.map((a, i) => line(a, i, "ancestor"))}
       {(siblings.length ? siblings : [item.node]).map((s) => line(s, depth, s.id === item.node.id ? "self" : "sibling"))}
     </div>

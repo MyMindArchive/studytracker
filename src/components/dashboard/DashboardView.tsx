@@ -26,6 +26,7 @@ import {
   estimateFinding,
   FLAG_LABEL,
   hoursFinding,
+  lookBackFinding,
   paceFinding,
   sessionFinding,
   shortHours,
@@ -36,12 +37,17 @@ import { byOutlook } from "../../lib/outlook";
 import { dayKey, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
 import { cn } from "../../lib/cn";
+import { readJson, writeJson } from "../../lib/resize";
 import { InfoTip } from "../ui/Field";
 import { HourBar } from "./HourBar";
 import { Outlook } from "./Outlook";
 import { PacePanels } from "./PacePanels";
 
 const UNASSIGNED_COLOR = "#9ca3af";
+/** As many tasks as stand beside this week without making the row taller. */
+const AGING_SHOWN = 5;
+/** Whether the cards about the past are open; it belongs to the screen, not to the study data. */
+const LOOK_BACK_KEY = "studytracker.look_back";
 
 export function DashboardView() {
   const nodes = useApp((s) => s.nodes);
@@ -55,6 +61,12 @@ export function DashboardView() {
   const setView = useApp((s) => s.setView);
   const [period, setPeriod] = useState<"day" | "week" | "month">("day");
   const [showLeaves, setShowLeaves] = useState(false);
+  const [allAging, setAllAging] = useState(false);
+  const [lookBack, setLookBack] = useState(() => readJson(LOOK_BACK_KEY, false, (v): v is boolean => typeof v === "boolean"));
+  const toggleLookBack = () => {
+    setLookBack(!lookBack);
+    writeJson(LOOK_BACK_KEY, !lookBack);
+  };
 
   const now = new Date();
   const week = useMemo(() => thisWeekBySubject(nodes, sessions, now), [nodes, sessions]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -80,6 +92,12 @@ export function DashboardView() {
     return timeAxis(max);
   }, [series, target]);
   const subjectsPva = pva.filter((r) => r.level === "subject");
+  /** What the folded cards found, so folding them hides the charts and not the answers. */
+  const pastFindings = [
+    ["Hours", hoursFinding(subjectsPva)],
+    ["Estimates", estimateFinding(bias)],
+    ["Sessions", sessionFinding(stats)],
+  ].filter(([, finding]) => finding);
   /** Every bar in a card is drawn on the same scale, so their lengths compare. */
   const weekScale = Math.max(...week.map((w) => Math.max(w.hours, w.target ?? 0)), 0);
   const hoursScale = Math.max(...subjectsPva.map((r) => Math.max(r.hoursLogged, r.estHours ?? 0)), 0);
@@ -91,7 +109,28 @@ export function DashboardView() {
       <div className="dash-grid grid grid-cols-12 gap-4">
         <Outlook velocity={vel} />
 
-        <section className="card col-span-12 flex flex-col lg:col-span-5">
+        <section className="card col-span-12 xl:col-span-7">
+          <CardTitle finding={attentionFinding(aging)}>Needs attention</CardTitle>
+          {aging.length === 0 ? (
+            <Empty>No single task is overdue, blocked, running long or gone quiet.</Empty>
+          ) : (
+            <AgingTable
+              rows={allAging ? aging : aging.slice(0, AGING_SHOWN)}
+              now={now}
+              onOpen={(id) => {
+                select(id);
+                setView("tree");
+              }}
+            />
+          )}
+          {aging.length > AGING_SHOWN && (
+            <button className="btn btn-sm mt-3" onClick={() => setAllAging(!allAging)} aria-expanded={allAging}>
+              {allAging ? `Show the first ${AGING_SHOWN}` : `Show all ${aging.length}`}
+            </button>
+          )}
+        </section>
+
+        <section className="card col-span-12 flex flex-col xl:col-span-5">
           <CardTitle finding={weekFinding(week)}>This week</CardTitle>
           {week.length === 0 ? (
             <Empty>Add projects with a weekly target to track them here.</Empty>
@@ -122,7 +161,7 @@ export function DashboardView() {
           )}
         </section>
 
-        <section className="card col-span-12 lg:col-span-7">
+        <section className="card col-span-12">
           <div className="flex items-start justify-between gap-4">
             <CardTitle finding={studyFinding(studied, series.rows.length, period, stats.streakDays)}>Study time</CardTitle>
             <div className="seg shrink-0">
@@ -178,6 +217,7 @@ export function DashboardView() {
                     stroke="var(--panel)"
                     strokeWidth={1.5}
                     radius={0}
+                    maxBarSize={56}
                   />
                 ))}
                 {target !== null && (
@@ -191,23 +231,6 @@ export function DashboardView() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
-
-        <section className="card col-span-12">
-          <CardTitle finding={attentionFinding(aging)}>Needs attention</CardTitle>
-          {aging.length === 0 ? (
-            <Empty>No single task is overdue, blocked, running long or gone quiet.</Empty>
-          ) : (
-            <AgingTable
-              rows={aging.slice(0, 12)}
-              now={now}
-              onOpen={(id) => {
-                select(id);
-                setView("tree");
-              }}
-            />
-          )}
-          {aging.length > 12 && <p className="mt-2 text-xs text-muted">{aging.length - 12} more not shown.</p>}
         </section>
 
         <section className="card col-span-12">
@@ -226,65 +249,87 @@ export function DashboardView() {
           )}
         </section>
 
-        <section className="card col-span-12 xl:col-span-7">
-          <div className="flex items-start justify-between gap-4">
-            <CardTitle finding={hoursFinding(subjectsPva)}>Hours</CardTitle>
-            <label className="mt-1 flex shrink-0 items-center gap-1.5 text-xs text-muted">
-              <input type="checkbox" checked={showLeaves} onChange={(e) => setShowLeaves(e.target.checked)} /> show tasks
-            </label>
-          </div>
-          {subjectsPva.length === 0 ? (
-            <Empty>No projects yet.</Empty>
-          ) : (
-            <>
-              <ul className="mt-4 flex flex-col gap-3">
-                {subjectsPva.map((s) => (
-                  <li key={s.id}>
-                    <PlannedRow row={s} scale={hoursScale} />
-                    {(showLeaves ? leavesBySubject.get(s.subjectId) ?? [] : []).map((l) => (
-                      <PlannedRow key={l.id} row={l} scale={hoursScale} leaf />
-                    ))}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-muted">
-                The bar is hours spent and the upright line is hours planned. The diamond is how much of the plan the finished work stands for: a bar well past it costs more than it should.
-              </p>
-            </>
-          )}
-        </section>
-
-        <section className="card col-span-12 xl:col-span-5">
-          <CardTitle finding={estimateFinding(bias)}>Estimates</CardTitle>
-          <BiasTable rows={bias} />
-          {/* nothing went backwards: nothing to say */}
-          {reworkTotal.backwards > 0 && (
-            <p className="mt-4 flex items-baseline gap-1 text-xs text-muted">
-              {`A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
-              <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
-            </p>
-          )}
-        </section>
-
         <section className="card col-span-12">
-          <CardTitle finding={sessionFinding(stats)}>Sessions</CardTitle>
-          {stats.count === 0 ? (
-            <Empty>Finish a timer or log some time and your study hours show up here.</Empty>
-          ) : (
-            <>
-              <div className="mt-3 flex flex-wrap items-baseline gap-x-10 gap-y-2">
-                <Figure value={fmtHours(stats.totalHours, 0)}>studied in total</Figure>
-                <Figure value={String(stats.daysLogged)}>day{stats.daysLogged === 1 ? "" : "s"} with something logged</Figure>
-                {stats.completionRate !== null && <Figure value={`${Math.round(stats.completionRate * 100)}%`}>of timers ran to the end</Figure>}
-              </div>
-              <Heatmap data={stats.heatmap} note={HEATMAP_NOTE[stats.heatmapBasis]} />
-              <Explainer>
-                Lengths are the median, not the average: one long Sunday would drag an average to a length no session ever had. The longest fifth of your blocks run{" "}
-                {fmtDuration(stats.p85Seconds)} or more. Counted here: {sourceLine(stats.sources)}.
-              </Explainer>
-            </>
+          <div className="flex items-start justify-between gap-4">
+            <CardTitle finding={lookBackFinding(stats)}>Look back</CardTitle>
+            <button className="btn btn-sm shrink-0" onClick={toggleLookBack} aria-expanded={lookBack}>
+              {lookBack ? "Hide" : "Show"} hours, estimates and sessions
+            </button>
+          </div>
+          {!lookBack && pastFindings.length > 0 && (
+            <ul className="mt-3 grid gap-x-8 gap-y-2 text-sm lg:grid-cols-3">
+              {pastFindings.map(([name, finding]) => (
+                <li key={name}>
+                  <span className="font-medium">{name}</span> <span className="text-muted">{finding}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
+
+        {lookBack && (
+          <>
+            <section className="card col-span-12 xl:col-span-7">
+              <div className="flex items-start justify-between gap-4">
+                <CardTitle finding={hoursFinding(subjectsPva)}>Hours</CardTitle>
+                <label className="mt-1 flex shrink-0 items-center gap-1.5 text-xs text-muted">
+                  <input type="checkbox" checked={showLeaves} onChange={(e) => setShowLeaves(e.target.checked)} /> show tasks
+                </label>
+              </div>
+              {subjectsPva.length === 0 ? (
+                <Empty>No projects yet.</Empty>
+              ) : (
+                <>
+                  <ul className="mt-4 flex flex-col gap-3">
+                    {subjectsPva.map((s) => (
+                      <li key={s.id}>
+                        <PlannedRow row={s} scale={hoursScale} />
+                        {(showLeaves ? leavesBySubject.get(s.subjectId) ?? [] : []).map((l) => (
+                          <PlannedRow key={l.id} row={l} scale={hoursScale} leaf />
+                        ))}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 text-xs text-muted">
+                    The bar is hours spent and the upright line is hours planned. The diamond is how much of the plan the finished work stands for: a bar well past it costs more than it should.
+                  </p>
+                </>
+              )}
+            </section>
+
+            <section className="card col-span-12 xl:col-span-5">
+              <CardTitle finding={estimateFinding(bias)}>Estimates</CardTitle>
+              <BiasTable rows={bias} />
+              {/* nothing went backwards: nothing to say */}
+              {reworkTotal.backwards > 0 && (
+                <p className="mt-4 flex items-baseline gap-1 text-xs text-muted">
+                  {`A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
+                  <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
+                </p>
+              )}
+            </section>
+
+            <section className="card col-span-12">
+              <CardTitle finding={sessionFinding(stats)}>Sessions</CardTitle>
+              {stats.count === 0 ? (
+                <Empty>Finish a timer or log some time and your study hours show up here.</Empty>
+              ) : (
+                <>
+                  <div className="mt-3 flex flex-wrap items-baseline gap-x-10 gap-y-2">
+                    <Figure value={fmtHours(stats.totalHours, 0)}>studied in total</Figure>
+                    <Figure value={String(stats.daysLogged)}>day{stats.daysLogged === 1 ? "" : "s"} with something logged</Figure>
+                    {stats.completionRate !== null && <Figure value={`${Math.round(stats.completionRate * 100)}%`}>of timers ran to the end</Figure>}
+                  </div>
+                  <Heatmap data={stats.heatmap} note={HEATMAP_NOTE[stats.heatmapBasis]} />
+                  <Explainer>
+                    Lengths are the median, not the average: one long Sunday would drag an average to a length no session ever had. The longest fifth of your blocks run{" "}
+                    {fmtDuration(stats.p85Seconds)} or more. Counted here: {sourceLine(stats.sources)}.
+                  </Explainer>
+                </>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </div>
   );
@@ -347,10 +392,10 @@ function AgingTable({ rows, now, onOpen }: { rows: AgingRow[]; now: Date; onOpen
     <>
       <table className="mt-3 w-full table-fixed text-sm">
         <colgroup>
-          <col className="w-[30%]" />
-          <col className="w-[17%]" />
-          <col className="w-[31%]" />
-          <col className="w-[13%]" />
+          <col className="w-[40%]" />
+          <col className="w-[19%]" />
+          <col className="w-[21%]" />
+          <col className="w-[11%]" />
           <col className="w-[9%]" />
         </colgroup>
         <thead className="table-head text-left">
@@ -401,7 +446,7 @@ function AgingRowView({ r, span, onOpen }: { r: AgingRow; span: number; onOpen: 
         <button className="flex w-full items-start gap-2 text-left" onClick={onOpen} title={`${r.subjectName} \u203a ${r.name}`}>
           <span className="dot mt-1.5 h-2 w-2" style={{ background: color }} />
           <span className="min-w-0">
-            <span className="block truncate hover:underline">{r.name}</span>
+            <span className="line-clamp-2 hover:underline">{r.name}</span>
             <span className="block truncate text-xs text-muted">{r.subjectName}</span>
           </span>
         </button>

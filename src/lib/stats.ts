@@ -53,10 +53,12 @@ export function median(values: number[]): number | null {
 /* --------------------------------------------------------------- today */
 
 export function hoursToday(sessions: Session[], now = new Date()): number {
+  return sessionsToday(sessions, now).reduce((total, s) => total + sessionHours(s), 0);
+}
+
+export function sessionsToday(sessions: Session[], now = new Date()): Session[] {
   const k = dayKey(now);
-  let total = 0;
-  for (const s of creditedSessions(sessions)) if (dayKey(fromIso(s.started_at)) === k) total += sessionHours(s);
-  return total;
+  return creditedSessions(sessions).filter((s) => dayKey(fromIso(s.started_at)) === k);
 }
 
 /* ---------------------------------------------------------- this week */
