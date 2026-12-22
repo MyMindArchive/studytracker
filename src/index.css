@@ -79,10 +79,10 @@
   --dial-fade: 0.55;
 
   /* The disc (dashboard, timer, sidebar, empty screens). Only the arcs are data, and
-     they take the project's colour. The tints are what is left of a ring: whatever their
-     hue, the four are equally light, so the eye reads them as one ground and the arcs
-     stand out. The core fills the middle of a disc with nothing on it. Both go by
-     quarter, clockwise from the top. */
+     they take the project's colour. The tints are what is left of a ring: close enough to
+     each other that the eye reads them as one ground and the arcs stand out. The core
+     fills the middle of a disc with nothing on it. Both go by quarter, clockwise from the
+     top. */
   --disc-stage: var(--panel-2);
   --disc-tint-1: color-mix(in srgb, var(--fg) 7%, var(--panel));
   --disc-tint-2: color-mix(in srgb, var(--fg) 11%, var(--panel));
@@ -706,111 +706,6 @@ html[data-skin="press"].dark {
   html[data-skin="press"] .pill, html[data-skin="press"] .tag { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
   html[data-skin="press"] .round-btn { box-shadow: inset 0 0 0 2px var(--tint); background: transparent; text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
   html[data-skin="press"] .round-btn:active { transform: translate(2px, 2px); }
-}
-
-/* =====================================================================
-   Skin: Rythme. After the abstract discs painted in Paris in the 1910s:
-   full colour, hard edges, quarter against quarter. The rings are the one
-   loud thing; type, tables and controls around them stay plain. Set in
-   Jost, a geometric sans of the kind French printers sold as Europe.
-   ===================================================================== */
-html[data-skin="rythme"] {
-  --night: #16163f;
-  --vermilion: #e8492f;
-  --rose: #f4b8bf;
-  --butter: #fbe3a6;
-  --sky: #cfe3ee;
-  --emerald: #0f7d5c;
-
-  --bg: #dfe5ee;
-  --panel: #ffffff;
-  --panel-2: #e6ebf3;
-  --border: #ccd4e2;
-  --fg: var(--night);
-  --muted: #54567f;
-  --accent: var(--night);
-  --accent-fg: #ffffff;
-  --accent-hover: #2c2c6b;
-  --accent-2: #3243b8;
-  --accent-on-dark: var(--butter);
-  --accent-on-dark-fg: var(--night);
-  --danger: #c02a16;
-  --ok: #0b6e50;
-  --warn: #8a5200;
-  --sel: #fdf0cd;
-  --note: var(--butter);
-  --list: var(--panel);
-
-  --font-body: "Jost Variable", "Futura", "Century Gothic", var(--font-sans);
-  --font-heading: var(--font-body);
-  --r-sm: 5px; --r-md: 6px; --r-lg: 6px;
-  --shadow-pop: 0 18px 40px -14px rgba(22, 22, 63, 0.45);
-
-  --dial-glow: 0px;
-  --dial-fade: 1;
-  --disc-stage: var(--disc-hole);
-  --disc-tint-1: oklch(0.36 0.105 345);
-  --disc-tint-2: oklch(0.36 0.075 215);
-  --disc-tint-3: oklch(0.36 0.12 285);
-  --disc-tint-4: oklch(0.36 0.085 25);
-  --disc-core-1: var(--night);
-  --disc-core-2: var(--vermilion);
-  --disc-core-3: var(--butter);
-  --disc-core-4: var(--sky);
-  --disc-soft: var(--night);
-  --disc-hole: var(--night);
-  --disc-ink: #ffffff;
-  --disc-ink-2: #c5c7e8;
-}
-html[data-skin="rythme"].dark {
-  --bg: #0d0d29;
-  --panel: #17173f;
-  --panel-2: #24245a;
-  --border: #37376f;
-  --fg: #f6f3fb;
-  --muted: #b4b5da;
-  --accent: var(--butter);
-  --accent-fg: var(--night);
-  --accent-hover: #fff0c8;
-  --accent-2: var(--rose);
-  --danger: #ff9a8a;
-  --ok: #74d9b1;
-  --warn: #ffc768;
-  --sel: #2e2e6e;
-  --note: #4a4123;
-  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.8);
-  --disc-hole: #0d0d29;
-}
-@layer components {
-  html[data-skin="rythme"] body { font-size-adjust: 0.49; }
-
-  html[data-skin="rythme"] .sidebar {
-    --fg: #ffffff; --muted: #c5c7e8; --panel: transparent; --panel-2: rgba(255, 255, 255, 0.1); --border: rgba(255, 255, 255, 0.24);
-    --accent: var(--butter); --accent-fg: #16163f; --accent-2: var(--rose);
-    --disc-rest: #34347a; --disc-hole: #16163f;
-    color: var(--fg); background: #16163f; border-right: 0;
-  }
-  html[data-skin="rythme"].dark .sidebar { --disc-hole: #07071c; background: #07071c; }
-  html[data-skin="rythme"] .brand { font-size: var(--text-2xl); line-height: 1.3; }
-  html[data-skin="rythme"] .nav-item { font-weight: 500; border-radius: var(--r-pill); padding-inline: 0.75rem; }
-  html[data-skin="rythme"] .nav-item[data-active="true"] { --accent: #16163f; --accent-fg: #ffffff; --muted: #16163f; background: var(--rose); color: #16163f; font-weight: 600; }
-
-  html[data-skin="rythme"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
-  html[data-skin="rythme"] .card.outlook { padding: 0; border: 0; }
-  /* the details pane is already one white sheet: sections in it are parted by a rule */
-  html[data-skin="rythme"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-color: var(--border); border-radius: 0; }
-  html[data-skin="rythme"] .section-title { font-size: var(--text-lg); line-height: 1.4; }
-  html[data-skin="rythme"] .outlook-title { font-size: var(--text-4xl); line-height: 1.08; }
-  html[data-skin="rythme"] .table-head { font-size: var(--text-xs); text-transform: none; letter-spacing: 0; }
-  html[data-skin="rythme"] .table-head :is(th, span) { font-weight: 500; }
-  html[data-skin="rythme"] .btn { border-radius: var(--r-pill); }
-  html[data-skin="rythme"] .seg, html[data-skin="rythme"] .seg-item { border-radius: var(--r-pill); }
-  html[data-skin="rythme"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
-  html[data-skin="rythme"] .timer-digits { font-weight: 500; letter-spacing: -0.02em; }
-  html[data-skin="rythme"] .dial-readout { --fg: #ffffff; --muted: #c5c7e8; --accent: var(--butter); --border: #4b4b92; color: #ffffff; }
-  html[data-skin="rythme"] .dial-wrap .disc { --muted: #9a9cc4; } /* untagged time, on night blue */
-  html[data-skin="rythme"] .round-btn { font-weight: 600; box-shadow: none; }
-  html[data-skin="rythme"] .round-btn[data-primary] { background: var(--tint); color: var(--panel); }
 }
 
 /* =====================================================================

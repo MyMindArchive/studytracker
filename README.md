@@ -247,20 +247,19 @@ says so.
 
 The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
 
-Six skins restyle the whole app without touching layout or data, each in light and dark:
+Five skins restyle the whole app without touching layout or data, each in light and dark:
 
-* **Rythme** (the default): rings of full colour on dark jewel tones, after the abstract
-  discs painted in Paris in the 1910s, set in Jost. Every ring has the same area, so one
-  percent takes the same amount of colour on each.
-* **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
+* **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
 * **Clean**: the original, quiet greys.
 * **Terminal**: monospace, square, phosphor green.
 * **Soft**: rounded pastel cards.
 * **Press**: newsprint and hazard red, heavy rules.
 
-The rings and the pyramid are charts of the same numbers. Both are drawn and the skin
-shows one, so the rule below holds.
+The other four show progress as rings, one per project, all of the same area so that one
+percent takes the same amount of colour on each. The rings and the pyramid are charts of
+the same numbers. Both are drawn and the skin shows one, so the rule below holds. Someone
+whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows, paper texture) on `:root`, a set of semantic component classes
