@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { SqlJsDriver } from "../db/sqljs";
 import { migrate, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "../db/migrations";
-import { createNode, setPct, listPctHistory, insertSession, listSessions, listNodes, deleteNode, snapshotSubtree, restoreSubtree, moveNode, updateNode, duplicateNode, addChecklistItem, updateChecklistItem, deleteChecklistItem, syncChecklistPct, listChecklist, assignSessions, loadSettings, saveSetting, sanitizeSettings, setStatus, listStatusHistory, tzOffsetNow } from "../db/repo";
+import { createNode, setPct, listPctHistory, insertSession, listSessions, listNodes, deleteNode, snapshotSubtree, restoreSubtree, moveNode, updateNode, duplicateNode, addChecklistItem, updateChecklistItem, deleteChecklistItem, syncChecklistPct, listChecklist, assignSessions, loadSettings, saveSetting, sanitizeSettings, setStatus, listStatusHistory, tzOffsetAt } from "../db/repo";
 import { computeRollup, rootTotals } from "../lib/rollup";
 import { weeklySummary, thisWeekBySubject, hoursBySubjectForWeek, sessionStats, plannedVsActual, velocity, agingWip, estimateBias, reworkRate, quantile, IDLE_DAYS } from "../lib/stats";
 import { uid } from "../lib/ids";
@@ -123,8 +123,7 @@ describe("roll-up", () => {
     expect((await listChecklist(db)).filter((i) => i.node_id === ch.id).length).toBe(2);
   });
 
-  it("schema v6 adds weight, rollup_mode, checklist_items, status, planned_start, priority and note with sane defaults", async () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(6);
+  it("a new node has sane defaults for weight, rollup_mode, status, planned_start and priority", async () => {
     const s = await createNode(db, { parent_id: null, name: "S" });
     const [row] = await listNodes(db);
     expect(row.id).toBe(s.id);
@@ -706,7 +705,7 @@ describe("driver", () => {
     const subj = await createNode(db, { parent_id: null, name: "S" });
     const a = await createNode(db, { parent_id: subj.id, name: "a", est_effort: 1 });
     const b = await createNode(db, { parent_id: subj.id, name: "b", est_effort: 1 });
-    await Promise.all([setPct(db, a.id, 10), setPct(db, b.id, 20), setPct(db, a.id, 30)]);
+    await Promise.all([setPct(db, a.id, 10, "2026-12-01T10:00:00.000Z"), setPct(db, b.id, 20), setPct(db, a.id, 30, "2026-12-01T10:00:00.001Z")]);
     const hist = await listPctHistory(db);
     expect(hist.length).toBe(3);
     const nodes = await listNodes(db);
@@ -841,7 +840,7 @@ describe("session provenance", () => {
     await insertSession(db, session());
     const [row] = await listSessions(db);
     expect(row.source).toBe("unknown");
-    expect(row.tz_offset).toBe(tzOffsetNow());
+    expect(row.tz_offset).toBe(tzOffsetAt(new Date()));
   });
 
   it("keeps the source it was given and round-trips it through the database", async () => {
@@ -1079,6 +1078,7 @@ describe("skins", () => {
       expect(sanitizeSettings({ skin: skin.id }).skin).toBe(skin.id);
     }
     expect(sanitizeSettings({ skin: "not-a-skin" }).skin).toBe(DEFAULT_SETTINGS.skin);
+    expect(sanitizeSettings({ skin: "rythme" }).skin).toBe("louvre"); // removed after a short life
   });
 
   it("each skin defines the tokens the picker swatch needs", () => {

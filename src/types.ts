@@ -206,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "rythme" | "louvre" | "clean" | "terminal" | "soft" | "press";
+export type SkinId = "louvre" | "clean" | "terminal" | "soft" | "press";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {
@@ -256,7 +256,7 @@ export const DEFAULT_SETTINGS: Settings = {
     longBreakMinutes: 15,
   },
   theme: "system",
-  skin: "rythme",
+  skin: "louvre",
   sound: true,
   unassigned_badge_threshold_hours: 1,
   csv_mirror: true,

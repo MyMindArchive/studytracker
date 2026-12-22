@@ -15,12 +15,6 @@ export interface SkinDef {
 
 export const SKINS: SkinDef[] = [
   {
-    id: "rythme",
-    label: "Rythme",
-    blurb: "Rings of full colour, after the painted discs of 1910s Paris. Light or dark.",
-    swatch: ["#16163f", "#e8492f", "#f4b8bf", "#24307f"],
-  },
-  {
     id: "louvre",
     label: "Louvre",
     blurb: "Gallery red, stone and glass. Progress lights the panes of the pyramid. Light or dark.",

@@ -21,8 +21,7 @@ function Band({ inner, outer, kind, shift = 0 }: { inner: number; outer: number;
 }
 
 /**
- * Concentric rings of colour, after the discs painted in Paris in the 1910s.
- * The picture is a chart: a ring's strong arc is what is done, the duller arc after
+ * Concentric rings of colour, one per project or day. The picture is a chart: a ring's strong arc is what is done, the duller arc after
  * it a projection, and the quartered tints behind are what is left. All rings have
  * the same area, so one percent takes the same amount of colour on each of them.
  * Every colour that is not data comes from the --disc-* tokens. Hidden from screen

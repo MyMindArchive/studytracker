@@ -1,6 +1,7 @@
 import type { ChecklistItem, DbNode, PctHistory, RollupMode, Session, StatusHistory } from "../types";
 import { parsePriority, priorityOfRank, ROLLUP_MODES, SESSION_SOURCES } from "../types";
 import type { WeeklySummaryRow } from "./stats";
+import { cleanAmount, cleanDay } from "./clean";
 
 export function csvEscape(v: unknown): string {
   if (v === null || v === undefined) return "";
@@ -167,6 +168,8 @@ export interface ImportedNodeRow {
   weekly_target_hours: number | null;
   color: string | null;
   sort_order: number | null;
+  /** cells that held something this row cannot use, in words for the preview */
+  unreadable: string[];
 }
 
 export function parseNodesCsv(text: string): ImportedNodeRow[] {
@@ -180,26 +183,36 @@ export function parseNodesCsv(text: string): ImportedNodeRow[] {
     const v = r[i]?.trim();
     return v === undefined || v === "" ? null : v;
   };
-  const num = (v: string | null) => (v === null ? null : Number.isFinite(Number(v)) ? Number(v) : null);
   const mode = (v: string | null): RollupMode | null => (v !== null && (ROLLUP_MODES as string[]).includes(v.toLowerCase()) ? (v.toLowerCase() as RollupMode) : null);
-  return rows.slice(1).map((r) => ({
-    id: get(r, "id"),
-    parent_id: get(r, "parent_id"),
-    name: get(r, "name") ?? "(unnamed)",
-    est_effort: num(get(r, "est_effort")),
-    pct_complete: num(get(r, "pct_complete")),
-    deadline: get(r, "deadline"),
-    planned_start: get(r, "planned_start"),
-    priority: parsePriority(get(r, "priority")),
-    note: get(r, "note"),
-    weight: num(get(r, "weight")),
-    rollup_mode: mode(get(r, "rollup_mode")),
-    unit: get(r, "unit"),
-    hours_per_unit: num(get(r, "hours_per_unit")),
-    weekly_target_hours: num(get(r, "weekly_target_hours")),
-    color: get(r, "color"),
-    sort_order: num(get(r, "sort_order")),
-  }));
+  return rows.slice(1).map((r) => {
+    const unreadable: string[] = [];
+    const take = <T>(k: string, clean: (v: unknown) => T | null): T | null => {
+      const v = get(r, k);
+      const out = v === null ? null : clean(v);
+      if (v !== null && out === null) unreadable.push(`${k.replace(/_/g, " ")} "${v}"`);
+      return out;
+    };
+    const num = (k: string) => take(k, cleanAmount);
+    return {
+      id: get(r, "id"),
+      parent_id: get(r, "parent_id"),
+      name: get(r, "name") ?? "(unnamed)",
+      est_effort: num("est_effort"),
+      pct_complete: num("pct_complete"),
+      deadline: take("deadline", cleanDay),
+      planned_start: take("planned_start", cleanDay),
+      priority: parsePriority(get(r, "priority")),
+      note: get(r, "note"),
+      weight: num("weight"),
+      rollup_mode: mode(get(r, "rollup_mode")),
+      unit: get(r, "unit"),
+      hours_per_unit: num("hours_per_unit"),
+      weekly_target_hours: num("weekly_target_hours"),
+      color: get(r, "color"),
+      sort_order: num("sort_order"),
+      unreadable,
+    };
+  });
 }
 
 /* --------------------------------------------- typed rows for every table */

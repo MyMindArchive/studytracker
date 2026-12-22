@@ -26,8 +26,8 @@ cover, so where the book itself says otherwise, the book wins.
    nothing else. (Bertin)
 7. **Judge a colour by its neighbours.** Two colours of equal lightness melt together at
    the edge, so touching projects are parted by a line. The same effect is used on purpose
-   for the ground of the disc: four hues of one lightness read as one quiet surface.
-   (Albers)
+   for the glass of the pyramid and the ground of the disc: tones this close to each other
+   read as one quiet surface. (Albers)
 8. **Red is for trouble.** A colour means what people agreed it means, so red marks a
    missed or missing deadline, a high priority and deleting, and nothing neutral. The
    Louvre skin's house red is darker and stays on surfaces and controls, never on a result
@@ -46,8 +46,7 @@ cover, so where the book itself says otherwise, the book wins.
     picture. (Gombrich)
 
 France enters through type, colour and one figure that carries data: Garamond, the red of
-the galleries, the discs painted in Paris in the 1910s, the pyramid. Not through pictures
-of French things.
+the galleries, the pyramid. Not through pictures of French things.
 
 ## Books and what was read about them
 

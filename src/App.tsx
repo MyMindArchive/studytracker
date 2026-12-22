@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { useApp } from "./store/app";
 import { useTimer } from "./store/timer";
+import { DB_FILENAME } from "./db";
+import { storedFile } from "./db/idb";
+import { downloadBlob, isTauri } from "./platform";
 import { AppShell } from "./components/layout/AppShell";
 import { StoragePicker } from "./components/settings/StoragePicker";
 import { Toasts } from "./components/ui/Toasts";
@@ -36,15 +39,21 @@ export default function App() {
             <button className="btn" onClick={() => location.reload()}>
               Retry
             </button>
-            <button
-              className="btn"
-              onClick={() => {
-                localStorage.removeItem("studytracker.storage_path");
-                location.reload();
-              }}
-            >
-              Choose another folder
-            </button>
+            {isTauri() ? (
+              <button
+                className="btn"
+                onClick={() => {
+                  localStorage.removeItem("studytracker.storage_path");
+                  location.reload();
+                }}
+              >
+                Choose another folder
+              </button>
+            ) : (
+              <button className="btn" onClick={() => storedFile().then((b) => b && downloadBlob(DB_FILENAME, b, "application/x-sqlite3"))}>
+                Download my data
+              </button>
+            )}
           </div>
         </div>
       </div>

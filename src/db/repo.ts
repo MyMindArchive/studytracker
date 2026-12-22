@@ -1,6 +1,8 @@
 import type { SqlDriver } from "./driver";
+import type { ImportedNodeRow } from "../lib/csv";
 import type { ChecklistItem, DbNode, MediaAsset, NodeStatus, PctHistory, RollupMode, Session, SessionSource, Settings, StatusHistory } from "../types";
-import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SESSION_SOURCES } from "../types";
+import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SESSION_SOURCES, SUBJECT_COLORS } from "../types";
+import { cleanAmount, cleanDay, cleanInstant, cleanWhole, momentAfter } from "../lib/clean";
 import { SKIN_IDS } from "../lib/skins";
 import { uid, nowIso } from "../lib/ids";
 import type { BackupData } from "../lib/backup";
@@ -49,10 +51,13 @@ export const NODE_INSERT_COLUMNS = [
   "color",
 ] as const satisfies readonly (keyof DbNode)[];
 
-export const NODE_INSERT_SQL = `INSERT INTO nodes (${NODE_INSERT_COLUMNS.join(",")}) VALUES (${NODE_INSERT_COLUMNS.map(() => "?").join(",")})`;
-export const NODE_UPSERT_SQL = NODE_INSERT_SQL.replace("INSERT INTO", "INSERT OR REPLACE INTO");
+const NODE_INSERT_SQL = `INSERT INTO nodes (${NODE_INSERT_COLUMNS.join(",")}) VALUES (${NODE_INSERT_COLUMNS.map(() => "?").join(",")})`;
 
-export function nodeValues(n: DbNode): unknown[] {
+/** Every node from one downwards: `WITH ${SUBTREE} SELECT … WHERE id IN sub`, one parameter. */
+const SUBTREE = "RECURSIVE sub(id) AS (SELECT ? UNION SELECT n.id FROM nodes n JOIN sub ON n.parent_id = sub.id)";
+
+/** In column order; what is left out is stored as NULL. */
+function nodeValues(n: Partial<DbNode>): unknown[] {
   return NODE_INSERT_COLUMNS.map((c) => n[c] ?? null);
 }
 
@@ -108,8 +113,6 @@ export async function createNode(db: SqlDriver, input: NewNodeInput): Promise<Db
     color: input.parent_id === null ? (input.color ?? null) : null,
   };
   await db.execute(NODE_INSERT_SQL, nodeValues(node));
-  // If the parent was a leaf with a percent, it now becomes a parent; its
-  // stored pct is ignored by roll-up (leaves only) but we reset for clarity.
   if (input.parent_id) {
     await db.execute("UPDATE nodes SET updated_at = ? WHERE id = ?", [ts, input.parent_id]);
   }
@@ -138,48 +141,83 @@ export function clampPct(pct: number | null | undefined): number {
   return Math.max(0, Math.min(100, n));
 }
 
-/** Set a leaf's percent and append a pct_history row in one transaction. */
-export async function setPct(db: SqlDriver, id: string, pct: number, changedAt = nowIso()): Promise<PctHistory> {
-  const clamped = clampPct(pct);
-  const hist: PctHistory = { id: uid(), node_id: id, pct: clamped, changed_at: changedAt };
+/* ------------------------------------------------- percent and status over time */
+
+/*
+ * Both histories say what was true from a moment on, not what was typed when. So a
+ * mistake that is undone is taken out of them again, and a change is only ever an
+ * insert here: triggers set `nodes.pct_complete` and `nodes.status` to the last row.
+ */
+const PCT_INSERT_SQL = `INSERT INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)
+     ON CONFLICT(node_id, changed_at) DO UPDATE SET pct = excluded.pct`;
+const STATUS_INSERT_SQL = `INSERT INTO status_history (id,node_id,status,changed_at,note) VALUES (?,?,?,?,?)
+     ON CONFLICT(node_id, changed_at) DO UPDATE SET status = excluded.status, note = excluded.note`;
+const pctValues = (h: PctHistory): unknown[] => [h.id, h.node_id, h.pct, h.changed_at];
+const statusValues = (h: StatusHistory): unknown[] => [h.id, h.node_id, h.status, h.changed_at, h.note];
+const TOUCH_SQL = "UPDATE nodes SET updated_at = ? WHERE id = ?";
+
+type HistoryTable = "pct_history" | "status_history";
+
+async function lastEntry(db: SqlDriver, table: HistoryTable, nodeId: string): Promise<{ id: string; changed_at: string } | undefined> {
+  const rows = await db.select<{ id: string; changed_at: string }>(`SELECT id, changed_at FROM ${table} WHERE node_id = ? ORDER BY changed_at DESC LIMIT 1`, [nodeId]);
+  return rows[0];
+}
+
+/** Takes the newest entry out again. False when something was written after it, which an undo must not jump over. */
+async function removeIfLast(db: SqlDriver, table: HistoryTable, row: { id: string; node_id: string }): Promise<boolean> {
+  if ((await lastEntry(db, table, row.node_id))?.id !== row.id) return false;
   await db.transaction(async (tx) => {
-    await tx.execute("UPDATE nodes SET pct_complete = ?, updated_at = ? WHERE id = ?", [clamped, changedAt, id]);
-    await tx.execute("INSERT INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)", [
-      hist.id,
-      hist.node_id,
-      hist.pct,
-      hist.changed_at,
-    ]);
+    await tx.execute(`DELETE FROM ${table} WHERE id = ?`, [row.id]);
+    await tx.execute(TOUCH_SQL, [nowIso(), row.node_id]);
   });
-  return hist;
+  return true;
 }
 
 /**
- * Flag a node as blocked (or clear the flag) and append a status_history row in
- * the same transaction, so "how long was this waiting" stays answerable later.
- * Re-setting the status it already has is a no-op rather than a second row.
+ * Set a leaf's percent by adding a history row. Without a moment it counts from
+ * now, and always after the row before it, even if the clock was set back.
+ */
+export async function setPct(db: SqlDriver, id: string, pct: number, changedAt?: string): Promise<PctHistory> {
+  const at = changedAt ?? momentAfter((await lastEntry(db, "pct_history", id))?.changed_at);
+  const row: PctHistory = { id: uid(), node_id: id, pct: clampPct(pct), changed_at: at };
+  await db.transaction(async (tx) => {
+    await tx.execute(PCT_INSERT_SQL, pctValues(row));
+    await tx.execute(TOUCH_SQL, [at, id]);
+  });
+  return row;
+}
+
+/** Undo a `setPct`: it was a slip, so the history forgets it. */
+export async function undoPct(db: SqlDriver, row: PctHistory, before: number): Promise<void> {
+  if (!(await removeIfLast(db, "pct_history", row))) await setPct(db, row.node_id, before);
+}
+
+/**
+ * Flag a node as blocked (or clear the flag) by adding a status_history row, so
+ * "how long was this waiting" stays answerable later. Re-setting the status it
+ * already has is a no-op rather than a second row.
  */
 export async function setStatus(
   db: SqlDriver,
   id: string,
   status: NodeStatus | null,
   note: string | null = null,
-  changedAt = nowIso(),
+  changedAt?: string,
 ): Promise<StatusHistory | null> {
   const cur = await getNode(db, id);
   if (!cur || (cur.status ?? null) === status) return null;
-  const row: StatusHistory = { id: uid(), node_id: id, status, changed_at: changedAt, note };
+  const at = changedAt ?? momentAfter((await lastEntry(db, "status_history", id))?.changed_at);
+  const row: StatusHistory = { id: uid(), node_id: id, status, changed_at: at, note };
   await db.transaction(async (tx) => {
-    await tx.execute("UPDATE nodes SET status = ?, updated_at = ? WHERE id = ?", [status, changedAt, id]);
-    await tx.execute("INSERT INTO status_history (id,node_id,status,changed_at,note) VALUES (?,?,?,?,?)", [
-      row.id,
-      row.node_id,
-      row.status,
-      row.changed_at,
-      row.note,
-    ]);
+    await tx.execute(STATUS_INSERT_SQL, statusValues(row));
+    await tx.execute(TOUCH_SQL, [at, id]);
   });
   return row;
+}
+
+/** Undo a `setStatus`. The entry before it counts again, with its own date and reason. */
+export async function undoStatus(db: SqlDriver, row: StatusHistory, before: NodeStatus | null): Promise<void> {
+  if (!(await removeIfLast(db, "status_history", row))) await setStatus(db, row.node_id, before);
 }
 
 export async function listStatusHistory(db: SqlDriver, nodeId?: string): Promise<StatusHistory[]> {
@@ -188,22 +226,11 @@ export async function listStatusHistory(db: SqlDriver, nodeId?: string): Promise
     : db.select<StatusHistory>("SELECT * FROM status_history ORDER BY changed_at");
 }
 
-/** Delete a node and its whole subtree explicitly (no reliance on FK pragmas). */
+/** Delete a node with everything under it. Its logged time stays, untagged (see the foreign keys). */
 export async function deleteNode(db: SqlDriver, id: string): Promise<void> {
-  const snap = await snapshotSubtree(db, id);
-  const ids = snap.nodes.map((n) => n.id);
-  if (ids.length === 0) return;
-  const q = ids.map(() => "?").join(",");
-  await db.transaction(async (tx) => {
-    await tx.execute(`UPDATE sessions SET node_id = NULL WHERE node_id IN (${q})`, ids);
-    await tx.execute(`DELETE FROM pct_history WHERE node_id IN (${q})`, ids);
-    await tx.execute(`DELETE FROM status_history WHERE node_id IN (${q})`, ids);
-    await tx.execute(`DELETE FROM checklist_items WHERE node_id IN (${q})`, ids);
-    // children first so the FK never dangles even with cascades disabled
-    for (const n of [...snap.nodes].sort((a, b) => b.depth - a.depth)) {
-      await tx.execute("DELETE FROM nodes WHERE id = ?", [n.id]);
-    }
-  });
+  // As a transaction, because on the desktop those run on a connection that is
+  // sure to enforce foreign keys, and they do the rest of the deleting.
+  await db.transaction(async (tx) => void (await tx.execute("DELETE FROM nodes WHERE id = ?", [id])));
 }
 
 /** Subtree snapshot used by undo-delete. */
@@ -216,58 +243,29 @@ export interface NodeSnapshot {
 }
 
 export async function snapshotSubtree(db: SqlDriver, rootId: string): Promise<NodeSnapshot> {
-  const all = await listNodes(db);
-  const ids = new Set<string>([rootId]);
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const n of all) {
-      if (n.parent_id && ids.has(n.parent_id) && !ids.has(n.id)) {
-        ids.add(n.id);
-        grew = true;
-      }
-    }
-  }
-  const nodes = all.filter((n) => ids.has(n.id));
-  const list = [...ids];
-  const q = list.map(() => "?").join(",");
-  const pctHistory = list.length
-    ? await db.select<PctHistory>(`SELECT * FROM pct_history WHERE node_id IN (${q})`, list)
-    : [];
-  const sessions = list.length
-    ? await db.select<{ id: string }>(`SELECT id FROM sessions WHERE node_id IN (${q})`, list)
-    : [];
-  const statusHistory = list.length ? await db.select<StatusHistory>(`SELECT * FROM status_history WHERE node_id IN (${q})`, list) : [];
-  const checklist = list.length ? (await db.select<ChecklistItem>(`SELECT * FROM checklist_items WHERE node_id IN (${q})`, list)).map(normaliseItem) : [];
-  return { nodes, pctHistory, statusHistory, checklist, sessionIds: sessions.map((s) => s.id) };
+  const under = <T>(what: string, order: string) => db.select<T>(`WITH ${SUBTREE} SELECT ${what} IN sub ORDER BY ${order}`, [rootId]);
+  const [nodes, pctHistory, statusHistory, checklist, sessions] = await Promise.all([
+    under<DbNode>("* FROM nodes WHERE id", "depth, sort_order, created_at"),
+    under<PctHistory>("* FROM pct_history WHERE node_id", "changed_at"),
+    under<StatusHistory>("* FROM status_history WHERE node_id", "changed_at"),
+    under<ChecklistItem>("* FROM checklist_items WHERE node_id", "sort_order, created_at"),
+    under<{ id: string }>("id FROM sessions WHERE node_id", "id"),
+  ]);
+  return { nodes, pctHistory, statusHistory, checklist: checklist.map(normaliseItem), sessionIds: sessions.map((s) => s.id) };
 }
 
+/** Put a deleted subtree back. Rows that exist are left alone, so doing it twice changes nothing. */
 export async function restoreSubtree(db: SqlDriver, snap: NodeSnapshot, sessionNodeMap: Record<string, string>): Promise<void> {
+  const root = snap.nodes[0];
+  if (root?.parent_id && !(await getNode(db, root.parent_id))) {
+    throw new Error(`what "${root.name}" was in has been deleted too. Bring that back first`);
+  }
+  const again = (sql: string) => `${sql} ON CONFLICT DO NOTHING`;
   await db.transaction(async (tx) => {
-    const ordered = [...snap.nodes].sort((a, b) => a.depth - b.depth);
-    for (const n of ordered) {
-      await tx.execute(NODE_UPSERT_SQL, nodeValues(n));
-    }
-    for (const h of snap.pctHistory) {
-      await tx.execute("INSERT OR REPLACE INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)", [
-        h.id,
-        h.node_id,
-        h.pct,
-        h.changed_at,
-      ]);
-    }
-    for (const h of snap.statusHistory ?? []) {
-      await tx.execute("INSERT OR REPLACE INTO status_history (id,node_id,status,changed_at,note) VALUES (?,?,?,?,?)", [
-        h.id,
-        h.node_id,
-        h.status,
-        h.changed_at,
-        h.note,
-      ]);
-    }
-    for (const it of snap.checklist ?? []) {
-      await tx.execute(CHECKLIST_UPSERT_SQL, checklistValues(it));
-    }
+    for (const n of snap.nodes) await tx.execute(again(NODE_INSERT_SQL), nodeValues(n));
+    for (const h of snap.pctHistory) await tx.execute(PCT_INSERT_SQL, pctValues(h));
+    for (const h of snap.statusHistory) await tx.execute(STATUS_INSERT_SQL, statusValues(h));
+    for (const it of snap.checklist) await tx.execute(again(CHECKLIST_INSERT_SQL), checklistValues(it));
     for (const [sid, nid] of Object.entries(sessionNodeMap)) {
       await tx.execute("UPDATE sessions SET node_id = ? WHERE id = ?", [nid, sid]);
     }
@@ -303,20 +301,20 @@ export async function moveNode(
 
   const ts = nowIso();
   await db.transaction(async (tx) => {
-    // subject-level fields only make sense at root
-    if (newDepth === 0 && node.depth !== 0) {
-      await tx.execute("UPDATE nodes SET unit = COALESCE(unit,'hours') WHERE id = ?", [id]);
-    } else if (newDepth !== 0 && node.depth === 0) {
-      // a subject demoted to a task keeps no subject-level fields
-      await tx.execute("UPDATE nodes SET unit = NULL, hours_per_unit = NULL, weekly_target_hours = NULL, color = NULL WHERE id = ?", [id]);
-    }
-    await tx.execute("UPDATE nodes SET parent_id = ?, updated_at = ? WHERE id = ?", [newParentId, ts, id]);
+    // Unit, target and colour belong to projects: a task that becomes one gets
+    // them, a project that becomes a task loses them.
+    const fields =
+      newDepth === 0
+        ? "unit = COALESCE(unit, 'hours'), color = COALESCE(color, ?)"
+        : "unit = NULL, hours_per_unit = NULL, weekly_target_hours = NULL, color = NULL";
+    const color = newDepth === 0 ? [SUBJECT_COLORS[(siblings.length - 1) % SUBJECT_COLORS.length]] : [];
+    await tx.execute(`UPDATE nodes SET parent_id = ?, depth = ?, updated_at = ?, ${fields} WHERE id = ?`, [newParentId, newDepth, ts, ...color, id]);
     for (let i = 0; i < siblings.length; i++) {
       await tx.execute("UPDATE nodes SET sort_order = ? WHERE id = ?", [i, siblings[i].id]);
     }
     if (depthDelta !== 0) {
       // update depth of subtree
-      const stack = [id];
+      const stack = all.filter((c) => c.parent_id === id).map((c) => c.id);
       while (stack.length) {
         const cur = stack.pop()!;
         const n = byId.get(cur)!;
@@ -345,7 +343,9 @@ export async function duplicateNode(db: SqlDriver, id: string): Promise<string> 
           parent_id: isRoot ? n.parent_id : idMap.get(n.parent_id!)!,
           name: isRoot ? `${n.name} (copy)` : n.name,
           sort_order: isRoot ? sort : n.sort_order,
+          // a copy is work not yet begun, so it is not waiting on anything either
           pct_complete: 0,
+          status: null,
           created_at: ts,
           updated_at: ts,
         }),
@@ -362,7 +362,6 @@ export async function duplicateNode(db: SqlDriver, id: string): Promise<string> 
 
 const CHECKLIST_COLUMNS = ["id", "node_id", "label", "done", "sort_order", "created_at"] as const;
 const CHECKLIST_INSERT_SQL = `INSERT INTO checklist_items (${CHECKLIST_COLUMNS.join(",")}) VALUES (${CHECKLIST_COLUMNS.map(() => "?").join(",")})`;
-const CHECKLIST_UPSERT_SQL = CHECKLIST_INSERT_SQL.replace("INSERT INTO", "INSERT OR REPLACE INTO");
 
 function checklistValues(it: ChecklistItem): unknown[] {
   return [it.id, it.node_id, it.label, it.done ? 1 : 0, it.sort_order, it.created_at];
@@ -398,7 +397,7 @@ export async function deleteChecklistItem(db: SqlDriver, id: string): Promise<vo
 }
 
 export async function restoreChecklistItem(db: SqlDriver, it: ChecklistItem): Promise<void> {
-  await db.execute(CHECKLIST_UPSERT_SQL, checklistValues(it));
+  await db.execute(`${CHECKLIST_INSERT_SQL} ON CONFLICT DO NOTHING`, checklistValues(it));
 }
 
 /** Percent implied by a checklist: done ÷ total, or null when there are no items. */
@@ -409,16 +408,16 @@ export function checklistPct(items: ChecklistItem[]): number | null {
 
 /**
  * Write the percent a task's checklist implies, through setPct so the change
- * lands in pct_history like any other edit. No-op without items or when the
- * value is already current.
+ * lands in pct_history like any other edit. Null when nothing had to change:
+ * no items, or the value is already current.
  */
-export async function syncChecklistPct(db: SqlDriver, nodeId: string): Promise<void> {
+export async function syncChecklistPct(db: SqlDriver, nodeId: string): Promise<PctHistory | null> {
   const items = (await db.select<ChecklistItem>("SELECT * FROM checklist_items WHERE node_id = ?", [nodeId])).map(normaliseItem);
   const pct = checklistPct(items);
-  if (pct === null) return;
+  if (pct === null) return null;
   const node = await getNode(db, nodeId);
-  if (!node || Math.abs(node.pct_complete - pct) < 1e-9) return;
-  await setPct(db, nodeId, pct);
+  if (!node || Math.abs(node.pct_complete - pct) < 1e-9) return null;
+  return setPct(db, nodeId, pct);
 }
 
 /* ------------------------------------------------------------ pct_history */
@@ -445,38 +444,53 @@ function sessionValues(s: Session): unknown[] {
 }
 
 /**
- * Minutes east of UTC right now (the sign people expect: Berlin in summer = +120).
+ * Minutes east of UTC at a moment (the sign people expect: Berlin in summer = +120).
+ * Always ask for the moment the work happened: July's hours logged in December
+ * are an hour off otherwise.
  *
  * The `|| 0` is not redundant: at UTC the negation produces `-0`, which SQLite
  * stores and returns as `0`, and `Object.is(-0, 0)` is false — so the value in
  * memory would not compare equal to the same value read back.
  */
-export function tzOffsetNow(d = new Date()): number {
-  return -d.getTimezoneOffset() || 0;
+export function tzOffsetAt(d: Date): number {
+  return Math.round(-d.getTimezoneOffset()) || 0;
 }
 
 export type SessionInput = Omit<Session, "id" | "source" | "tz_offset"> & {
   id?: string;
   source?: SessionSource;
+  /** left out: worked out from the start. null: known to be unknown, and kept that way */
   tz_offset?: number | null;
 };
 
-/** Fill in the fields every session needs and clamp the numbers. */
-function normaliseSession(s: SessionInput): Session {
+const seconds = (v: unknown): number => Math.max(0, cleanWhole(v));
+const isOneOf = <T extends string>(v: unknown, allowed: readonly T[]): v is T => (allowed as readonly unknown[]).includes(v);
+
+/** The one way a session gets into the shape the table asks for, whoever sends it. */
+function cleanSession(s: SessionInput, source: SessionSource): Session {
+  const started_at = cleanInstant(s.started_at) ?? cleanInstant(s.ended_at) ?? nowIso();
+  const ended_at = cleanInstant(s.ended_at) ?? started_at;
+  const tz = s.tz_offset === undefined ? tzOffsetAt(new Date(started_at)) : numOrNull(s.tz_offset);
   return {
-    ...s,
-    id: s.id ?? uid(),
-    // An unlabelled row is an import in all but name, so it is never called a
-    // timer block: nothing downstream should treat it as a countdown that ran.
-    source: s.source ?? "unknown",
-    tz_offset: s.tz_offset ?? tzOffsetNow(),
-    planned_seconds: Math.max(0, Math.round(Number(s.planned_seconds) || 0)),
-    actual_seconds: Math.max(0, Math.round(Number(s.actual_seconds) || 0)),
+    id: str(s.id) || uid(),
+    node_id: strOrNull(s.node_id),
+    cycle_id: strOrNull(s.cycle_id),
+    mode: s.mode === "cycle" ? "cycle" : "single",
+    planned_seconds: seconds(s.planned_seconds),
+    actual_seconds: seconds(s.actual_seconds),
+    started_at,
+    ended_at: ended_at < started_at ? started_at : ended_at,
+    ended_reason: isOneOf(s.ended_reason, ["completed", "aborted_credited", "aborted_discarded"] as const) ? s.ended_reason : "completed",
+    note: strOrNull(s.note),
+    source: isOneOf(s.source, SESSION_SOURCES) ? s.source : source,
+    tz_offset: tz !== null && Math.abs(tz) <= 1440 ? Math.round(tz) : null,
   };
 }
 
 export async function insertSession(db: SqlDriver, s: SessionInput): Promise<Session> {
-  const full = normaliseSession(s);
+  // An unlabelled row is an import in all but name, so it is never called a
+  // timer block: nothing downstream should treat it as a countdown that ran.
+  const full = cleanSession(s, "unknown");
   // The task may have been deleted while the countdown ran; the session must
   // still be saved (it lands in the inbox) rather than fail the FK constraint.
   if (full.node_id && !(await getNode(db, full.node_id))) full.node_id = null;
@@ -492,7 +506,7 @@ export async function insertSessions(db: SqlDriver, list: SessionInput[]): Promi
   if (list.length === 0) return [];
   const known = new Set((await listNodes(db)).map((n) => n.id));
   const full: Session[] = list.map((s) => ({
-    ...normaliseSession(s),
+    ...cleanSession(s, "unknown"),
     node_id: s.node_id && known.has(s.node_id) ? s.node_id : null,
   }));
   await db.transaction(async (tx) => {
@@ -614,6 +628,50 @@ const strOrNull = (v: unknown): string | null => (typeof v === "string" && v !==
 const numOr = (v: unknown, d: number): number => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : d);
 const numOrNull = (v: unknown): number | null => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
+/** A date that cannot be read is kept as words, in the note, rather than dropped without a trace. */
+const unread = (what: string, v: unknown): string => (strOrNull(v) && !cleanDay(v) ? `${what} as it was written: ${str(v)}` : "");
+
+/** Repeated ids get a new one: rows copied in a spreadsheet are still rows. */
+function withOwnIds<T extends { id: string }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  return rows.map((r) => {
+    const id = r.id === "" || seen.has(r.id) ? uid() : r.id;
+    seen.add(id);
+    return id === r.id ? r : { ...r, id };
+  });
+}
+
+/**
+ * The history of one kind, ready to insert: known nodes only, one entry per
+ * moment, and ending at the value the node itself has. A file can hold one
+ * without the other (nodes.csv picked alone), and then the percent on screen is
+ * believed and dated to the node's last edit.
+ */
+function cleanHistory<T extends { id: string; node_id: string; changed_at: string }>(
+  raw: T[],
+  nodes: DbNode[],
+  read: (r: T) => T,
+  valueOf: (r: T) => unknown,
+  start: unknown,
+  current: (n: DbNode) => T,
+): T[] {
+  const byNode = new Map<string, Map<string, T>>(nodes.map((n) => [n.id, new Map()]));
+  for (const r of raw) {
+    const at = r && cleanInstant(r.changed_at);
+    // An entry without a moment does not say anything about when.
+    if (at) byNode.get(str(r.node_id))?.set(at, { ...read(r), id: str(r.id), node_id: str(r.node_id), changed_at: at });
+  }
+  return withOwnIds(
+    nodes.flatMap((n) => {
+      const rows = [...byNode.get(n.id)!.values()].sort((a, b) => (a.changed_at < b.changed_at ? -1 : 1));
+      const last = rows.at(-1);
+      const now = current(n);
+      if (valueOf(now) !== (last ? valueOf(last) : start)) rows.push({ ...now, id: "", node_id: n.id, changed_at: momentAfter(last?.changed_at, n.updated_at) });
+      return rows;
+    }),
+  );
+}
+
 /**
  * Replaces the whole database with the contents of a backup, atomically: on
  * any error nothing is written, so a half-restored file can never be what the
@@ -624,29 +682,31 @@ export async function replaceAll(db: SqlDriver, data: BackupData): Promise<void>
   const ordered = orderNodesForInsert(
     data.nodes
       .filter((n) => n && typeof n === "object" && str((n as DbNode).id) !== "")
-      .map((n) => ({
-        ...n,
-        id: str(n.id),
-        parent_id: strOrNull(n.parent_id),
-        name: str(n.name, "(unnamed)"),
-        depth: 0, // recomputed below from the parent chain
-        sort_order: Math.round(numOr(n.sort_order, 0)),
-        est_effort: numOrNull(n.est_effort),
-        pct_complete: clampPct(numOr(n.pct_complete, 0)),
-        deadline: strOrNull(n.deadline),
-        planned_start: strOrNull(n.planned_start),
-        status: n.status === "blocked" ? "blocked" : null,
-        priority: clampPriority(numOrNull(n.priority)),
-        note: strOrNull(n.note),
-        created_at: str(n.created_at) || nowIso(),
-        updated_at: str(n.updated_at) || str(n.created_at) || nowIso(),
-        weight: numOr(n.weight, 1),
-        rollup_mode: ROLLUP_MODES.includes(n.rollup_mode as RollupMode) ? (n.rollup_mode as RollupMode) : null,
-        unit: strOrNull(n.unit),
-        hours_per_unit: numOrNull(n.hours_per_unit),
-        weekly_target_hours: numOrNull(n.weekly_target_hours),
-        color: strOrNull(n.color),
-      })),
+      .map((n) => {
+        const created_at = cleanInstant(n.created_at) ?? cleanInstant(n.updated_at) ?? nowIso();
+        return {
+          id: str(n.id),
+          parent_id: strOrNull(n.parent_id),
+          name: str(n.name, "(unnamed)"),
+          depth: 0, // recomputed below from the parent chain
+          sort_order: cleanWhole(n.sort_order),
+          est_effort: cleanAmount(n.est_effort),
+          pct_complete: clampPct(numOr(n.pct_complete, 0)),
+          deadline: cleanDay(n.deadline),
+          planned_start: cleanDay(n.planned_start),
+          status: n.status === "blocked" ? "blocked" : null,
+          priority: clampPriority(numOrNull(n.priority)),
+          note: strOrNull([strOrNull(n.note), unread("Deadline", n.deadline), unread("Planned start", n.planned_start)].filter(Boolean).join("\n")),
+          created_at,
+          updated_at: cleanInstant(n.updated_at) ?? created_at,
+          weight: cleanAmount(n.weight) ?? 1,
+          rollup_mode: ROLLUP_MODES.includes(n.rollup_mode as RollupMode) ? (n.rollup_mode as RollupMode) : null,
+          unit: strOrNull(n.unit),
+          hours_per_unit: cleanAmount(n.hours_per_unit),
+          weekly_target_hours: cleanAmount(n.weekly_target_hours),
+          color: strOrNull(n.color),
+        } satisfies DbNode;
+      }),
   );
   // Depth is derived, not trusted: the tree view orders by it, so a stale
   // value from a hand-edited file would draw the tree wrong.
@@ -655,32 +715,36 @@ export async function replaceAll(db: SqlDriver, data: BackupData): Promise<void>
     const d = n.parent_id ? (depths.get(n.parent_id) ?? 0) + 1 : 0;
     depths.set(n.id, d);
     n.depth = d;
+    if (d > 0) n.unit = n.hours_per_unit = n.weekly_target_hours = n.color = null; // projects only
   }
-  const known = new Set(ordered.map((n) => n.id));
 
-  const sessions = data.sessions
-    .filter((s) => s && str(s.id) !== "")
-    .map((s) => ({
-      ...s,
-      id: str(s.id),
-      node_id: s.node_id && known.has(s.node_id) ? s.node_id : null,
-      cycle_id: strOrNull(s.cycle_id),
-      mode: s.mode === "cycle" ? ("cycle" as const) : ("single" as const),
-      planned_seconds: Math.max(0, Math.round(numOr(s.planned_seconds, 0))),
-      actual_seconds: Math.max(0, Math.round(numOr(s.actual_seconds, 0))),
-      started_at: str(s.started_at) || nowIso(),
-      ended_at: str(s.ended_at) || str(s.started_at) || nowIso(),
-      ended_reason: (["completed", "aborted_credited", "aborted_discarded"] as string[]).includes(String(s.ended_reason))
-        ? s.ended_reason
-        : ("completed" as const),
-      note: strOrNull(s.note),
-      source: (SESSION_SOURCES as string[]).includes(String(s.source)) ? s.source : ("imported" as SessionSource),
-      tz_offset: numOrNull(s.tz_offset),
-    }));
-
-  const pct = data.pct_history.filter((r) => r && known.has(str(r.node_id)));
-  const status = data.status_history.filter((r) => r && known.has(str(r.node_id)));
-  const checklist = data.checklist.filter((r) => r && known.has(str(r.node_id)));
+  const sessions = withOwnIds(
+    data.sessions
+      .filter((s) => s && typeof s === "object")
+      .map((s) => cleanSession({ ...s, tz_offset: s.tz_offset ?? null }, "imported"))
+      .map((s) => (s.node_id && !depths.has(s.node_id) ? { ...s, node_id: null } : s)),
+  );
+  const pct = cleanHistory(data.pct_history, ordered, (r) => ({ ...r, pct: clampPct(numOr(r.pct, 0)) }), (r) => r.pct, 0, (n) => ({ id: "", node_id: n.id, pct: n.pct_complete, changed_at: "" }));
+  const status = cleanHistory(
+    data.status_history,
+    ordered,
+    (r): StatusHistory => ({ ...r, status: r.status === "blocked" ? "blocked" : null, note: strOrNull(r.note) }),
+    (r) => r.status,
+    null,
+    (n) => ({ id: "", node_id: n.id, status: n.status, changed_at: "", note: null }),
+  );
+  const checklist = withOwnIds(
+    data.checklist
+      .filter((r) => r && depths.has(str(r.node_id)))
+      .map((r) => ({
+        id: str(r.id),
+        node_id: str(r.node_id),
+        label: str(r.label),
+        done: Boolean(r.done),
+        sort_order: cleanWhole(r.sort_order),
+        created_at: cleanInstant(r.created_at) ?? nowIso(),
+      })),
+  );
 
   await db.transaction(async (tx) => {
     // Children first so the foreign keys hold at every point in between.
@@ -688,34 +752,10 @@ export async function replaceAll(db: SqlDriver, data: BackupData): Promise<void>
       await tx.execute(`DELETE FROM ${t}`);
     }
     for (const n of ordered) await tx.execute(NODE_INSERT_SQL, nodeValues(n));
-    for (const s of sessions) await tx.execute(SESSION_INSERT_SQL, sessionValues(s as Session));
-    for (const r of pct) {
-      await tx.execute("INSERT INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)", [
-        str(r.id) || uid(),
-        r.node_id,
-        clampPct(numOr(r.pct, 0)),
-        str(r.changed_at) || nowIso(),
-      ]);
-    }
-    for (const r of status) {
-      await tx.execute("INSERT INTO status_history (id,node_id,status,changed_at,note) VALUES (?,?,?,?,?)", [
-        str(r.id) || uid(),
-        r.node_id,
-        r.status === "blocked" ? "blocked" : null,
-        str(r.changed_at) || nowIso(),
-        strOrNull(r.note),
-      ]);
-    }
-    for (const r of checklist) {
-      await tx.execute("INSERT INTO checklist_items (id,node_id,label,done,sort_order,created_at) VALUES (?,?,?,?,?,?)", [
-        str(r.id) || uid(),
-        r.node_id,
-        str(r.label),
-        r.done ? 1 : 0,
-        Math.round(numOr(r.sort_order, 0)),
-        str(r.created_at) || nowIso(),
-      ]);
-    }
+    for (const s of sessions) await tx.execute(SESSION_INSERT_SQL, sessionValues(s));
+    for (const r of pct) await tx.execute(PCT_INSERT_SQL, pctValues(r));
+    for (const r of status) await tx.execute(STATUS_INSERT_SQL, statusValues(r));
+    for (const r of checklist) await tx.execute(CHECKLIST_INSERT_SQL, checklistValues(r));
     // A file with no settings section (the CSV mirror) has nothing to say
     // about them, so the ones already here are kept rather than reset — which
     // is what the restore dialog promises. Where the database lives belongs to
@@ -729,4 +769,93 @@ export async function replaceAll(db: SqlDriver, data: BackupData): Promise<void>
       ]);
     }
   });
+}
+
+/* ------------------------------------------------------------- merge from CSV */
+
+/**
+ * Update the nodes whose id is known and create the rest, in one transaction. A
+ * blank cell says nothing, so it leaves the stored value alone. A percent is
+ * written through the history like any other change.
+ */
+export async function mergeNodes(db: SqlDriver, rows: ImportedNodeRow[]): Promise<{ created: number; updated: number }> {
+  const all = await listNodes(db);
+  const existing = new Map(all.map((n) => [n.id, n]));
+  const lastPct = new Map((await listPctHistory(db)).map((h) => [h.node_id, h.changed_at]));
+  const depthOf = new Map(all.map((n) => [n.id, n.depth]));
+  const nextSort = new Map<string | null, number>();
+  for (const n of all) nextSort.set(n.parent_id, Math.max(nextSort.get(n.parent_id) ?? 0, n.sort_order + 1));
+
+  // Parents before children, wherever they stand in the file.
+  const known = new Set(existing.keys());
+  const ordered: (ImportedNodeRow & { id: string })[] = [];
+  let pending = rows;
+  while (pending.length) {
+    const wait: ImportedNodeRow[] = [];
+    for (const r of pending) {
+      if (r.parent_id && !known.has(r.parent_id)) {
+        wait.push(r);
+        continue;
+      }
+      const id = r.id ?? uid();
+      known.add(id);
+      ordered.push({ ...r, id });
+    }
+    if (wait.length === pending.length) throw new Error(`${wait.length} row(s) reference a parent_id that does not exist`);
+    pending = wait;
+  }
+
+  let updated = 0;
+  const made = new Set<string>();
+  const ts = nowIso();
+  await db.transaction(async (tx) => {
+    for (const r of ordered) {
+      const old = existing.get(r.id);
+      const pct = r.pct_complete === null ? null : clampPct(r.pct_complete);
+      // Whether it is a project is for the database to say, once it is in there.
+      const isProject = old ? old.parent_id === null : !r.parent_id;
+      const values: Partial<DbNode> = {
+        name: r.name,
+        est_effort: r.est_effort,
+        deadline: r.deadline,
+        planned_start: r.planned_start,
+        priority: r.priority,
+        note: r.note,
+        weight: r.weight ?? undefined,
+        rollup_mode: r.rollup_mode,
+        ...(isProject && { unit: r.unit, hours_per_unit: r.hours_per_unit, weekly_target_hours: r.weekly_target_hours, color: r.color }),
+      };
+      if (old || made.has(r.id)) {
+        const given = Object.entries(values).filter(([, v]) => v !== null && v !== undefined);
+        await tx.execute(`UPDATE nodes SET ${given.map(([k]) => `${k} = ?`).join(", ")}, updated_at = ? WHERE id = ?`, [...given.map(([, v]) => v), ts, r.id]);
+        if (old) updated++;
+      } else {
+        const depth = r.parent_id ? (depthOf.get(r.parent_id) ?? 0) + 1 : 0;
+        const sort = cleanWhole(r.sort_order ?? nextSort.get(r.parent_id));
+        depthOf.set(r.id, depth);
+        nextSort.set(r.parent_id, Math.max(nextSort.get(r.parent_id) ?? 0, sort + 1));
+        await tx.execute(
+          NODE_INSERT_SQL,
+          nodeValues({
+            ...values,
+            id: r.id,
+            parent_id: r.parent_id,
+            depth,
+            sort_order: sort,
+            pct_complete: 0,
+            created_at: ts,
+            updated_at: ts,
+            weight: r.weight ?? 1,
+            unit: isProject ? (r.unit ?? "hours") : null,
+            color: isProject ? (r.color ?? SUBJECT_COLORS[made.size % SUBJECT_COLORS.length]) : null,
+          }),
+        );
+        made.add(r.id);
+      }
+      if (pct !== null && pct !== (old?.pct_complete ?? 0)) {
+        await tx.execute(PCT_INSERT_SQL, pctValues({ id: uid(), node_id: r.id, pct, changed_at: momentAfter(lastPct.get(r.id), ts) }));
+      }
+    }
+  });
+  return { created: made.size, updated };
 }

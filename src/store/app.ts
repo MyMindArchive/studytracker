@@ -14,7 +14,7 @@ import { weeklySummary } from "../lib/stats";
 import { saveBytes } from "../platform";
 import type { ImportedNodeRow } from "../lib/csv";
 import { backupCounts, backupFilename, backupJson, buildBackup as makeBackup, type BackupCounts, type BackupData, type BackupFile } from "../lib/backup";
-import { uid, nowIso } from "../lib/ids";
+import { uid } from "../lib/ids";
 import { isTreeSortKey, type TreeSortKey } from "../lib/treeSort";
 
 export type View = "tree" | "focus" | "timer" | "inbox" | "dashboard" | "settings";
@@ -175,11 +175,11 @@ export const useApp = create<AppState>((set, get) => {
     await repo.deleteNode(db, id);
     let restored = false;
     const restore = async () => {
-      // reachable from both the toast button and ⌘Z; a second run would
-      // INSERT OR REPLACE the subtree and cascade-delete edits made since
+      // Reachable from both the toast button and ⌘Z. Only a run that worked
+      // counts: one that failed must stay possible, it holds the only copy.
       if (restored) return;
-      restored = true;
       await repo.restoreSubtree(db, snap, sessionMap);
+      restored = true;
       await afterWrite();
     };
     return { snap, restore };
@@ -269,10 +269,19 @@ export const useApp = create<AppState>((set, get) => {
         backupTimer = null;
         if (opened.db instanceof SqlJsDriver) {
           opened.db.onPersistError = (e) => get().toast(`Could not save to browser storage: ${e instanceof Error ? e.message : String(e)}`, undefined, 10000);
+          opened.db.onChangedElsewhere = (lost) => {
+            get()
+              .reload()
+              .catch((e) => console.error("reload failed", e));
+            if (lost) get().toast("StudyTracker is open in another tab, and your last change here no longer fits what was changed there. Please check it.", undefined, 12000);
+          };
         }
-        set({ db: opened.db, dbPath: opened.path, schemaVersion: opened.schemaVersion });
-        await repo.saveSetting(opened.db, "storage_path", opened.path);
+        // An undo step holds rows of the database it was made in.
+        set({ db: opened.db, dbPath: opened.path, schemaVersion: opened.schemaVersion, undoStack: [] });
         await get().reload();
+        if (get().settings.storage_path !== opened.path) await repo.saveSetting(opened.db, "storage_path", opened.path);
+        // Browsers may clear a site's storage when space runs short, unless asked not to.
+        if (!isTauri() && get().nodes.length) navigator.storage?.persist?.().catch(() => {});
         // expand subjects by default
         set((s) => ({ expanded: new Set(s.nodes.filter((n) => n.parent_id === null).map((n) => n.id)), phase: "ready" }));
         applyTheme(get().settings.theme, get().settings.skin);
@@ -282,7 +291,6 @@ export const useApp = create<AppState>((set, get) => {
             .then((p) => p && console.info("backup written", p))
             .catch((e) => console.warn("backup failed", e));
         if (isTauri()) {
-          runBackup();
           backupTimer = setInterval(runBackup, 60 * 60 * 1000);
         }
       } catch (e) {
@@ -390,11 +398,11 @@ export const useApp = create<AppState>((set, get) => {
       const db = requireDb();
       const before = get().nodes.find((n) => n.id === id)?.pct_complete ?? 0;
       if (before === pct) return;
-      await repo.setPct(db, id, pct);
+      const row = await repo.setPct(db, id, pct);
       pushUndo({
         label: "percent change",
         run: async () => {
-          await repo.setPct(db, id, before);
+          await repo.undoPct(db, row, before);
           await afterWrite();
         },
       });
@@ -405,11 +413,12 @@ export const useApp = create<AppState>((set, get) => {
       const db = requireDb();
       const before = get().nodes.find((n) => n.id === id)?.status ?? null;
       if (before === status) return;
-      await repo.setStatus(db, id, status, note);
+      const row = await repo.setStatus(db, id, status, note);
+      if (!row) return;
       pushUndo({
         label: status === "blocked" ? "blocked" : "unblocked",
         run: async () => {
-          await repo.setStatus(db, id, before);
+          await repo.undoStatus(db, row, before);
           await afterWrite();
         },
       });
@@ -475,12 +484,14 @@ export const useApp = create<AppState>((set, get) => {
       const db = requireDb();
       const it = get().checklist.find((x) => x.id === id);
       if (!it) return;
+      const before = get().nodes.find((n) => n.id === it.node_id)?.pct_complete ?? 0;
       await repo.deleteChecklistItem(db, id);
-      await repo.syncChecklistPct(db, it.node_id);
+      const row = await repo.syncChecklistPct(db, it.node_id);
       pushUndo({
         label: "delete checklist item",
         run: async () => {
           await repo.restoreChecklistItem(db, it);
+          if (row) await repo.undoPct(db, row, before);
           await repo.syncChecklistPct(db, it.node_id);
           await afterWrite();
         },
@@ -573,130 +584,14 @@ export const useApp = create<AppState>((set, get) => {
       if (settings.csv_mirror && isTauri() && dbPath) {
         await writeMirror(dirname(dbPath), { nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode }).catch(() => {});
       }
-      return backupCounts(data);
+      // What is in the app now, not what the file claimed to hold.
+      return backupCounts({ nodes, sessions, pct_history: history, status_history: statusHistory, checklist, settings: data.settings });
     },
 
     async importNodes(rows) {
-      const db = requireDb();
-      const existing = new Map(get().nodes.map((n) => [n.id, n]));
-      // Local view of depth / next sort_order so no selects are needed inside the transaction.
-      const depthOf = new Map<string, number>(get().nodes.map((n) => [n.id, n.depth]));
-      const nextSort = new Map<string | null, number>();
-      for (const n of get().nodes) nextSort.set(n.parent_id, Math.max(nextSort.get(n.parent_id) ?? 0, n.sort_order + 1));
-      let created = 0,
-        updated = 0;
-      const pending = [...rows];
-      const known = new Set(existing.keys());
-      // Order rows so parents come before children.
-      const ordered: typeof rows = [];
-      let progress = true;
-      while (pending.length && progress) {
-        progress = false;
-        for (let i = 0; i < pending.length; i++) {
-          const r = pending[i];
-          if (r.parent_id && !known.has(r.parent_id)) continue;
-          pending.splice(i, 1);
-          i--;
-          progress = true;
-          if (!r.id || !existing.has(r.id)) {
-            if (!r.id) r.id = uid();
-          }
-          known.add(r.id);
-          ordered.push(r);
-        }
-      }
-      if (pending.length) throw new Error(`${pending.length} row(s) reference a parent_id that does not exist`);
-
-      await db.transaction(async (tx) => {
-        for (const r of ordered) {
-          const id = r.id!;
-          const isSubject = !r.parent_id;
-          const ts = nowIso();
-          if (r.pct_complete !== null) r.pct_complete = repo.clampPct(r.pct_complete);
-          if (existing.has(id)) {
-            const sets: string[] = ["name = ?", "updated_at = ?"];
-            const vals: unknown[] = [r.name, ts];
-            if (r.est_effort !== null) {
-              sets.push("est_effort = ?");
-              vals.push(r.est_effort);
-            }
-            if (r.deadline !== null) {
-              sets.push("deadline = ?");
-              vals.push(r.deadline);
-            }
-            if (r.planned_start !== null) {
-              sets.push("planned_start = ?");
-              vals.push(r.planned_start);
-            }
-            if (r.priority !== null) {
-              sets.push("priority = ?");
-              vals.push(r.priority);
-            }
-            if (r.note !== null) {
-              sets.push("note = ?");
-              vals.push(r.note);
-            }
-            if (r.weight !== null) {
-              sets.push("weight = ?");
-              vals.push(r.weight);
-            }
-            if (r.rollup_mode !== null) {
-              sets.push("rollup_mode = ?");
-              vals.push(r.rollup_mode);
-            }
-            if (isSubject) {
-              for (const k of ["unit", "hours_per_unit", "weekly_target_hours", "color"] as const) {
-                if (r[k] !== null) {
-                  sets.push(`${k} = ?`);
-                  vals.push(r[k]);
-                }
-              }
-            }
-            await tx.execute(`UPDATE nodes SET ${sets.join(", ")} WHERE id = ?`, [...vals, id]);
-            if (r.pct_complete !== null && r.pct_complete !== existing.get(id)!.pct_complete) {
-              await tx.execute("UPDATE nodes SET pct_complete = ? WHERE id = ?", [r.pct_complete, id]);
-              await tx.execute("INSERT INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)", [uid(), id, r.pct_complete, ts]);
-            }
-            updated++;
-          } else {
-            const depth = r.parent_id ? (depthOf.get(r.parent_id) ?? 0) + 1 : 0;
-            depthOf.set(id, depth);
-            const sort = r.sort_order ?? nextSort.get(r.parent_id) ?? 0;
-            nextSort.set(r.parent_id, Math.max(nextSort.get(r.parent_id) ?? 0, sort + 1));
-            await tx.execute(
-              repo.NODE_INSERT_SQL,
-              repo.nodeValues({
-                id,
-                parent_id: r.parent_id,
-                name: r.name,
-                depth,
-                sort_order: sort,
-                est_effort: r.est_effort,
-                pct_complete: r.pct_complete ?? 0,
-                deadline: r.deadline,
-                planned_start: r.planned_start,
-                status: null,
-                priority: r.priority,
-                note: r.note,
-                created_at: ts,
-                updated_at: ts,
-                weight: r.weight ?? 1,
-                rollup_mode: r.rollup_mode,
-                unit: isSubject ? (r.unit ?? "hours") : null,
-                hours_per_unit: isSubject ? r.hours_per_unit : null,
-                weekly_target_hours: isSubject ? r.weekly_target_hours : null,
-                color: isSubject ? (r.color ?? SUBJECT_COLORS[created % SUBJECT_COLORS.length]) : null,
-              }),
-            );
-            if (r.pct_complete) {
-              await tx.execute("INSERT INTO pct_history (id,node_id,pct,changed_at) VALUES (?,?,?,?)", [uid(), id, r.pct_complete, ts]);
-            }
-            created++;
-          }
-        }
-      });
+      const done = await repo.mergeNodes(requireDb(), rows);
       await afterWrite();
-      return { created, updated };
+      return done;
     },
 
     toast(message, action, ttl = 6000) {
