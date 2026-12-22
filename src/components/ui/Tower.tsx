@@ -19,13 +19,14 @@ const p = (x: number, h: number) => `${x.toFixed(2)} ${(HEIGHT - h).toFixed(2)}`
 const steps = (from: number, to: number, n: number) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
 
 const LEVELS = [...steps(4, 53, 4), ...steps(62, 111, 5), ...steps(119, 190, 7), ...steps(190, 272, 9).slice(1)];
+/** Up the left edge and down the right one. The parts overlap, and two drawn in opposite directions would cut a hole there. */
+const strip = (heights: number[], left: (h: number) => number, right: (h: number) => number) =>
+  `M${[...heights.map((h) => p(left(h), h)), ...[...heights].reverse().map((h) => p(right(h), h))].join("L")}Z`;
 /** Both legs, then the single shaft above them. */
 const BODY = [
-  ...[-1, 1].map((side) => {
-    const up = steps(0, 190, 40);
-    return `M${up.map((h) => p(side * outer(h), h)).join("L")}L${up.reverse().map((h) => p(side * inner(h), h)).join("L")}Z`;
-  }),
-  `M${[...steps(186, 300, 16).map((h) => p(-outer(h), h)), ...steps(186, 300, 16).reverse().map((h) => p(outer(h), h))].join("L")}Z`,
+  strip(steps(0, 190, 40), (h) => -outer(h), (h) => -inner(h)),
+  strip(steps(0, 190, 40), inner, outer),
+  strip(steps(186, 300, 16), (h) => -outer(h), outer),
   // the decorative arch between the legs, 74 m wide
   `M${p(-41, 2)}A41 41 0 0 1 ${p(41, 2)}H37A37 37 0 0 0 ${p(-37, 2)}Z`,
 ].join("");
@@ -79,13 +80,14 @@ function Iron({ kind, id }: { kind: "dark" | "lit"; id: string }) {
 /**
  * The Eiffel Tower, lit from the ground up to `share` of its height. Height and not
  * area, because the tower thins out: its lowest third holds most of the iron. Hidden
- * from screen readers: whatever shows it says the same in words.
+ * from screen readers: whatever shows it says the same in words. `mirror` is its
+ * reflection: as wide as the tower, and as deep as the box it is given.
  */
-export function Tower({ share, className }: { share: number; className?: string }) {
+export function Tower({ share, className, mirror }: { share: number; className?: string; mirror?: boolean }) {
   const id = useId();
   const top = HEIGHT * (1 - Math.min(1, Math.max(0, share)));
   return (
-    <svg className={className} viewBox={`${-HALF} 0 ${HALF * 2} ${HEIGHT}`} aria-hidden>
+    <svg className={className} viewBox={`${-HALF} 0 ${HALF * 2} ${HEIGHT}`} preserveAspectRatio={mirror ? "none" : undefined} aria-hidden>
       <Iron kind="dark" id={`${id}d`} />
       {share > 0 && (
         <>

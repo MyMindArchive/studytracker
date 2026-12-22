@@ -71,7 +71,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
           {/* the arches are the projects, the tower is all of them together */}
           <div className="quay" style={{ "--share": overall / 100 } as React.CSSProperties}>
             <Tower share={overall / 100} className="tower" />
-            <Tower share={overall / 100} className="tower tower-mirror" />
+            <Tower share={overall / 100} className="tower tower-mirror" mirror />
             {measures.length > 0 && (
               <p className="tower-level">
                 <span className="stat text-4xl">{Math.round(overall)}%</span>

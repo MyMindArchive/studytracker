@@ -231,8 +231,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .grow-text > textarea { overflow: hidden; resize: none; padding: 0.25rem 0.5rem; font: inherit; letter-spacing: inherit; overflow-wrap: anywhere; }
   .grow-text::after, .grow-text > textarea { grid-area: 1 / 1; min-width: 0; }
   /* Two columns where the page has room for two, else one that is no wider than its lines can be read. */
-  .settings-cards { columns: 36rem 2; column-gap: 1rem; margin-bottom: -1rem; }
-  .settings-cards > .card { max-width: 48rem; margin-bottom: 1rem; break-inside: avoid; }
+  .settings-cards { columns: 34rem 2; column-gap: 1rem; margin-bottom: -1rem; }
+  /* inline-block, because Safari carries the margin of a block over to the top of the next column */
+  .settings-cards > .card { display: inline-block; vertical-align: top; width: 100%; max-width: 48rem; margin-bottom: 1rem; break-inside: avoid; }
 
   /* segmented control */
   .seg { display: inline-flex; gap: 2px; padding: 2px; font-size: var(--text-xs); border: var(--bw) solid var(--border); border-radius: var(--r-sm); background: var(--panel); }
@@ -472,7 +473,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .swatch > span { border-radius: 3px; }
 
   /* option card (roll-up rule, skin) */
-  .choice { display: block; width: 100%; text-align: left; padding: 0.625rem 0.75rem; border: var(--bw) solid var(--border); border-radius: var(--r-md); background: var(--panel); transition: background-color 120ms, transform 100ms, box-shadow 100ms; }
+  .choice { display: grid; align-content: start; width: 100%; text-align: left; padding: 0.625rem 0.75rem; border: var(--bw) solid var(--border); border-radius: var(--r-md); background: var(--panel); transition: background-color 120ms, transform 100ms, box-shadow 100ms; }
   .choice:hover { background: var(--panel-2); }
   .choice:active { transform: scale(0.995); }
   .choice[data-active="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -925,6 +926,7 @@ html[data-skin="paris"].dark {
 
   /* cards: a strip of metal on top, no box */
   html[data-skin="paris"] .card { background: none; border: 0; border-radius: 0; }
+  html[data-skin="paris"] .settings-cards { column-gap: 2.5rem; } /* no boxes here, so only the gap parts the columns */
   html[data-skin="paris"] .card:not(.outlook) { padding-block: 1rem 1.5rem; }
   html[data-skin="paris"] .card:not(.outlook)::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--metal); }
   html[data-skin="paris"] aside .card:not(.outlook) { padding-block: 0.875rem 0.25rem; }

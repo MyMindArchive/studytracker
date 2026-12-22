@@ -420,9 +420,8 @@ export function SettingsView() {
                 </>
               )}
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
-              <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
-              <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
+            <div className="mt-3 grid gap-1 text-xs text-muted">
+              <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows · schema v{CURRENT_SCHEMA_VERSION}</span>
               {isTauri() ? (
                 <span>Daily backups: last 7 kept in <code>backups/</code></span>
               ) : (

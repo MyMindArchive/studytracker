@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Tower } from "../components/ui/Tower";
 import type { DbNode, Session } from "../types";
 import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
 import { byOutlook, outlookSummary } from "../lib/outlook";
@@ -310,5 +313,20 @@ describe("the Mont", () => {
     expect(montLevel(0.5)).toBeGreaterThan(0.2);
     expect(montLevel(0.5)).toBeLessThan(0.33);
     expect(montLevel(0.95)).toBeLessThan(0.7);
+  });
+});
+
+describe("the Eiffel Tower", () => {
+  it("draws every part of the iron clockwise, so that none cuts a hole in another", () => {
+    const body = renderToStaticMarkup(createElement(Tower, { share: 0 })).match(/<path d="([^"]+)"/)![1];
+    const [left, right, shaft, arch] = body.split("Z").filter(Boolean);
+    for (const part of [left, right, shaft]) {
+      const points = part.slice(1).split("L").map((xy) => xy.split(" ").map(Number));
+      // twice the area; on a screen, where y grows downwards, it is positive for clockwise
+      const area = points.reduce((sum, [x, y], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * y, 0);
+      expect(area).toBeGreaterThan(0);
+    }
+    // over the top from left to right, and back underneath
+    expect(arch).toMatch(/^M-41\S* \S+A41 41 0 0 1 41\S* \S+H37A37 37 0 0 0 -37/);
   });
 });
