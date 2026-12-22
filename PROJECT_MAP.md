@@ -132,6 +132,7 @@ app.ts    (555)  useApp — db handle, nodes/sessions/history/checklist/settings
 timer.ts  (294)  useTimer — single vs cycle mode, phase idle/running/paused,
                  blockKind work/break/longbreak, wall-clock endsAt (survives throttling),
                  pause/resume/extend/abort(credit|discard)/skipBreak/stopCycle,
+                 count-up: rings once at settings.countup_goal_hours, stops at 12 h,
                  tag prompt for untagged sessions, startFor(id) (one-click start; refuses
                  to retag a running timer), checkIn. Writes sessions through useApp.
 ```
@@ -163,6 +164,7 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             the projection), dayMeasures (a day against the target, by project); sector()
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
+water.ts    how high water stands in an arch or a circle when it covers a share of the area
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -191,7 +193,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
 xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
-skins.ts    SKINS registry: louvre | clean | terminal | soft | press (label, blurb, swatch)
+skins.ts    SKINS registry: louvre | paris | clean | terminal | soft | press (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -202,8 +204,10 @@ cn.ts       clsx wrapper
 
 ### src/components/ — UI, grouped by screen
 ```
-layout/AppShell.tsx        nav + view switch + global keyboard (space, N, E, ⌘Z, Alt+↑/↓ reorder)
-layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar
+layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list …), so a skin can
+                           lay the nav along the top; nav + view switch + global keyboard (space, N, E, ⌘Z, Alt+↑/↓ reorder)
+layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar; for the
+                           Paris skin a bridge of the last seven days in the header
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -218,14 +222,16 @@ focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadl
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
 timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right;
-                           single/cycle controls, presets, abort & tag dialogs; .timer-stage
+                           single/cycle controls, presets, the count-up's goal (GoalPicker,
+                           GoalFigure: .goal-stage shows the skin's figure), abort & tag dialogs; .timer-stage
                            wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign
-dashboard/Outlook.tsx      top of the dashboard: disc or pyramids, deadline table, do next
+dashboard/Outlook.tsx      top of the dashboard: disc, pyramids or bridge and tower (one shown per
+                           skin), deadline table, do next
 dashboard/DashboardView.tsx (626) the cards: this week, study time (Recharts), needs
                            attention, pace, hours, estimates, sessions with a heatmap
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
@@ -236,9 +242,11 @@ settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Foc
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
-ui/Disc.tsx, ui/Pyramid.tsx  the two figures that draw a Measure. Both are always in the
-                           page and CSS shows the one the skin asks for (.disc / .pyramid);
-                           EmptyFigure is either with nothing done, for empty screens
+ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All are always in
+                           the page and CSS shows the one the skin asks for (.disc / .pyramid /
+                           .bridge); Arch.tsx also has Basin, the water inside the timer's dial
+ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
+ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Sparkline, Toasts (Radix primitives underneath)
 ```
@@ -254,7 +262,9 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            (missing parents, bad depth, failed restore leaves the
                            database untouched)
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
-figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes
+timer.test.ts              the count-up's goal: rings once, keeps running, is remembered
+figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
+                           the water levels
                            and the pace charts
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file

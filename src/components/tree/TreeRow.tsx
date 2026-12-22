@@ -8,7 +8,7 @@ import { RangeSlider } from "../ui/RangeSlider";
 import { InlineNumber, type InlineNumberHandle } from "../ui/InlineNumber";
 import { cn } from "../../lib/cn";
 import type { DbNode } from "../../types";
-import { PRIORITY_LEVELS, priorityOfRank } from "../../types";
+import { PRIORITY_LEVELS, priorityOfRank, type PriorityLevel } from "../../types";
 import type { FlatRow } from "./TreeView";
 import { subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
 import type { EffectiveDeadline, EffectivePriority } from "../../lib/treeSort";
@@ -340,7 +340,7 @@ export function TreeRow({
                     className="menu-item flex items-center gap-2"
                     onSelect={() => patchNode(node.id, { priority: node.priority === lvl.rank ? null : lvl.rank })}
                   >
-                    <span className="dot h-2 w-2 shrink-0" style={{ background: lvl.color }} />
+                    <span className="dot h-2 w-2 shrink-0" style={{ background: priorityColor(lvl) }} />
                     {lvl.label}
                     {node.priority === lvl.rank && <span className="ml-auto text-muted">✓</span>}
                   </ContextMenu.Item>
@@ -360,6 +360,9 @@ export function TreeRow({
   );
 }
 
+/** The level's own colour, unless the skin has another set for them. */
+const priorityColor = (lvl: PriorityLevel) => `var(--prio-${lvl.id}, ${lvl.color})`;
+
 /**
  * Priority reads as a small coloured chip on the name rather than a column of
  * its own: the tree is already six columns wide and most rows never carry one.
@@ -377,8 +380,8 @@ export function PriorityChip({ priority }: { priority: EffectivePriority }) {
       title={title}
       style={
         priority.inherited
-          ? { color: "var(--fg)", borderColor: lvl.color, background: "transparent" }
-          : { color: "#fff", borderColor: lvl.color, background: lvl.color }
+          ? { color: "var(--fg)", borderColor: priorityColor(lvl), background: "transparent" }
+          : { color: `var(--prio-${lvl.id}-fg, #fff)`, borderColor: priorityColor(lvl), background: priorityColor(lvl) }
       }
     >
       <span className="chip-word">{lvl.label}</span>

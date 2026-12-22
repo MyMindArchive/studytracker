@@ -1,7 +1,7 @@
 import type { SqlDriver } from "./driver";
 import type { ImportedNodeRow } from "../lib/csv";
 import type { ChecklistItem, DbNode, MediaAsset, NodeStatus, PctHistory, RollupMode, Session, SessionSource, Settings, StatusHistory } from "../types";
-import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SESSION_SOURCES, SUBJECT_COLORS } from "../types";
+import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SESSION_SOURCES, nextSubjectColor } from "../types";
 import { cleanAmount, cleanDay, cleanInstant, cleanWhole, momentAfter } from "../lib/clean";
 import { SKIN_IDS } from "../lib/skins";
 import { uid, nowIso } from "../lib/ids";
@@ -307,7 +307,7 @@ export async function moveNode(
       newDepth === 0
         ? "unit = COALESCE(unit, 'hours'), color = COALESCE(color, ?)"
         : "unit = NULL, hours_per_unit = NULL, weekly_target_hours = NULL, color = NULL";
-    const color = newDepth === 0 ? [SUBJECT_COLORS[(siblings.length - 1) % SUBJECT_COLORS.length]] : [];
+    const color = newDepth === 0 ? [nextSubjectColor(siblings.length - 1)] : [];
     await tx.execute(`UPDATE nodes SET parent_id = ?, depth = ?, updated_at = ?, ${fields} WHERE id = ?`, [newParentId, newDepth, ts, ...color, id]);
     for (let i = 0; i < siblings.length; i++) {
       await tx.execute("UPDATE nodes SET sort_order = ? WHERE id = ?", [i, siblings[i].id]);
@@ -569,6 +569,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     daily_target_hours: finiteOr(raw.daily_target_hours, d.daily_target_hours),
     storage_path: typeof raw.storage_path === "string" ? raw.storage_path : d.storage_path,
     timer_presets: presets.length ? presets : d.timer_presets,
+    countup_goal_hours: Math.min(12, finiteOr(raw.countup_goal_hours, d.countup_goal_hours, 0.25)),
     cycle_defaults: {
       workMinutes: finiteOr(cd.workMinutes, d.cycle_defaults.workMinutes, 1),
       breakMinutes: finiteOr(cd.breakMinutes, d.cycle_defaults.breakMinutes),
@@ -847,7 +848,7 @@ export async function mergeNodes(db: SqlDriver, rows: ImportedNodeRow[]): Promis
             updated_at: ts,
             weight: r.weight ?? 1,
             unit: isProject ? (r.unit ?? "hours") : null,
-            color: isProject ? (r.color ?? SUBJECT_COLORS[made.size % SUBJECT_COLORS.length]) : null,
+            color: isProject ? (r.color ?? nextSubjectColor(made.size)) : null,
           }),
         );
         made.add(r.id);

@@ -3,24 +3,35 @@ import { useApp } from "../../store/app";
 import { dayMeasures, ringRadii, sector } from "../../lib/measure";
 import { hoursToday } from "../../lib/stats";
 import { fmtHours } from "../../lib/time";
+import { Arch } from "../ui/Arch";
 import { Pyramid } from "../ui/Pyramid";
 
 const R = 104;
 /** Rings of the half disc: today, then the days before it going inwards. */
 const DAYS = 3;
+/** Arches of the bridge, one per day up to today: the Pont des Arts has seven too. */
+const ARCHES = 7;
 const RADII = ringRadii(DAYS, R, 66);
+/** First letter of the weekday that many days ago. */
+const weekday = (ago: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - ago);
+  return d.toLocaleDateString(undefined, { weekday: "narrow" });
+};
 /** The half circle runs from nine o'clock to three, so a full day is half a turn. */
 const half = (v: number) => -0.25 + v / 2;
 
 /**
  * Today's hours against the daily target, at the foot of the sidebar on every
- * screen. Drawn both as a half disc and as a pyramid; the skin shows one.
+ * screen. Drawn as a half disc, as a pyramid and as a bridge over the last seven
+ * days; the skin shows one.
  */
 export function TodayFigure() {
   const nodes = useApp((s) => s.nodes);
   const sessions = useApp((s) => s.sessions);
   const target = useApp((s) => s.settings.daily_target_hours);
-  const days = useMemo(() => dayMeasures(nodes, sessions, target, DAYS), [nodes, sessions, target]);
+  const week = useMemo(() => dayMeasures(nodes, sessions, target, ARCHES), [nodes, sessions, target]);
+  const days = week.slice(0, DAYS);
   return (
     <div className="today-figure max-[999px]:hidden">
       <p className="today-text">
@@ -39,6 +50,16 @@ export function TodayFigure() {
         ))}
       </svg>
       <Pyramid parts={days[0].parts} className="w-full" />
+      <ol className="bridge week-bridge" aria-label={`The last ${ARCHES} days against the daily target`}>
+        {week
+          .map((day, ago) => (
+            <li key={day.key} title={day.title} data-today={ago === 0}>
+              <span>{weekday(ago)}</span>
+              <Arch parts={day.parts} />
+            </li>
+          ))
+          .reverse()}
+      </ol>
     </div>
   );
 }

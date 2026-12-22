@@ -7,7 +7,7 @@ const TONE: Record<DeadlineVerdict, string> = {
   "on-track": "text-ok",
   tight: "text-warn",
   behind: "text-danger",
-  overdue: "text-danger",
+  overdue: "text-overdue",
   done: "text-ok",
 };
 

@@ -108,7 +108,7 @@ export function Dial({
           cx={cx + r * Math.sin(shown * Math.PI * 2)}
           cy={cx - r * Math.cos(shown * Math.PI * 2)}
           r={stroke / 2 + 4}
-          fill="var(--panel)"
+          fill="var(--thumb, var(--panel))"
           stroke={color}
           strokeWidth={3}
           style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.25))" }}

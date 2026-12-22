@@ -5,6 +5,7 @@ import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
 import { PANES } from "../lib/pyramid";
+import { archLevel, circleLevel, SPRING } from "../lib/water";
 import type { AgingRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
 
 function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
@@ -216,5 +217,32 @@ describe("figures", () => {
     expect(d).not.toContain("NaN");
     const [start, end] = [d.match(/^M([\d.]+)/)![1], d.match(/1 1 ([\d.]+)/)![1]];
     expect(start).not.toBe(end);
+  });
+});
+
+describe("water in the arches and the basin", () => {
+  it("is empty at nothing and full at everything, also past either end", () => {
+    for (const level of [archLevel, circleLevel]) {
+      expect([level(-0.2), level(0), level(1), level(1.4)]).toEqual([0, 0, 1, 1]);
+    }
+  });
+
+  it("covers half of a circle at half its height", () => {
+    expect(circleLevel(0.5)).toBeCloseTo(0.5, 3);
+  });
+
+  it("covers the asked share of the arch, not of its height", () => {
+    // straight sides up to the spring, then half an ellipse
+    const area = SPRING + (Math.PI / 4) * (1 - SPRING);
+    expect(archLevel(SPRING / area)).toBeCloseTo(SPRING, 2);
+    // the narrow top takes more height for the same amount of colour
+    expect(archLevel(1) - archLevel(0.9)).toBeGreaterThan(archLevel(0.1) - archLevel(0));
+  });
+
+  it("only ever rises", () => {
+    for (const level of [archLevel, circleLevel]) {
+      const heights = Array.from({ length: 101 }, (_, i) => level(i / 100));
+      expect(heights.every((h, i) => i === 0 || h > heights[i - 1])).toBe(true);
+    }
   });
 });

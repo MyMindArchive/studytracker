@@ -21,6 +21,12 @@ export const SKINS: SkinDef[] = [
     swatch: ["#74201f", "#d9d8d3", "#1c252c", "#e3b655"],
   },
   {
+    id: "paris",
+    label: "Paris",
+    blurb: "Zinc grey, and the Eiffel Tower at the blue hour. It lights up as the work gets done. Light or dark.",
+    swatch: ["#e6e9ec", "#0b3b69", "#1c74bf", "#ffc778"],
+  },
+  {
     id: "clean",
     label: "Clean",
     blurb: "The original. Quiet greys, graphite accent, light or dark.",

@@ -18,7 +18,9 @@ cover, so where the book itself says otherwise, the book wins.
    of on top of each other. (Tufte)
 4. **The ink matches the number.** One lit pane of the pyramid is one percent. All rings
    of the disc have the same area, because rings of equal width make the outer one look
-   further along than it is. (Tufte)
+   further along than it is. The water in an arch or in the timer's basin covers its share
+   of the opening, not of its height, because an arch narrows towards the top. The Eiffel
+   Tower is read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
 6. **Pick the mark by the kind of data.** Length and position for amounts, light to dark
@@ -29,7 +31,8 @@ cover, so where the book itself says otherwise, the book wins.
    for the glass of the pyramid and the ground of the disc: tones this close to each other
    read as one quiet surface. (Albers)
 8. **Red is for trouble.** A colour means what people agreed it means, so red marks a
-   missed or missing deadline, a high priority and deleting, and nothing neutral. The
+   missed or missing deadline, a high priority and deleting, and nothing neutral. New
+   projects are never given red by the app. The
    Louvre skin's house red is darker and stays on surfaces and controls, never on a result
    that could then be read as bad news. The Press skin breaks this on purpose: it prints in
    one red. (Pastoureau)
@@ -45,8 +48,34 @@ cover, so where the book itself says otherwise, the book wins.
 12. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
-France enters through type, colour and one figure that carries data: Garamond, the red of
-the galleries, the pyramid. Not through pictures of French things.
+France enters through type, colour and figures that carry data, never through a picture
+that says nothing about the work.
+
+* **Louvre**: Garamond, the red of the galleries, the pyramid.
+* **Paris**: zinc grey, with the blue hour painted on it like a printed poster.
+  * *A quiet ground, one painted picture.* The page is the grey of the roofs, with a little of
+    the blue in it, because plain grey next to blue looks dead. Blue is kept for what is
+    painted or pressed: the poster, the bar at the top, the timer's dial, buttons. A colour
+    looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
+  * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
+    Late tasks, short projections and warnings are amber, deleting is plain ink, and priority
+    runs from light to dark in one blue, because it is an order. A project can still be given
+    red by hand. (Pastoureau, Bertin)
+  * *One warm light.* The lamps: the lit part of the tower, today's arch in the header and the
+    water marks in the timer. (Müller-Brockmann)
+  * *The picture is the chart.* The tower is all work together, lit from the ground up to the
+    share that is done. Each arch of the bridge is one project and its water is what is done,
+    paler up to where the pace lands it. The small bridge in the header is the last seven days
+    against the daily target, seven arches like the
+    [Pont des Arts](https://www.napoleon.org/en/magazine/places/pont-des-arts-bridge/). The
+    timer's basin is today, and a count-up lights a second tower up to its goal. Parisians have read the Seine against a statue for a long time:
+    [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
+    (Tufte, Berger)
+  * *A French letter.* Headings are narrow and tall like poster lettering, set in
+    [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/), drawn in France with
+    Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
+  * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
+    Schoger)
 
 ## Books and what was read about them
 

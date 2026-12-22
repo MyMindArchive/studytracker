@@ -220,7 +220,9 @@ inherited by everything beneath it.
   Settings › Focus screen adds an optional backdrop image (shrunk to 1920px, stored in the
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
-  **Count up** runs open-ended as a stopwatch (the ring sweeps once an hour): nothing is
+  **Count up** runs as a stopwatch (the ring sweeps once an hour) towards a goal in hours, set
+  beside the clock and kept as a setting. The skin's figure (tower, pyramid or ring) fills up to
+  it. Reaching the goal rings once and the clock goes on. Nothing is
   written until you press Finish (or Abort and credit it), and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
@@ -233,7 +235,7 @@ inherited by everything beneath it.
 * **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
-  depending on the skin) per project with what is done and, lighter, where the pace lands
+  or arch of a bridge, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: this week's hours
   against each weekly target; study time by day, week or month against the target; open
@@ -260,18 +262,22 @@ says so.
 
 The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
 
-Five skins restyle the whole app without touching layout or data, each in light and dark:
+Six skins restyle the whole app without touching layout or data, each in light and dark:
 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
+* **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
+  Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
+  project is an arch of a bridge with water in it, and the navigation lies along the top. Red
+  appears only for a project past its deadline.
 * **Clean**: the original, quiet greys.
 * **Terminal**: monospace, square, phosphor green.
 * **Soft**: rounded pastel cards.
 * **Press**: newsprint and hazard red, heavy rules.
 
 The other four show progress as rings, one per project, all of the same area so that one
-percent takes the same amount of colour on each. The rings and the pyramid are charts of
-the same numbers. Both are drawn and the skin shows one, so the rule below holds. Someone
+percent takes the same amount of colour on each. The rings, the pyramid and the bridge are
+charts of the same numbers. All are drawn and the skin shows one, so the rule below holds. Someone
 whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,

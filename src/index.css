@@ -156,6 +156,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 @utility bg-accent { background-color: var(--accent); }
 @utility text-accent-fg { color: var(--accent-fg); }
 @utility text-danger { color: var(--danger); }
+/* a project past its deadline; most skins paint it like any other trouble */
+@utility text-overdue { color: var(--overdue, var(--danger)); }
 @utility text-ok { color: var(--ok); }
 @utility text-warn { color: var(--warn); }
 @utility bg-danger { background-color: var(--danger); }
@@ -269,15 +271,20 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
      in the colour of the middle parts every ring from the next. */
   .disc-line { fill: none; stroke: var(--disc-hole); stroke-width: 1.5; }
   .disc-number { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; color: var(--disc-ink); --muted: var(--disc-ink-2); }
-  .outlook-stage { display: grid; place-items: center; padding: 1.25rem; background: var(--disc-stage); }
+  .card.outlook { display: grid; grid-template: "stage head" auto "stage projects" auto "stage next" 1fr / minmax(0, 5fr) minmax(0, 7fr); padding: 0; overflow: hidden; }
+  .outlook-head { grid-area: head; min-width: 0; padding: 1.5rem 1.5rem 0; }
+  .outlook-projects { grid-area: projects; min-width: 0; padding: 1rem 1.5rem 0; }
+  .outlook-next { grid-area: next; min-width: 0; padding: 1.5rem; }
+  @media (min-width: 64rem) { .outlook-head, .outlook-projects, .outlook-next { padding-inline: 2rem; } }
+  .outlook-stage { grid-area: stage; display: grid; place-items: center; padding: 1.25rem; background: var(--disc-stage); }
   .outlook-disc { position: relative; width: min(100%, 27rem); }
   .today-figure { position: relative; }
   .today-text { position: absolute; inset: auto 0 0.25rem; display: grid; justify-items: center; }
   .empty-figure { width: 9.5rem; }
 
-  /* The pyramid tells the same numbers as the disc. Both are in the page and a skin
-     shows one of them, so components never branch on the skin. */
-  .pyramid, .outlook-court { display: none; }
+  /* The pyramid and the bridge tell the same numbers as the disc. All are in the page and
+     a skin shows one of them, so components never branch on the skin. */
+  .pyramid, .outlook-court, .bridge, .tower, .basin, .basin-note { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -316,6 +323,17 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 
   .chip { display: inline-block; padding: 0 0.375rem; font-size: var(--text-xs); line-height: 1.5; border: var(--bw) solid var(--border); border-radius: var(--r-pill); background: var(--note); color: var(--fg); }
   .dot { display: inline-block; flex-shrink: 0; border-radius: var(--r-pill); }
+
+  /* the frame: sidebar and page. A skin may lay the sidebar along the top instead. */
+  .app-shell { display: flex; height: 100%; }
+  .sidebar { display: flex; flex-direction: column; flex-shrink: 0; width: 13rem; }
+  .brand-block { padding: 1.25rem 1rem 0.75rem; }
+  .nav-list { display: flex; flex-direction: column; gap: 0.125rem; padding: 0 0.5rem; }
+  .nav-keys { display: flex; flex-direction: column; gap: 0.25rem; margin-top: auto; padding: 0 1rem 1rem; }
+  @media (max-width: 999px) {
+    .sidebar { width: 3.5rem; }
+    .brand-block { padding-inline: 0; text-align: center; }
+  }
 
   .brand { font-size: var(--text-sm); line-height: 1.25rem; font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; }
   .sidebar { background: var(--panel); border-right: var(--bw) solid var(--border); }
@@ -372,12 +390,12 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .range::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
     width: 14px; height: 14px; margin-top: calc((var(--range-h) - 14px) / 2);
-    border-radius: var(--r-pill); background: var(--panel);
+    border-radius: var(--r-pill); background: var(--thumb, var(--panel));
     border: 2px solid var(--range-color); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     opacity: 0; transition: opacity 120ms, transform 100ms;
   }
   .range::-moz-range-thumb {
-    width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--panel);
+    width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--thumb, var(--panel));
     border: 2px solid var(--range-color); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     opacity: 0; transition: opacity 120ms;
   }
@@ -433,9 +451,24 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .timer-digits { font-family: var(--font-body); font-weight: 200; font-size: 16cqw; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
   .timer-digits[data-long="true"] { font-size: 11.5cqw; }
   /* Dial and its button on the left, what to time on the right. The app's window never
-     gets narrower than 900px, so the two always fit side by side. */
-  .timer-layout { display: grid; min-height: 100%; grid-template-columns: minmax(0, auto) minmax(18rem, 27rem); gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem); align-items: center; justify-content: center; }
-  .dial-wrap { position: relative; container-type: inline-size; width: clamp(18rem, min(42vw, 100vh - 15rem), 31rem); aspect-ratio: 1; }
+     gets narrower than 900px, so the two always fit side by side: the dial gives way first. */
+  .timer-layout { display: grid; min-height: 100%; grid-template-columns: minmax(min-content, auto) minmax(18rem, 27rem); gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem); align-items: center; justify-content: center; }
+  .dial-wrap { position: relative; container-type: inline-size; width: clamp(18rem, min(42vw, 100cqw - 21rem - 5vw, 100vh - 15rem), 31rem); aspect-ratio: 1; }
+  /* A count-up has a goal, and the skin's figure fills up to it: beside the dial where
+     there is room, above the controls where there is not. */
+  .goal-figure { display: grid; justify-items: center; gap: 0.75rem; text-align: center; }
+  .goal-stage { position: relative; display: grid; place-items: center; width: 11rem; }
+  .goal-line { display: none; }
+  .timer-layout[data-goal="true"] { grid-template: "dial goal" auto "dial side" auto / minmax(min-content, auto) minmax(18rem, 27rem); align-content: center; }
+  .timer-layout[data-goal="true"] > .timer-dial { grid-area: dial; }
+  .timer-layout[data-goal="true"] > .goal-figure { grid-area: goal; align-self: end; }
+  .timer-layout[data-goal="true"] > .timer-side { grid-area: side; align-self: start; }
+  .timer-stage { container: stage / inline-size; }
+  @container stage (min-width: 1300px) {
+    .timer-layout[data-goal="true"] { grid-template: "dial goal side" auto / minmax(min-content, auto) auto minmax(18rem, 24rem); }
+    .timer-layout[data-goal="true"] > :is(.goal-figure, .timer-side) { align-self: center; }
+    .goal-stage { width: 14rem; }
+  }
   /* Focus screen backdrop: image + translucent wash under the timer. With a dark
      wash the tokens are re-pointed to light values so every control stays readable. */
   .timer-stage { position: relative; height: 100%; }
@@ -786,6 +819,9 @@ html[data-skin="louvre"].dark {
 
   html[data-skin="louvre"] .pyramid { display: block; }
   html[data-skin="louvre"] :is(.outlook-disc, .sidebar .disc, .empty-figure.disc) { display: none; }
+  html[data-skin="louvre"] .goal-stage .disc { display: none; }
+  html[data-skin="louvre"] .goal-stage { width: 17rem; padding: 1.25rem 1.25rem 1rem; background: var(--disc-stage); }
+  html[data-skin="louvre"] .goal-stage .pane-lit { fill: var(--gilt); }
   html[data-skin="louvre"] .today-text { position: static; display: block; padding: 0 1rem 0.5rem; }
   html[data-skin="louvre"] .outlook-stage { place-items: stretch; padding: 1.5rem 1.75rem; }
   /* as in the courtyard: the large one, then the small ones in front */
@@ -821,3 +857,266 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .round-btn[data-primary] { background: var(--tint); color: var(--panel); }
   html[data-skin="louvre"] .round-dot { border-radius: 999px; }
 }
+
+/* =====================================================================
+   Skin: Paris. The blue hour, painted like a poster of the twenties: one
+   blue run from night to light as if sprayed, iron with a sheen, and one
+   warm thing, the lights of the Eiffel Tower. They climb as the work gets
+   done. The bar along the top is the deck of a bridge and the open screen
+   an arch cut into it. Headings are narrow and tall like the tower. The
+   light theme is dusk, the dark one night.
+   ===================================================================== */
+html[data-skin="paris"] {
+  --night: #032852;
+  --glint: #7db8e4;
+  --light: #cdedfe;
+  --lamp: #ffc778;
+  --glass: linear-gradient(105deg, #7bb4de, #d9f1fe 34%, #9fd2f6 62%, #6faddc);
+  --glass-hover: linear-gradient(105deg, #a7d3f2, #ffffff 34%, #cdedfe 62%, #93c8ee);
+  --thumb: #ffffff;
+
+  /* The page is the grey of the zinc roofs, with a little of the blue in it. A quiet ground
+     lets the one painted picture carry the colour. */
+  --bg: #e6e9ec;
+  --panel: #f6f7f8;
+  --panel-2: #d3d9de;
+  --border: #bcc5cd;
+  --fg: #12293f;
+  --muted: #36465a;
+  --accent: #125a9c;
+  --accent-fg: #ffffff;
+  --accent-hover: #0b4076;
+  --accent-2: #125a9c;
+  --accent-on-dark: var(--light);
+  --accent-on-dark-fg: var(--night);
+  --primary: linear-gradient(105deg, #0d4f8c, #1c74bf 42%, #11599b);
+  --primary-hover: linear-gradient(105deg, #0a4279, #1562a4 42%, #0d4a84);
+  --primary-fg: #ffffff;
+  /* No red but one: a project past its deadline. Everything else that needs care is amber. */
+  --danger: #7f4e00;
+  --warn: #7f4e00;
+  --overdue: #c2161d;
+  --ok: #1b6b46;
+  --sel: #c9dbea;
+  --note: #dbe6ef;
+  /* priority is an order, so it runs from light to dark within one colour */
+  --prio-low: #64778a; --prio-medium: #4a779f; --prio-high: #256aa8; --prio-urgent: #114a80; --prio-emergency: var(--night);
+
+  --font-body: "Bricolage Grotesque Variable", var(--font-sans);
+  --font-heading: var(--font-body);
+  --r-sm: 3px; --r-md: 4px; --r-lg: 4px;
+  --shadow-pop: 0 24px 60px -16px rgba(0, 12, 30, 0.75);
+  /* the grain of a printed poster */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .92 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  --paper: none;
+
+  --dial-glow: 0px;
+  --dial-fade: 1;
+
+  --deck: #03203f;
+  --metal: linear-gradient(90deg, #0b3b69, #187acd 22%, #8cc4ee 48%, #187acd 74%, #0b3b69);
+  --sky: linear-gradient(#08305a, #0c4d86 58%, #1467ae);
+  --tower: 29rem;
+  /* bright only right behind the iron: the figure beside it has to stay readable */
+  --halo-at: calc(100% - 8.5rem) calc(100% - 15rem);
+  --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #7cc0ee, #58a5da 9%, #2673b2 21%, #17609f 45%, transparent 85%);
+  --opening: #0f5896;
+  --stone-line: #6fa9d6;
+  --stream: linear-gradient(#0e5a9b, #0a3a68);
+  --basin-sky-1: #0a3560; --basin-sky-2: #2f86c6; --basin-water: #06274a;
+  --iron-dark-1: #052548; --iron-dark-2: #0e4a80; --iron-dark-3: #2c7cbd; --iron-dark-line: #7dbbe8; --iron-dark-floor: #063056;
+  --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
+  color-scheme: light;
+}
+html[data-skin="paris"].dark {
+  --bg: #16191c;
+  --panel: #20242a;
+  --panel-2: #2d3339;
+  --border: #3d454d;
+  --fg: #eaeef1;
+  --muted: #a9b4bd;
+  --accent: #8cc4ee;
+  --accent-fg: var(--night);
+  --accent-hover: #b5dcf6;
+  --accent-2: #8cc4ee;
+  --primary: var(--glass);
+  --primary-hover: var(--glass-hover);
+  --primary-fg: var(--night);
+  --danger: #f0bf74;
+  --warn: #f0bf74;
+  --overdue: #ff7a70;
+  --ok: #86cfab;
+  --sel: #23405a;
+  --note: #2b3d4d;
+  --prio-low: #46505a; --prio-medium: #3c5a76; --prio-high: #2c74b3;
+  --prio-urgent: #8cc4ee; --prio-urgent-fg: var(--night); --prio-emergency: #dff3ff; --prio-emergency-fg: var(--night);
+  --deck: #021225;
+  --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
+  --sky: linear-gradient(#041a34, #083157 58%, #0d4c83);
+  --halo: radial-gradient(calc(var(--tower) * 1.17) calc(var(--tower) * 0.97) at var(--halo-at), #4a99d2, #3480b9 9%, #17588f 21%, #0f4877 45%, transparent 85%);
+  --opening: #0a3b69;
+  --stone-line: #447cab;
+  --stream: linear-gradient(#0a3f6f, #051f3d);
+  --basin-sky-1: #041a33; --basin-sky-2: #1a5c93; --basin-water: #021428;
+  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #2a6298;
+  color-scheme: dark;
+}
+@layer components {
+  /* narrow and tall, for everything that is read from a distance */
+  html[data-skin="paris"] :is(.brand, .h1, .stat, .section-title, .outlook-title, .timer-digits) { font-stretch: 75%; font-weight: 600; letter-spacing: 0; }
+  html[data-skin="paris"] .section-title { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="paris"] .finding { font-weight: 300; }
+  html[data-skin="paris"] .outlook-title { font-size: var(--text-4xl); line-height: 1.05; }
+  html[data-skin="paris"] .table-head { text-transform: none; letter-spacing: 0; }
+
+  /* what is painted blue carries light text, whatever the theme */
+  html[data-skin="paris"] :is(.sidebar, .card.outlook) {
+    --panel: #0f4576; --panel-2: #072a4e; --border: #37699a; --fg: #f3f9fd; --muted: #c8dff0;
+    --accent: #b5dcf6; --accent-fg: var(--night); --accent-hover: #ffffff; --accent-2: var(--light);
+    --primary: var(--glass); --primary-hover: var(--glass-hover); --primary-fg: var(--night);
+    --danger: #ffd08c; --warn: #ffd08c; --overdue: #ffffff; --ok: #96e0bd;
+    color: var(--fg); color-scheme: dark;
+  }
+  html[data-skin="paris"] .dial-readout { --muted: #d5e8f5; --border: #6fa9d6; --accent: var(--light); color: #ffffff; }
+
+  /* its figures */
+  html[data-skin="paris"] :is(.disc, .outlook-disc, .disc-note) { display: none; }
+  html[data-skin="paris"] :is(.bridge, .tower, .basin) { display: block; }
+  html[data-skin="paris"] .basin-note { display: inline; }
+  html[data-skin="paris"] .empty-figure.tower { width: auto; height: 11rem; }
+
+  /* the deck: navigation along the top, the week at its far end */
+  html[data-skin="paris"] .app-shell { flex-direction: column; }
+  html[data-skin="paris"] .sidebar {
+    --panel-2: rgba(205, 237, 254, 0.1); --opening: #0d416f; --stone-line: transparent;
+    position: relative; z-index: 2; flex-direction: row; align-items: flex-end; width: 100%; height: 3.75rem; padding: 0 1.25rem;
+    background: var(--deck); border: 0;
+  }
+  html[data-skin="paris"] .brand-block { padding: 0 2rem 0.4375rem 0; }
+  html[data-skin="paris"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="paris"] :is(.brand-note, .nav-keys) { display: none; }
+  html[data-skin="paris"] .nav-list { flex-direction: row; gap: 0.125rem; padding: 0; }
+  html[data-skin="paris"] .nav-item { height: 2.875rem; padding: 0.25rem 1rem 0; border: 0; border-radius: 1.4rem 1.4rem 0 0; }
+  html[data-skin="paris"] .nav-item[data-active="true"] { --muted: var(--tab-fg); --accent: var(--tab-fg); --accent-fg: var(--tab); background: var(--tab); box-shadow: inset 0 1.5px 0 var(--tab-edge, transparent); color: var(--tab-fg); font-weight: 600; }
+  /* the open tab is an arch through to the page, so it has the page's colour: on the dashboard that is the sky */
+  html[data-skin="paris"] { --tab: #e6e9ec; --tab-fg: #12293f; }
+  html[data-skin="paris"].dark { --tab: #16191c; --tab-fg: #ffffff; }
+  html[data-skin="paris"]:has(.card.outlook) { --tab: #08305a; --tab-fg: #ffffff; --tab-edge: var(--glint); }
+  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #041a34; }
+
+  html[data-skin="paris"] .today-figure { display: flex; align-items: flex-end; gap: 1.25rem; margin-left: auto; }
+  html[data-skin="paris"] .today-text { position: static; display: block; margin-bottom: 0.4375rem; white-space: nowrap; }
+  html[data-skin="paris"] .week-bridge { display: flex; gap: 0.3125rem; }
+  html[data-skin="paris"] .week-bridge li { width: 1.5rem; font-size: var(--text-xs); line-height: 1rem; text-align: center; color: var(--muted); }
+  html[data-skin="paris"] .week-bridge li[data-today="true"] { color: #ffffff; font-weight: 600; }
+  html[data-skin="paris"] .week-bridge .arch { height: 2rem; margin-top: 0.125rem; }
+  html[data-skin="paris"] .week-bridge .water { fill: var(--glint); }
+  html[data-skin="paris"] .week-bridge [data-today="true"] .water { fill: var(--lamp); }
+
+  /* arches and water */
+  .arch { display: block; width: 100%; }
+  .arch-open { fill: var(--opening); }
+  .arch-ring { fill: none; stroke: var(--stone-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .water { fill: var(--water); }
+  .water-soft { fill: color-mix(in srgb, var(--water) 45%, var(--opening)); }
+  /* upside down, so the foot of the box is the water line; ripples cut the picture as it sinks */
+  :is(.arch-mirror, .tower-mirror) {
+    transform: scaleY(-1);
+    mask: linear-gradient(to top, #000 10%, transparent 92%), repeating-linear-gradient(to top, #000 0 5px, transparent 5px 7px);
+    mask-composite: intersect;
+  }
+  .arch-mirror { opacity: 0.6; }
+  .tower-lit { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--lamp) 55%, transparent)); }
+
+  /* the poster: finding and next steps in the sky, the bridge, the tower on the quay, the river */
+  html[data-skin="paris"] .card.outlook {
+    --foot: 9.5rem; --side: 24rem;
+    position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.75rem; border: 0; border-radius: 0;
+    /* the sky is never lower than the tower */
+    grid-template: "head head ." auto "projects next ." minmax(calc(var(--tower) - var(--foot) - 3.5rem), 1fr) "stage stage stage" auto / minmax(0, 6fr) minmax(0, 5fr) var(--side);
+    background: var(--grain), var(--halo), var(--sky);
+  }
+  html[data-skin="paris"] .outlook-head { padding: 1.75rem 0 0 1.25rem; }
+  html[data-skin="paris"] .outlook-projects { padding: 1.5rem 0 2.75rem 1.25rem; }
+  html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 2.75rem 3rem; }
+  html[data-skin="paris"] .outlook-stage { z-index: -1; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: 0; background: none; }
+  html[data-skin="paris"] .outlook-bridge { display: flex; background: var(--stream) no-repeat 0 var(--foot); }
+
+  html[data-skin="paris"] .span { position: relative; flex: 1 1 0; min-width: 0; max-width: 26rem; padding: 0.875rem 0.4375rem 0; background: linear-gradient(var(--deck) var(--foot), transparent 0); }
+  html[data-skin="paris"] .span:first-child { padding-left: 1.25rem; }
+  html[data-skin="paris"] .span .arch { height: calc(var(--foot) - 0.875rem); }
+  html[data-skin="paris"] .span .arch-mirror { height: 2.75rem; }
+  html[data-skin="paris"] .span figcaption { padding: 0 0 1rem; color: var(--fg); }
+  html[data-skin="paris"] .span[data-dim="true"] :is(.water, .water-soft, figcaption) { opacity: 0.3; }
+  /* the railing */
+  html[data-skin="paris"] .span::before {
+    content: ""; position: absolute; inset: -0.5rem 0 auto; height: 0.5rem; border-top: 1.5px solid var(--deck);
+    background: repeating-linear-gradient(90deg, var(--deck) 0 1px, transparent 1px 7px);
+  }
+
+  /* where the bridge lands: steps down to the quay, and the tower on it */
+  html[data-skin="paris"] .quay { position: relative; flex: 1 0 var(--side); background: linear-gradient(transparent calc(var(--foot) - 1.25rem), var(--deck) 0 var(--foot), transparent 0); }
+  html[data-skin="paris"] .quay::before { content: ""; position: absolute; inset: 0 auto auto -1px; width: 7rem; height: var(--foot); background: var(--deck); clip-path: polygon(0 0, 100% calc(100% - 1.25rem), 100% 100%, 0 100%); }
+  html[data-skin="paris"] .quay .tower { position: absolute; right: 2.25rem; bottom: calc(100% - var(--foot) + 1.25rem); height: var(--tower); }
+  html[data-skin="paris"] .quay .tower-mirror { top: var(--foot); bottom: auto; height: 11rem; width: calc(var(--tower) * 0.4364); opacity: 0.5; }
+  html[data-skin="paris"] .tower-level {
+    /* the line runs behind the iron to the middle of the tower */
+    position: absolute; z-index: -1; right: calc(2.25rem + var(--tower) * 0.218); bottom: calc(100% - var(--foot) + 1.25rem + var(--tower) * var(--share));
+    display: grid; justify-items: end; padding: 0 calc(var(--tower) * 0.24) 0.25rem 0; border-bottom: 1.5px solid var(--lamp); color: #ffffff; line-height: 1.1; white-space: nowrap;
+  }
+
+  @media (max-width: 1199px) {
+    html[data-skin="paris"] .card.outlook { --side: 18.5rem; grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
+    html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
+    html[data-skin="paris"] .outlook-next { padding-left: 1.25rem; }
+    html[data-skin="paris"] .quay::before { width: 4rem; }
+    html[data-skin="paris"] .quay .tower { right: 1rem; }
+    html[data-skin="paris"] .tower-level { right: calc(1rem + var(--tower) * 0.218); }
+    html[data-skin="paris"] .brand-block { padding-right: 1rem; }
+    html[data-skin="paris"] .nav-item { padding-inline: 0.75rem; }
+    html[data-skin="paris"] .today-text { display: none; }
+  }
+
+  /* cards: a strip of metal on top, no box */
+  html[data-skin="paris"] .card { background: none; border: 0; border-radius: 0; }
+  html[data-skin="paris"] .card:not(.outlook) { padding-block: 1rem 1.5rem; }
+  html[data-skin="paris"] .card:not(.outlook)::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--metal); }
+  html[data-skin="paris"] aside .card:not(.outlook) { padding-block: 0.875rem 0.25rem; }
+  html[data-skin="paris"] aside .card::before { height: 1px; opacity: 0.6; }
+
+  html[data-skin="paris"] .btn-primary { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+  html[data-skin="paris"] .btn-danger { color: var(--fg); }
+  html[data-skin="paris"] .round-btn { --stop: var(--muted); }
+  html[data-skin="paris"] .timer-stage[data-tone="dark"] { --danger: #ffd08c; --warn: #ffd08c; }
+  html[data-skin="paris"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; border-radius: 2px; background: #c2161d; font-weight: 600; }
+  html[data-skin="paris"] .btn-primary:hover { background: var(--primary-hover); }
+  html[data-skin="paris"] input[type="checkbox"]:not(:checked) {
+    appearance: none; width: 0.875rem; height: 0.875rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
+  }
+  html[data-skin="paris"] .due[data-inherited="true"] { opacity: 1; }
+  html[data-skin="paris"] .panel-head { background: none; }
+  html[data-skin="paris"] .seg { background: none; }
+  html[data-skin="paris"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
+  html[data-skin="paris"] .timer-digits { font-size: 22cqw; font-weight: 500; }
+  html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
+  /* a window on the blue hour: the tower lights up to the goal, and a line runs across at the height reached */
+  html[data-skin="paris"] .goal-stage .tower { height: 15rem; }
+  html[data-skin="paris"] .goal-stage {
+    --tall: 15rem; width: 11rem; padding: 2.75rem 0 0.75rem; overflow: hidden; border-radius: 5.5rem 5.5rem 0 0;
+    background: linear-gradient(transparent calc(100% - 0.75rem), var(--deck) 0), var(--grain), radial-gradient(9rem 10rem at 50% 78%, #58a5da, #2673b2 40%, transparent), var(--sky);
+  }
+  html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.75rem + var(--tall) * var(--share)); height: 1.5px; background: var(--lamp); }
+  @container stage (min-width: 1300px) {
+    html[data-skin="paris"] .goal-stage { --tall: 23rem; width: 14rem; padding-top: 4rem; border-radius: 7rem 7rem 0 0; }
+    html[data-skin="paris"] .goal-stage .tower { height: 23rem; }
+  }
+  html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
+}
+@media (max-width: 1199px) {
+  html[data-skin="paris"] { --tower: 24rem; --halo-at: calc(100% - 6.25rem) calc(100% - 13.5rem); }
+}
+/* Outside the layers, because these answer utilities in the markup. The bar has room for
+   its words in a narrow window, and a card's own side padding only makes sense in a box. */
+html[data-skin="paris"] :is(.nav-label, .brand:first-child) { display: block; }
+html[data-skin="paris"] .brand + .brand { display: none; }
+html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }

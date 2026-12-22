@@ -32,6 +32,7 @@ export function NumberInput({
   placeholder,
   className = "input w-28",
   allowNull,
+  ariaLabel,
 }: {
   value: number | null;
   onChange: (v: number | null) => void;
@@ -41,6 +42,7 @@ export function NumberInput({
   placeholder?: string;
   className?: string;
   allowNull?: boolean;
+  ariaLabel?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   useEffect(() => setDraft(null), [value]);
@@ -61,6 +63,7 @@ export function NumberInput({
     <input
       type="number"
       className={className}
+      aria-label={ariaLabel}
       value={draft ?? (value ?? "")}
       min={min}
       max={max}
