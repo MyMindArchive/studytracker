@@ -4,7 +4,7 @@ import { defaultStoragePath, openDatabase, rememberStoragePath, savedStoragePath
 import { SqlJsDriver } from "../db/sqljs";
 import * as repo from "../db/repo";
 import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, SkinId, StatusHistory } from "../types";
-import { DEFAULT_SETTINGS, SUBJECT_COLORS } from "../types";
+import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
 import { writeMirror } from "../lib/mirror";
@@ -352,7 +352,7 @@ export const useApp = create<AppState>((set, get) => {
         parent_id: null,
         name,
         unit: "hours",
-        color: SUBJECT_COLORS[count % SUBJECT_COLORS.length],
+        color: nextSubjectColor(count),
       });
       await afterAdd(node);
       set((s) => ({ expanded: new Set([...s.expanded, node.id]) }));

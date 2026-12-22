@@ -206,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "louvre" | "clean" | "terminal" | "soft" | "press";
+export type SkinId = "louvre" | "paris" | "clean" | "terminal" | "soft" | "press";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {
@@ -223,6 +223,8 @@ export interface Settings {
   daily_target_hours: number;
   storage_path: string;
   timer_presets: number[]; // minutes
+  /** hours a count-up runs towards; reaching it rings once and stops nothing */
+  countup_goal_hours: number;
   cycle_defaults: CycleDefaults;
   theme: "system" | "light" | "dark";
   skin: SkinId;
@@ -248,6 +250,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daily_target_hours: 4,
   storage_path: "",
   timer_presets: [25, 50, 90],
+  countup_goal_hours: 2,
   cycle_defaults: {
     workMinutes: 25,
     breakMinutes: 5,
@@ -281,3 +284,9 @@ export const SUBJECT_COLORS = [
   "#f97316",
   "#84cc16",
 ];
+
+/** The colour a new project gets. Red is left out: it means trouble, so it is only ever picked by hand. */
+export const nextSubjectColor = (projects: number): string => {
+  const colors = SUBJECT_COLORS.filter((c) => c !== "#ef4444");
+  return colors[projects % colors.length];
+};

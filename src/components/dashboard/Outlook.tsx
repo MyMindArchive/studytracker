@@ -7,8 +7,10 @@ import { upNext } from "../../lib/focus";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
 import { relativeDue } from "../../lib/time";
+import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
 import { Pyramid } from "../ui/Pyramid";
+import { Tower } from "../ui/Tower";
 
 /** More rings than this would be too thin to read as rings. */
 const MAX_SHOWN = 8;
@@ -26,8 +28,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours, today: new Date() }, 3), [nodes, rollup, dailyTargetHours]);
 
   return (
-    <section className="card outlook col-span-12 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden p-0">
-      {/* The same numbers as the table beside it, as a disc and as a court of pyramids; the skin shows one. */}
+    <section className="card outlook col-span-12">
+      {/* The same numbers as the table, as a disc, a court of pyramids and a bridge by the tower; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <div className="outlook-disc">
           <Disc rings={measures.length > 0 ? measures : undefined} active={active} />
@@ -50,12 +52,38 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </figure>
           ))}
         </div>
+        <div className="bridge outlook-bridge">
+          {(measures.length > 0 ? measures : [{ key: "none", title: "", parts: [] }]).map((m, i) => (
+            <figure key={m.key} className="span" data-dim={active !== null && active !== m.key}>
+              <Arch parts={m.parts} reflection />
+              {m.title && (
+                <figcaption>
+                  <span className="block truncate text-sm">{m.title}</span>
+                  <span className="stat text-2xl">{Math.round(shown[i].currentPct)}%</span>
+                </figcaption>
+              )}
+            </figure>
+          ))}
+          {/* the arches are the projects, the tower is all of them together */}
+          <div className="quay" style={{ "--share": overall / 100 } as React.CSSProperties}>
+            <Tower share={overall / 100} className="tower" />
+            <Tower share={overall / 100} className="tower tower-mirror" />
+            {measures.length > 0 && (
+              <p className="tower-level">
+                <span className="stat text-4xl">{Math.round(overall)}%</span>
+                <span className="text-xs">of all work done</span>
+              </p>
+            )}
+          </div>
+        </div>
       </div>
-      <div className="flex min-w-0 flex-col p-6 lg:px-8">
+      <header className="outlook-head">
         <h2 className="outlook-title">{title}</h2>
         <p className="mt-2 max-w-[60ch] text-balance text-sm text-muted">{detail}</p>
+      </header>
+      <div className="outlook-projects">
         {shown.length > 0 && (
-          <table className="mt-4 w-full text-sm">
+          <table className="w-full text-sm">
             <thead className="table-head text-left">
               <tr>
                 <th className="pb-1 font-normal">Project</th>
@@ -73,7 +101,9 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </tbody>
           </table>
         )}
-        <h3 className="section-title mt-6">Do next</h3>
+      </div>
+      <div className="outlook-next">
+        <h3 className="section-title">Do next</h3>
         {next.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Nothing is marked. Give a task a priority or a deadline and it shows up here.</p>
         ) : (
@@ -117,7 +147,7 @@ function OutlookRow({ v, dim, onHover }: { v: VelocityRow; dim: boolean; onHover
       </td>
       <td className="py-1.5 pl-3 text-right">{Math.round(v.currentPct)}%</td>
       <td className={`py-1.5 pl-3 text-right ${!o ? "text-muted" : o.verdict === "on-track" ? "text-ok" : o.verdict === "tight" ? "text-warn" : "text-danger"}`}>
-        {o ? (o.verdict === "overdue" ? "past due" : `${Math.round(o.projectedPct)}%`) : "–"}
+        {o ? o.verdict === "overdue" ? <span className="text-overdue">past due</span> : `${Math.round(o.projectedPct)}%` : "–"}
       </td>
       <td className="whitespace-nowrap py-1.5 pl-3 text-right text-muted">{o ? o.date.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "none"}</td>
     </tr>

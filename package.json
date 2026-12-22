@@ -16,6 +16,7 @@
     "release:win-web": "npm run build && rm -rf release/StudyTracker-windows-web && mkdir -p release/StudyTracker-windows-web/app && cp -R dist/. release/StudyTracker-windows-web/app/ && cp windows-launcher/StudyTracker.cmd windows-launcher/serve.ps1 windows-launcher/README-Windows.txt release/StudyTracker-windows-web/ && rm -f release/StudyTracker-windows-web.zip && (cd release && zip -qr StudyTracker-windows-web.zip StudyTracker-windows-web) && echo 'Send release/StudyTracker-windows-web.zip'"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/eb-garamond": "^5.3.1",
     "@fontsource-variable/jost": "^5.3.1",
     "@radix-ui/react-context-menu": "^2.2.6",

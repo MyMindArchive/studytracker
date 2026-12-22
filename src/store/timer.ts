@@ -20,7 +20,8 @@ export const TIMER_MODES: { id: TimerMode; label: string }[] = [
 /**
  * A count-up runs open-ended, but not forever: a stopwatch left running
  * overnight would otherwise log a day of study nobody did. At this cap it
- * stops by itself and logs what it counted.
+ * stops by itself and logs what it counted. The goal
+ * (settings.countup_goal_hours) is softer: it rings once and the clock goes on.
  */
 export const COUNTUP_MAX_SECONDS = 12 * 3600;
 
@@ -95,11 +96,17 @@ export const useTimer = create<TimerState>((set, get) => {
 
   const startTicker = () => {
     clearTicker();
+    let before = get().elapsed();
     interval = setInterval(() => {
       const s = get();
       if (s.phase !== "running" || s.endsAt === null) return;
-      if (Date.now() >= s.endsAt) completeBlock();
-      else set({ tick: s.tick + 1 });
+      if (Date.now() >= s.endsAt) return completeBlock();
+      set({ tick: s.tick + 1 });
+      if (s.mode !== "countup") return;
+      const now = s.elapsed();
+      const hours = useApp.getState().settings.countup_goal_hours;
+      if (before < hours * 3600 && now >= hours * 3600) alertUser("Goal reached", `${hours} h counted. The clock keeps running.`);
+      before = now;
     }, 250);
   };
 

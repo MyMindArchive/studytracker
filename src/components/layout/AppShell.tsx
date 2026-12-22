@@ -119,15 +119,15 @@ export function AppShell() {
   }, [phase, remaining]);
 
   return (
-    <div className="flex h-full">
-      {/* Below 1000px the sidebar keeps only its icons, so the tree gets the width. */}
-      <nav className="sidebar flex w-52 shrink-0 flex-col max-[999px]:w-14">
-        <div className="px-4 pt-5 pb-3 max-[999px]:px-0 max-[999px]:text-center">
+    <div className="app-shell">
+      {/* Below 1000px the sidebar keeps only its icons, so the tree gets the width. A skin may lay it along the top. */}
+      <nav className="sidebar">
+        <div className="brand-block">
           <div className="brand max-[999px]:hidden">StudyTracker</div>
           <div className="brand min-[1000px]:hidden" title="StudyTracker">ST</div>
-          <div className="text-xs text-muted max-[999px]:hidden">local-first</div>
+          <div className="brand-note text-xs text-muted max-[999px]:hidden">local-first</div>
         </div>
-        <ul className="flex flex-col gap-0.5 px-2">
+        <ul className="nav-list">
           {NAV.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <button
@@ -139,7 +139,7 @@ export function AppShell() {
                 title={label}
               >
                 <Icon size={16} className="shrink-0" />
-                <span className="flex-1 text-left max-[999px]:hidden">{label}</span>
+                <span className="nav-label flex-1 text-left max-[999px]:hidden">{label}</span>
                 {id === "inbox" && showBadge && (
                   <>
                     <span className="badge max-[999px]:hidden">{unassigned.toFixed(1)}h</span>
@@ -156,7 +156,7 @@ export function AppShell() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-col gap-1 px-4 pb-4 text-xs text-muted max-[999px]:hidden">
+        <div className="nav-keys text-xs text-muted max-[999px]:hidden">
           <div>
             <span className="kbd">space</span> start / pause
           </div>
@@ -172,7 +172,7 @@ export function AppShell() {
         </div>
         <TodayFigure />
       </nav>
-      <main className="min-w-0 flex-1 overflow-hidden">
+      <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
         {view === "tree" && <TreeView />}
         {view === "focus" && <FocusView />}
         {view === "timer" && <TimerView />}
