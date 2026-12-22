@@ -774,7 +774,7 @@ html[data-skin="paris"] {
   --stone-line: #6fa9d6;
   --stream: linear-gradient(#14558c, #0c2f5e);
   --basin-sky-1: #112a5c; --basin-sky-2: #2a78b0; --basin-water: #07204a;
-  --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #3f7fb3;
+  --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
   --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
   color-scheme: light;
 }
@@ -809,7 +809,7 @@ html[data-skin="paris"].dark {
   --stone-line: #447cab;
   --stream: linear-gradient(#0d3c66, #061a38);
   --basin-sky-1: #091632; --basin-sky-2: #195682; --basin-water: #030f28;
-  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #35709f;
+  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #6aa6d2;
   color-scheme: dark;
 }
 /* The projects' colours, mixed like printer's inks: the hue stays, so a project is still known by it,
