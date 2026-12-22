@@ -189,13 +189,17 @@ inherited by everything beneath it.
   it is Urgent too, only Part A is listed, and Chapter 1 comes back once Part A is finished.
   A listed task without its own priority or deadline takes the nearest ancestor's. Three
   orders: **Priority** (ties on the deadline), **Deadline** (ties on priority) and
-  **Combined**, half priority (Low 20 … Emergency 100) and half deadline — remaining hours
-  per day until due against the daily target, capped at 100; overdue is 100; a task with no
-  estimate falls back to the calendar (100 today, 50 a week out) and says *no estimate*.
-  Blocked work sits at the bottom. The project column opens the branch above the task
+  **Combined**, fewest *spare days* first. Spare days are the days left (today included) minus
+  the days the remaining work takes at the daily target, never below 0; overdue work comes
+  just before that. Priority is a head start on the same scale: Low 1 day, Medium 2, High 3,
+  Urgent 7, Emergency 14. No deadline counts as 14 days out. A task with no estimate counts
+  as no work and says *no estimate*, so leaving the estimate out never moves a task up.
+  Blocked work sits at the bottom. The list shows the spare days in a column of their own
+  when it is wide enough. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
-  progress slider as the tree; clicking a row opens the details pane. The Timer shows the
-  top five as **Up next**, and its task picker lists them above the tree.
+  progress slider as the tree; clicking a row opens the details pane, and the play button
+  at its start runs the timer on it in one click. The Timer shows the top five as
+  **Up next**, and its task picker lists them above the tree.
 * **Timer** — Single (dial or typed duration, editable presets) or Cycle (work, break,
   rounds, long break every N). Each work block writes its own session row sharing a
   `cycle_id`; breaks are never logged. Pause/resume, +5/+10, abort with credit or discard.
@@ -207,36 +211,60 @@ inherited by everything beneath it.
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
   Untagged sessions trigger one skippable tag prompt per run.
+  A tagged run ends with a small card that asks how far the task is now (a percent, or its
+  checklist) and takes a note; a cycle asks once, at the end. A timer that is already
+  running is never moved to another task: starting a second one says so and changes nothing.
+  Inside the dial, seven rings show the last seven days by project, today outermost; once
+  round is the daily target.
 * **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
   when untagged time exceeds the threshold setting.
-* **Dashboard** — today gauge, this week per subject with a "behind two full weeks" flag,
-  stacked time by subject (day/week/month, always with an Unassigned bucket), planned vs
-  actual with an overrun flag (hours > estimate while < 80 %), pace against the deadline,
-  session stats and hour-of-day heatmap.
+* **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
+  depending on the skin) per project with what is done and, lighter, where the pace lands
+  it by its own deadline, the same numbers as a table, and the next three tasks with a
+  Start button. Every card below names its subject and then what it found: this week's hours
+  against each weekly target; study time by day, week or month against the target; open
+  tasks that need attention, drawn from the day they were started, pale since they went
+  quiet; pace, one small chart per project; hours spent against planned, with a diamond at
+  what the finished work was worth and a warning past the plan under 80% done; how far
+  estimates were off; sessions with an hour-of-day heatmap.
 * **Settings** — storage folder, daily target, presets, cycle defaults, badge threshold,
   default roll-up rule, skin, theme, sound, CSV mirror, xlsx export, CSV merge with preview,
   and **Backup & restore**.
 
 ### Pace & finish
 
-Each project shows the pace it is actually moving at, the pace it *needs* from today to
-finish by its deadline, and where today's pace lands it on the day — under 100 % means
-it misses. The deadline is the project's own, or the nearest one among its unfinished
-tasks, so dating the chapter rather than the subject works. Pace is points gained divided
-by the days it took, counted from the day the project started, so a project started this
-morning reads as a day's work rather than an hour's; the dot beside it says how much
-history it rests on.
+Each project gets a small chart on axes they all share: what is done, a dashed line for
+where the current pace leads, a thin line for what the deadline *needs*, and a bar on the
+day itself for the gap between the two. Only the project's own deadline counts here, as at
+the top of the dashboard; a date on one of its tasks shows in the tooltip. A deadline very
+far out is cut at the edge so the others stay readable. Pace is points gained divided by
+the days it took, counted from the day the project started, so a project started this
+morning reads as a day's work rather than an hour's. A pace that rests on a single period
+says so.
 
 ## Skins
 
-Three skins restyle the whole app without touching layout or data: **Clean** (the original,
-light/dark), **Terminal** (monospace, square, phosphor green; light/dark) and **Soft**
-(rounded pastel cards; light/dark).
+The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
+
+Six skins restyle the whole app without touching layout or data, each in light and dark:
+
+* **Rythme** (the default): rings of full colour on dark jewel tones, after the abstract
+  discs painted in Paris in the 1910s, set in Jost. Every ring has the same area, so one
+  percent takes the same amount of colour on each.
+* **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
+  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
+* **Clean**: the original, quiet greys.
+* **Terminal**: monospace, square, phosphor green.
+* **Soft**: rounded pastel cards.
+* **Press**: newsprint and hazard red, heavy rules.
+
+The rings and the pyramid are charts of the same numbers. Both are drawn and the skin
+shows one, so the rule below holds.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows, paper texture) on `:root`, a set of semantic component classes
 (`.btn`, `.input`, `.card`, `.seg`, `.nav-item`, `.menu`, `.dialog`, `.toast`, `.pill`,
-`.tile`, `.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
+`.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
 one `html[data-skin="…"]` block per skin that overrides the tokens plus a few class-level
 tweaks. Components never branch on the skin. The registry of skins is
 `src/lib/skins.ts`; `applyTheme()` in `src/store/app.ts` sets `data-skin` and the
@@ -244,8 +272,9 @@ tweaks. Components never branch on the skin. The registry of skins is
 
 ## Keyboard
 
-`space` start/pause timer · `N` new task under the selected node (or a new subject) ·
-`E` edit percent of the selected row · `⌘Z` undo (delete, percent edits, session delete) ·
+`space` start/pause timer · `N` new task: inside the selected project or group, or
+right below the selected task (with nothing selected, a new project) ·
+`E` edit percent of the selected row · `⌘Z` undo (added tasks, delete, percent edits, session delete) ·
 `Alt+↑` / `Alt+↓` move the selected row among its siblings (manual order only).
 
 ## Assumptions carried from the spec

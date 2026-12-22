@@ -1,14 +1,17 @@
 import { useApp } from "../../store/app";
+import { useTimer } from "../../store/timer";
+import { CheckIn } from "../timer/CheckIn";
 import { X } from "lucide-react";
 
 export function Toasts() {
   const toasts = useApp((s) => s.toasts);
   const dismiss = useApp((s) => s.dismissToast);
-  if (toasts.length === 0) return null;
+  const checkIn = useTimer((s) => s.checkIn !== null);
+  if (toasts.length === 0 && !checkIn) return null;
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2">
       {toasts.map((t) => (
-        <div key={t.id} className="toast pointer-events-auto flex items-center gap-3 text-sm">
+        <div key={t.id} className="toast pointer-events-auto flex items-center gap-3 self-end text-sm">
           <span>{t.message}</span>
           {t.action && (
             <button
@@ -26,6 +29,7 @@ export function Toasts() {
           </button>
         </div>
       ))}
+      <CheckIn />
     </div>
   );
 }

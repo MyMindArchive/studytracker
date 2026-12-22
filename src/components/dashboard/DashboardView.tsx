@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Flame } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AlertTriangle } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useApp } from "../../store/app";
 import {
   agingWip,
   estimateBias,
-  hoursToday,
   plannedVsActual,
   reworkRate,
   sessionStats,
@@ -17,18 +16,30 @@ import {
   PACE_WINDOW_PERIODS,
   UNASSIGNED,
   type AgingFlag,
-  type DeadlineOutlook,
-  type DeadlineVerdict,
   type AgingRow,
   type BiasRow,
+  type PlannedActualRow,
   type SessionStats,
-  type VelocityRow,
 } from "../../lib/stats";
-import { fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
+import {
+  attentionFinding,
+  estimateFinding,
+  FLAG_LABEL,
+  hoursFinding,
+  paceFinding,
+  sessionFinding,
+  shortHours,
+  studyFinding,
+  weekFinding,
+} from "../../lib/findings";
+import { byOutlook } from "../../lib/outlook";
+import { dayKey, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
-import { ProgressBar } from "../ui/ProgressBar";
 import { cn } from "../../lib/cn";
 import { InfoTip } from "../ui/Field";
+import { HourBar } from "./HourBar";
+import { Outlook } from "./Outlook";
+import { PacePanels } from "./PacePanels";
 
 const UNASSIGNED_COLOR = "#9ca3af";
 
@@ -46,160 +57,75 @@ export function DashboardView() {
   const [showLeaves, setShowLeaves] = useState(false);
 
   const now = new Date();
-  const today = useMemo(() => hoursToday(sessions, now), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const week = useMemo(() => thisWeekBySubject(nodes, sessions, now), [nodes, sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const series = useMemo(() => timeBySubject(nodes, sessions, period, now), [nodes, sessions, period]); // eslint-disable-line react-hooks/exhaustive-deps
   const pva = useMemo(() => plannedVsActual(nodes, sessions, rollup), [nodes, sessions, rollup]);
-  const vel = useMemo(() => velocity(nodes, history, sessions, now, undefined, undefined, periodDays), [nodes, history, sessions, periodDays]); // eslint-disable-line react-hooks/exhaustive-deps
-  const unit = periodUnit(periodDays);
+  const vel = useMemo(() => byOutlook(velocity(nodes, history, sessions, now, undefined, undefined, periodDays)), [nodes, history, sessions, periodDays]); // eslint-disable-line react-hooks/exhaustive-deps
   const stats = useMemo(() => sessionStats(sessions, now), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
   const bias = useMemo(() => estimateBias(nodes, sessions), [nodes, sessions]);
   const rework = useMemo(() => reworkRate(nodes, history), [nodes, history]);
 
-  const velocityRows = useMemo(() => {
-    const keys = vel[0]?.series.map((p) => p.key) ?? [];
-    return keys.map((key, i) => {
-      // null leaves a gap in the line for periods before the project existed
-      const row: Record<string, string | number | null> = { period: fmtKeyShort(key) };
-      for (const v of vel) {
-        const pct = v.series[i].pct;
-        row[v.subjectId] = pct === null ? null : Math.round(pct * 10) / 10;
-      }
-      return row;
-    });
-  }, [vel]);
-
   const reworkTotal = rework[0];
   const behind = week.filter((w) => w.behindTwoWeeks);
+  /** What the bars are measured against: the daily target, or the weekly targets together. */
+  const weekTarget = week.reduce((a, w) => a + (w.target ?? 0), 0);
+  const target = period === "day" && dailyTarget > 0 ? dailyTarget : period === "week" && weekTarget > 0 ? weekTarget : null;
+  const studied = series.rows.reduce((a, r) => a + series.keys.reduce((b, k) => b + (Number(r[k.key]) || 0), 0), 0);
   /** One unit for every tick on the time axis: minutes while the tallest bar is
    *  under an hour, hours after that. Mixing "1.1h" and "42m" on one axis made
    *  the gaps between ticks look uneven when they were not. */
   const axis = useMemo(() => {
-    const max = Math.max(0, ...series.rows.map((r) => series.keys.reduce((a, k) => a + (Number(r[k.key]) || 0), 0)));
+    const max = Math.max(0, target ?? 0, ...series.rows.map((r) => series.keys.reduce((a, k) => a + (Number(r[k.key]) || 0), 0)));
     return timeAxis(max);
-  }, [series]);
+  }, [series, target]);
   const subjectsPva = pva.filter((r) => r.level === "subject");
+  /** Every bar in a card is drawn on the same scale, so their lengths compare. */
+  const weekScale = Math.max(...week.map((w) => Math.max(w.hours, w.target ?? 0)), 0);
+  const hoursScale = Math.max(...subjectsPva.map((r) => Math.max(r.hoursLogged, r.estHours ?? 0)), 0);
   const leavesBySubject = new Map<string, typeof pva>();
   for (const r of pva) if (r.level === "leaf") leavesBySubject.set(r.subjectId, [...(leavesBySubject.get(r.subjectId) ?? []), r]);
 
   return (
     <div className="h-full overflow-y-auto p-5">
       <div className="grid grid-cols-12 gap-4">
-        {/* Today gauge */}
-        <section className="card col-span-12 flex flex-col md:col-span-5 lg:col-span-4">
-          <h2 className="section-title">Today</h2>
-          <div className="flex flex-1 flex-col items-center justify-center py-2">
-            <Gauge value={today} max={dailyTarget} />
-            <div className="-mt-6 text-center">
-              <div className="stat text-3xl">{fmtHours(today)}</div>
-              <div className="text-xs text-muted">of {fmtHours(dailyTarget, 1)} daily target</div>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-center text-xs">
-            <Tile label="Streak" value={`${stats.streakDays}d`} icon={stats.streakDays > 0 ? <Flame size={12} className="text-warn" /> : undefined} />
-            <Tile label="All time" value={fmtHours(stats.totalHours, 0)} />
-          </div>
-        </section>
+        <Outlook velocity={vel} />
 
-        {/* This week per project */}
-        <section className="card col-span-12 md:col-span-7 lg:col-span-8">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="section-title">This week per project</h2>
-            {behind.length > 0 && (
-              <span
-                className="flex items-center gap-1 text-xs text-warn"
-                title={`Below target in each of the last two full weeks: ${behind.map((w) => w.name).join(", ")}`}
-              >
-                <AlertTriangle size={12} /> {behind.length === week.length ? "All" : behind.length} below target two weeks running
-              </span>
-            )}
-          </div>
+        <section className="card col-span-12 flex flex-col lg:col-span-5">
+          <CardTitle finding={weekFinding(week)}>This week</CardTitle>
           {week.length === 0 ? (
             <Empty>Add projects with a weekly target to track them here.</Empty>
           ) : (
-            <ul className="mt-3 flex flex-col gap-2.5">
-              {week.map((w) => {
-                const pct = w.target ? (w.hours / w.target) * 100 : 0;
-                return (
-                  <li key={w.subjectId} className="grid grid-cols-[160px_1fr_96px] items-center gap-3 text-sm">
-                    <div className="flex items-center gap-2 truncate">
+            <>
+              <ul className="mt-4 flex flex-1 flex-col justify-around gap-3">
+                {week.map((w) => (
+                  <li key={w.subjectId}>
+                    <div className="flex items-baseline gap-2 text-sm">
                       <span className="dot h-2.5 w-2.5" style={{ background: w.color ?? "var(--accent)" }} />
-                      <span className="truncate">{w.name}</span>
-                    </div>
-                    <ProgressBar pct={w.target ? pct : w.hours > 0 ? 100 : 0} color={w.color} />
-                    <div className="flex items-center justify-end gap-2 tabular-nums text-xs">
-                      <span>{fmtHours(w.hours)}</span>
-                      {/* the header already says how many are behind; the row only marks which */}
-                      <span className={w.behindTwoWeeks ? "text-warn" : "text-muted"} title={w.behindTwoWeeks ? "Below target the last two full weeks" : undefined}>
-                        / {w.target != null ? fmtHours(w.target, 0) : "–"}
+                      <span className="min-w-0 flex-1 truncate">{w.name}</span>
+                      <span className="whitespace-nowrap tabular-nums">
+                        {shortHours(w.hours)}
+                        {w.target != null && <span className="text-muted"> of {shortHours(w.target)}</span>}
                       </span>
                     </div>
+                    <HourBar hours={w.hours} target={w.target} scale={weekScale} color={w.color} />
                   </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        {/* Needs attention */}
-        <section className="card col-span-12">
-          <div className="flex items-baseline justify-between">
-            <h2 className="section-title">Needs attention</h2>
-            <span className="text-[10px] text-muted">open tasks measured against how long your finished ones took</span>
-          </div>
-          {aging.length === 0 ? (
-            <Empty>Nothing is overdue, blocked, running long or gone quiet.</Empty>
-          ) : (
-            <table className="mt-3 w-full table-fixed text-sm">
-              <colgroup>
-                <col className="w-[34%]" />
-                <col className="w-[24%]" />
-                <col className="w-[9%]" />
-                <col className="w-[9%]" />
-                <col className="w-[10%]" />
-                <col className="w-[8%]" />
-                <col className="w-[6%]" />
-              </colgroup>
-              <thead className="table-head text-left text-[10px]">
-                <tr>
-                  <th className="py-1">Task</th>
-                  <th className="py-1">Why</th>
-                  <th className="py-1 text-right" title="Since the first logged hour or first percent above zero">
-                    Open
-                  </th>
-                  <th className="py-1 text-right" title={`Since the last logged hour or percent change; ${IDLE_DAYS} days counts as quiet`}>
-                    Quiet
-                  </th>
-                  <th className="py-1 text-right" title={`How long 85 % of comparable finished tasks took, once there are ${MIN_SUPPORT} of them`}>
-                    Typical
-                  </th>
-                  <th className="py-1 text-right">Logged</th>
-                  <th className="py-1 text-right">%</th>
-                </tr>
-              </thead>
-              <tbody>
-                {aging.slice(0, 12).map((r) => (
-                  <AgingRowView
-                    key={r.id}
-                    r={r}
-                    onOpen={() => {
-                      select(r.id);
-                      setView("tree");
-                    }}
-                  />
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              {behind.length > 0 && (
+                <p className="mt-4 flex items-baseline gap-1.5 text-xs text-warn">
+                  <AlertTriangle size={12} className="shrink-0 translate-y-0.5" />
+                  {behind.length === week.length && week.length > 1 ? "Every project" : behind.map((w) => w.name).join(", ")} missed the target in both of the last two weeks.
+                </p>
+              )}
+            </>
           )}
-          {aging.length > 12 && <p className="mt-2 text-[10px] text-muted">{aging.length - 12} more not shown.</p>}
         </section>
 
-        {/* Time by project */}
-        <section className="card col-span-12">
-          <div className="flex items-center justify-between">
-            <h2 className="section-title">Time by project</h2>
-            <div className="seg">
+        <section className="card col-span-12 lg:col-span-7">
+          <div className="flex items-start justify-between gap-4">
+            <CardTitle finding={studyFinding(studied, series.rows.length, period, stats.streakDays)}>Study time</CardTitle>
+            <div className="seg shrink-0">
               {(["day", "week", "month"] as const).map((p) => (
                 <button key={p} onClick={() => setPeriod(p)} className="seg-item" data-active={period === p}>
                   {p}
@@ -207,199 +133,181 @@ export function DashboardView() {
               ))}
             </div>
           </div>
-          <div className="mt-3 h-64">
+          {/* The key carries each project's total, so it is part of the data. */}
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+            {series.keys.map((k) => {
+              const total = series.rows.reduce((a, r) => a + (Number(r[k.key]) || 0), 0);
+              if (total === 0) return null;
+              return (
+                <li key={k.key} className="flex items-baseline gap-1.5">
+                  <span className="dot h-2 w-2" style={{ background: k.key === UNASSIGNED ? UNASSIGNED_COLOR : k.color ?? "var(--accent)" }} />
+                  {k.name} <span className="tabular-nums text-muted">{shortHours(total)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-2 h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={series.rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+              <BarChart data={series.rows} margin={{ top: 18, right: 0, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: "var(--muted)" }} tickFormatter={(v: string) => fmtKeyShort(v)} />
+                <XAxis dataKey="bucket" axisLine={{ stroke: "var(--border)" }} tickLine={false} tick={AXIS_TEXT} tickFormatter={(v: string) => fmtKeyShort(v)} minTickGap={10} />
                 <YAxis
-                  tick={{ fontSize: 11, fill: "var(--muted)" }}
-                  width={44}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={AXIS_TEXT}
+                  width={34}
                   domain={[0, axis.ticks[axis.ticks.length - 1]]}
                   ticks={axis.ticks}
                   tickFormatter={(v: number) => fmtAxis(v, axis.minutes)}
                 />
                 <Tooltip
+                  cursor={{ fill: "var(--panel-2)" }}
                   contentStyle={tooltipStyle}
                   formatter={(v: number) => fmtHours(Number(v))}
                   labelFormatter={(v: string) => (period === "week" ? `Week of ${fmtKeyShort(v)}` : fmtKeyShort(v))}
                   labelStyle={{ color: "var(--muted)" }}
                 />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                {/* the line in the colour of the card keeps two projects of equal lightness apart */}
                 {series.keys.map((k) => (
-                  <Bar key={k.key} dataKey={k.key} name={k.name} stackId="t" fill={k.key === UNASSIGNED ? UNASSIGNED_COLOR : k.color ?? "var(--accent)"} radius={0} />
+                  <Bar
+                    key={k.key}
+                    dataKey={k.key}
+                    name={k.name}
+                    stackId="t"
+                    fill={k.key === UNASSIGNED ? UNASSIGNED_COLOR : k.color ?? "var(--accent)"}
+                    stroke="var(--panel)"
+                    strokeWidth={1.5}
+                    radius={0}
+                  />
                 ))}
+                {target !== null && (
+                  <ReferenceLine
+                    y={target}
+                    stroke="var(--fg)"
+                    strokeWidth={1.5}
+                    label={{ value: `target ${shortHours(target)}`, position: "insideBottomRight", fontSize: 12, fill: "var(--fg)" }}
+                  />
+                )}
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        {/* Planned vs actual */}
         <section className="card col-span-12">
-          <div className="flex items-center justify-between">
-            <h2 className="section-title">Planned vs actual</h2>
-            <label className="flex items-center gap-1.5 text-xs text-muted">
-              <input type="checkbox" checked={showLeaves} onChange={(e) => setShowLeaves(e.target.checked)} /> show leaf tasks
-            </label>
-          </div>
-          {subjectsPva.length === 0 ? (
-            <Empty>No projects yet.</Empty>
+          <CardTitle finding={attentionFinding(aging)}>Needs attention</CardTitle>
+          {aging.length === 0 ? (
+            <Empty>Nothing is overdue, blocked, running long or gone quiet.</Empty>
           ) : (
-            <table className="mt-3 w-full text-sm">
-              <thead className="table-head text-left">
-                <tr>
-                  <th className="py-1">Node</th>
-                  <th className="py-1 text-right">Est. h</th>
-                  <th className="py-1 text-right">Logged</th>
-                  <th className="py-1 text-right">%</th>
-                  <th className="py-1 text-right">Flag</th>
-                </tr>
-              </thead>
-              <tbody>
-                {subjectsPva.map((s) => (
-                  <PvaRows key={s.id} subject={s} leaves={showLeaves ? leavesBySubject.get(s.subjectId) ?? [] : []} />
-                ))}
-              </tbody>
-            </table>
+            <AgingTable
+              rows={aging.slice(0, 12)}
+              now={now}
+              onOpen={(id) => {
+                select(id);
+                setView("tree");
+              }}
+            />
           )}
+          {aging.length > 12 && <p className="mt-2 text-xs text-muted">{aging.length - 12} more not shown.</p>}
         </section>
 
-        {/* Velocity */}
         <section className="card col-span-12">
-          <div className="flex items-baseline justify-between">
-            <h2 className="section-title">Pace &amp; finish</h2>
-            <span className="text-[10px] text-muted">measured from each project&rsquo;s own start</span>
-          </div>
+          <CardTitle finding={paceFinding(vel)}>Pace</CardTitle>
           {vel.length === 0 ? (
             <Empty>Percent history drives this once you start updating tasks.</Empty>
           ) : (
             <>
-              <div className="mt-2 h-60">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={velocityRows} margin={{ top: 8, right: 16, left: -20, bottom: 0 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" />
-                    <XAxis dataKey="period" tick={{ fontSize: 10, fill: "var(--muted)" }} interval="preserveStartEnd" minTickGap={16} />
-                    <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={{ fontSize: 10, fill: "var(--muted)" }} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v}%`} />
-                    {vel.map((v) => (
-                      <Line
-                        key={v.subjectId}
-                        type="monotone"
-                        dataKey={v.subjectId}
-                        name={v.name}
-                        stroke={v.color ?? "var(--accent)"}
-                        dot={paceDot(v.color ?? "var(--accent)", velocityRows.length - 1)}
-                        activeDot={{ r: 5 }}
-                        strokeWidth={2}
-                        isAnimationActive={false}
-                      />
-                    ))}
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <table className="mt-2 w-full text-xs">
-                <thead className="table-head text-left text-[10px]">
-                  <tr>
-                    <th className="py-1">Project</th>
-                    <th className="w-16 py-1 text-right">Now</th>
-                    <th className="w-24 py-1 text-right" title={`Percentage points you are gaining per ${unit.long}`}>
-                      Pace <span className="font-normal opacity-70">pts/{unit.short}</span>
-                    </th>
-                    <th className="w-24 py-1 text-right" title={`Percentage points per ${unit.long} needed from today to finish by the deadline`}>
-                      Needed <span className="font-normal opacity-70">pts/{unit.short}</span>
-                    </th>
-                    <th className="w-36 py-1 text-right" title="Where this pace lands you on the deadline. Under 100 % means you miss it.">
-                      By deadline
-                    </th>
-                    <th className="w-32 py-1 text-right" title="When this pace reaches 100 %, deadline or no deadline">
-                      Finish
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {vel.map((v) => (
-                    <PaceRow key={v.subjectId} v={v} />
-                  ))}
-                </tbody>
-              </table>
+              <PacePanels rows={vel} />
               <Explainer>
-                Pace is the points you gained divided by the days it took, counted from the day a project started (at most {PACE_WINDOW_PERIODS} periods of {periodDays} days back; the period length is in Settings). A
-                project starts at the earliest of its creation or its first logged session, so backfilling hours you already put in moves the start back and
-                corrects the pace. Needed is what it would take from today to reach 100&thinsp;% by the deadline &mdash; a project&rsquo;s own date, or the
-                nearest one among its unfinished tasks. Compare the two: pace below needed is the gap you have to make up, and &ldquo;By deadline&rdquo; is
-                where today&rsquo;s pace actually lands you. A young project&rsquo;s pace rests on very little; the dot beside it says how much.
+                Pace is the points you gained divided by the days it took, counted from the day a project started (at most {PACE_WINDOW_PERIODS} periods of {periodDays} days back; the
+                period length is in Settings). A project starts when it was created or at its first logged session, whichever came first, so filling in hours you already put in corrects
+                the pace. What the deadline needs is the pace that would take the project from today to 100% on the day.
               </Explainer>
             </>
           )}
         </section>
 
-        {/* Estimates */}
-        <section className="card col-span-12">
-          <div className="flex items-baseline justify-between">
-            <h2 className="section-title">Estimates &amp; rework</h2>
-            <span className="text-[10px] text-muted">finished tasks only</span>
+        <section className="card col-span-12 xl:col-span-7">
+          <div className="flex items-start justify-between gap-4">
+            <CardTitle finding={hoursFinding(subjectsPva)}>Hours</CardTitle>
+            <label className="mt-1 flex shrink-0 items-center gap-1.5 text-xs text-muted">
+              <input type="checkbox" checked={showLeaves} onChange={(e) => setShowLeaves(e.target.checked)} /> show tasks
+            </label>
           </div>
-          <div className="mt-3 grid grid-cols-12 gap-4">
-            <div className="col-span-12 lg:col-span-7">
-              <BiasTable rows={bias} />
-            </div>
-            <div className="col-span-12 lg:col-span-5">
-              <div className="grid grid-cols-2 gap-3">
-                <Tile label="Went backwards" value={`${reworkTotal.backwards}`} big />
-                <Tile label="Points given back" value={reworkTotal.pointsLost >= 1 ? reworkTotal.pointsLost.toFixed(0) : reworkTotal.pointsLost.toFixed(1)} big />
-              </div>
-              <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-                {reworkTotal.moves === 0
-                  ? "Rework shows up here once percentages start moving."
-                  : `${(reworkTotal.rate * 100).toFixed(0)} % of percent changes went down, across ${reworkTotal.tasks} task${reworkTotal.tasks === 1 ? "" : "s"}`}
-                <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." />
+          {subjectsPva.length === 0 ? (
+            <Empty>No projects yet.</Empty>
+          ) : (
+            <>
+              <ul className="mt-4 flex flex-col gap-3">
+                {subjectsPva.map((s) => (
+                  <li key={s.id}>
+                    <PlannedRow row={s} scale={hoursScale} />
+                    {(showLeaves ? leavesBySubject.get(s.subjectId) ?? [] : []).map((l) => (
+                      <PlannedRow key={l.id} row={l} scale={hoursScale} leaf />
+                    ))}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted">
+                The bar is hours spent and the upright line is hours planned. The diamond is how much of the plan the finished work stands for: a bar well past it costs more than it should.
               </p>
-            </div>
-          </div>
+            </>
+          )}
         </section>
 
-        {/* Session stats */}
+        <section className="card col-span-12 xl:col-span-5">
+          <CardTitle finding={estimateFinding(bias)}>Estimates</CardTitle>
+          <BiasTable rows={bias} />
+          <p className="mt-4 flex items-baseline gap-1 text-xs text-muted">
+            {reworkTotal.moves === 0
+              ? "Rework shows up here once percentages start moving."
+              : `A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
+            <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
+          </p>
+        </section>
+
         <section className="card col-span-12">
-          <div className="flex items-baseline justify-between">
-            <h2 className="section-title">Sessions</h2>
-            <span className="text-[10px] text-muted">{sourceLine(stats.sources)}</span>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tile label="Sessions" value={String(stats.count)} big />
-            <Tile label="Median length" value={fmtDuration(stats.medianSeconds)} big />
-            {stats.completionRate === null ? (
-              <Tile label="Days logged" value={String(stats.daysLogged)} big />
-            ) : (
-              <Tile label="Timer completion" value={`${Math.round(stats.completionRate * 100)}%`} big />
-            )}
-            <Tile label="Study streak" value={`${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}`} big />
-          </div>
-          <div className="mt-4">
-            <div className="mb-1 flex items-baseline justify-between text-xs text-muted">
-              <span>Hour-of-day heatmap (hours studied)</span>
-              <span className="text-[10px]">{HEATMAP_NOTE[stats.heatmapBasis]}</span>
-            </div>
-            <Heatmap data={stats.heatmap} />
-          </div>
-          <Explainer>
-            Lengths are the median and the 85th percentile, not an average: one long Sunday would drag a mean somewhere no session ever was. The longest
-            fifth of your blocks run {fmtDuration(stats.p85Seconds)} or more.
-          </Explainer>
+          <CardTitle finding={sessionFinding(stats)}>Sessions</CardTitle>
+          {stats.count === 0 ? (
+            <Empty>Finish a timer or log some time and your study hours show up here.</Empty>
+          ) : (
+            <>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-10 gap-y-2">
+                <Figure value={fmtHours(stats.totalHours, 0)}>studied in total</Figure>
+                <Figure value={String(stats.daysLogged)}>day{stats.daysLogged === 1 ? "" : "s"} with something logged</Figure>
+                {stats.completionRate !== null && <Figure value={`${Math.round(stats.completionRate * 100)}%`}>of timers ran to the end</Figure>}
+              </div>
+              <Heatmap data={stats.heatmap} note={HEATMAP_NOTE[stats.heatmapBasis]} />
+              <Explainer>
+                Lengths are the median, not the average: one long Sunday would drag an average to a length no session ever had. The longest fifth of your blocks run{" "}
+                {fmtDuration(stats.p85Seconds)} or more. Counted here: {sourceLine(stats.sources)}.
+              </Explainer>
+            </>
+          )}
         </section>
       </div>
     </div>
   );
 }
 
-/* ------------------------------------------------- needs attention */
+/** A title and, in a quieter tone on the same line, what the card found. */
+function CardTitle({ children, finding }: { children: React.ReactNode; finding: string }) {
+  return (
+    <h2 className="section-title min-w-0">
+      {children} {finding && <span className="finding">{finding}</span>}
+    </h2>
+  );
+}
 
-const FLAG_LABEL: Record<AgingFlag, string> = {
-  late: "overdue",
-  blocked: "blocked",
-  overrun: "running long",
-  idle: "quiet",
-  "not-started": "not started",
-};
+/** A number that carries its own label: "68h studied in total". */
+function Figure({ value, children }: { value: string; children: React.ReactNode }) {
+  return (
+    <p>
+      <span className="stat text-2xl">{value}</span> <span className="text-sm text-muted">{children}</span>
+    </p>
+  );
+}
+
+/* ------------------------------------------------- needs attention */
 
 const FLAG_CLASS: Record<AgingFlag, string> = {
   late: "text-danger",
@@ -412,67 +320,115 @@ const FLAG_CLASS: Record<AgingFlag, string> = {
 const FLAG_WHY: Record<AgingFlag, string> = {
   late: "Past its deadline and not finished.",
   blocked: "Flagged as waiting on something. Clear the flag on the task when it frees up.",
-  overrun: "Open longer than 85 % of your comparable finished tasks took.",
+  overrun: "Open longer than 85% of your comparable finished tasks took.",
   idle: `Nothing logged and no percent moved for ${IDLE_DAYS} days or more.`,
-  "not-started": "Still at 0 % after the day it was meant to begin.",
+  "not-started": "Still at 0% after the day it was meant to begin.",
 };
 
-/** "6 d", "3 wk", "4 mo" — the resolution the number actually has. */
+/** "6 days", "3 weeks", "4 months": the resolution the number actually has. */
 function fmtDays(d: number | null): string {
   if (d === null) return "\u2013";
   const n = Math.max(0, d);
   if (n < 1) return "today";
-  if (n < 14) return `${Math.round(n)} d`;
-  if (n < 60) return `${Math.round(n / 7)} wk`;
-  return `${Math.round(n / 30.44)} mo`;
+  const [value, unit] = n < 14 ? [n, "day"] : n < 60 ? [n / 7, "week"] : [n / 30.44, "month"];
+  return `${Math.round(value)} ${unit}${Math.round(value) === 1 ? "" : "s"}`;
 }
 
-function AgingRowView({ r, onOpen }: { r: AgingRow; onOpen: () => void }) {
+/**
+ * Each task as a stretch of time on one shared axis that ends today: solid while it
+ * was worked on, pale since it went quiet. How long and how stale are then two
+ * lengths to compare, not two columns to subtract.
+ */
+function AgingTable({ rows, now, onOpen }: { rows: AgingRow[]; now: Date; onOpen: (id: string) => void }) {
+  const span = Math.max(7, ...rows.map((r) => r.ageDays ?? 0));
+  const typical = rows.some((r) => r.typicalDays !== null);
+  return (
+    <>
+      <table className="mt-3 w-full table-fixed text-sm">
+        <colgroup>
+          <col className="w-[30%]" />
+          <col className="w-[17%]" />
+          <col className="w-[31%]" />
+          <col className="w-[13%]" />
+          <col className="w-[9%]" />
+        </colgroup>
+        <thead className="table-head text-left">
+          <tr>
+            <th className="py-1">Task</th>
+            <th className="py-1">Why</th>
+            <th className="py-1">
+              <span className="flex justify-between">
+                <span>{fmtKeyShort(dayKey(new Date(now.getTime() - span * 86_400_000)), now)}</span>
+                <span>today</span>
+              </span>
+            </th>
+            <th className="py-1 text-right">Spent</th>
+            <th className="py-1 text-right">Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <AgingRowView key={r.id} r={r} span={span} onOpen={() => onOpen(r.id)} />
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs text-muted">
+        Solid while you worked on it, pale since the last hour logged or percent changed.{typical ? " The upright line is when tasks like it are usually done." : ""}
+      </p>
+    </>
+  );
+}
+
+function AgingRowView({ r, span, onOpen }: { r: AgingRow; span: number; onOpen: () => void }) {
   const why = [
     ...r.flags.map((f) => FLAG_WHY[f]),
     r.startedAt ? `First worked on ${r.startedAt.toLocaleDateString()}.` : "No hours logged and no percent above zero yet.",
     r.typicalDays !== null
-      ? `Comparable finished tasks ${r.typicalFrom === "project" ? "in this project" : "across all projects"}: 85 % were done within ${fmtDays(r.typicalDays)}.`
+      ? `Comparable finished tasks ${r.typicalFrom === "project" ? "in this project" : "across all projects"}: 85% were done within ${fmtDays(r.typicalDays)}.`
       : `Not enough finished tasks yet to say what is typical (needs ${MIN_SUPPORT}).`,
     r.blockedDays !== null ? `Blocked for ${fmtDays(r.blockedDays)}.` : null,
   ]
     .filter(Boolean)
     .join("\n");
+  const at = (daysAgo: number) => `${Math.max(0, Math.min(100, 100 - (daysAgo / span) * 100))}%`;
+  const color = r.color ?? "var(--accent)";
+  const idle = r.idleDays ?? 0;
 
   return (
     <tr className="border-t border-app align-middle" title={why}>
-      <td className="py-1.5 pr-3">
-        <button className="block w-full text-left" onClick={onOpen} title={`${r.subjectName} \u203a ${r.name}`}>
-          <span className="flex items-center gap-1.5">
-            <span className="dot h-2 w-2 shrink-0" style={{ background: r.color ?? "var(--accent)" }} />
-            <span className="truncate hover:underline">{r.name}</span>
+      <td className="py-2 pr-3">
+        <button className="flex w-full items-start gap-2 text-left" onClick={onOpen} title={`${r.subjectName} \u203a ${r.name}`}>
+          <span className="dot mt-1.5 h-2 w-2" style={{ background: color }} />
+          <span className="min-w-0">
+            <span className="block truncate hover:underline">{r.name}</span>
+            <span className="block truncate text-xs text-muted">{r.subjectName}</span>
           </span>
-          <span className="block truncate pl-3.5 text-[10px] text-muted">{r.subjectName}</span>
         </button>
       </td>
-      <td className="py-1.5 pr-3">
+      <td className="py-2 pr-3">
         <span className="flex flex-wrap gap-1">
           {r.flags.map((f) => (
-            <span
-              key={f}
-              className={cn("tag", FLAG_CLASS[f])}
-              title={FLAG_WHY[f]}
-            >
-              {f === "late" || f === "blocked" ? <AlertTriangle size={9} className="mr-0.5 inline align-[-1px]" /> : null}
-              {FLAG_LABEL[f]}
-              {f === "blocked" && r.blockedDays !== null ? ` ${fmtDays(r.blockedDays)}` : ""}
+            <span key={f} className={cn("tag", FLAG_CLASS[f])} title={FLAG_WHY[f]}>
+              {f === "idle" ? "quiet" : FLAG_LABEL[f]}
+              {f === "blocked" && r.blockedDays !== null && r.blockedDays >= 1 ? ` ${fmtDays(r.blockedDays)}` : ""}
+              {f === "idle" ? ` ${fmtDays(r.idleDays)}` : ""}
             </span>
           ))}
         </span>
       </td>
-      <td className="py-1.5 text-right tabular-nums">{fmtDays(r.ageDays)}</td>
-      <td className={cn("py-1.5 text-right tabular-nums", (r.idleDays ?? 0) >= IDLE_DAYS && "text-warn")}>{fmtDays(r.idleDays)}</td>
-      <td className="py-1.5 text-right tabular-nums text-muted">
-        {r.typicalDays === null ? "\u2013" : fmtDays(r.typicalDays)}
-        {r.typicalFrom === "all" && r.typicalDays !== null && <span className="ml-0.5 text-[9px] opacity-70">all</span>}
+      <td className="py-2">
+        {r.ageDays === null ? (
+          <span className="text-xs text-muted">not started</span>
+        ) : (
+          <span className="age-bar" role="img" aria-label={`Open ${fmtDays(r.ageDays)}, quiet ${fmtDays(r.idleDays)}`}>
+            <span style={{ left: at(r.ageDays), right: 0, background: `color-mix(in srgb, ${color} 28%, var(--panel))` }} />
+            <span style={{ left: at(r.ageDays), right: `calc(100% - ${at(idle)})`, background: color, minWidth: 3 }} />
+            {r.typicalDays !== null && r.typicalDays <= r.ageDays && <i style={{ left: at(r.ageDays - r.typicalDays) }} />}
+          </span>
+        )}
       </td>
-      <td className="py-1.5 text-right tabular-nums">{fmtHours(r.hoursLogged)}</td>
-      <td className="py-1.5 text-right tabular-nums">{r.pct.toFixed(0)}%</td>
+      <td className="py-2 text-right tabular-nums">{fmtHours(r.hoursLogged)}</td>
+      <td className="py-2 text-right tabular-nums">{r.pct.toFixed(0)}%</td>
     </tr>
   );
 }
@@ -483,7 +439,7 @@ function AgingRowView({ r, onOpen }: { r: AgingRow; onOpen: () => void }) {
 function fmtRatio(ratio: number | null): { text: string; cls: string } {
   if (ratio === null) return { text: "\u2013", cls: "text-muted" };
   if (ratio >= 0.9 && ratio <= 1.1) return { text: `${ratio.toFixed(2)}\u00d7`, cls: "text-ok" };
-  return { text: `${ratio.toFixed(2)}\u00d7`, cls: ratio > 1 ? "text-warn" : "text-accent" };
+  return { text: `${ratio.toFixed(2)}\u00d7`, cls: ratio > 1 ? "text-warn" : "" };
 }
 
 function BiasTable({ rows }: { rows: BiasRow[] }) {
@@ -493,19 +449,15 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
   }
   return (
     <>
-      <p className="mb-2 text-xs text-muted">
-        Across {pooled.samples} finished task{pooled.samples === 1 ? "" : "s"} you log{" "}
-        <span className={cn("font-medium", fmtRatio(pooled.ratio).cls)}>{fmtRatio(pooled.ratio).text}</span> your estimate
-        {pooled.ratio !== null && pooled.ratio > 1.1 ? " — a four-hour estimate really costs " + fmtHours(4 * pooled.ratio) + "." : "."}
-      </p>
-      <table className="w-full text-xs">
-        <thead className="table-head text-left text-[10px]">
+      {pooled.ratio !== null && pooled.ratio > 1.1 && <p className="mt-1 text-sm text-muted">A four-hour estimate really costs {shortHours(4 * pooled.ratio)}.</p>}
+      <table className="mt-3 w-full text-sm">
+        <thead className="table-head text-left">
           <tr>
-            <th className="py-1">Project</th>
-            <th className="py-1 text-right">Tasks</th>
-            <th className="py-1 text-right">Est.</th>
-            <th className="py-1 text-right">Actual</th>
-            <th className="py-1 text-right" title="Median of actual ÷ estimate, averaged in log space so 2x over and 2x under cancel out">
+            <th className="w-2/5 py-1.5">Project</th>
+            <th className="py-1.5 text-right">Tasks</th>
+            <th className="py-1.5 text-right">Planned</th>
+            <th className="py-1.5 text-right">Took</th>
+            <th className="py-1.5 text-right" title="Median of actual ÷ estimate, averaged in log space so 2x over and 2x under cancel out">
               Ratio
             </th>
           </tr>
@@ -519,20 +471,20 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
                 className={cn("border-t border-app", r.subjectId === null && "font-medium")}
                 title={
                   r.fallback
-                    ? `Only ${r.samples} finished task${r.samples === 1 ? "" : "s"} here — fewer than ${MIN_SUPPORT}, so this borrows the pooled ratio instead of resting on too little.`
+                    ? `Only ${r.samples} finished task${r.samples === 1 ? "" : "s"} here, fewer than ${MIN_SUPPORT}, so this borrows the pooled ratio instead of resting on too little.`
                     : `${r.samples} finished task${r.samples === 1 ? "" : "s"} behind this ratio.`
                 }
               >
-                <td className="max-w-0 truncate py-1">
-                  {r.color && <span className="dot mr-1.5 h-2 w-2" style={{ background: r.color }} />}
+                <td className="max-w-0 truncate py-1.5">
+                  {r.color && <span className="dot mr-2 h-2 w-2" style={{ background: r.color }} />}
                   {r.name}
                 </td>
-                <td className="py-1 text-right tabular-nums">{r.samples}</td>
-                <td className="py-1 text-right tabular-nums text-muted">{fmtHours(r.estHours)}</td>
-                <td className="py-1 text-right tabular-nums">{fmtHours(r.actualHours)}</td>
-                <td className={cn("py-1 text-right tabular-nums", f.cls)}>
+                <td className="py-1.5 text-right tabular-nums">{r.samples}</td>
+                <td className="py-1.5 text-right tabular-nums text-muted">{fmtHours(r.estHours)}</td>
+                <td className="py-1.5 text-right tabular-nums">{fmtHours(r.actualHours)}</td>
+                <td className={cn("py-1.5 text-right tabular-nums", f.cls)}>
                   {f.text}
-                  {r.fallback && <span className="ml-0.5 text-[9px] opacity-70">pooled</span>}
+                  {r.fallback && <span className="text-xs text-muted" title="Too few finished tasks here, so this is the ratio of all projects"> all</span>}
                 </td>
               </tr>
             );
@@ -582,201 +534,31 @@ function fmtAxis(v: number, minutes: boolean): string {
   return `${Math.round(v * 100) / 100}h`;
 }
 
-/* --------------------------------------------------------------- pace */
-
-/** "3 days", "1.0 wk", "6 wk" — the span a pace was measured over. */
-/** How a pace period reads: "wk" / "week" for seven days, "3d" / "3 days" otherwise. */
-function periodUnit(days: number): { short: string; long: string } {
-  return days === 7 ? { short: "wk", long: "week" } : { short: `${days}d`, long: `${days} days` };
-}
-
-function fmtSpan(days: number): string {
-  if (days < 14) return `${Math.max(1, Math.round(days))} d`;
-  const weeks = days / 7;
-  return `${weeks < 3 ? weeks.toFixed(1) : Math.round(weeks)} wk`;
-}
-
-/** "~4 d", "~2 wk", "9 mo" — never a precision the number does not have. */
-function fmtRemaining(days: number): string {
-  if (days < 1) return "<1 d";
-  if (days < 14) return `~${Math.round(days)} d`;
-  const weeks = days / 7;
-  if (weeks < 8) return `~${Math.round(weeks)} wk`;
-  if (weeks < 52) return `~${Math.round(weeks / 4.345)} mo`;
-  return "over a year";
-}
-
-function fmtEta(d: Date, now = new Date()): string {
-  const sameYear = d.getFullYear() === now.getFullYear();
-  return d.toLocaleDateString(undefined, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
-}
-
-/**
- * Small dot per period, fat ringed dot on the latest one — "where this project
- * stands now" should be findable without reading the axis.
- */
-function paceDot(color: string, lastIndex: number) {
-  return function Dot(props: { cx?: number; cy?: number; index?: number; key?: string }) {
-    const { cx, cy, index } = props;
-    if (cx == null || cy == null) return <g />;
-    const latest = index === lastIndex;
-    return (
-      <circle
-        cx={cx}
-        cy={cy}
-        r={latest ? 5 : 2.5}
-        fill={color}
-        stroke={latest ? "var(--panel)" : "none"}
-        strokeWidth={latest ? 2 : 0}
-      />
-    );
-  };
-}
-
-const CONFIDENCE_DOT: Record<VelocityRow["confidence"], string> = {
-  none: "bg-muted opacity-40",
-  thin: "bg-warn",
-  fair: "bg-accent",
-  good: "bg-ok",
-};
-
-const CONFIDENCE_WHY: Record<VelocityRow["confidence"], string> = {
-  none: "Nothing has moved yet, so there is no pace to measure.",
-  thin: "Only one period of real movement so far — one good or bad period will swing this a lot.",
-  fair: "A few periods of movement. Usable, still jumpy.",
-  good: "Several periods of steady movement behind this.",
-};
-
-const VERDICT_TONE: Record<DeadlineVerdict, string> = {
-  "on-track": "text-ok",
-  tight: "text-warn",
-  behind: "text-danger",
-  overdue: "text-danger",
-  done: "text-ok",
-};
-
-function PaceRow({ v }: { v: VelocityRow }) {
-  const o = v.outlook;
-  const unit = periodUnit(v.periodDays);
-  const what = v.periodDays === 7 ? "week" : "period";
-  const why = [
-    `${v.gained >= 0 ? "+" : ""}${v.gained.toFixed(1)} points over ${fmtSpan(v.basisPeriods * v.periodDays)}`,
-    `${v.activePeriods} ${what}${v.activePeriods === 1 ? "" : "s"} of that moved (${v.activePace.toFixed(1)} pts/${unit.short} while working)`,
-    v.startedAt ? `started ${fmtEta(v.startedAt)}` : null,
-    CONFIDENCE_WHY[v.confidence],
-    o ? deadlineWhy(v, o) : "No deadline on this project or its tasks, so there is nothing to be on track for.",
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  return (
-    <tr className="border-t border-app" title={why}>
-      <td className="max-w-0 truncate py-1">
-        <span className="dot mr-1.5 h-2 w-2" style={{ background: v.color ?? "var(--accent)" }} />
-        {v.name}
-      </td>
-      <td className="py-1 text-right tabular-nums">{v.currentPct.toFixed(1)}%</td>
-      <td className="py-1 text-right">
-        <span className={cn("inline-flex items-center justify-end gap-1.5 whitespace-nowrap tabular-nums", v.velocity <= 0 && "text-muted")}>
-          {v.status === "ok" ? fmtPts(v.velocity) : "\u2013"}
-          {v.status === "ok" && <span className={cn("dot h-1.5 w-1.5", CONFIDENCE_DOT[v.confidence])} />}
-        </span>
-      </td>
-      <td className="py-1 text-right tabular-nums">
-        {o === null || o.needed === null ? <span className="text-muted">&ndash;</span> : o.verdict === "done" ? <span className="text-muted">&ndash;</span> : fmtPts(o.needed)}
-      </td>
-      <td className="py-1 text-right">
-        {o === null ? (
-          <span className="text-muted" title="Set a deadline on this project, or on one of its tasks, to see this.">
-            no deadline
-          </span>
-        ) : (
-          <span className={cn("whitespace-nowrap tabular-nums", VERDICT_TONE[o.verdict])}>
-            {o.verdict === "done" ? "done" : o.verdict === "overdue" ? "overdue" : `${o.projectedPct.toFixed(0)}%`}{" "}
-            <span className="text-muted" title={o.inherited ? "Date taken from a task, not from the project itself" : undefined}>
-              · {o.inherited ? "→" : ""}
-              {fmtEta(o.date)}
-            </span>
-          </span>
-        )}
-      </td>
-      <td className="py-1 text-right">
-        {v.status === "done" ? (
-          <span className="text-ok">done</span>
-        ) : v.status === "stalled" || v.etaDate === null ? (
-          <span className="text-muted" title="Nothing has moved forward yet, so there is no rate to project from.">
-            stalled
-          </span>
-        ) : (
-          <span className="whitespace-nowrap tabular-nums">
-            {fmtRemaining(v.forecastPeriods! * v.periodDays)} <span className="text-muted">· {fmtEta(v.etaDate)}</span>
-          </span>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-/** Plain-language version of the two deadline numbers, for the row tooltip. */
-function deadlineWhy(v: VelocityRow, o: DeadlineOutlook): string {
-  const when = `${fmtEta(o.date)}${o.inherited ? " (from a task, not the project)" : ""}`;
-  if (o.verdict === "done") return `Finished. Deadline was ${when}.`;
-  if (o.verdict === "overdue") return `Deadline ${when} has passed with ${(100 - v.currentPct).toFixed(0)} points still open.`;
-  const days = o.daysLeft === 0 ? "today" : `in ${o.daysLeft} day${o.daysLeft === 1 ? "" : "s"}`;
-  const rate = `You are gaining ${fmtPts(v.velocity)} pts/${periodUnit(v.periodDays).short} and need ${fmtPts(o.needed!)}.`;
-  if (o.verdict === "on-track") return `Due ${when}, ${days}. ${rate} This pace gets there.`;
-  return `Due ${when}, ${days}. ${rate} This pace lands at ${o.projectedPct.toFixed(0)} %, ${(100 - o.projectedPct).toFixed(0)} points short.`;
-}
-
-/** Whole numbers once the rate is big enough that a decimal is false precision. */
-function fmtPts(n: number): string {
-  return Math.abs(n) >= 10 ? n.toFixed(0) : n.toFixed(1);
-}
-
+/** The bars' labels take a style object, not a class: the small size, spelled out. */
+const AXIS_TEXT = { fontSize: 12, fill: "var(--muted)" };
 const tooltipStyle = { background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, color: "var(--fg)" };
 
-function PvaRows({ subject, leaves }: { subject: ReturnType<typeof plannedVsActual>[number]; leaves: ReturnType<typeof plannedVsActual> }) {
+function PlannedRow({ row, scale, leaf }: { row: PlannedActualRow; scale: number; leaf?: boolean }) {
+  const planned = row.estHours || null; // no estimate, or one of zero, is nothing to measure against
   return (
-    <>
-      <tr className="border-t border-app font-medium">
-        <td className="py-1.5">
-          <span className="dot mr-1.5 h-2 w-2" style={{ background: subject.color ?? "var(--accent)" }} />
-          {subject.name}
-        </td>
-        <td className="py-1.5 text-right tabular-nums">{subject.estHours == null ? "–" : fmtHours(subject.estHours)}</td>
-        <td className="py-1.5 text-right tabular-nums">{fmtHours(subject.hoursLogged)}</td>
-        <td className="py-1.5 text-right tabular-nums">{subject.pct.toFixed(0)}%</td>
-        <td className="py-1.5 text-right">{subject.overrun && <Flag />}</td>
-      </tr>
-      {leaves.map((l) => (
-        <tr key={l.id} className="text-muted">
-          <td className="py-1 pl-6">{l.name}</td>
-          <td className="py-1 text-right tabular-nums">{l.estHours == null ? "–" : fmtHours(l.estHours)}</td>
-          <td className="py-1 text-right tabular-nums">{fmtHours(l.hoursLogged)}</td>
-          <td className="py-1 text-right tabular-nums">{l.pct.toFixed(0)}%</td>
-          <td className="py-1 text-right">{l.overrun && <Flag />}</td>
-        </tr>
-      ))}
-    </>
-  );
-}
-
-function Flag() {
-  return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-warn" title="Hours logged exceed the estimate while under 80% complete">
-      <AlertTriangle size={11} /> over
-    </span>
-  );
-}
-
-function Tile({ label, value, big, icon }: { label: string; value: string; big?: boolean; icon?: React.ReactNode }) {
-  return (
-    <div className="tile">
-      <div className="table-head text-[10px]">{label}</div>
-      <div className={cn("stat flex items-center justify-center gap-1", big ? "text-xl" : "text-sm")}>
-        {icon}
-        {value}
-      </div>
+    <div className={cn("grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_8.5rem] items-center gap-4 text-sm", leaf && "mt-1 text-xs text-muted")}>
+      <span className={cn("flex min-w-0 items-center gap-2", leaf && "pl-[1.125rem]")}>
+        {!leaf && <span className="dot h-2.5 w-2.5" style={{ background: row.color ?? "var(--accent)" }} />}
+        <span className="truncate" title={row.name}>
+          {row.name}
+        </span>
+      </span>
+      <HourBar hours={row.hoursLogged} target={planned} done={planned === null ? undefined : (planned * row.pct) / 100} scale={scale} color={row.color} thin={leaf} />
+      <span className="whitespace-nowrap text-right tabular-nums">
+        {row.overrun && (
+          <span className="text-warn" title="Hours spent are past the plan with under 80% done">
+            <AlertTriangle size={12} className="mr-1 inline align-[-1px]" aria-label="over" />
+          </span>
+        )}
+        {shortHours(row.hoursLogged)}
+        {planned !== null && <span className="text-muted"> of {shortHours(planned)}</span>}
+        <span className="ml-2 inline-block w-9">{row.pct.toFixed(0)}%</span>
+      </span>
     </div>
   );
 }
@@ -786,7 +568,7 @@ function Explainer({ children }: { children: React.ReactNode }) {
   return (
     <details className="explainer mt-2 text-xs text-muted">
       <summary>How is this calculated?</summary>
-      <p className="mt-1.5 max-w-prose leading-5">{children}</p>
+      <p className="mt-1.5 max-w-[60ch] leading-5">{children}</p>
     </details>
   );
 }
@@ -795,57 +577,48 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <div className="py-8 text-center text-xs text-muted">{children}</div>;
 }
 
-/** Semi-circular gauge. */
-function Gauge({ value, max }: { value: number; max: number }) {
-  const w = 220,
-    h = 120,
-    r = 95,
-    stroke = 16;
-  const frac = max > 0 ? Math.min(1, value / max) : 0;
-  const arc = (f: number) => {
-    const a = Math.PI * (1 - f);
-    return { x: w / 2 + r * Math.cos(a), y: h - 10 - r * Math.sin(a) };
-  };
-  const s = arc(0),
-    e = arc(1),
-    m = arc(frac);
-  const bg = `M${s.x},${s.y} A${r},${r} 0 0 1 ${e.x},${e.y}`;
-  const fg = frac <= 0 ? "" : `M${s.x},${s.y} A${r},${r} 0 0 1 ${m.x},${m.y}`;
-  return (
-    <svg width={w} height={h}>
-      <path d={bg} fill="none" stroke="var(--panel-2)" strokeWidth={stroke} strokeLinecap="round" />
-      {fg && <path d={fg} fill="none" stroke={frac >= 1 ? "var(--ok)" : "var(--accent)"} strokeWidth={stroke} strokeLinecap="round" />}
-    </svg>
-  );
-}
-
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-function Heatmap({ data }: { data: number[][] }) {
-  const max = Math.max(0.01, ...data.flat());
+
+/** Hours by weekday and time of day: the stronger the colour, the more. Only the part of the day that was ever used is drawn. */
+function Heatmap({ data, note }: { data: number[][]; note: string }) {
+  const max = Math.max(0, ...data.flat());
+  if (max === 0) return null;
+  const used = Array.from({ length: 24 }, (_, h) => h).filter((h) => data.some((d) => d[h] > 0));
+  // whole blocks of three hours, so the first label always stands over the first column
+  const first = Math.floor(used[0] / 3) * 3;
+  const last = Math.min(24, Math.max(first + 12, Math.ceil((used[used.length - 1] + 1) / 3) * 3));
+  const from = Math.min(first, last - 12);
+  const hours = Array.from({ length: last - from }, (_, i) => from + i);
   return (
-    <div className="grid gap-px" style={{ gridTemplateColumns: "36px repeat(24, minmax(0, 1fr))" }}>
-      <div />
-      {Array.from({ length: 24 }, (_, h) => (
-        <div key={h} className="text-center text-[9px] text-muted">
-          {h % 3 === 0 ? h : ""}
-        </div>
-      ))}
-      {data.map((row, d) => (
-        <RowCells key={d} label={DOW[d]} row={row} max={max} />
-      ))}
+    <div className="mt-4">
+      <div className="grid gap-0.5" style={{ gridTemplateColumns: `2.25rem repeat(${hours.length}, minmax(0, 1fr))` }}>
+        <div />
+        {hours.map((h) => (
+          <div key={h} className="whitespace-nowrap text-xs text-muted">
+            {h % 3 === 0 ? `${h}:00` : ""}
+          </div>
+        ))}
+        {data.map((row, d) => (
+          <RowCells key={d} label={DOW[d]} row={row} hours={hours} max={max} />
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        The strongest square is {fmtHours(max)}
+        {note ? `, ${note}` : ""}.
+      </p>
     </div>
   );
 }
-function RowCells({ label, row, max }: { label: string; row: number[]; max: number }) {
+function RowCells({ label, row, hours, max }: { label: string; row: number[]; hours: number[]; max: number }) {
   return (
     <>
-      <div className="pr-1 text-right text-[10px] text-muted leading-4">{label}</div>
-      {row.map((v, h) => (
+      <div className="text-xs leading-5 text-muted">{label}</div>
+      {hours.map((h) => (
         <div
           key={h}
-          className="h-4 rounded-[2px]"
-          title={`${label} ${h}:00 – ${fmtHours(v)}`}
-          style={{ background: v > 0 ? `color-mix(in srgb, var(--accent) ${Math.round(15 + (v / max) * 85)}%, var(--panel-2))` : "var(--panel-2)" }}
+          className="h-5"
+          title={`${label} ${h}:00, ${fmtHours(row[h])}`}
+          style={{ background: row[h] > 0 ? `color-mix(in srgb, var(--accent) ${Math.round(15 + (row[h] / max) * 85)}%, var(--panel-2))` : "var(--panel-2)" }}
         />
       ))}
     </>

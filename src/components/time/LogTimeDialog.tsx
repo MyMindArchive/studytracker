@@ -249,7 +249,7 @@ export function LogTimeDialog({
             </>
           )}
         </div>
-        <p className="text-[10px] leading-4 text-muted">
+        <p className="text-xs leading-4 text-muted">
           This records <em>time</em>. Percent complete is separate — set that on the task itself, and the pace chart picks it up.
         </p>
       </div>

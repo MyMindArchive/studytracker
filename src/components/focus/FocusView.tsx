@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, CheckSquare, Target, X } from "lucide-react";
+import { ChevronDown, ChevronRight, CheckSquare, Play, X } from "lucide-react";
 import { startOfDay } from "date-fns";
 import { useApp } from "../../store/app";
+import { useTimer } from "../../store/timer";
 import { childrenOf } from "../../lib/rollup";
 import { FOCUS_SORT_OPTIONS, focusItems, isFocusSort, sortFocus, type FocusItem, type FocusSort } from "../../lib/focus";
 import type { DbNode } from "../../types";
@@ -10,6 +11,7 @@ import { DueLabel, NoteMark, PriorityChip, fmtEffort } from "../tree/TreeRow";
 import { ProgressBar } from "../ui/ProgressBar";
 import { RangeSlider } from "../ui/RangeSlider";
 import { Modal } from "../ui/Modal";
+import { EmptyFigure } from "../ui/EmptyFigure";
 import { cn } from "../../lib/cn";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 
@@ -26,8 +28,11 @@ function loadSort(): FocusSort {
   }
 }
 
-/** Name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
-const GRID = "grid grid-cols-[minmax(0,1fr)_minmax(0,9rem)_2rem_5.5rem_7rem_2.75rem] items-center gap-x-3 max-[699px]:grid-cols-[minmax(0,1fr)_2rem_5rem_2.75rem]";
+/** Start · name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
+const GRID =
+  "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_7rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_9rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
+/** The spare days need a list with room for them, whatever the window: the details pane takes its share. */
+const SPARE = "hidden text-right @min-[60rem]:block";
 
 export function FocusView() {
   const nodes = useApp((s) => s.nodes);
@@ -92,13 +97,13 @@ export function FocusView() {
     <div className="flex h-full flex-col">
       <header className="panel-head flex flex-wrap items-center gap-x-5 gap-y-2 whitespace-nowrap px-4 py-2.5">
         <div className="flex flex-col leading-tight">
-          <span className="stat text-xl tabular-nums">{items.length}</span>
-          <span className="text-[11px] text-muted">marked task{items.length === 1 ? "" : "s"}</span>
+          <span className="stat text-2xl tabular-nums">{items.length}</span>
+          <span className="text-xs text-muted">marked task{items.length === 1 ? "" : "s"}</span>
         </div>
         {overdue > 0 && (
           <div className="flex flex-col leading-tight">
             <span className="stat text-sm tabular-nums text-danger">{overdue}</span>
-            <span className="text-[11px] text-muted">overdue</span>
+            <span className="text-xs text-muted">overdue</span>
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
@@ -113,25 +118,31 @@ export function FocusView() {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        <section className="min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
+        <section className="list-pane @container min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
-              <Target size={28} className="opacity-50" />
-              <p className="max-w-sm text-sm">Nothing is marked yet. Give a task a priority or a deadline in the tree (right-click → Priority, or the details pane) and it shows up here.</p>
+              <EmptyFigure />
+              <h2 className="h1 text-2xl text-fg">Nothing is marked yet</h2>
+              <p className="max-w-sm text-sm">Give a task a priority or a deadline in the tree (right-click → Priority, or the details pane) and it shows up here.</p>
             </div>
           ) : (
             <div className="py-2">
               <div className={cn("table-head px-4 pb-1", GRID)}>
+                <span />
                 <span>Task</span>
                 <span className="max-[699px]:hidden">Project</span>
-                <span className="text-center" title="Priority">
-                  Pr.
+                <span className="max-[1099px]:text-center">
+                  <span className="chip-word">Priority</span>
+                  <span className="chip-letter">Pr.</span>
                 </span>
                 <span className="text-right">Due</span>
+                <span className={SPARE} title="Days a task can wait and still be finished on time at your daily target">
+                  Spare
+                </span>
                 <span className="max-[699px]:hidden">Progress</span>
                 <span className="text-right">%</span>
               </div>
-              <p className="px-4 pb-1 text-[11px] text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
+              <p className="px-4 pb-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
               {items.map((it) => (
                 <FocusRow
                   key={it.node.id}
@@ -175,11 +186,23 @@ export function FocusView() {
   );
 }
 
-function scoreTitle(it: FocusItem): string {
-  const parts = [`Score ${Math.round(it.score)} = half priority (${Math.round(it.priorityScore)}) + half deadline (${Math.round(it.deadlineScore)})`];
-  if (it.days !== null && it.days < 0) parts.push("Overdue counts as the full deadline score");
-  else if (it.hoursPerDay !== null) parts.push(`${fmtEffort(Math.round(it.hoursPerDay * 10) / 10)} h/day left until due`);
-  else if (it.noEstimate) parts.push("No estimate: the deadline part is read off the days left");
+/** The number the combined order goes by, before the head start for priority. */
+function spareLabel(it: FocusItem): string {
+  if (it.days === null) return "\u2013";
+  if (it.spare <= 0) return "none";
+  const n = it.spare >= 10 ? Math.round(it.spare) : Math.round(it.spare * 10) / 10;
+  return `${n} day${n === 1 ? "" : "s"}`;
+}
+
+/** Why a task sits where it does in the combined order, for the row tooltip. */
+function rankTitle(it: FocusItem): string {
+  const d = (n: number) => `${fmtEffort(Math.round(n * 10) / 10)} day${Math.round(n * 10) / 10 === 1 ? "" : "s"}`;
+  const parts: string[] = [];
+  if (it.days === null) parts.push(`No deadline: ranked as if it were due in ${d(it.spare)}`);
+  else if (it.days < 0) parts.push("Overdue: comes before work that can still be on time");
+  else parts.push(`${d(it.spare)} to spare${it.workDays > 0 ? `, after ${d(it.workDays)} of work at your daily target` : ""}`);
+  if (it.noEstimate) parts.push("No estimate, so the work left is not counted");
+  if (it.headStart > 0) parts.push(`Priority moves it ${d(it.headStart)} forward`);
   return parts.join("\n");
 }
 
@@ -229,8 +252,19 @@ function FocusRow({
         className={cn("tree-row group px-4 py-1.5 text-sm", GRID)}
         data-selected={selected}
         onClick={() => select(node.id)}
-        title={sort === "combined" ? scoreTitle(item) : undefined}
+        title={sort === "combined" ? rankTitle(item) : undefined}
       >
+        <button
+          className="start-btn"
+          aria-label={`Start the timer on ${node.name}`}
+          title="Start the timer on this task"
+          onClick={(e) => {
+            e.stopPropagation();
+            useTimer.getState().startFor(node.id);
+          }}
+        >
+          <Play size={12} />
+        </button>
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
             <span className="truncate" title={node.name}>
@@ -244,7 +278,7 @@ function FocusRow({
               </span>
             )}
             {item.noEstimate && (
-              <span className="chip ml-1 shrink-0 text-muted" title="No estimated effort, so the deadline part of the score is read off the days left">
+              <span className="chip ml-1 shrink-0 text-muted" title="No estimated effort, so the combined order cannot count the work left">
                 no estimate
               </span>
             )}
@@ -252,12 +286,13 @@ function FocusRow({
           <div className="min-[700px]:hidden">{project}</div>
         </div>
         <div className="min-w-0 max-[699px]:hidden">{project}</div>
-        <div className="flex justify-center">
+        <div className="flex max-[1099px]:justify-center">
           {item.priority !== null ? <PriorityChip priority={{ rank: item.priority, inherited: item.priorityInherited }} /> : <span className="due">–</span>}
         </div>
         <div className="text-right">
           {item.deadline ? <DueLabel due={{ date: item.deadline, inherited: item.deadlineInherited }} today={today} done={false} /> : <span className="due">–</span>}
         </div>
+        <div className={cn(SPARE, "text-xs tabular-nums", item.days !== null && item.spare <= 0 ? "text-warn" : "text-muted")}>{spareLabel(item)}</div>
         <div className="flex items-center max-[699px]:hidden" onClick={(e) => e.stopPropagation()}>
           {isLeaf && !fromChecklist ? (
             <RangeSlider value={Math.round(item.pct)} onCommit={(v) => setPct(node.id, v)} className="w-full" color={color} ariaLabel={`Percent complete of ${node.name}`} />
@@ -296,7 +331,7 @@ function Context({ item, siblings }: { item: FocusItem; siblings: DbNode[] }) {
       >
         {depth === 0 ? <span className="dot h-2 w-2 shrink-0" style={{ background: color }} /> : <span className="shrink-0 text-muted">└</span>}
         <span className="truncate">{n.name}</span>
-        {kind === "self" && <span className="shrink-0 text-[10px] text-muted">◀ this task</span>}
+        {kind === "self" && <span className="shrink-0 text-xs text-muted">◀ this task</span>}
         <span className="ml-auto shrink-0 tabular-nums text-muted">{Math.round(pct)}%</span>
       </button>
     );

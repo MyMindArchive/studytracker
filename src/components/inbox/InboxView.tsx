@@ -6,6 +6,7 @@ import { LogTimeDialog } from "../time/LogTimeDialog";
 import { fmtDuration, fmtHours, fromIso } from "../../lib/time";
 import { unassignedHours } from "../../lib/stats";
 import { cn } from "../../lib/cn";
+import { EmptyFigure } from "../ui/EmptyFigure";
 
 export function InboxView() {
   const sessions = useApp((s) => s.sessions);
@@ -31,7 +32,7 @@ export function InboxView() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="panel-head flex items-center gap-4 whitespace-nowrap px-5 py-3">
+      <header className="panel-head flex flex-wrap items-center gap-x-4 gap-y-2 whitespace-nowrap px-5 py-3">
         <div className="shrink-0">
           <div className="h1 text-lg">Unassigned inbox</div>
           <div className={cn("text-xs", hours > threshold ? "text-warn" : "text-muted")}>
@@ -60,9 +61,13 @@ export function InboxView() {
       </header>
 
       {unassigned.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center text-sm text-muted">Inbox zero. Every logged minute is tagged.</div>
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
+          <EmptyFigure />
+          <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
+          <p>Every logged minute belongs to a task.</p>
+        </div>
       ) : (
-        <div className="flex-1 overflow-y-auto">
+        <div className="list-pane flex-1 overflow-y-auto">
           <table className="w-full text-sm">
             <thead className="table-head sticky top-0 bg-app text-left">
               <tr>
@@ -88,10 +93,10 @@ export function InboxView() {
                   <td className="px-4 py-1.5">
                     <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} />
                   </td>
-                  <td className="px-2 py-1.5 text-muted">{fromIso(s.started_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
-                  <td className="px-2 py-1.5 tabular-nums">
+                  <td className="whitespace-nowrap px-2 py-1.5 text-muted">{fromIso(s.started_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
                     {fmtDuration(s.actual_seconds)}
-                    <span className="ml-1 text-[10px] text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
+                    <span className="ml-1 text-xs text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
                   </td>
                   <td className="px-2 py-1.5 text-muted">{s.mode}</td>
                   <td className="px-2 py-1.5">

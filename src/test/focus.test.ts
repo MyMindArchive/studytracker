@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DbNode } from "../types";
 import { computeRollup } from "../lib/rollup";
-import { deadlineScore, focusItems, priorityScore, sortFocus, upNext } from "../lib/focus";
+import { focusItems, headStartDays, NO_DEADLINE_DAYS, sortFocus, spareDays, upNext } from "../lib/focus";
 
 const TODAY = new Date(2026, 9, 4); // 2026-10-04 local
 
@@ -70,33 +70,33 @@ describe("which nodes the Focus list shows", () => {
   });
 });
 
-describe("scores", () => {
-  it("maps priority levels onto 20..100", () => {
-    expect([10, 20, 30, 40, 50].map(priorityScore)).toEqual([20, 40, 60, 80, 100]);
-    expect(priorityScore(null)).toBe(0);
+describe("spare days", () => {
+  it("takes the work left off the days left, today included", () => {
+    expect(spareDays(3, 2)).toBe(2);
+    expect(spareDays(0, 0)).toBe(1);
   });
 
-  it("measures hours per day against the daily target", () => {
-    // 8h left over 4 days (today included) = 2h/day against 4h = 50
-    expect(deadlineScore(3, 8, 4).score).toBe(50);
-    expect(deadlineScore(0, 40, 4).score).toBe(100);
+  it("stops at 0 for work that no longer fits and puts overdue just before it", () => {
+    expect(spareDays(1, 9)).toBe(0);
+    expect(spareDays(-1, 0.1)).toBe(-1);
+    expect(spareDays(-30, 9)).toBe(-1);
   });
 
-  it("falls back to the calendar without an estimate", () => {
-    expect(deadlineScore(0, null, 4).score).toBe(100);
-    expect(deadlineScore(7, null, 4).score).toBe(50);
+  it("treats no deadline as two weeks out", () => {
+    expect(spareDays(null, 3)).toBe(NO_DEADLINE_DAYS);
   });
 
-  it("scores anything overdue as 100 and no deadline as 0", () => {
-    expect(deadlineScore(-1, 0.5, 4).score).toBe(100);
-    expect(deadlineScore(null, 10, 4).score).toBe(0);
+  it("gives each priority level a head start, and none to an unset one", () => {
+    expect([null, 10, 20, 30, 40, 50].map(headStartDays)).toEqual([0, 1, 2, 3, 7, 14]);
+    expect(headStartDays(35)).toBe(3); // between two levels reads as the lower one
   });
 
   it("flags a deadline that has no estimate to work from", () => {
     const nodes = [node({ id: "s", name: "S" }), node({ id: "t", name: "T", parent_id: "s", depth: 1, deadline: "2026-10-11" })];
     const [t] = focusItems(ctxOf(nodes));
     expect(t.noEstimate).toBe(true);
-    expect(t.deadlineScore).toBe(50);
+    expect(t.workDays).toBe(0);
+    expect(t.spare).toBe(8);
   });
 
   it("converts units to hours through the project", () => {
@@ -105,9 +105,9 @@ describe("scores", () => {
       node({ id: "t", name: "Book", parent_id: "s", depth: 1, est_effort: 80, deadline: "2026-10-05" }),
     ];
     const [t] = focusItems(ctxOf(nodes));
-    // 80 pages × 0.1h = 8h over 2 days = 4h/day = the whole target
-    expect(t.hoursPerDay).toBe(4);
-    expect(t.deadlineScore).toBe(100);
+    // 80 pages × 0.1h = 8h = two days at 4h/day, and there are exactly two left
+    expect(t.workDays).toBe(2);
+    expect(t.spare).toBe(0);
   });
 });
 
@@ -127,12 +127,40 @@ describe("ordering", () => {
     expect(sortFocus(items, "due").map((i) => i.node.id)).toEqual(["ls", "hm", "uf", "bl"]);
   });
 
-  it("weighs both halves in the combined order", () => {
-    // ls: (20 + 100)/2 = 60 · hm: (60 + 50·7/11… ≈ 63.6)/2 ≈ 61.8 · uf: (80 + ≈11.5)/2 ≈ 45.8
-    expect(sortFocus(items, "combined").map((i) => i.node.id)).toEqual(["hm", "ls", "uf", "bl"]);
+  it("combines the spare days with the head start", () => {
+    // ls: 1 − 1 = 0 · hm: 5 − 3 = 2 · uf: 58 − 7 = 51
+    expect(sortFocus(items, "combined").map((i) => i.node.id)).toEqual(["ls", "hm", "uf", "bl"]);
   });
 
   it("leaves blocked work out of Up next", () => {
-    expect(upNext(ctxOf([s, urgentFar, lowSoon, highMid, blocked]), 2).map((i) => i.node.id)).toEqual(["hm", "ls"]);
+    expect(upNext(ctxOf([s, urgentFar, lowSoon, highMid, blocked]), 2).map((i) => i.node.id)).toEqual(["ls", "hm"]);
+  });
+
+  const order = (...tasks: Partial<DbNode>[]) =>
+    sortFocus(focusItems(ctxOf([s, ...tasks.map((t, i) => node({ id: `t${i}`, name: `T${i}`, parent_id: "s", depth: 1, sort_order: i, ...t }))])), "combined").map((i) => i.node.name);
+
+  it("never moves a task up for having no estimate", () => {
+    expect(
+      order(
+        { name: "Due in 12 days, no estimate", priority: 30, deadline: "2026-10-16" },
+        { name: "Due tomorrow", priority: 30, deadline: "2026-10-05", est_effort: 4, pct_complete: 67 },
+      ),
+    ).toEqual(["Due tomorrow", "Due in 12 days, no estimate"]);
+    for (const est_effort of [0.5, 4, 40]) {
+      const [first] = order({ name: "Estimated", deadline: "2026-10-10", est_effort }, { name: "Not", deadline: "2026-10-10" });
+      expect(first).toBe("Estimated");
+    }
+  });
+
+  it("does not let small work due soon sink below big work due later", () => {
+    expect(order({ name: "Big, 15 days", deadline: "2026-10-19", est_effort: 5 }, { name: "Small, 3 days", deadline: "2026-10-07", est_effort: 0.8 })).toEqual(["Small, 3 days", "Big, 15 days"]);
+  });
+
+  it("starts big work before a slightly earlier small one when it has less room", () => {
+    expect(order({ name: "Small, 4 days", deadline: "2026-10-08", est_effort: 1 }, { name: "Big, 6 days", deadline: "2026-10-10", est_effort: 24 })).toEqual(["Big, 6 days", "Small, 4 days"]);
+  });
+
+  it("ranks an emergency with no date like something due now", () => {
+    expect(order({ name: "Tomorrow", deadline: "2026-10-05" }, { name: "Emergency", priority: 50 })).toEqual(["Emergency", "Tomorrow"]);
   });
 });

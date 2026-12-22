@@ -36,6 +36,7 @@ scripts/release-win.sh     Windows cross-build: needs brew nsis/llvm/lld + cargo
 windows-launcher/          StudyTracker.cmd + serve.ps1 (PowerShell HttpListener static server on :4173,
                            opens Edge/Chrome --app window with its own profile) + README-Windows.txt
 README.md                  full spec: data model, roll-up rules, screens, skins, keyboard, assumptions
+DESIGN.md                  the design rules, the book behind each, and where the app follows it
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -50,9 +51,9 @@ src-tauri/target/          Rust build cache (gitignored, multi-GB; `cargo clean`
 ```
 main.tsx                   ReactDOM root; in DEV exposes window.__app / window.__timer
 App.tsx                    boot gate: phase booting | pick-storage | ready | error
-index.css                  ALL styling: design tokens on :root, semantic classes
+index.css                  ALL styling: the five text sizes, design tokens on :root, semantic classes
                            (.btn .input .card .seg .nav-item .menu .dialog .toast .pill
-                           .tile .choice .progress .round-btn), then one
+                           .choice .progress .round-btn), then one
                            html[data-skin="…"] block per skin. Components never branch on skin.
 types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings (incl.
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
@@ -122,7 +123,8 @@ app.ts    (555)  useApp — db handle, nodes/sessions/history/checklist/settings
 timer.ts  (294)  useTimer — single vs cycle mode, phase idle/running/paused,
                  blockKind work/break/longbreak, wall-clock endsAt (survives throttling),
                  pause/resume/extend/abort(credit|discard)/skipBreak/stopCycle,
-                 tag prompt for untagged sessions. Writes sessions through useApp.
+                 tag prompt for untagged sessions, startFor(id) (one-click start; refuses
+                 to retag a running timer), checkIn. Writes sessions through useApp.
 ```
 
 ### src/lib/ — pure logic (all unit-testable, no React)
@@ -141,9 +143,17 @@ stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             and reworkRate (percent changes that went backwards). quantile/median
             live here too — nothing user-facing is reported as a mean.
 focus.ts    Focus list: focusItems (deepest open node with its own priority or
-            deadline; both inherited downward when missing), priorityScore,
-            deadlineScore (h/day left vs daily target, calendar fallback without an
-            estimate, overdue = 100), sortFocus, upNext (Timer panel + NodePicker)
+            deadline; both inherited downward when missing), spareDays (days
+            left minus days of work at the daily target), headStartDays (priority
+            as days), sortFocus, upNext (Timer panel + NodePicker)
+outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
+            deadline of their own, worst first; byOutlook puts all projects in that order
+findings.ts the words after each dashboard card's title: what it found
+pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)
+measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then
+            the projection), dayMeasures (a day against the target, by project); sector()
+            and ringRadii() (rings of equal area) are the ring geometry
+pyramid.ts  the 100 panes of the pyramid, in the order they light up
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -170,7 +180,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
 xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
-skins.ts    SKINS registry: clean | terminal | soft | press (label, blurb, swatch)
+skins.ts    SKINS registry: rythme | louvre | clean | terminal | soft | press (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -182,6 +192,7 @@ cn.ts       clsx wrapper
 ### src/components/ — UI, grouped by screen
 ```
 layout/AppShell.tsx        nav + view switch + global keyboard (space, N, E, ⌘Z, Alt+↑/↓ reorder)
+layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -195,19 +206,28 @@ tree/NodeDetail.tsx  (409) right panel: fields, checklist editor, sessions, week
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        single/cycle controls, presets, abort & tag dialogs; .timer-stage
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right;
+                           single/cycle controls, presets, abort & tag dialogs; .timer-stage
                            wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
+timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
+                           (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions, single and bulk assign
-dashboard/DashboardView.tsx (335) today gauge, week-by-subject, stacked time, planned vs
-                           actual, velocity, session stats, hour-of-day heatmap (Recharts)
+dashboard/Outlook.tsx      top of the dashboard: disc or pyramids, deadline table, do next
+dashboard/DashboardView.tsx (626) the cards: this week, study time (Recharts), needs
+                           attention, pace, hours, estimates, sessions with a heatmap
+dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
+                           its card shares
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
                            (backdrop, overlay, bell), roll-up rule, skin/theme/sound,
                            CSV mirror, xlsx export, CSV merge w/ preview,
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
+ui/Disc.tsx, ui/Pyramid.tsx  the two figures that draw a Measure. Both are always in the
+                           page and CSS shows the one the skin asks for (.disc / .pyramid);
+                           EmptyFigure is either with nothing done, for empty screens
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Sparkline, Toasts (Radix primitives underneath)
 ```
@@ -223,6 +243,9 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            (missing parents, bad depth, failed restore leaves the
                            database untouched)
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
+figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes
+                           and the pace charts
+design.test.ts             the five text sizes of DESIGN.md are the only ones in use
 ```
 
 ## src-tauri/ — desktop shell (Rust)
@@ -267,7 +290,7 @@ vite from a shell.
 
 - Schema changes = a new entry in `MIGRATIONS`; never edit a shipped one.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
-- Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
+- New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.
 - Multi-statement desktop writes must use `sql_batch`, not a front-end BEGIN/COMMIT.
 - Only a tree row's name is draggable (sliders/inputs keep their pointer gestures); the

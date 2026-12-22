@@ -143,10 +143,7 @@ export function TreeRow({
     }
   };
 
-  const startTimerHere = () => {
-    useTimer.getState().setNode(node.id);
-    useApp.getState().setView("timer");
-  };
+  const startTimerHere = () => useTimer.getState().startFor(node.id);
 
   return (
     <ContextMenu.Root>
@@ -205,7 +202,11 @@ export function TreeRow({
                 {node.name}
               </span>
             )}
-            {priority && <PriorityChip priority={priority} />}
+            {priority && (
+              <span className="ml-1.5 flex shrink-0">
+                <PriorityChip priority={priority} />
+              </span>
+            )}
             {fromChecklist && (
               <span className="chip ml-1.5 inline-flex shrink-0 items-center gap-0.5" title="Checklist items done">
                 <CheckSquare size={10} /> {checklist!.done}/{checklist!.total}
@@ -265,7 +266,7 @@ export function TreeRow({
             ) : (
               <span className="text-muted">{fmtEffort(roll?.estTotal ?? 0)}</span>
             )}
-            <span className="w-8 truncate text-left text-[10px] text-muted" title={unit}>
+            <span className="w-8 truncate text-left text-xs text-muted" title={unit}>
               {shortUnit(unit)}
             </span>
           </div>
@@ -362,6 +363,7 @@ export function TreeRow({
 /**
  * Priority reads as a small coloured chip on the name rather than a column of
  * its own: the tree is already six columns wide and most rows never carry one.
+ * It spells the level out, and falls back to a letter in a narrow window.
  * An inherited chip (the highest still open underneath a group) is drawn
  * hollow, the same distinction the Due column makes with italics.
  */
@@ -371,15 +373,16 @@ export function PriorityChip({ priority }: { priority: EffectivePriority }) {
   const title = priority.inherited ? `Highest priority among the open tasks below: ${lvl.label}` : `Priority: ${lvl.label}`;
   return (
     <span
-      className="chip ml-1.5 shrink-0 font-medium"
+      className="chip chip-priority shrink-0 font-medium"
       title={title}
       style={
         priority.inherited
-          ? { color: lvl.color, borderColor: lvl.color, background: "transparent" }
+          ? { color: "var(--fg)", borderColor: lvl.color, background: "transparent" }
           : { color: "#fff", borderColor: lvl.color, background: lvl.color }
       }
     >
-      {lvl.short}
+      <span className="chip-word">{lvl.label}</span>
+      <span className="chip-letter">{lvl.short}</span>
     </span>
   );
 }

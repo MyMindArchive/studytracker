@@ -1,0 +1,220 @@
+import { describe, expect, it } from "vitest";
+import type { DbNode, Session } from "../types";
+import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
+import { byOutlook, outlookSummary } from "../lib/outlook";
+import { pacePanels } from "../lib/pace";
+import { attentionFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
+import { PANES } from "../lib/pyramid";
+import type { AgingRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
+
+function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
+  return {
+    subjectId: name,
+    name,
+    color: "#111111",
+    currentPct,
+    periodDays: 3,
+    series: [],
+    velocity: 1,
+    activePace: 1,
+    gained: 1,
+    basisPeriods: 1,
+    activePeriods: 1,
+    forecastPeriods: 1,
+    etaDate: null,
+    confidence: "good",
+    status: "ok",
+    startedAt: null,
+    outlook: outlook && { date: new Date(2026, 9, 20), inherited: false, daysLeft: 10, needed: 1, projectedPct: 50, verdict: "behind", ...outlook },
+  };
+}
+
+describe("outlookSummary", () => {
+  it("leads with the project that lands furthest from done", () => {
+    const s = outlookSummary([row("A", 40, { projectedPct: 60 }), row("B", 20, { projectedPct: 30 }), row("C", 80, { projectedPct: 100, verdict: "on-track" })]);
+    expect(s.rows.map((r) => r.name)).toEqual(["B", "A", "C"]);
+    expect(s.title).toBe("2 of 3 projects are behind schedule");
+    expect(s.detail).toBe("The widest gap is B. At this pace it reaches 30% by its deadline.");
+  });
+
+  it("does not repeat the name of a single project", () => {
+    const s = outlookSummary([row("Thesis", 40, { projectedPct: 60 })]);
+    expect(s.title).toBe("Thesis is behind schedule");
+    expect(s.detail).toBe("At this pace it reaches 60% by its deadline.");
+  });
+
+  it("ignores finished projects and dates borrowed from a task", () => {
+    const s = outlookSummary([row("Done", 100, { verdict: "done", projectedPct: 100 }), row("Borrowed", 10, { inherited: true }), row("None", 10, null)]);
+    expect(s.rows).toEqual([]);
+    expect(s.title).toBe("No open project deadlines");
+  });
+
+  it("says so when the work is on pace, or only just short", () => {
+    expect(outlookSummary([row("A", 90, { projectedPct: 100, verdict: "on-track" })]).title).toBe("On pace for your deadline");
+    expect(outlookSummary([row("A", 90, { projectedPct: 95, verdict: "tight" })]).title).toBe("A lands just short");
+  });
+});
+
+describe("byOutlook", () => {
+  it("keeps every project: own deadlines worst first, then the rest, finished ones last", () => {
+    const rows = [{ ...row("Done", 100, null), status: "done" as const }, row("None", 10, null), row("Better", 40, { projectedPct: 70 }), row("Worse", 40, { projectedPct: 50 })];
+    expect(byOutlook(rows).map((r) => r.name)).toEqual(["Worse", "Better", "None", "Done"]);
+  });
+});
+
+describe("pace", () => {
+  const now = new Date(2026, 9, 10, 12);
+  const series = [
+    { key: "2026-09-25", pct: 0 },
+    { key: "2026-09-28", pct: 0 },
+    { key: "2026-10-01", pct: 0 },
+    { key: "2026-10-04", pct: 10 },
+    { key: "2026-10-07", pct: 25 },
+  ];
+  const at = (v: VelocityRow) => ({ ...v, series });
+
+  it("starts where the work started and ends on the last deadline", () => {
+    const a = at(row("A", 30, { date: new Date(2026, 9, 20), projectedPct: 60 }));
+    const b = at(row("B", 30, { date: new Date(2026, 9, 16), projectedPct: 45 }));
+    const f = pacePanels([a, b], now);
+    expect(f.from).toEqual(new Date(2026, 9, 4)); // the last period still at zero
+    expect(f.to).toEqual(new Date(2026, 9, 20));
+    const [pa, pb] = f.panels;
+    expect(pa.history[0]).toEqual({ x: 0, y: 0 });
+    expect(pa.history.at(-1)).toEqual({ x: f.today, y: 30 }); // the live number, not the last snapshot
+    expect(pa.projected![1]).toEqual({ x: 1, y: 60 });
+    expect(pa.needed![1]).toEqual({ x: 1, y: 100 });
+    expect(pb.needed![1].x).toBeCloseTo(12 / 16); // same axis for both
+  });
+
+  it("cuts a far deadline instead of squeezing the others, on the same slope", () => {
+    const f = pacePanels([at(row("Far", 30, { date: new Date(2027, 9, 10, 12), projectedPct: 100 }))], now);
+    const [p] = f.panels;
+    expect(p.cut).toBe(true);
+    expect(p.needed![1].x).toBe(1);
+    const share = (f.to.getTime() - now.getTime()) / (new Date(2027, 9, 10, 12).getTime() - now.getTime());
+    expect(p.needed![1].y).toBeCloseTo(30 + 70 * share);
+  });
+
+  it("asks nothing of a project whose only date is a task's", () => {
+    const [p] = pacePanels([at(row("Borrowed", 30, { inherited: true }))], now).panels;
+    expect(p.needed).toBeNull();
+    expect(p.projected).not.toBeNull();
+  });
+
+  it("copes with a project that never moved and with a single point", () => {
+    const f = pacePanels([{ ...row("New", 0, null), series: [], status: "stalled" }], now);
+    expect(f.today).toBeGreaterThan(0);
+    expect(f.today).toBeLessThan(1);
+    expect(f.panels[0].history).toEqual([{ x: f.today, y: 0 }]);
+    expect(f.panels[0].projected).toBeNull();
+  });
+
+  it("names the project that is furthest from the pace it needs", () => {
+    const slow = { ...row("Slow", 20, { needed: 8 }), velocity: 1 };
+    const near = { ...row("Near", 20, { needed: 2.3 }), velocity: 1 };
+    expect(paceFinding([near, slow])).toBe("Slow needs 8 times its pace");
+    expect(paceFinding([near])).toBe("Near needs 2.3 times its pace");
+    expect(paceFinding([near, { ...slow, velocity: 0 }])).toBe("Slow is not moving");
+    expect(paceFinding([row("A", 90, { verdict: "on-track", projectedPct: 100 })])).toBe("fast enough for the deadline");
+    expect(paceFinding([row("A", 90, { verdict: "overdue", needed: null })])).toBe("A is past its deadline");
+    expect(paceFinding([row("A", 90, { inherited: true })])).toBe("no project deadline to measure against");
+  });
+});
+
+describe("findings", () => {
+  const week = (hours: number, target: number | null) => ({ hours, target }) as SubjectWeek;
+  const plan = (hoursLogged: number, estHours: number | null, pct: number) => ({ hoursLogged, estHours, pct }) as PlannedActualRow;
+
+  it("says how much of the week's plan is done, or just the hours without one", () => {
+    expect(weekFinding([week(2.25, 6), week(0, 4)])).toBe("2.3h of 10h planned");
+    expect(weekFinding([week(2, null)])).toBe("2h so far");
+  });
+
+  it("describes the stretch the chart shows", () => {
+    expect(studyFinding(17.04, 14, "day", 9)).toBe("17h in 14 days, studied 9 days in a row");
+    expect(studyFinding(64.2, 12, "week", 1)).toBe("64.2h in 12 weeks");
+  });
+
+  it("weighs the work done by its hours and leaves out projects without an estimate", () => {
+    expect(hoursFinding([plan(6, 10, 100), plan(9, 30, 0), plan(50, null, 80)])).toBe("38% of the hours spent, 25% of the work done");
+    expect(hoursFinding([plan(5, null, 10)])).toBe("");
+  });
+
+  it("counts each task once, under its most serious flag", () => {
+    const flags = (...f: AgingRow["flags"]) => ({ flags: f }) as AgingRow;
+    expect(attentionFinding([flags("idle"), flags("late", "idle"), flags("idle")])).toBe("1 overdue, 2 gone quiet");
+    expect(attentionFinding([])).toBe("");
+  });
+});
+
+describe("measures", () => {
+  it("draws what is done, then the projection as a softer part", () => {
+    const [a, b, c] = projectMeasures([row("A", 40, { projectedPct: 60 }), row("B", 40, { projectedPct: 60, inherited: true }), row("C", 0, null)]);
+    expect(a.parts).toEqual([
+      { from: 0, to: 0.4, color: "#111111" },
+      { from: 0.4, to: 0.6, color: "#111111", soft: true },
+    ]);
+    expect(b.parts).toHaveLength(1); // a task's date is not the project's
+    expect(c.parts).toEqual([]);
+  });
+
+  const node = { id: "p", parent_id: null, name: "P", color: "#222222", depth: 0, sort_order: 0 } as DbNode;
+  const now = new Date(2026, 9, 4, 20);
+  const session = (id: string, daysAgo: number, hours: number, node_id: string | null): Session =>
+    ({
+      id,
+      node_id,
+      cycle_id: null,
+      mode: "single",
+      planned_seconds: hours * 3600,
+      actual_seconds: hours * 3600,
+      started_at: new Date(2026, 9, 4 - daysAgo, 10).toISOString(),
+      ended_at: new Date(2026, 9, 4 - daysAgo, 10 + hours).toISOString(),
+      ended_reason: "completed",
+      note: null,
+      source: "timer",
+      tz_offset: 0,
+    }) as Session;
+
+  it("puts today first and shares a day out by project", () => {
+    const days = dayMeasures([node], [session("1", 0, 1, "p"), session("2", 0, 1, null), session("3", 2, 2, "p")], 4, 3, now);
+    expect(days.map((d) => d.key)).toEqual(["2026-10-04", "2026-10-03", "2026-10-02"]);
+    expect(days[0].parts).toEqual([
+      { from: 0, to: 0.25, color: "#222222" },
+      { from: 0.25, to: 0.5, color: "var(--muted)" },
+    ]);
+    expect(days[1].parts).toEqual([]);
+    expect(days[2].parts[0].to).toBe(0.5);
+  });
+
+  it("never runs past full on a day over the target", () => {
+    const [today] = dayMeasures([node], [session("1", 0, 4, "p"), session("2", 0, 4, null)], 4, 1, now);
+    expect(today.parts.map((p) => p.to)).toEqual([0.5, 1]);
+  });
+});
+
+describe("figures", () => {
+  it("gives every ring of the disc the same area, so a percent weighs the same on each", () => {
+    for (const n of [1, 4, 8]) {
+      const r = ringRadii(n, 200, 78, 40);
+      const areas = r.slice(1).map((inner, i) => r[i] ** 2 - inner ** 2);
+      for (const a of areas) expect(a).toBeCloseTo(areas[0]);
+      expect(r[n]).toBeGreaterThanOrEqual(78 - 1e-9);
+      expect(r[0] - r[1]).toBeLessThanOrEqual(40 + 1e-9);
+    }
+  });
+
+  it("the pyramid has one pane per percent, the widest row first", () => {
+    expect(PANES).toHaveLength(100);
+    expect(new Set(PANES.map((p) => p.d)).size).toBe(100);
+    expect(PANES.slice(0, 19).every((p) => p.d.includes(" 124"))).toBe(true);
+  });
+
+  it("a full ring keeps an area instead of collapsing", () => {
+    const d = sector(200, 200, 100, 150, 0, 1);
+    expect(d).not.toContain("NaN");
+    const [start, end] = [d.match(/^M([\d.]+)/)![1], d.match(/1 1 ([\d.]+)/)![1]];
+    expect(start).not.toBe(end);
+  });
+});

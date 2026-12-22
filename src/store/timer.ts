@@ -47,6 +47,8 @@ interface TimerState {
 
   abortPrompt: boolean;
   tagPrompt: PendingSession | null;
+  /** the session just saved, waiting for "how far are you now?" */
+  checkIn: Session | null;
   tick: number;
   /** the end-of-block bell is still sounding */
   alarmPlaying: boolean;
@@ -58,6 +60,8 @@ interface TimerState {
   loadDefaults(): void;
 
   start(): void;
+  /** One click from a task to a running clock: tag it, start, show the timer. */
+  startFor(nodeId: string): void;
   pause(): void;
   resume(): void;
   toggle(): void;
@@ -70,6 +74,7 @@ interface TimerState {
   /** count-up only: stop the clock and log the time counted so far */
   finish(): void;
   resolveTagPrompt(nodeId: string | null): void;
+  closeCheckIn(): void;
   /** cut the end-of-block bell short */
   stopAlarm(): void;
 
@@ -97,6 +102,24 @@ export const useTimer = create<TimerState>((set, get) => {
     }, 250);
   };
 
+  /**
+   * Ask how far the task is once its session is saved. Pace, finish dates and
+   * every roll-up read the percent, and the end of a session is the moment you
+   * know it. Mid-cycle the question waits until the run is over.
+   */
+  let heldCheckIn: Session | null = null;
+  const save = (session: PendingSession) => {
+    useApp
+      .getState()
+      .logSession(session)
+      .then((saved) => {
+        if (saved.node_id === null || saved.actual_seconds < 1) return;
+        if (get().phase === "idle") set({ checkIn: saved });
+        else if (get().mode === "cycle") heldCheckIn = saved;
+      })
+      .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
+  };
+
   const beginBlock = (kind: BlockKind, seconds: number) => {
     const now = Date.now();
     set({
@@ -118,10 +141,7 @@ export const useTimer = create<TimerState>((set, get) => {
       set({ tagPrompt: session, askedTagThisRun: true });
       return;
     }
-    useApp
-      .getState()
-      .logSession(session)
-      .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
+    save(session);
   };
 
   const buildSession = (reason: Session["ended_reason"], actual: number): PendingSession => {
@@ -175,6 +195,8 @@ export const useTimer = create<TimerState>((set, get) => {
   const goIdle = () => {
     clearTicker();
     set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work" });
+    if (heldCheckIn) set({ checkIn: heldCheckIn });
+    heldCheckIn = null;
   };
 
   /** Called when the countdown reaches zero. */
@@ -229,6 +251,7 @@ export const useTimer = create<TimerState>((set, get) => {
     askedTagThisRun: false,
     abortPrompt: false,
     tagPrompt: null,
+    checkIn: null,
     tick: 0,
     alarmPlaying: false,
 
@@ -255,6 +278,20 @@ export const useTimer = create<TimerState>((set, get) => {
         set({ cycleId: uid(), round: 1 });
         beginBlock("work", Math.max(1, Math.round(s.cycle.workMinutes * 60)));
       }
+    },
+
+    startFor(nodeId) {
+      const s = get();
+      const app = useApp.getState();
+      if (s.phase === "idle") {
+        set({ nodeId });
+        get().start();
+      } else if (s.nodeId !== nodeId) {
+        // Moving the tag would hand the time already counted to another task.
+        const on = app.nodes.find((n) => n.id === s.nodeId)?.name;
+        app.toast(`The timer is already running${on ? ` on "${on}"` : ""}. Finish or abort it first.`);
+      }
+      app.setView("timer");
     },
 
     pause() {
@@ -349,10 +386,12 @@ export const useTimer = create<TimerState>((set, get) => {
       stopAlarm();
       set({ tagPrompt: null });
       if (nodeId) set({ nodeId });
-      useApp
-        .getState()
-        .logSession({ ...p, node_id: nodeId })
-        .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
+      save({ ...p, node_id: nodeId });
+    },
+
+    closeCheckIn() {
+      stopAlarm();
+      set({ checkIn: null });
     },
 
     stopAlarm,

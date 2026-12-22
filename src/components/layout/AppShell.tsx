@@ -8,6 +8,7 @@ import { TimerView } from "../timer/TimerView";
 import { InboxView } from "../inbox/InboxView";
 import { DashboardView } from "../dashboard/DashboardView";
 import { SettingsView } from "../settings/SettingsView";
+import { TodayFigure } from "./TodayFigure";
 import { unassignedHours } from "../../lib/stats";
 import { fmtClock } from "../../lib/time";
 import { childrenOf } from "../../lib/rollup";
@@ -28,6 +29,10 @@ function isEditingTarget(el: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
 }
 
+const CONTROL = "button, a[href], summary, [role='button'], [role='tab'], [role='switch']";
+const OVERLAY = "[role='dialog'], [role='alertdialog'], [role='menu']";
+const within = (el: EventTarget | null, selector: string): boolean => el instanceof Element && el.closest(selector) !== null;
+
 export function AppShell() {
   const view = useApp((s) => s.view);
   const setView = useApp((s) => s.setView);
@@ -43,7 +48,14 @@ export function AppShell() {
 
   // Global keyboard shortcuts
   useEffect(() => {
+    // A mouse click leaves focus on the button it hit, and Space should still
+    // reach the timer then. Focus the keyboard moved there belongs to the control.
+    let focusFromPointer = false;
+    const onPointer = () => {
+      focusFromPointer = true;
+    };
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") focusFromPointer = false;
       const meta = e.metaKey || e.ctrlKey;
       if (meta && e.key.toLowerCase() === "z" && !e.shiftKey) {
         if (isEditingTarget(e.target)) return;
@@ -52,6 +64,8 @@ export function AppShell() {
         return;
       }
       if (isEditingTarget(e.target) || meta) return;
+      // Inside a dialog or menu the keys work that dialog or menu, not the app behind it.
+      if (e.key !== "Escape" && within(e.target, OVERLAY)) return;
       const app = useApp.getState();
       if (e.altKey) {
         // Alt+Up / Alt+Down: move the selected row among its siblings (manual order only)
@@ -72,14 +86,14 @@ export function AppShell() {
         return;
       }
       if (e.key === " " || e.code === "Space") {
+        if (!focusFromPointer && within(e.target, CONTROL)) return;
         e.preventDefault();
         useTimer.getState().toggle();
         if (app.view !== "timer" && useTimer.getState().phase !== "idle") app.toast("Timer " + (useTimer.getState().phase === "running" ? "running" : "paused"));
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         if (app.view !== "tree") app.setView("tree");
-        const sel = app.selectedNodeId;
-        if (sel) app.addChild(sel);
+        if (app.selectedNodeId) app.addNear(app.selectedNodeId);
         else app.addSubject();
       } else if (e.key.toLowerCase() === "e") {
         if (app.view === "tree" && app.selectedNodeId) {
@@ -92,7 +106,11 @@ export function AppShell() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
   }, []);
 
   // Window title mirrors the countdown
@@ -105,9 +123,9 @@ export function AppShell() {
       {/* Below 1000px the sidebar keeps only its icons, so the tree gets the width. */}
       <nav className="sidebar flex w-52 shrink-0 flex-col max-[999px]:w-14">
         <div className="px-4 pt-5 pb-3 max-[999px]:px-0 max-[999px]:text-center">
-          <div className="brand text-sm max-[999px]:hidden">StudyTracker</div>
-          <div className="brand text-sm min-[1000px]:hidden" title="StudyTracker">ST</div>
-          <div className="text-[11px] text-muted max-[999px]:hidden">local-first</div>
+          <div className="brand max-[999px]:hidden">StudyTracker</div>
+          <div className="brand min-[1000px]:hidden" title="StudyTracker">ST</div>
+          <div className="text-xs text-muted max-[999px]:hidden">local-first</div>
         </div>
         <ul className="flex flex-col gap-0.5 px-2">
           {NAV.map(({ id, label, icon: Icon }) => (
@@ -130,7 +148,7 @@ export function AppShell() {
                 )}
                 {id === "timer" && phase !== "idle" && (
                   <>
-                    <span className={cn("font-mono text-[11px] max-[999px]:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
+                    <span className={cn("font-mono text-xs max-[999px]:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
                     <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 min-[1000px]:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
                   </>
                 )}
@@ -138,7 +156,7 @@ export function AppShell() {
             </li>
           ))}
         </ul>
-        <div className="mt-auto px-4 pb-4 text-[11px] text-muted leading-5 max-[999px]:hidden">
+        <div className="mt-auto flex flex-col gap-1 px-4 pb-4 text-xs text-muted max-[999px]:hidden">
           <div>
             <span className="kbd">space</span> start / pause
           </div>
@@ -152,6 +170,7 @@ export function AppShell() {
             <span className="kbd">⌘Z</span> undo
           </div>
         </div>
+        <TodayFigure />
       </nav>
       <main className="min-w-0 flex-1 overflow-hidden">
         {view === "tree" && <TreeView />}

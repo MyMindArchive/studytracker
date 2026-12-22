@@ -15,10 +15,22 @@ export interface SkinDef {
 
 export const SKINS: SkinDef[] = [
   {
+    id: "rythme",
+    label: "Rythme",
+    blurb: "Rings of full colour, after the painted discs of 1910s Paris. Light or dark.",
+    swatch: ["#16163f", "#e8492f", "#f4b8bf", "#24307f"],
+  },
+  {
+    id: "louvre",
+    label: "Louvre",
+    blurb: "Gallery red, stone and glass. Progress lights the panes of the pyramid. Light or dark.",
+    swatch: ["#74201f", "#d9d8d3", "#1c252c", "#e3b655"],
+  },
+  {
     id: "clean",
     label: "Clean",
-    blurb: "The original. Quiet greys, indigo accent, light or dark.",
-    swatch: ["#f7f7f8", "#ffffff", "#4f46e5", "#16161a"],
+    blurb: "The original. Quiet greys, graphite accent, light or dark.",
+    swatch: ["#f7f7f8", "#ffffff", "#1c1c22", "#6b6b76"],
   },
   {
     id: "terminal",
