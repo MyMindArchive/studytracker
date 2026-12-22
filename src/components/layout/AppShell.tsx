@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BarChart3, Inbox, ListTree, Settings as SettingsIcon, Target, Timer as TimerIcon } from "lucide-react";
 import { useApp, type View } from "../../store/app";
 import { useTimer } from "../../store/timer";
@@ -12,16 +12,21 @@ import { TodayFigure } from "./TodayFigure";
 import { unassignedHours } from "../../lib/stats";
 import { fmtClock } from "../../lib/time";
 import { childrenOf } from "../../lib/rollup";
+import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
+import { isNumber, NAV, navStep, navWidth, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
 
-const NAV: { id: View; label: string; icon: typeof ListTree }[] = [
-  { id: "tree", label: "Tree", icon: ListTree },
+/** `keys` goes in the tooltip: a menu of icons alone has no room for the list of shortcuts. */
+const VIEWS: { id: View; label: string; icon: typeof ListTree; keys?: string }[] = [
+  { id: "tree", label: "Tree", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
   { id: "focus", label: "Focus", icon: Target },
-  { id: "timer", label: "Timer", icon: TimerIcon },
+  { id: "timer", label: "Timer", icon: TimerIcon, keys: "Space start / pause" },
   { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
+
+const NAV_KEY = "studytracker.nav_w";
 
 function isEditingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -45,6 +50,18 @@ export function AppShell() {
   const tick = useTimer((s) => s.tick);
   const remaining = useTimer((s) => s.shown)();
   void tick;
+
+  const [navW, setNavW] = useState(() => navWidth(readJson(NAV_KEY, NAV.normal, isNumber)));
+  const navRef = useRef(navW);
+  const drag = useHorizontalDrag();
+  const resizeNav = (w: number) => {
+    navRef.current = w;
+    setNavW(w);
+  };
+  const saveNav = (w: number) => {
+    resizeNav(w);
+    writeJson(NAV_KEY, w);
+  };
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -89,7 +106,9 @@ export function AppShell() {
         if (!focusFromPointer && within(e.target, CONTROL)) return;
         e.preventDefault();
         useTimer.getState().toggle();
-        if (app.view !== "timer" && useTimer.getState().phase !== "idle") app.toast("Timer " + (useTimer.getState().phase === "running" ? "running" : "paused"));
+        const { phase, nodeId } = useTimer.getState();
+        const task = app.nodes.find((n) => n.id === nodeId)?.name;
+        if (app.view !== "timer" && phase !== "idle") app.toast(`Timer ${phase}${task ? ` on "${task}"` : ""}`);
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         if (app.view !== "tree") app.setView("tree");
@@ -120,43 +139,43 @@ export function AppShell() {
 
   return (
     <div className="app-shell">
-      {/* Below 1000px the sidebar keeps only its icons, so the tree gets the width. A skin may lay it along the top. */}
-      <nav className="sidebar">
+      {/* Dragged narrow, or below 1000px, the menu keeps only its icons. */}
+      <nav className="sidebar" style={{ "--nav-w": `${navW}px` } as CSSProperties}>
         <div className="brand-block">
-          <div className="brand max-[999px]:hidden">StudyTracker</div>
-          <div className="brand min-[1000px]:hidden" title="StudyTracker">ST</div>
-          <div className="brand-note text-xs text-muted max-[999px]:hidden">local-first</div>
+          <div className="brand @max-[9rem]/nav:hidden">StudyTracker</div>
+          <div className="brand @min-[9rem]/nav:hidden" title="StudyTracker">ST</div>
+          <div className="brand-note text-xs text-muted @max-[9rem]/nav:hidden">local-first</div>
         </div>
         <ul className="nav-list">
-          {NAV.map(({ id, label, icon: Icon }) => (
+          {VIEWS.map(({ id, label, icon: Icon, keys }) => (
             <li key={id}>
               <button
                 onClick={() => setView(id)}
-                className="nav-item relative max-[999px]:justify-center"
+                className="nav-item relative @max-[9rem]/nav:justify-center"
                 data-active={view === id}
                 aria-current={view === id ? "page" : undefined}
                 aria-label={label}
-                title={label}
+                title={keys ? `${label}\n${keys}` : label}
               >
                 <Icon size={16} className="shrink-0" />
-                <span className="nav-label flex-1 text-left max-[999px]:hidden">{label}</span>
+                <span className="nav-label flex-1 text-left @max-[9rem]/nav:hidden">{label}</span>
                 {id === "inbox" && showBadge && (
                   <>
-                    <span className="badge max-[999px]:hidden">{unassigned.toFixed(1)}h</span>
-                    <span className="dot absolute right-1.5 top-1.5 h-2 w-2 bg-accent min-[1000px]:hidden" aria-hidden />
+                    <span className="badge @max-[9rem]/nav:hidden">{unassigned.toFixed(1)}h</span>
+                    <span className="dot absolute right-1.5 top-1.5 h-2 w-2 bg-accent @min-[9rem]/nav:hidden" aria-hidden />
                   </>
                 )}
                 {id === "timer" && phase !== "idle" && (
                   <>
-                    <span className={cn("font-mono text-xs max-[999px]:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
-                    <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 min-[1000px]:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
+                    <span className={cn("font-mono text-xs @max-[9rem]/nav:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
+                    <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 @min-[9rem]/nav:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
                   </>
                 )}
               </button>
             </li>
           ))}
         </ul>
-        <div className="nav-keys text-xs text-muted max-[999px]:hidden">
+        <div className="nav-keys text-xs text-muted @max-[9rem]/nav:hidden">
           <div>
             <span className="kbd">space</span> start / pause
           </div>
@@ -167,10 +186,30 @@ export function AppShell() {
             <span className="kbd">E</span> edit percent
           </div>
           <div>
-            <span className="kbd">⌘Z</span> undo
+            <span className="kbd">{MOD}Z</span> undo
           </div>
         </div>
         <TodayFigure />
+        <div
+          className="nav-resizer"
+          data-active={drag.active === "nav"}
+          role="separator"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Resize menu"
+          aria-valuemin={NAV.icons}
+          aria-valuemax={NAV.max}
+          aria-valuenow={navW}
+          title="Drag to resize · double-click to reset"
+          onPointerDown={(e) => {
+            const from = e.currentTarget.parentElement!.offsetWidth;
+            drag.start(e, "nav", (dx) => resizeNav(navWidth(from + dx)), () => writeJson(NAV_KEY, navRef.current));
+          }}
+          onDoubleClick={() => saveNav(NAV.normal)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") saveNav(navStep(navW, e.key === "ArrowRight" ? 1 : -1));
+          }}
+        />
       </nav>
       <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
         {view === "tree" && <TreeView />}

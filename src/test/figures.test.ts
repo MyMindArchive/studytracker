@@ -3,10 +3,10 @@ import type { DbNode, Session } from "../types";
 import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
-import { attentionFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
+import { attentionFinding, estimateFinding, hoursFinding, paceFinding, studyFinding, weekFinding } from "../lib/findings";
 import { PANES } from "../lib/pyramid";
 import { archLevel, circleLevel, SPRING } from "../lib/water";
-import type { AgingRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
+import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SubjectWeek, VelocityRow } from "../lib/stats";
 
 function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
   return {
@@ -130,6 +130,13 @@ describe("findings", () => {
   it("says how much of the week's plan is done, or just the hours without one", () => {
     expect(weekFinding([week(2.25, 6), week(0, 4)])).toBe("2.3h of 10h planned");
     expect(weekFinding([week(2, null)])).toBe("2h so far");
+  });
+
+  it("calls the estimate ratio typical, because it is a median and not the totals divided", () => {
+    const pooled = (ratio: number, samples: number) => [{ ratio, samples, estHours: 45, actualHours: 48 }] as BiasRow[];
+    expect(estimateFinding(pooled(1.12, 8))).toBe("8 finished tasks, typically 1.12 times the estimate");
+    expect(estimateFinding(pooled(1.05, 1))).toBe("1 finished task took about as long as planned");
+    expect(estimateFinding([])).toBe("");
   });
 
   it("describes the stretch the chart shows", () => {

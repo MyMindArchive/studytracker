@@ -3,6 +3,7 @@ import { Play, Trash2, Plus, CheckSquare, CalendarPlus, PauseOctagon } from "luc
 import { addWeeks } from "date-fns";
 import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
+import { DoNext } from "../ui/DoNext";
 import { Field, InfoTip, NumberInput } from "../ui/Field";
 import { Sparkline } from "../ui/Sparkline";
 import { ProgressBar } from "../ui/ProgressBar";
@@ -13,6 +14,7 @@ import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "
 import { computeRollup, subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { pctAsOf, creditedSessions } from "../../lib/stats";
 import { fmtDuration, fmtHours, fmtKeyShort, fromIso, weekKey } from "../../lib/time";
+import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
 
 const UNITS = ["hours", "pages", "problems", "chapters"];
@@ -104,6 +106,15 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
   }, [node, nodes, history, descendantIds, isLeaf]);
 
   if (!node || !roll) {
+    // The app opens on the tree with nothing selected, so this is the first answer to "what now?"
+    if (nodes.length > 0) {
+      return (
+        <div className="p-4">
+          <DoNext limit={5} />
+          <p className="mt-4 border-t border-app pt-4 text-sm text-muted">Select a project or task to see its details, sessions and history.</p>
+        </div>
+      );
+    }
     return (
       <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted">
         Select a project or task to see its details, sessions and history.
@@ -538,7 +549,7 @@ function NoteCard({ node, onSave }: { node: DbNode; onSave: (note: string | null
       <div className="mb-2 flex items-baseline justify-between">
         <span className="flex items-center gap-1">
           <span className="section-title">Notes</span>
-          <InfoTip text="Anything worth keeping with this item: links, page numbers, what to review. Saved when you click away; ⌘Enter also saves." />
+          <InfoTip text={`Anything worth keeping with this item: links, page numbers, what to review. Saved when you click away; ${MOD}Enter also saves.`} />
         </span>
       </div>
       <textarea

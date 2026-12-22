@@ -77,7 +77,8 @@ export function estimateFinding(rows: BiasRow[]): string {
   const { ratio, samples } = pooled;
   const tasks = count(samples, "finished task");
   if (ratio >= 0.9 && ratio <= 1.1) return `${tasks} took about as long as planned`;
-  return `${tasks} took ${ratio.toFixed(ratio >= 10 ? 0 : 2)} times the hours planned`;
+  // The ratio is the median task's, so it is not what the two totals below divide to.
+  return `${tasks}, typically ${ratio.toFixed(ratio >= 10 ? 0 : 2)} times the estimate`;
 }
 
 export function sessionFinding(stats: SessionStats): string {

@@ -79,6 +79,53 @@ describe("counting up to a goal", () => {
   });
 });
 
+describe("the task on an idle timer", () => {
+  let first: string, second: string;
+  beforeEach(async () => {
+    await SqlJsDriver.openMemory();
+    vi.stubGlobal("document", { documentElement: { classList: { toggle() {} }, dataset: {} } });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false, addEventListener() {} }) });
+    const db = await SqlJsDriver.openMemory();
+    await migrate(db);
+    useApp.setState({ db, toasts: [], phase: "ready" });
+    await useApp.getState().reload();
+    const project = await useApp.getState().addSubject("Econometrics");
+    [second, first] = [(await useApp.getState().addChild(project.id, "later")).id, (await useApp.getState().addChild(project.id, "soon")).id];
+    await useApp.getState().patchNode(second, { deadline: "2999-01-02" });
+    await useApp.getState().patchNode(first, { deadline: "2999-01-01" });
+    useTimer.setState({ mode: "single", nodeId: null, untagged: false, phase: "idle" });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    useTimer.setState({ nodeId: null, untagged: false, phase: "idle" });
+  });
+
+  it("is the first of the Focus order until another is picked", () => {
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(first);
+    timer().setNode(second);
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(second);
+  });
+
+  it("stays untagged when that was picked by hand", () => {
+    timer().setNode(null);
+    timer().suggestTask();
+    expect(timer().nodeId).toBeNull();
+  });
+
+  it("is replaced once it is deleted, and never while the clock runs", async () => {
+    timer().setNode(first);
+    await useApp.getState().deleteNode(first);
+    useTimer.setState({ phase: "running" });
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(first);
+    useTimer.setState({ phase: "idle" });
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(second);
+  });
+});
+
 it("a new project never gets red by itself", () => {
   const given = Array.from({ length: 30 }, (_, i) => nextSubjectColor(i));
   expect(given).not.toContain("#ef4444");

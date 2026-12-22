@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Plus, ChevronsDownUp, ChevronsUpDown, ArrowUpDown, X } from "lucide-react";
 import { startOfDay } from "date-fns";
 import { useApp } from "../../store/app";
@@ -13,6 +13,7 @@ import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
 import { effectiveDeadlines, effectivePriorities, sortSiblings, TREE_SORT_OPTIONS, type EffectiveDeadline, type EffectivePriority } from "../../lib/treeSort";
 import { cn } from "../../lib/cn";
+import { clamp, isNumber, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 
 export interface FlatRow {
@@ -41,60 +42,8 @@ const DETAIL_MAX = 640;
  *  becomes a drawer over the tree that opens only while something is selected. */
 const DRAWER_QUERY = "(max-width: 1099px)";
 
-function readJson<T>(key: string, fallback: T, check: (v: unknown) => v is T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const v = JSON.parse(raw);
-    return check(v) ? v : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function writeJson(key: string, v: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(v));
-  } catch {
-    /* storage unavailable: widths last for this session only */
-  }
-}
 const isColWidths = (v: unknown): v is ColWidths =>
   typeof v === "object" && v !== null && (Object.keys(COL_DEFAULT) as ColKey[]).every((k) => typeof (v as Record<string, unknown>)[k] === "number");
-const isNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-/**
- * Horizontal drag helper shared by the column resizers and the pane splitter.
- * Calls `onMove(deltaX)` while dragging and `onEnd()` on release.
- */
-function useHorizontalDrag() {
-  const [active, setActive] = useState<string | null>(null);
-  const start = useCallback((e: ReactPointerEvent, id: string, onMove: (dx: number) => void, onEnd: () => void) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const x0 = e.clientX;
-    setActive(id);
-    const prevCursor = document.body.style.cursor;
-    const prevSelect = document.body.style.userSelect;
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
-    const move = (ev: PointerEvent) => onMove(ev.clientX - x0);
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      document.body.style.cursor = prevCursor;
-      document.body.style.userSelect = prevSelect;
-      setActive(null);
-      onEnd();
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
-  }, []);
-  return { active, start };
-}
 
 function HeadStat({ value, label, big, title }: { value: string; label: string; big?: boolean; title?: string }) {
   return (

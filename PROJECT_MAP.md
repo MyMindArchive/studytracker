@@ -193,21 +193,25 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
 xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
-skins.ts    SKINS registry: louvre | paris | clean | terminal | soft | press (label, blurb, swatch)
+skins.ts    SKINS registry: louvre | paris | clean (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
 media.ts    pickMedia(image|audio) (native dialog in Tauri, <input type=file> in browser),
             shrinkImage (canvas, longest side 1920 for 1080p / 2560 for 2K, JPEG), data: URL helpers, size limits
 cn.ts       clsx wrapper
+resize.ts   useHorizontalDrag, the menu's widths (NAV, navWidth, navStep), readJson/writeJson for
+            widths kept in localStorage
+keys.ts     MOD: the modifier key as this machine prints it, for labels and tooltips
 ```
 
 ### src/components/ — UI, grouped by screen
 ```
-layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list …), so a skin can
-                           lay the nav along the top; nav + view switch + global keyboard (space, N, E, ⌘Z, Alt+↑/↓ reorder)
+layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list …); nav (its width is dragged,
+                           localStorage studytracker.nav_w) + view switch + global keyboard
+                           (space, N, E, ⌘Z, Alt+↑/↓ reorder)
 layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar; for the
-                           Paris skin a bridge of the last seven days in the header
+                           Paris skin a bridge of the last seven days
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -222,9 +226,9 @@ focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadl
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
 timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right;
-                           single/cycle controls, presets, the count-up's goal (GoalPicker,
-                           GoalFigure: .goal-stage shows the skin's figure), abort & tag dialogs; .timer-stage
-                           wrapper paints the optional backdrop (blob: URL from the stored
+                           single/cycle controls, presets, the count-up's goal (Goal:
+                           .goal-stage shows the skin's figure, small, beside GoalPicker),
+                           abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
@@ -247,6 +251,7 @@ ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All a
                            .bridge); Arch.tsx also has Basin, the water inside the timer's dial
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
+ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Sparkline, Toasts (Radix primitives underneath)
 ```

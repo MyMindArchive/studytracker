@@ -1,14 +1,11 @@
 import { useMemo, useState } from "react";
-import { Play } from "lucide-react";
 import { useApp } from "../../store/app";
-import { useTimer } from "../../store/timer";
 import { projectMeasures } from "../../lib/measure";
-import { upNext } from "../../lib/focus";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
-import { relativeDue } from "../../lib/time";
 import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
+import { DoNext } from "../ui/DoNext";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
 
@@ -17,15 +14,11 @@ const MAX_SHOWN = 8;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
-  const nodes = useApp((s) => s.nodes);
-  const rollup = useApp((s) => s.rollup);
   const overall = useApp((s) => s.root.pct);
-  const dailyTargetHours = useApp((s) => s.settings.daily_target_hours);
   const [active, setActive] = useState<string | null>(null);
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
   const measures = useMemo(() => projectMeasures(shown), [shown]);
-  const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours, today: new Date() }, 3), [nodes, rollup, dailyTargetHours]);
 
   return (
     <section className="card outlook col-span-12">
@@ -41,9 +34,17 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
           )}
         </div>
         <div className="outlook-court">
-          {measures.length === 0 && <Pyramid parts={[]} className="col-span-full w-full" />}
+          {/* the large one is all projects together, so the ones that are compared have the same size */}
+          <figure className="court-all col-span-full min-w-0">
+            <Pyramid parts={overall > 0 ? [{ from: 0, to: overall / 100, color: "var(--pane-all, var(--accent))" }] : []} className="w-full" />
+            {measures.length > 0 && (
+              <figcaption className="mt-1.5">
+                <span className="stat text-2xl">{Math.round(overall)}%</span> <span className="text-xs">of all work done</span>
+              </figcaption>
+            )}
+          </figure>
           {measures.map((m, i) => (
-            <figure key={m.key} className="outlook-row min-w-0 first:col-span-full" data-dim={active !== null && active !== m.key}>
+            <figure key={m.key} className="outlook-row min-w-0" data-dim={active !== null && active !== m.key}>
               <Pyramid parts={m.parts} className="w-full" />
               <figcaption className="mt-1.5 text-xs">
                 <span className="block truncate">{m.title}</span>
@@ -103,33 +104,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         )}
       </div>
       <div className="outlook-next">
-        <h3 className="section-title">Do next</h3>
-        {next.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nothing is marked. Give a task a priority or a deadline and it shows up here.</p>
-        ) : (
-          <ul className="mt-1 flex flex-col">
-            {next.map((i) => {
-              const due = i.deadline ? relativeDue(i.deadline) : null;
-              return (
-                <li key={i.node.id} className="flex items-center gap-3 border-t border-app py-2 first:border-t-0">
-                  <span className="dot h-3 w-3" style={{ background: i.subject.color ?? "var(--accent)" }} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{i.node.name}</span>
-                    {i.subject.id !== i.node.id && <span className="block truncate text-xs text-muted">{i.subject.name}</span>}
-                  </span>
-                  {due && (
-                    <span className="due" data-tone={due.tone}>
-                      {due.label}
-                    </span>
-                  )}
-                  <button className="btn btn-primary btn-sm" onClick={() => useTimer.getState().startFor(i.node.id)} aria-label={`Start the timer on ${i.node.name}`}>
-                    <Play size={12} /> Start
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <DoNext />
       </div>
     </section>
   );

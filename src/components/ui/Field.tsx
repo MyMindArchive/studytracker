@@ -11,7 +11,7 @@ export function Field({ label, hint, help, children, inline, className = "" }: {
     <label className={`${inline ? "flex items-center justify-between gap-4 py-1.5" : "block py-1.5"} ${className}`}>
       <span className="flex items-center gap-1 text-xs font-medium text-muted">
         <span className="truncate">{label}</span>
-        {hint && <span className="shrink-0 font-normal opacity-70">· {hint}</span>}
+        {hint && <span className="shrink-0 font-normal">· {hint}</span>}
         {help && <InfoTip text={help} />}
       </span>
       <div className={inline ? "" : "mt-1"}>{children}</div>

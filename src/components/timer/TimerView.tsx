@@ -20,11 +20,9 @@ import { Tower } from "../ui/Tower";
 import { dayMeasures } from "../../lib/measure";
 import { hoursToday } from "../../lib/stats";
 
-/** Rings inside the dial, one per day. */
-const RING_DAYS = 7;
-/** Where they start and stop in the dial's 400 unit box, clear of the countdown and of the digits. */
+/** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
-const DISC_HOLE = 104;
+const DISC_HOLE = 144;
 /** One click goals for a count-up, in hours. */
 const GOALS = [1, 2, 3, 4];
 
@@ -38,7 +36,7 @@ export function TimerView() {
   const sessions = useApp((s) => s.sessions);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const goal = useApp((s) => s.settings.countup_goal_hours);
-  const week = useMemo(() => dayMeasures(nodes, sessions, dailyTarget, RING_DAYS), [nodes, sessions, dailyTarget]);
+  const todayRing = useMemo(() => dayMeasures(nodes, sessions, dailyTarget, 1), [nodes, sessions, dailyTarget]);
   // A blob: URL keeps the (possibly large) data: URL out of the DOM; revoked when it changes.
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -57,6 +55,11 @@ export function TimerView() {
   const idle = t.phase === "idle";
   const isBreak = t.blockKind !== "work";
   const node = nodes.find((n) => n.id === t.nodeId);
+  // Untagged time has to be sorted out in the inbox later, so it is a choice and not the default.
+  const { suggestTask } = t;
+  useEffect(() => {
+    if (idle) suggestTask();
+  }, [idle, nodes, suggestTask]);
   const subject = node ? subjectIndex(nodes).get(node.id) : undefined;
   const color = isBreak ? "var(--ok)" : subject?.color ?? "var(--accent)";
   // The dial draws what is left; a count-up has no end, so its arc grows through each hour instead.
@@ -94,11 +97,11 @@ export function TimerView() {
     <div className="timer-stage" data-tone={bgUrl ? tone : undefined} style={{ "--stage-overlay": overlay } as React.CSSProperties}>
       {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
       <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
-        <div className="timer-layout" data-goal={countUp}>
+        <div className="timer-layout">
           <div className="timer-dial flex flex-col items-center">
             <div className="dial-wrap">
               <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
-              <Disc className="pointer-events-none absolute inset-0" rings={week} outer={DISC_OUTER} hole={DISC_HOLE} />
+              <Disc className="pointer-events-none absolute inset-0" rings={todayRing} outer={DISC_OUTER} hole={DISC_HOLE} />
               <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
               <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <div className={cn("timer-digits", t.phase === "paused" && "opacity-50")} data-long={digits.length > 5}>
@@ -123,7 +126,7 @@ export function TimerView() {
             {/* controls */}
             <div className="mt-5 flex items-center gap-6">
               {idle ? (
-                <button className="round-btn" data-primary style={{ "--tint": "var(--ok)" } as React.CSSProperties} onClick={t.start}>
+                <button className="round-btn" data-primary onClick={t.start}>
                   <Play size={18} />
                   <span>Start</span>
                 </button>
@@ -134,7 +137,7 @@ export function TimerView() {
                     <span>{isBreak ? "End" : "Abort"}</span>
                   </button>
                   {countUp ? (
-                    <button className="round-btn" data-primary style={{ "--tint": "var(--ok)" } as React.CSSProperties} onClick={t.finish} title="Stop and log the time counted">
+                    <button className="round-btn" data-primary onClick={t.finish} title="Stop and log the time counted">
                       <Check size={18} />
                       <span>Finish</span>
                     </button>
@@ -153,7 +156,7 @@ export function TimerView() {
                     )}
                   </div>
                   )}
-                  <button className="round-btn" data-primary={running ? undefined : true} style={{ "--tint": running ? "var(--warn)" : "var(--ok)" } as React.CSSProperties} onClick={running ? t.pause : t.resume}>
+                  <button className="round-btn" data-primary={running ? undefined : true} style={running ? ({ "--tint": "var(--warn)" } as React.CSSProperties) : undefined} onClick={running ? t.pause : t.resume}>
                     {running ? <Pause size={18} /> : <Play size={18} />}
                     <span>{running ? "Pause" : "Resume"}</span>
                   </button>
@@ -165,7 +168,7 @@ export function TimerView() {
               <br />
               {/* what the figure in the dial shows; the skin that has the figure shows its line */}
               <span className="disc-note">
-                The rings are your last {RING_DAYS} days, today outermost. Once round is {fmtHours(dailyTarget)}.
+                The inner ring is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
               </span>
               <span className="basin-note">
                 The water is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
@@ -177,8 +180,6 @@ export function TimerView() {
               </button>
             )}
           </div>
-
-          {countUp && <GoalFigure hours={elapsed / 3600} goal={goal} color={color} />}
 
           <div className="timer-side flex min-w-0 flex-col gap-5">
             {/* mode toggle */}
@@ -234,7 +235,7 @@ export function TimerView() {
               </div>
             )}
 
-            {countUp && <GoalPicker goal={goal} />}
+            {countUp && <Goal hours={elapsed / 3600} goal={goal} color={color} />}
 
             {/* tag */}
             <div>
@@ -276,22 +277,25 @@ export function TimerView() {
   );
 }
 
-/** The count-up against its goal: the skin's own figure, filling as the clock runs. */
-function GoalFigure({ hours, goal, color }: { hours: number; goal: number; color: string }) {
+/** The count-up against its goal: the skin's own figure, filling as the clock runs, beside the buttons that set how far. */
+function Goal({ hours, goal, color }: { hours: number; goal: number; color: string }) {
   const share = Math.min(1, hours / goal);
   const parts = share > 0 ? [{ from: 0, to: share, color }] : [];
   return (
-    <figure className="goal-figure">
+    <div className="goal">
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
         <Tower share={share} className="tower" />
         <span className="goal-line" />
         <Pyramid parts={parts} />
         <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />
       </div>
-      <figcaption>
-        <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-sm text-muted">{share < 1 ? `of ${goal}h` : `counted, past your ${goal}h`}</span>
-      </figcaption>
-    </figure>
+      <div className="grid gap-2">
+        <p>
+          <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-sm text-muted">{share < 1 ? `of ${goal}h` : `counted, past your ${goal}h`}</span>
+        </p>
+        <GoalPicker goal={goal} />
+      </div>
+    </div>
   );
 }
 
@@ -306,8 +310,10 @@ function GoalPicker({ goal }: { goal: number }) {
           {h}h
         </button>
       ))}
-      <NumberInput value={goal} min={0.25} max={max} step={0.25} className="input w-20 text-right" ariaLabel="Goal in hours" onChange={(v) => v && update("countup_goal_hours", v)} />
-      <span className="text-sm text-muted">hours</span>
+      <span className="flex items-center gap-1.5">
+        <NumberInput value={goal} min={0.25} max={max} step={0.25} className="input w-16 text-right" ariaLabel="Goal in hours" onChange={(v) => v && update("countup_goal_hours", v)} />
+        <span className="text-sm text-muted">h</span>
+      </span>
     </div>
   );
 }
@@ -361,7 +367,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
         return (
           <button
             key={i.node.id}
-            className={cn("flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-[var(--panel-2)]", active && "bg-[var(--sel)]")}
+            className="pick-row flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm"
             onClick={() => onPick(i.node.id)}
             title={`Tag the timer with ${i.node.name}`}
             aria-pressed={active}
@@ -373,7 +379,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
             </span>
             {i.priority !== null && <PriorityChip priority={{ rank: i.priority, inherited: i.priorityInherited }} />}
             {due && (
-              <span className="due w-16 shrink-0 text-right" data-tone={due.tone}>
+              <span className="due min-w-16 shrink-0 text-right" data-tone={due.tone}>
                 {due.label}
               </span>
             )}
