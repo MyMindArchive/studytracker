@@ -82,22 +82,26 @@ export function InboxView() {
                   />
                 </th>
                 {picked.length > 0 ? (
-                  <th colSpan={6} className="px-2">
-                    <span className="flex items-center gap-2">
-                      <span className="mr-1 text-sm text-fg">{picked.length} selected</span>
-                      <NodePicker value={target} onChange={setTarget} emptyLabel="pick task…" className="input w-64 py-0.5 text-sm" />
-                      <button
-                        className="btn btn-primary btn-sm"
-                        disabled={!target}
-                        onClick={async () => {
-                          await assign(picked, target);
-                          setSelected(new Set());
-                        }}
-                      >
-                        Assign selected
-                      </button>
-                    </span>
-                  </th>
+                  <>
+                    <th colSpan={5} className="px-2">
+                      <span className="flex items-center gap-2">
+                        <span className="mr-1 text-sm text-fg">{picked.length} selected</span>
+                        <NodePicker value={target} onChange={setTarget} emptyLabel="pick task…" className="input w-64 py-0.5 text-sm" />
+                        <button
+                          className="btn btn-primary btn-sm"
+                          disabled={!target}
+                          onClick={async () => {
+                            await assign(picked, target);
+                            setSelected(new Set());
+                          }}
+                        >
+                          Assign selected
+                        </button>
+                      </span>
+                    </th>
+                    {/* stands in for Mode, which a narrow window has no column for */}
+                    <th className="hidden lg:table-cell" />
+                  </>
                 ) : (
                   <>
                     <th className="px-2">Date</th>
