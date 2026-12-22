@@ -5,9 +5,9 @@ import { createNode, setPct, listPctHistory, insertSession, listSessions, listNo
 import { computeRollup, rootTotals } from "../lib/rollup";
 import { weeklySummary, thisWeekBySubject, hoursBySubjectForWeek, sessionStats, plannedVsActual, velocity, agingWip, estimateBias, reworkRate, quantile, IDLE_DAYS } from "../lib/stats";
 import { uid } from "../lib/ids";
-import { parseCsv, nodesCsv, parseNodesCsv, parseNodesFullCsv } from "../lib/csv";
-import { buildWorkbook } from "../lib/xlsx";
-import * as XLSX from "xlsx";
+import { NODE_COLUMNS, parseCsv, nodesCsv, parseNodesCsv, parseNodesFullCsv } from "../lib/csv";
+import { buildWorkbook, workbookBytes } from "../lib/xlsx";
+import { strFromU8, unzipSync } from "fflate";
 import { weekKey } from "../lib/time";
 import { SKINS } from "../lib/skins";
 import { DEFAULT_SETTINGS } from "../types";
@@ -690,13 +690,25 @@ describe("csv + xlsx", () => {
     expect(imported[1].rollup_mode).toBeNull();
   });
 
-  it("workbook has every sheet with frozen headers", async () => {
-    const wb = buildWorkbook([], [], [], []);
-    expect(wb.SheetNames).toEqual(["Nodes", "Sessions", "PctHistory", "WeeklySummary", "Checklist", "StatusHistory"]);
-    const ws = wb.Sheets["WeeklySummary"];
-    expect((ws["!freeze"] as { ySplit: number }).ySplit).toBe(1);
-    const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
-    expect((buf as ArrayBuffer).byteLength).toBeGreaterThan(100);
+  it("workbook has every sheet with frozen headers", () => {
+    const parts = unzipSync(workbookBytes(buildWorkbook([], [], [], [])));
+    const text = (path: string) => strFromU8(parts[path]);
+    const names = [...text("xl/workbook.xml").matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1]);
+    expect(names).toEqual(["Nodes", "Sessions", "PctHistory", "WeeklySummary", "Checklist", "StatusHistory"]);
+    for (const [i] of names.entries()) expect(text(`xl/worksheets/sheet${i + 1}.xml`)).toContain('ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"');
+  });
+
+  it("workbook keeps text as text and numbers as numbers", async () => {
+    const s = await createNode(db, { parent_id: null, name: "=1+1 & <b>\u0007" });
+    await createNode(db, { parent_id: s.id, name: "007", est_effort: 2.5 });
+    const xml = strFromU8(unzipSync(workbookBytes(buildWorkbook(await listNodes(db), [], [], [])))["xl/worksheets/sheet1.xml"]);
+    const column = (c: string) => String.fromCharCode(65 + NODE_COLUMNS.indexOf(c as never));
+    const cell = (ref: string) => xml.match(new RegExp(`<c r="${ref}"[^>]*>.*?</c>`))?.[0];
+    // a name is never a formula, and what XML cannot hold is escaped or left out
+    expect(cell(`${column("name")}2`)).toBe(`<c r="${column("name")}2" t="inlineStr"><is><t xml:space="preserve">=1+1 &amp; &lt;b&gt;</t></is></c>`);
+    expect(cell(`${column("name")}3`)).toContain(">007<");
+    expect(cell(`${column("est_effort")}3`)).toBe(`<c r="${column("est_effort")}3"><v>2.5</v></c>`);
+    expect(cell(`${column("deadline")}2`)).toBeUndefined();
   });
 });
 

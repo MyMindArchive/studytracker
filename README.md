@@ -14,7 +14,7 @@ Webversion: https://mymindarchive.github.io/studytracker/
 | UI | React 19, TypeScript, Tailwind v4, Radix primitives, Recharts, lucide icons |
 | Shell | Tauri 2 (macOS `.app`, Windows `.exe`/NSIS cross-built from macOS; Linux untested) |
 | Storage | SQLite via `tauri-plugin-sql`; sql.js + IndexedDB when run in a plain browser |
-| Export | SheetJS (`xlsx`) for the workbook, Tauri fs plugin for CSV mirrors |
+| Export | the workbook's XML written by the app and zipped with fflate, Tauri fs plugin for CSV mirrors |
 
 ## Run
 

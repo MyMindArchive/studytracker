@@ -197,7 +197,8 @@ restore.ts  backupFromFiles() — decides by content whether the picked files ar
 mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.csv,
             pct_history.csv, status_history.csv, checklist.csv, weekly_summary.csv.
             No-op outside Tauri.
-xlsx.ts     SheetJS workbook (frozen headers, autofit) for the export
+xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts, zipped with fflate.
+            Only writes; nothing in the app reads .xlsx files
 skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch)
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config"; // vite's own, plus the "test" block
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
