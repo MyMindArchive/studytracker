@@ -6,6 +6,7 @@ tasks, type percent complete per leaf, and read effort-weighted progress and tim
 statistics. Everything lives in one SQLite file plus CSV mirrors you can open in Excel
 or Python while the app is running. No accounts, no network.
 
+Webversion: https://mymindarchive.github.io/studytracker/
 ## Stack
 
 | Layer | Choice |
