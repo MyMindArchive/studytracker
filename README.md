@@ -197,7 +197,8 @@ inherited by everything beneath it.
   enabled. The numeric columns (%, Est. effort, Weight, Due) and the details pane are
   resizable by dragging their dividers (double-click to reset) and remembered per device;
   Name and Progress keep their own flexible widths. Right panel shows detail, sessions, weekly hours,
-  percent sparkline. Header shows root totals and a subject filter.
+  percent sparkline; with nothing selected it lists the next five tasks, each with a Start
+  button. An open task also has one on its row. Header shows root totals and a subject filter.
 * **Focus** — the same work as a flat list, without the tree. It lists the *deepest open
   node you marked* with a priority or a deadline: if Chapter 1 is Urgent and Part A inside
   it is Urgent too, only Part A is listed, and Chapter 1 comes back once Part A is finished.
@@ -230,8 +231,8 @@ inherited by everything beneath it.
   A tagged run ends with a small card that asks how far the task is now (a percent, or its
   checklist) and takes a note; a cycle asks once, at the end. A timer that is already
   running is never moved to another task: starting a second one says so and changes nothing.
-  Inside the dial, seven rings show the last seven days by project, today outermost; once
-  round is the daily target.
+  An idle timer carries the first task of the Focus order until another one, or Untagged, is
+  picked. Inside the dial, one ring shows today by project; once round is the daily target.
 * **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
@@ -265,11 +266,12 @@ The rules behind the look, and the books they come from, are in [DESIGN.md](DESI
 Six skins restyle the whole app without touching layout or data, each in light and dark:
 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
-  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent.
+  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
+  is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
   Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
   project is an arch of a bridge with water in it, and the navigation lies along the top. Red
-  appears only for a project past its deadline.
+  appears only for a project past its deadline; a late task is filled amber, one due soon is plain amber.
 * **Clean**: the original, quiet greys.
 * **Terminal**: monospace, square, phosphor green.
 * **Soft**: rounded pastel cards.

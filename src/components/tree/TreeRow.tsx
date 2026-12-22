@@ -164,7 +164,7 @@ export function TreeRow({
           }}
         >
           <div
-            className={cn("flex min-w-0 items-center gap-1", manual && "cursor-grab active:cursor-grabbing")}
+            className={cn("relative flex min-w-0 items-center gap-1", manual && "cursor-grab active:cursor-grabbing")}
             style={{ paddingLeft: node.depth * 18 }}
             draggable={manual && !editingName}
             onDragStart={onDragStart}

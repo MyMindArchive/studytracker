@@ -45,20 +45,28 @@ cover, so where the book itself says otherwise, the book wins.
 11. **One grid.** Cards sit on twelve columns, numbers align right, and projects keep the
     order of the opening card wherever deadlines are compared. The grid helps and does not
     guarantee anything. (Müller-Brockmann)
-12. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
+12. **Finished steps back, next steps forward.** A full bar would be the longest mark on the
+    screen, so finished rows are faded. Every way in to the app offers the next task with a
+    button that starts it, and that button looks the same everywhere. (Wathan and Schoger)
+13. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
 France enters through type, colour and figures that carry data, never through a picture
 that says nothing about the work.
 
 * **Louvre**: Garamond, the red of the galleries, the pyramid.
+  * *One size for what is compared.* The small pyramids are the projects and all have one size.
+    The large one is all work together, lit in the gilt that no project uses. (Tufte)
+  * *Priority in slate.* The house is red already, so an order drawn in reds would hide a missed
+    deadline. It runs from light to dark in the grey of the roofs. (Bertin, Pastoureau)
 * **Paris**: zinc grey, with the blue hour painted on it like a printed poster.
   * *A quiet ground, one painted picture.* The page is the grey of the roofs, with a little of
     the blue in it, because plain grey next to blue looks dead. Blue is kept for what is
     painted or pressed: the poster, the bar at the top, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
-    Late tasks, short projections and warnings are amber, deleting is plain ink, and priority
+    Late tasks, short projections and warnings are amber, and a late one is filled in so that it
+    does not look like one due tomorrow. Deleting is plain ink, and priority
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *One warm light.* The lamps: the lit part of the tower, today's arch in the header and the

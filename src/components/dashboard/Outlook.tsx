@@ -34,9 +34,17 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
           )}
         </div>
         <div className="outlook-court">
-          {measures.length === 0 && <Pyramid parts={[]} className="col-span-full w-full" />}
+          {/* the large one is all projects together, so the ones that are compared have the same size */}
+          <figure className="court-all col-span-full min-w-0">
+            <Pyramid parts={overall > 0 ? [{ from: 0, to: overall / 100, color: "var(--pane-all, var(--accent))" }] : []} className="w-full" />
+            {measures.length > 0 && (
+              <figcaption className="mt-1.5">
+                <span className="stat text-2xl">{Math.round(overall)}%</span> <span className="text-xs">of all work done</span>
+              </figcaption>
+            )}
+          </figure>
           {measures.map((m, i) => (
-            <figure key={m.key} className="outlook-row min-w-0 first:col-span-full" data-dim={active !== null && active !== m.key}>
+            <figure key={m.key} className="outlook-row min-w-0" data-dim={active !== null && active !== m.key}>
               <Pyramid parts={m.parts} className="w-full" />
               <figcaption className="mt-1.5 text-xs">
                 <span className="block truncate">{m.title}</span>

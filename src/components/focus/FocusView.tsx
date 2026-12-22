@@ -30,11 +30,11 @@ function loadSort(): FocusSort {
 
 /** Start · name · project · priority · due · progress · percent; the project column folds under the name when narrow. */
 const GRID =
-  "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_7rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_10.25rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
+  "grid grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,10rem)_5rem_5.5rem_8rem_2.75rem] items-center gap-x-3 @min-[60rem]:grid-cols-[1.75rem_minmax(0,1fr)_minmax(0,12rem)_5rem_5.5rem_5rem_10rem_2.75rem] max-[699px]:grid-cols-[1.75rem_minmax(0,1fr)_2rem_5rem_2.75rem]";
 /** The spare days need a list with room for them, whatever the window: the details pane takes its share. */
 const SPARE = "hidden text-right @min-[60rem]:block";
 /** Numbers end where the bars begin, so the two need more than the column gap between them. */
-const APART = "@min-[60rem]:pl-5";
+const APART = "pl-4";
 
 export function FocusView() {
   const nodes = useApp((s) => s.nodes);

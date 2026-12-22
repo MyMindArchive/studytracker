@@ -257,12 +257,13 @@ export function DashboardView() {
         <section className="card col-span-12 xl:col-span-5">
           <CardTitle finding={estimateFinding(bias)}>Estimates</CardTitle>
           <BiasTable rows={bias} />
-          <p className="mt-4 flex items-baseline gap-1 text-xs text-muted">
-            {reworkTotal.moves === 0
-              ? "Rework shows up here once percentages start moving."
-              : `A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
-            <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
-          </p>
+          {/* nothing went backwards: nothing to say */}
+          {reworkTotal.backwards > 0 && (
+            <p className="mt-4 flex items-baseline gap-1 text-xs text-muted">
+              {`A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
+              <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
+            </p>
+          )}
         </section>
 
         <section className="card col-span-12">
@@ -449,7 +450,7 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
   }
   return (
     <>
-      {pooled.ratio !== null && pooled.ratio > 1.1 && <p className="mt-1 text-sm text-muted">A four-hour estimate really costs {shortHours(4 * pooled.ratio)}.</p>}
+      {pooled.ratio !== null && pooled.ratio > 1.1 && <p className="mt-1 text-sm text-muted">A four-hour estimate usually costs {shortHours(4 * pooled.ratio)}.</p>}
       <table className="mt-3 w-full text-sm">
         <thead className="table-head text-left">
           <tr>
@@ -458,20 +459,20 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
             <th className="py-1.5 text-right">Planned</th>
             <th className="py-1.5 text-right">Took</th>
             <th className="py-1.5 text-right" title="Median of actual ÷ estimate, averaged in log space so 2x over and 2x under cancel out">
-              Ratio
+              Typical
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => {
-            const f = fmtRatio(r.ratio);
+            const f = fmtRatio(r.fallback ? null : r.ratio);
             return (
               <tr
                 key={r.subjectId ?? "all"}
                 className={cn("border-t border-app", r.subjectId === null && "font-medium")}
                 title={
                   r.fallback
-                    ? `Only ${r.samples} finished task${r.samples === 1 ? "" : "s"} here, fewer than ${MIN_SUPPORT}, so this borrows the pooled ratio instead of resting on too little.`
+                    ? `Only ${r.samples} finished task${r.samples === 1 ? "" : "s"} here, fewer than ${MIN_SUPPORT}: too few to call anything typical.`
                     : `${r.samples} finished task${r.samples === 1 ? "" : "s"} behind this ratio.`
                 }
               >
@@ -484,7 +485,6 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
                 <td className="py-1.5 text-right tabular-nums">{fmtHours(r.actualHours)}</td>
                 <td className={cn("py-1.5 text-right tabular-nums", f.cls)}>
                   {f.text}
-                  {r.fallback && <span className="text-xs text-muted" title="Too few finished tasks here, so this is the ratio of all projects"> all</span>}
                 </td>
               </tr>
             );

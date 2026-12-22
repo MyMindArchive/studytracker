@@ -200,6 +200,7 @@ ids.ts      uid(), nowIso()
 media.ts    pickMedia(image|audio) (native dialog in Tauri, <input type=file> in browser),
             shrinkImage (canvas, longest side 1920 for 1080p / 2560 for 2K, JPEG), data: URL helpers, size limits
 cn.ts       clsx wrapper
+keys.ts     MOD: the modifier key as this machine prints it, for labels and tooltips
 ```
 
 ### src/components/ — UI, grouped by screen
@@ -247,6 +248,7 @@ ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All a
                            .bridge); Arch.tsx also has Basin, the water inside the timer's dial
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
+ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Sparkline, Toasts (Radix primitives underneath)
 ```

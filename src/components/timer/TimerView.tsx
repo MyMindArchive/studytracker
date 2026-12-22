@@ -364,7 +364,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
         return (
           <button
             key={i.node.id}
-            className={cn("flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-[var(--panel-2)]", active && "bg-[var(--sel)]")}
+            className="pick-row flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm"
             onClick={() => onPick(i.node.id)}
             title={`Tag the timer with ${i.node.name}`}
             aria-pressed={active}
@@ -376,7 +376,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
             </span>
             {i.priority !== null && <PriorityChip priority={{ rank: i.priority, inherited: i.priorityInherited }} />}
             {due && (
-              <span className="due w-16 shrink-0 text-right" data-tone={due.tone}>
+              <span className="due min-w-16 shrink-0 text-right" data-tone={due.tone}>
                 {due.label}
               </span>
             )}
