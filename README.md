@@ -62,7 +62,7 @@ npm run release:win      # Windows .exe + installer cross-compiled with cargo-xw
   Windows 10/11 ship the WebView2 runtime the exe needs; the installer fetches it if missing.
   Recipients click "More info → Run anyway" on SmartScreen once; a code-signing certificate
   removes that. The same artefacts are built by `.github/workflows/release.yml` when a
-  `v*` tag is pushed.
+  `v*` tag is pushed, or when it is run by hand on the Actions page; both make a draft release.
 * Desktop builds keep data in `~/StudyTracker` (`%USERPROFILE%\StudyTracker` on Windows).
 
 ## Where data lives
