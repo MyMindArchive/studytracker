@@ -167,127 +167,34 @@ export function SettingsView() {
       <ViewHeader title="Settings" finding="every change is saved at once" />
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         <div className="settings-cards">
-          <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
-            <div className="flex items-center gap-2">
-              <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
-              {isTauri() && (
-                <>
-                  <button className="btn" onClick={changeFolder}>
-                    <FolderOpen size={14} /> Change…
+          {/* what is changed most comes first; what is counted, and the data itself, after it */}
+          <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
+            <Field label="Skin">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {SKINS.map((s) => (
+                  <button key={s.id} className="choice flex items-center gap-3" data-active={settings.skin === s.id} onClick={() => update("skin", s.id)}>
+                    <span className="swatch shrink-0" aria-hidden>
+                      {s.swatch.map((c, i) => (
+                        <span key={i} style={{ background: c }} />
+                      ))}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{s.label}</span>
+                      <span className="block text-xs text-muted">{s.blurb}</span>
+                    </span>
                   </button>
-                  <button className="btn" onClick={() => openPath(dbPath)} title="Reveal in Finder">
-                    Reveal
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
-              <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
-              <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
-              {isTauri() ? (
-                <span>Daily backups: last 7 kept in <code>backups/</code></span>
-              ) : (
-                <span>No automatic backups in the browser. Download one below now and then.</span>
-              )}
-            </div>
-            <Field label="CSV mirror" hint="regenerate nodes.csv, sessions.csv, pct_history.csv, weekly_summary.csv on every write" inline>
-              <Toggle checked={settings.csv_mirror} onChange={(v) => update("csv_mirror", v)} />
+                ))}
+              </div>
             </Field>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                className="btn"
-                onClick={async () => {
-                  if (isTauri() && dbPath) {
-                    await writeMirror(dirname(dbPath), { nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode });
-                    toast("CSV mirror regenerated");
-                  } else {
-                    for (const [name, text] of Object.entries(mirrorFiles({ nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode })))
-                      downloadBlob(name, text, "text/csv");
-                  }
-                }}
-              >
-                <RefreshCw size={14} /> {isTauri() ? "Regenerate CSV mirror now" : "Download CSVs"}
-              </button>
-              <button
-                className="btn"
-                onClick={async () => {
-                  const p = await exportXlsx();
-                  if (p) toast(`Workbook saved: ${p}`);
-                }}
-              >
-                <Download size={14} /> Export .xlsx
-              </button>
-              <button className="btn" onClick={startImport}>
-                <Upload size={14} /> Merge nodes from CSV…
-              </button>
-              {!isTauri() && db instanceof SqlJsDriver && (
-                <button className="btn" onClick={() => downloadBlob(DB_FILENAME, db.exportBytes(), "application/x-sqlite3")}>
-                  Download .db
-                </button>
-              )}
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".csv,text/csv"
-                className="hidden"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  if (f) setPreview(parseNodesCsv(await f.text()));
-                  e.target.value = "";
-                }}
-              />
-            </div>
-          </Section>
-
-          <Section
-            title="Backup & restore"
-            desc="One file with everything in it: projects, tasks, logged time, history, checklists and settings. Restoring replaces what is in the app now."
-          >
-            <div className="flex flex-wrap gap-2">
-              <button
-                className="btn btn-primary"
-                onClick={async () => {
-                  try {
-                    const p = await exportBackup();
-                    if (p) toast(isTauri() ? `Backup saved: ${p}` : `Backup downloaded: ${p}`);
-                  } catch (e) {
-                    toast(`Could not write the backup: ${e instanceof Error ? e.message : String(e)}`, undefined, 10000);
-                  }
-                }}
-              >
-                <HardDriveDownload size={14} /> Download backup
-              </button>
-              <button className="btn" onClick={startRestore}>
-                <Upload size={14} /> Restore from backup…
-              </button>
-              {earlier && (
-                <button
-                  className="btn"
-                  title="Your data exactly as it was before the last upgrade of the app. Restore from backup… reads this file."
-                  onClick={() => downloadBlob("studytracker-before-upgrade.db", earlier, "application/x-sqlite3")}
-                >
-                  Download copy from before the upgrade
-                </button>
-              )}
-              <input
-                ref={restoreRef}
-                type="file"
-                multiple
-                accept=".json,.db,.sqlite,.csv,application/json,text/csv"
-                className="hidden"
-                onChange={async (e) => {
-                  const list = [...(e.target.files ?? [])];
-                  e.target.value = "";
-                  if (!list.length) return;
-                  const files: PickedFile[] = await Promise.all(list.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
-                  await readPicked(files, files.map((f) => f.name).join(", "));
-                }}
-              />
-            </div>
-            <p className="mt-2 text-xs text-muted">
-              Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs. Select <code>nodes.csv</code> together with{" "}
-              <code>sessions.csv</code> and the rest in one go, and the sessions and history come back with them.
-            </p>
+            <Field label="Theme" inline>
+              <div className="seg">
+                {(["system", "light", "dark"] as const).map((t) => (
+                  <button key={t} onClick={() => update("theme", t)} className="seg-item" data-active={settings.theme === t}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </Field>
           </Section>
 
           <Section title="Targets">
@@ -448,33 +355,127 @@ export function SettingsView() {
             </div>
           </Section>
 
-          <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
-            <Field label="Skin">
-              <div className="grid gap-2 sm:grid-cols-2">
-                {SKINS.map((s) => (
-                  <button key={s.id} className="choice flex items-center gap-3" data-active={settings.skin === s.id} onClick={() => update("skin", s.id)}>
-                    <span className="swatch shrink-0" aria-hidden>
-                      {s.swatch.map((c, i) => (
-                        <span key={i} style={{ background: c }} />
-                      ))}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{s.label}</span>
-                      <span className="block text-xs text-muted">{s.blurb}</span>
-                    </span>
+          <Section
+            title="Backup & restore"
+            desc="One file with everything in it: projects, tasks, logged time, history, checklists and settings. Restoring replaces what is in the app now."
+          >
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="btn btn-primary"
+                onClick={async () => {
+                  try {
+                    const p = await exportBackup();
+                    if (p) toast(isTauri() ? `Backup saved: ${p}` : `Backup downloaded: ${p}`);
+                  } catch (e) {
+                    toast(`Could not write the backup: ${e instanceof Error ? e.message : String(e)}`, undefined, 10000);
+                  }
+                }}
+              >
+                <HardDriveDownload size={14} /> Download backup
+              </button>
+              <button className="btn" onClick={startRestore}>
+                <Upload size={14} /> Restore from backup…
+              </button>
+              {earlier && (
+                <button
+                  className="btn"
+                  title="Your data exactly as it was before the last upgrade of the app. Restore from backup… reads this file."
+                  onClick={() => downloadBlob("studytracker-before-upgrade.db", earlier, "application/x-sqlite3")}
+                >
+                  Download copy from before the upgrade
+                </button>
+              )}
+              <input
+                ref={restoreRef}
+                type="file"
+                multiple
+                accept=".json,.db,.sqlite,.csv,application/json,text/csv"
+                className="hidden"
+                onChange={async (e) => {
+                  const list = [...(e.target.files ?? [])];
+                  e.target.value = "";
+                  if (!list.length) return;
+                  const files: PickedFile[] = await Promise.all(list.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+                  await readPicked(files, files.map((f) => f.name).join(", "));
+                }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Restore takes the backup <code>.json</code>, a <code>{DB_FILENAME}</code> file, or the exported CSVs. Select <code>nodes.csv</code> together with{" "}
+              <code>sessions.csv</code> and the rest in one go, and the sessions and history come back with them.
+            </p>
+          </Section>
+
+          <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
+            <div className="flex items-center gap-2">
+              <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
+              {isTauri() && (
+                <>
+                  <button className="btn" onClick={changeFolder}>
+                    <FolderOpen size={14} /> Change…
                   </button>
-                ))}
-              </div>
-            </Field>
-            <Field label="Theme" inline>
-              <div className="seg">
-                {(["system", "light", "dark"] as const).map((t) => (
-                  <button key={t} onClick={() => update("theme", t)} className="seg-item" data-active={settings.theme === t}>
-                    {t}
+                  <button className="btn" onClick={() => openPath(dbPath)} title="Reveal in Finder">
+                    Reveal
                   </button>
-                ))}
-              </div>
+                </>
+              )}
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3 text-xs text-muted">
+              <span>Schema v{CURRENT_SCHEMA_VERSION}</span>
+              <span>{nodes.length} nodes · {sessions.length} sessions · {history.length} history rows</span>
+              {isTauri() ? (
+                <span>Daily backups: last 7 kept in <code>backups/</code></span>
+              ) : (
+                <span>No automatic backups in the browser. Download one now and then.</span>
+              )}
+            </div>
+            <Field label="CSV mirror" hint="regenerate nodes.csv, sessions.csv, pct_history.csv, weekly_summary.csv on every write" inline>
+              <Toggle checked={settings.csv_mirror} onChange={(v) => update("csv_mirror", v)} />
             </Field>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                className="btn"
+                onClick={async () => {
+                  if (isTauri() && dbPath) {
+                    await writeMirror(dirname(dbPath), { nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode });
+                    toast("CSV mirror regenerated");
+                  } else {
+                    for (const [name, text] of Object.entries(mirrorFiles({ nodes, sessions, history, checklist, statusHistory, rollupMode: settings.rollup_mode })))
+                      downloadBlob(name, text, "text/csv");
+                  }
+                }}
+              >
+                <RefreshCw size={14} /> {isTauri() ? "Regenerate CSV mirror now" : "Download CSVs"}
+              </button>
+              <button
+                className="btn"
+                onClick={async () => {
+                  const p = await exportXlsx();
+                  if (p) toast(`Workbook saved: ${p}`);
+                }}
+              >
+                <Download size={14} /> Export .xlsx
+              </button>
+              <button className="btn" onClick={startImport}>
+                <Upload size={14} /> Merge nodes from CSV…
+              </button>
+              {!isTauri() && db instanceof SqlJsDriver && (
+                <button className="btn" onClick={() => downloadBlob(DB_FILENAME, db.exportBytes(), "application/x-sqlite3")}>
+                  Download .db
+                </button>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setPreview(parseNodesCsv(await f.text()));
+                  e.target.value = "";
+                }}
+              />
+            </div>
           </Section>
         </div>
       </div>

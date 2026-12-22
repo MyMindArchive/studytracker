@@ -448,7 +448,7 @@ function isLeafRow(hasChildren: boolean): boolean {
 
 /** Group rows keep one decimal so a slow-moving project still visibly moves;
  *  a whole number drops the ".0" so it lines up with the leaf rows. */
-function fmtPct(p: number): string {
+export function fmtPct(p: number): string {
   const r = Math.round(p * 10) / 10;
   return `${Number.isInteger(r) ? r : r.toFixed(1)}%`;
 }

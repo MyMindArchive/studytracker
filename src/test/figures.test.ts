@@ -6,6 +6,7 @@ import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
 import { courtColumns, PANES } from "../lib/pyramid";
 import { archLevel, circleLevel, montLevel, SPRING } from "../lib/water";
+import { nodeWeeks } from "../lib/stats";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
 function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook> | null): VelocityRow {
@@ -167,6 +168,27 @@ describe("findings", () => {
     const stats = (count: number, totalHours: number, daysLogged: number) => ({ count, totalHours, daysLogged }) as SessionStats;
     expect(lookBackFinding(stats(120, 102.4, 47))).toBe("102h studied over 47 days");
     expect(lookBackFinding(stats(0, 0, 0))).toBe("nothing logged yet");
+  });
+});
+
+describe("nodeWeeks", () => {
+  const at = (day: number) => new Date(2026, 9, day, 12).toISOString();
+  const node = (id: string, parent_id: string | null, est_effort: number | null, pct_complete: number) =>
+    ({ id, parent_id, name: id, depth: parent_id ? 1 : 0, sort_order: 0, est_effort, pct_complete, status: null, weight: 1, rollup_mode: null, unit: null, hours_per_unit: null, created_at: at(6), updated_at: at(6) }) as unknown as DbNode;
+  const nodes = [node("P", null, null, 0), node("a", "P", 9, 100), node("b", "P", 1, 0)];
+  const history = [{ id: "h", node_id: "a", pct: 100, changed_at: at(14) }];
+  const sessions = [{ id: "s", node_id: "a", actual_seconds: 5400, started_at: at(13), ended_at: at(13), ended_reason: "completed" }] as unknown as Session[];
+  // Monday 5 October to Thursday 22 October 2026
+  const weeks = (id: string, mode: "equal" | "effort") => nodeWeeks(id, nodes, sessions, history, mode, new Date(2026, 9, 22, 12), 4);
+
+  it("puts hours in their week and says nothing about the time before the node existed", () => {
+    expect(weeks("a", "equal").map((w) => w.hours)).toEqual([0, 0, 1.5, 0]);
+    expect(weeks("a", "equal").map((w) => w.pct)).toEqual([null, 0, 100, 100]);
+  });
+
+  it("adds up a group by the rule in the settings, so that its last week is the percent on its row", () => {
+    expect(weeks("P", "equal").at(-1)!.pct).toBeCloseTo(50);
+    expect(weeks("P", "effort").at(-1)!.pct).toBeCloseTo(90);
   });
 });
 

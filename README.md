@@ -197,8 +197,9 @@ inherited by everything beneath it.
   enabled. The numeric columns (%, Est. effort, Weight, Due) and the details pane are
   resizable by dragging their dividers (double-click to reset) and remembered per device;
   Name and Progress keep their own flexible widths, up to a limit, so that a name and its bar
-  stay close on a wide screen. A blocked task says *blocked* on its name. Right panel shows detail, sessions, weekly hours,
-  percent sparkline; with nothing selected it lists the next five tasks, each with a Start
+  stay close on a wide screen. A blocked task says *blocked* on its name. The right panel holds
+  the details: name, status and whether it is blocked, percent, dates, checklist, notes, the last eight weeks
+  (hours above, percent below) and the sessions; with nothing selected it lists the next five tasks, each with a Start
   button. An open task also has one on its row. Header shows root totals and a subject filter.
   The details pane, here and on Focus, gives way before the names in the list do; where both do not
   fit it opens as a drawer over the list.
@@ -241,21 +242,23 @@ inherited by everything beneath it.
   An idle timer carries the first task of the Focus order until another one, or Untagged, is
   picked. Inside the dial, one ring (or water, by skin) shows today; full is the daily target. The
   running clock is already counted in, there and at the foot of the menu.
-* **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
+* **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
+  list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
   or arch of a bridge, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
-  five with a button for the rest; this week's hours against each weekly target; study time by
-  day, week or month against the target; pace, one small chart per project. **Look back** says in a
+  five with a button for the rest; this week's hours against each weekly target; pace, one small
+  chart per project; study time by day, week or month against the target. **Look back** says in a
   line each what the last three cards found and opens them: hours spent against planned, with a
   diamond at what the finished work was worth and a warning past the plan under 80% done; how far
   estimates were off; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
-* **Settings** — storage folder, daily target, presets, cycle defaults, badge threshold,
-  default roll-up rule, skin, theme, sound, CSV mirror, xlsx export, CSV merge with preview,
-  and **Backup & restore**.
+* **Settings**: what is changed most comes first: skin, theme, daily target, badge threshold,
+  presets, cycle defaults, backdrop and sound; then how things are counted: default roll-up rule and
+  pace period; then the data: **Backup & restore**, storage folder, CSV mirror, xlsx export and CSV
+  merge with preview.
 
 ### Pace & finish
 

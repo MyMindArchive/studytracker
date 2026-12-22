@@ -92,7 +92,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
       </div>
       <header className="outlook-head">
         <h1 className="outlook-title">{title}</h1>
-        <p className="mt-2 max-w-[60ch] text-balance text-sm text-muted">{detail}</p>
+        <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">{detail}</p>
       </header>
       <div className="outlook-projects">
         {shown.length > 0 && (

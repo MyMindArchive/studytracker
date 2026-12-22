@@ -148,7 +148,8 @@ stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             plannedVsActual, velocity (+weeks-to-100 forecast, and DeadlineOutlook: the
             pace needed from today, where today's pace lands on the deadline, and the
             verdict on-track|tight|behind|overdue|done), sessionStats, weeklySummary,
-            pctAsOf, unassignedHours. UNASSIGNED bucket constant lives here.
+            pctAsOf, nodeWeeks (one node's hours and percent week by week),
+            unassignedHours. UNASSIGNED bucket constant lives here.
             Also the three provenance-aware views: agingWip (open work flagged
             late | blocked | overrun | idle | not-started, measured against the
             p85 of comparable finished tasks), estimateBias (actual ÷ estimate as
@@ -227,8 +228,8 @@ tree/TreeRow.tsx           one row: name (only draggable part, manual order only
                            percent slider/input, checklist chip, Due column (relative label,
                            inherited = earliest open task below), context menu.
                            Exports fmtEffort, shortUnit.
-tree/NodeDetail.tsx  (409) right panel: fields, checklist editor, sessions, weekly hours,
-                           percent sparkline. Exports StatusPill.
+tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fields, checklist editor,
+                           notes, last 8 weeks (hours over percent), sessions. Exports StatusPill.
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
@@ -241,11 +242,11 @@ timer/Dial.tsx             draggable SVG dial for the duration
 timer/useToday.ts          today against the daily target with the running clock in it: menu and dial
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
-inbox/InboxView.tsx        untagged sessions, single and bulk assign
+inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
 dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, bridge and tower or the Mont (one
                            shown per skin), deadline table with a Crossing in each row (.crossing,
                            Mont skin only), do next
-dashboard/DashboardView.tsx the cards: needs attention, this week, study time (Recharts), pace,
+dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
@@ -265,7 +266,7 @@ ui/Mont.tsx                Mont-Saint-Michel, inked up to a share of its area (.
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
-                           Sparkline, Toasts (Radix primitives underneath)
+                           Toasts (Radix primitives underneath)
 ```
 
 ### src/test/

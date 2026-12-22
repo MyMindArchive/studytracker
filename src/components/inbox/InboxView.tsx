@@ -21,7 +21,9 @@ export function InboxView() {
 
   const unassigned = useMemo(() => sessions.filter((s) => !s.node_id), [sessions]);
   const hours = unassignedHours(sessions);
-  const allSelected = unassigned.length > 0 && unassigned.every((s) => selected.has(s.id));
+  // a ticked session can leave the inbox in another way, through its own picker or by undo
+  const picked = unassigned.filter((s) => selected.has(s.id)).map((s) => s.id);
+  const allSelected = picked.length > 0 && picked.length === unassigned.length;
 
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -45,19 +47,6 @@ export function InboxView() {
         <button className="btn" onClick={() => setLogOpen(true)} title="Record hours worked away from the timer">
           <CalendarPlus size={14} /> Log time
         </button>
-        <span className="mx-1 h-6 w-px bg-[var(--border)]" />
-        <span className="text-xs text-muted">{selected.size} selected →</span>
-        <NodePicker value={target} onChange={setTarget} emptyLabel="choose target task" className="input w-48 xl:w-64" />
-        <button
-          className="btn btn-primary"
-          disabled={!target || selected.size === 0}
-          onClick={async () => {
-            await assign([...selected], target);
-            setSelected(new Set());
-          }}
-        >
-          Assign selected
-        </button>
       </ViewHeader>
 
       {unassigned.length === 0 ? (
@@ -68,23 +57,57 @@ export function InboxView() {
         </div>
       ) : (
         <div className="list-pane flex-1 overflow-y-auto">
-          <table className="w-full text-sm">
-            <thead className="table-head sticky top-0 bg-app text-left">
-              <tr>
-                <th className="w-10 py-2 pl-5 pr-4">
+          {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
+          <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
+            <colgroup>
+              <col className="w-14" />
+              <col className="w-44 lg:w-[12.5rem]" />
+              <col className="w-28 lg:w-32" />
+              <col className="hidden w-20 lg:table-column" />
+              <col />
+              <col className="w-40 lg:w-48 xl:w-60" />
+              <col className="w-12 lg:w-14" />
+            </colgroup>
+            <thead className="table-head sticky top-0 z-10 bg-panel text-left">
+              <tr className="h-11">
+                <th className="pl-5 pr-4">
                   <input
                     type="checkbox"
                     checked={allSelected}
+                    ref={(el) => {
+                      if (el) el.indeterminate = picked.length > 0 && !allSelected;
+                    }}
                     onChange={() => setSelected(allSelected ? new Set() : new Set(unassigned.map((s) => s.id)))}
                     aria-label="Select all"
                   />
                 </th>
-                <th className="px-2 py-2">Date</th>
-                <th className="px-2 py-2">Duration</th>
-                <th className="px-2 py-2">Mode</th>
-                <th className="px-2 py-2">Note</th>
-                <th className="px-2 py-2">Assign to</th>
-                <th className="w-10" />
+                {picked.length > 0 ? (
+                  <th colSpan={6} className="px-2">
+                    <span className="flex items-center gap-2">
+                      <span className="mr-1 text-sm text-fg">{picked.length} selected</span>
+                      <NodePicker value={target} onChange={setTarget} emptyLabel="pick task…" className="input w-64 py-0.5 text-sm" />
+                      <button
+                        className="btn btn-primary btn-sm"
+                        disabled={!target}
+                        onClick={async () => {
+                          await assign(picked, target);
+                          setSelected(new Set());
+                        }}
+                      >
+                        Assign selected
+                      </button>
+                    </span>
+                  </th>
+                ) : (
+                  <>
+                    <th className="px-2">Date</th>
+                    <th className="px-2">Duration</th>
+                    <th className="hidden px-2 lg:table-cell">Mode</th>
+                    <th className="px-2">Note</th>
+                    <th className="px-2">Assign to</th>
+                    <th />
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -98,7 +121,7 @@ export function InboxView() {
                     {fmtDuration(s.actual_seconds)}
                     <span className="ml-1 text-xs text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
                   </td>
-                  <td className="px-2 py-1.5 text-muted">{s.mode}</td>
+                  <td className="hidden px-2 py-1.5 text-muted lg:table-cell">{s.mode}</td>
                   <td className="px-2 py-1.5">
                     <input
                       className="input w-full py-0.5"
@@ -112,7 +135,7 @@ export function InboxView() {
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <NodePicker value={null} onChange={(id) => id && assign([s.id], id)} emptyLabel="pick task…" className="input w-56 py-0.5" />
+                    <NodePicker value={null} onChange={(id) => id && assign([s.id], id)} emptyLabel="pick task…" className="input w-full py-0.5" />
                   </td>
                   <td className="px-2 py-1.5">
                     <button className="btn btn-ghost btn-sm text-muted" title="Delete session" onClick={() => deleteSession(s.id)}>

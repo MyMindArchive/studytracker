@@ -373,6 +373,29 @@ export function pctAsOf(nodes: DbNode[], history: PctHistory[], at: Date, born?:
     .map((n) => ({ ...n, pct_complete: latest.get(n.id)?.pct ?? 0 }));
 }
 
+export interface NodeWeek {
+  week: string;
+  hours: number;
+  /** percent at the end of the week, or now in the current one; null before the node existed */
+  pct: number | null;
+}
+
+/** One node week by week, the current one last. `sessions` are the ones on it and below it. */
+export function nodeWeeks(id: string, nodes: DbNode[], sessions: Session[], history: PctHistory[], mode: RollupMode, today: Date, count = 8): NodeWeek[] {
+  const hours = new Map<string, number>();
+  for (const s of creditedSessions(sessions)) {
+    const w = weekKey(fromIso(s.started_at));
+    hours.set(w, (hours.get(w) ?? 0) + s.actual_seconds / 3600);
+  }
+  const born = birthTimes(nodes, history);
+  return Array.from({ length: count }, (_, i) => {
+    const day = addWeeks(today, i - count + 1);
+    const then = i === count - 1 ? nodes : pctAsOf(nodes, history, endOfWeek(day, { weekStartsOn: WEEK_STARTS_ON }), born);
+    const week = weekKey(day);
+    return { week, hours: hours.get(week) ?? 0, pct: computeRollup(then, mode).get(id)?.pct ?? null };
+  });
+}
+
 /**
  * Pace and finish date per project.
  *

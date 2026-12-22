@@ -162,6 +162,22 @@ export function DashboardView() {
         </section>
 
         <section className="card col-span-12">
+          <CardTitle finding={paceFinding(vel)}>Pace</CardTitle>
+          {vel.length === 0 ? (
+            <Empty>Percent history drives this once you start updating tasks.</Empty>
+          ) : (
+            <>
+              <PacePanels rows={vel} />
+              <Explainer>
+                Pace is the points you gained divided by the days it took, counted from the day a project started (at most {PACE_WINDOW_PERIODS} periods of {periodDays} days back; the
+                period length is in Settings). A project starts when it was created or at its first logged session, whichever came first, so filling in hours you already put in corrects
+                the pace. What the deadline needs is the pace that would take the project from today to 100% on the day.
+              </Explainer>
+            </>
+          )}
+        </section>
+
+        <section className="card col-span-12">
           <div className="flex items-start justify-between gap-4">
             <CardTitle finding={studyFinding(studied, series.rows.length, period, stats.streakDays)}>Study time</CardTitle>
             <div className="seg shrink-0">
@@ -231,22 +247,6 @@ export function DashboardView() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
-
-        <section className="card col-span-12">
-          <CardTitle finding={paceFinding(vel)}>Pace</CardTitle>
-          {vel.length === 0 ? (
-            <Empty>Percent history drives this once you start updating tasks.</Empty>
-          ) : (
-            <>
-              <PacePanels rows={vel} />
-              <Explainer>
-                Pace is the points you gained divided by the days it took, counted from the day a project started (at most {PACE_WINDOW_PERIODS} periods of {periodDays} days back; the
-                period length is in Settings). A project starts when it was created or at its first logged session, whichever came first, so filling in hours you already put in corrects
-                the pace. What the deadline needs is the pace that would take the project from today to 100% on the day.
-              </Explainer>
-            </>
-          )}
         </section>
 
         <section className="card col-span-12">

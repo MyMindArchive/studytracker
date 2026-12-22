@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Trash2, Plus, CheckSquare, CalendarPlus, PauseOctagon } from "lucide-react";
-import { addWeeks } from "date-fns";
+import { Play, Trash2, Plus, CheckSquare, CalendarPlus } from "lucide-react";
 import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
 import { DoNext } from "../ui/DoNext";
 import { Field, InfoTip, NumberInput } from "../ui/Field";
-import { Sparkline } from "../ui/Sparkline";
 import { ProgressBar } from "../ui/ProgressBar";
 import { RangeSlider } from "../ui/RangeSlider";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
-import { computeRollup, subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
-import { pctAsOf, creditedSessions } from "../../lib/stats";
-import { fmtDuration, fmtHours, fmtKeyShort, fromIso, weekKey } from "../../lib/time";
+import { subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
+import { creditedSessions, nodeWeeks, type NodeWeek } from "../../lib/stats";
+import { dayKey, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
 import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
+import { fmtPct } from "./TreeRow";
 
 const UNITS = ["hours", "pages", "problems", "chapters"];
 
@@ -47,7 +46,6 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
   const deleteChecklistItem = useApp((s) => s.deleteChecklistItem);
   const [itemDraft, setItemDraft] = useState("");
   const [logOpen, setLogOpen] = useState(false);
-  const [blockReason, setBlockReason] = useState("");
 
   const settingsMode = useApp((s) => s.settings.rollup_mode);
   const children = useMemo(() => (id ? childrenOf(nodes).get(id) ?? [] : []), [nodes, id]);
@@ -86,24 +84,10 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
     [sessions, descendantIds],
   );
 
-  const weekly = useMemo(() => {
-    const now = new Date();
-    const weeks = Array.from({ length: 8 }, (_, i) => weekKey(addWeeks(now, i - 7)));
-    const m = new Map(weeks.map((w) => [w, 0]));
-    for (const s of creditedSessions(nodeSessions)) {
-      const w = weekKey(fromIso(s.started_at));
-      if (m.has(w)) m.set(w, m.get(w)! + s.actual_seconds / 3600);
-    }
-    return weeks.map((w) => ({ week: w, hours: m.get(w)! }));
-  }, [nodeSessions]);
-
-  const sparkPoints = useMemo(() => {
-    if (!node) return [];
-    const relevant = history.filter((h) => descendantIds.has(h.node_id)).sort((a, b) => a.changed_at.localeCompare(b.changed_at));
-    if (isLeaf) return relevant.map((h) => h.pct);
-    const stamps = relevant.map((h) => h.changed_at).slice(-60);
-    return stamps.map((t) => computeRollup(pctAsOf(nodes, history, fromIso(t))).get(node.id)?.pct ?? 0);
-  }, [node, nodes, history, descendantIds, isLeaf]);
+  const weeks = useMemo(
+    () => (node ? nodeWeeks(node.id, nodes, nodeSessions, history, settingsMode, new Date()) : []),
+    [node, nodes, nodeSessions, history, settingsMode],
+  );
 
   if (!node || !roll) {
     // The app opens on the tree with nothing selected, so this is the first answer to "what now?"
@@ -133,30 +117,24 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div>
-        <div className="flex items-center gap-2">
-          {isSubject && <span className="dot h-3 w-3" style={{ background: color ?? "var(--accent)" }} />}
-          <input
-            className="input w-full text-lg font-semibold"
-            key={node.id + node.name}
-            defaultValue={node.name}
-            onBlur={(e) => {
-              const v = e.target.value.trim();
-              if (v && v !== node.name) patchNode(node.id, { name: v });
-            }}
-            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-          />
+      <div key={`head-${node.id}`}>
+        <div className="flex items-start gap-3">
+          {isSubject && <span className="dot mt-2.5 h-3 w-3" style={{ background: color ?? "var(--accent)" }} />}
+          <NameField name={node.name} onSave={(name) => patchNode(node.id, { name })} />
         </div>
-        <div className="mt-2 flex items-center gap-3 text-xs text-muted">
-          <StatusPill status={node.status === "blocked" ? "Blocked" : roll.status} />
-          <span>{isSubject ? "Project" : isLeaf ? "Task" : "Group"}</span>
-          <span>· {roll.leafCount} leaf task{roll.leafCount === 1 ? "" : "s"}</span>
-        </div>
+        <Status
+          status={node.status === "blocked" ? "Blocked" : roll.status}
+          kind={isLeaf && !isSubject ? subject?.name ?? "Task" : `${isSubject ? "Project" : "Group"}, ${roll.leafCount} task${roll.leafCount === 1 ? "" : "s"}`}
+          blockedSince={blockedSince}
+          reason={blockedNote}
+          onBlock={(reason) => setNodeStatus(node.id, "blocked", reason)}
+          onUnblock={() => setNodeStatus(node.id, null)}
+        />
       </div>
 
       <div className="card">
         <div className="flex items-baseline justify-between">
-          <span className="stat text-2xl">{roll.pct.toFixed(1)}%</span>
+          <span className="stat text-2xl">{fmtPct(roll.pct)}</span>
           <span className="text-xs text-muted">
             {fmtEff(roll.doneTotal)} / {fmtEff(roll.estTotal)} {subject?.unit ?? "hours"}
           </span>
@@ -206,6 +184,11 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <Field label="Deadline" help="Shown in the Due column and used for sorting.">
           <input type="date" className="input w-full" value={node.deadline ?? ""} onChange={(e) => patchNode(node.id, { deadline: e.target.value || null })} />
         </Field>
+        {isSubject && (
+          <Field label="Weekly target" hint="hours">
+            <NumberInput value={node.weekly_target_hours} allowNull min={0} className="input w-full" onChange={(v) => patchNode(node.id, { weekly_target_hours: v })} />
+          </Field>
+        )}
         <Field label="Planned start" help="The dashboard flags it if this day passes while it is still at 0 %.">
           <input type="date" className="input w-full" value={node.planned_start ?? ""} onChange={(e) => patchNode(node.id, { planned_start: e.target.value || null })} />
         </Field>
@@ -228,61 +211,65 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
             <NumberInput value={node.weight ?? 1} min={0} step={0.5} className="input w-full" onChange={(v) => patchNode(node.id, { weight: Math.max(0, v ?? 1) })} />
           </Field>
         )}
-        {!isLeaf && (
-          <Field label="Roll-up" help="How the children's percents combine into this one." className="col-span-2">
-            <select
-              className="input w-full"
-              value={node.rollup_mode ?? ""}
-              onChange={(e) => patchNode(node.id, { rollup_mode: (e.target.value || null) as RollupMode | null })}
-            >
-              <option value="">Inherit ({ROLLUP_LABEL[parentMode]})</option>
-              {ROLLUP_MODES.map((m) => (
-                <option key={m} value={m}>
-                  {ROLLUP_LABEL[m]}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-        {isSubject && (
-          <>
-            <Field label="Unit">
-              <input
-                className="input w-full"
-                list="unit-options"
-                key={node.id + (node.unit ?? "")}
-                defaultValue={node.unit ?? "hours"}
-                onBlur={(e) => {
-                  const v = e.target.value.trim() || "hours";
-                  if (v !== node.unit) patchNode(node.id, { unit: v });
-                }}
-              />
-              <datalist id="unit-options">
-                {UNITS.map((u) => (
-                  <option key={u} value={u} />
-                ))}
-              </datalist>
-            </Field>
-            <Field label="Hours per unit" help="Converts this project's unit into hours so it can be compared with the others.">
-              <NumberInput value={node.hours_per_unit} allowNull min={0} className="input w-full" placeholder={(node.unit ?? "hours") === "hours" ? "1" : "–"} onChange={(v) => patchNode(node.id, { hours_per_unit: v })} />
-            </Field>
-            <Field label="Weekly target" hint="hours">
-              <NumberInput value={node.weekly_target_hours} allowNull min={0} className="input w-full" onChange={(v) => patchNode(node.id, { weekly_target_hours: v })} />
-            </Field>
-            <Field label="Color">
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {SUBJECT_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    className={cn("dot h-5 w-5 border-2", node.color === c ? "border-fg" : "border-transparent")}
-                    style={{ background: c }}
-                    onClick={() => patchNode(node.id, { color: c })}
-                    aria-label={`Color ${c}`}
+        {(isSubject || !isLeaf) && (
+          <details className="explainer col-span-2 mt-1" key={node.id}>
+            <summary className="text-xs text-muted">{isSubject ? (isLeaf ? "Unit and color" : "Unit, roll-up and color") : "Roll-up"}</summary>
+            <div className="grid grid-cols-2 gap-x-4">
+            {!isLeaf && (
+              <Field label="Roll-up" help="How the children's percents combine into this one." className="col-span-2">
+                <select
+                  className="input w-full"
+                  value={node.rollup_mode ?? ""}
+                  onChange={(e) => patchNode(node.id, { rollup_mode: (e.target.value || null) as RollupMode | null })}
+                >
+                  <option value="">Inherit ({ROLLUP_LABEL[parentMode]})</option>
+                  {ROLLUP_MODES.map((m) => (
+                    <option key={m} value={m}>
+                      {ROLLUP_LABEL[m]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {isSubject && (
+              <>
+                <Field label="Unit">
+                  <input
+                    className="input w-full"
+                    list="unit-options"
+                    key={node.id + (node.unit ?? "")}
+                    defaultValue={node.unit ?? "hours"}
+                    onBlur={(e) => {
+                      const v = e.target.value.trim() || "hours";
+                      if (v !== node.unit) patchNode(node.id, { unit: v });
+                    }}
                   />
-                ))}
-              </div>
-            </Field>
-          </>
+                  <datalist id="unit-options">
+                    {UNITS.map((u) => (
+                      <option key={u} value={u} />
+                    ))}
+                  </datalist>
+                </Field>
+                <Field label="Hours per unit" help="Converts this project's unit into hours so it can be compared with the others.">
+                  <NumberInput value={node.hours_per_unit} allowNull min={0} className="input w-full" placeholder={(node.unit ?? "hours") === "hours" ? "1" : "–"} onChange={(v) => patchNode(node.id, { hours_per_unit: v })} />
+                </Field>
+                <Field label="Color">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {SUBJECT_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        className={cn("dot h-5 w-5 border-2", node.color === c ? "border-fg" : "border-transparent")}
+                        style={{ background: c }}
+                        onClick={() => patchNode(node.id, { color: c })}
+                        aria-label={`Color ${c}`}
+                      />
+                    ))}
+                  </div>
+                </Field>
+              </>
+            )}
+            </div>
+          </details>
         )}
       </div>
 
@@ -387,68 +374,19 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
       <NoteCard key={node.id} node={node} onSave={(note) => patchNode(node.id, { note })} />
 
       <div className="card">
-        <div className="mb-2 flex items-baseline justify-between">
-          <span className="flex items-center gap-1">
-            <span className="section-title">Waiting on something?</span>
-            <InfoTip text="Blocked work is waiting on something outside your hands: a book, a reply, a grade. It is kept apart from work that simply went quiet, and the time it spends waiting is recorded." />
-          </span>
-          {blockedSince && <span className="text-xs text-muted">since {blockedSince.toLocaleDateString()}</span>}
-        </div>
-        {node.status === "blocked" ? (
-          <div className="flex items-center gap-2">
-            <span className="pill text-warn">
-              <PauseOctagon size={11} className="mr-1 inline align-[-1px]" />
-              Blocked
-            </span>
-            {blockedNote && <span className="min-w-0 flex-1 truncate text-xs text-muted">{blockedNote}</span>}
-            <button className="btn btn-sm" onClick={() => setNodeStatus(node.id, null)}>
-              Unblock
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <input
-              className="input min-w-0 flex-1 text-xs"
-              placeholder="what is it waiting on? (optional)"
-              value={blockReason}
-              onChange={(e) => setBlockReason(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  setNodeStatus(node.id, "blocked", blockReason.trim() || null);
-                  setBlockReason("");
-                }
-              }}
-            />
-            <button
-              className="btn btn-sm"
-              onClick={() => {
-                setNodeStatus(node.id, "blocked", blockReason.trim() || null);
-                setBlockReason("");
-              }}
-            >
-              <PauseOctagon size={12} /> Mark blocked
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="card">
-        <div className="mb-2 flex items-baseline justify-between">
-          <span className="section-title">Weekly hours</span>
-          <span className="text-xs text-muted">{fmtHours(totalSeconds / 3600)} total</span>
-        </div>
-        <WeeklyBars data={weekly} color={color} />
-      </div>
-
-      <div className="card">
-        <div className="section-title mb-2">Percent history</div>
-        <Sparkline points={sparkPoints} height={48} color={color ?? "var(--accent)"} />
+        <div className="section-title mb-2">Last {weeks.length} weeks</div>
+        <Weeks weeks={weeks} color={color ?? "var(--accent)"} />
       </div>
 
       <div className="card">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="section-title">
-            Sessions <span className="text-muted">({nodeSessions.length})</span>
+            Sessions{" "}
+            {nodeSessions.length > 0 && (
+              <span className="finding">
+                {nodeSessions.length}, {fmtHours(totalSeconds / 3600)}
+              </span>
+            )}
           </span>
           <button className="btn btn-sm" onClick={() => setLogOpen(true)} title="Record hours worked away from the timer">
             <CalendarPlus size={12} /> Log time
@@ -462,27 +400,29 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
               <li key={s.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
                 <div className="w-28 shrink-0 text-xs text-muted">{fromIso(s.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
                 <div className="w-16 shrink-0 tabular-nums">{fmtDuration(s.actual_seconds)}</div>
-                <span className={cn("shrink-0 text-xs", s.ended_reason === "completed" ? "text-ok" : s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>
-                  {s.ended_reason === "completed" ? "done" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}
-                </span>
+                {s.ended_reason !== "completed" && (
+                  <span className={cn("shrink-0 text-xs", s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>{s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
+                )}
                 {s.source !== "timer" && (
                   <span className="shrink-0 text-xs text-muted" title={SOURCE_HINT[s.source]}>
                     {s.source === "manual" ? "typed" : s.source === "imported" ? "imported" : "\u2014"}
                   </span>
                 )}
-                {s.node_id !== node.id && <span className="min-w-0 flex-1 truncate text-xs text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
-                {/* On a line of its own: squeezed in beside the rest it was 18px wide. */}
-                <input
-                  className="input input-quiet order-last w-full py-0.5 text-xs"
-                  placeholder="Add a note"
-                  aria-label="Session note"
-                  key={s.id + (s.note ?? "")}
-                  defaultValue={s.note ?? ""}
-                  onBlur={(e) => {
-                    const v = e.target.value.trim() || null;
-                    if (v !== s.note) updateSessionNote(s.id, v);
-                  }}
-                />
+                {/* On a line of its own: squeezed in beside the rest, the name and the note were 40px wide. */}
+                <div className="order-last flex w-full items-center gap-2 text-xs">
+                  {s.node_id !== node.id && <span className="max-w-[70%] truncate text-muted">{nodes.find((n) => n.id === s.node_id)?.name}</span>}
+                  <input
+                    className={cn("input input-quiet min-w-0 flex-1 py-0.5 text-xs", s.node_id === node.id && "-ml-2")}
+                    placeholder="Add a note"
+                    aria-label="Session note"
+                    key={s.id + (s.note ?? "")}
+                    defaultValue={s.note ?? ""}
+                    onBlur={(e) => {
+                      const v = e.target.value.trim() || null;
+                      if (v !== s.note) updateSessionNote(s.id, v);
+                    }}
+                  />
+                </div>
                 <button className="btn btn-ghost btn-sm ml-auto text-muted" title="Delete session" aria-label="Delete session" onClick={() => deleteSession(s.id)}>
                   <Trash2 size={12} />
                 </button>
@@ -506,17 +446,123 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={cn("pill", cls)}>{status}</span>;
 }
 
-function WeeklyBars({ data, color }: { data: { week: string; hours: number }[]; color: string | null }) {
-  const max = Math.max(1, ...data.map((d) => d.hours));
+/** The name, edited in place. It wraps instead of being cut, and Enter saves it. */
+function NameField({ name, onSave }: { name: string; onSave: (name: string) => void }) {
+  const [draft, setDraft] = useState(name);
+  useEffect(() => setDraft(name), [name]);
   return (
-    <div className="flex h-20 items-end gap-1.5">
-      {data.map((d, i) => (
-        <div key={d.week} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`Week of ${fmtKeyShort(d.week)}: ${fmtHours(d.hours)}`}>
-          <div className="progress-fill w-full rounded-t bg-panel-2" style={{ height: `${Math.max(2, (d.hours / max) * 60)}px`, background: d.hours > 0 ? color ?? "var(--accent)" : undefined }} />
-          {/* every second week, counted back from this one, so the dates never touch */}
-          <span className="h-4 whitespace-nowrap text-xs text-muted">{(data.length - 1 - i) % 2 === 0 ? fmtKeyShort(d.week) : ""}</span>
-        </div>
-      ))}
+    <div className="grow-text h1 min-w-0 flex-1 text-2xl" data-value={draft}>
+      <textarea
+        className="input input-quiet"
+        rows={1}
+        aria-label="Name"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value.replace(/\n/g, " "))}
+        onBlur={() => {
+          const v = draft.trim();
+          if (v && v !== name) onSave(v);
+          else setDraft(name);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          e.currentTarget.blur();
+        }}
+      />
+    </div>
+  );
+}
+
+/** What this is and how it stands. Blocking it is said here, beside the status it changes. */
+function Status({ status, kind, blockedSince, reason, onBlock, onUnblock }: { status: string; kind: string; blockedSince: Date | null; reason: string | null; onBlock: (reason: string | null) => void; onUnblock: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [draft, setDraft] = useState("");
+  const blocked = status === "Blocked";
+  return (
+    <>
+      <div className="mt-1 flex items-center gap-2 text-xs text-muted">
+        <StatusPill status={status} />
+        <span className="min-w-0 flex-1 truncate" title={kind}>
+          {kind}
+        </span>
+        {blocked ? (
+          <button className="btn btn-sm" onClick={onUnblock}>
+            Unblock
+          </button>
+        ) : (
+          <button
+            className="btn btn-ghost btn-sm -mr-2 text-muted"
+            aria-expanded={asking}
+            title="For work that waits on something outside your hands: a book, a reply, a grade. It is kept apart from work that went quiet, and the time it waits is recorded."
+            onClick={() => setAsking(!asking)}
+          >
+            Blocked?
+          </button>
+        )}
+      </div>
+      {blocked && blockedSince && (
+        <p className="mt-2 text-xs text-warn">
+          Since {fmtKeyShort(dayKey(blockedSince))}
+          {reason && `: ${reason}`}
+        </p>
+      )}
+      {!blocked && asking && (
+        <form
+          className="mt-2 flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onBlock(draft.trim() || null);
+            setAsking(false);
+            setDraft("");
+          }}
+        >
+          <input className="input min-w-0 flex-1 text-xs" autoFocus aria-label="What is it waiting on?" placeholder="waiting on what? (optional)" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <button type="submit" className="btn btn-sm">
+            Mark blocked
+          </button>
+        </form>
+      )}
+    </>
+  );
+}
+
+/** Hours above and percent below on the same weeks, so that one can be read against the other. */
+function Weeks({ weeks, color }: { weeks: NodeWeek[]; color: string }) {
+  const max = Math.max(1, ...weeks.map((w) => w.hours));
+  const total = weeks.reduce((a, w) => a + w.hours, 0);
+  const known = weeks.flatMap((w, i) => (w.pct === null ? [] : [{ x: i + 0.5, pct: w.pct }]));
+  const from = known[0];
+  const to = known.at(-1);
+  const moved = from && to && from.pct !== to.pct;
+  if (total === 0 && !moved) return <p className="text-xs text-muted">No hours logged and the percent did not change.</p>;
+  const line = known.map((k, i) => `${i === 0 ? "M" : "L"}${k.x} ${100 - k.pct}`).join("");
+  return (
+    <div className="flex flex-col gap-1 text-xs text-muted">
+      <p>{fmtHours(total)} logged</p>
+      <div className="flex h-12 items-end border-b border-app" aria-hidden>
+        {weeks.map((w) => (
+          <span key={w.week} className="flex h-full flex-1 items-end px-0.5" title={`Week of ${fmtKeyShort(w.week)}: ${fmtHours(w.hours)}`}>
+            <span className="w-full" style={{ height: `${(w.hours / max) * 100}%`, background: color }} />
+          </span>
+        ))}
+      </div>
+      {from && to && (
+        <>
+          <p className="mt-2">{moved ? `${Math.round(from.pct)}% to ${Math.round(to.pct)}% done` : `${Math.round(to.pct)}% done throughout`}</p>
+          <svg className="h-10 w-full border-y border-app" viewBox={`0 0 ${weeks.length} 100`} preserveAspectRatio="none" aria-hidden>
+            <path d={`${line}L${to.x} 100L${from.x} 100Z`} style={{ fill: color }} opacity={0.2} />
+            <path d={line} fill="none" style={{ stroke: color }} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          </svg>
+        </>
+      )}
+      <div className="flex" aria-hidden>
+        {weeks.map((w, i) => (
+          // every second week, counted back from this one, so the dates never touch
+          <span key={w.week} className="flex h-4 min-w-0 flex-1 justify-center whitespace-nowrap">
+            {(weeks.length - 1 - i) % 2 === 0 ? fmtKeyShort(w.week) : ""}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -554,7 +600,8 @@ function NoteCard({ node, onSave }: { node: DbNode; onSave: (note: string | null
       </div>
       <textarea
         ref={ref}
-        className="input min-h-[72px] w-full resize-none py-1.5 text-sm leading-relaxed"
+        rows={1}
+        className="input min-h-9 w-full resize-none py-1.5 text-sm leading-relaxed"
         placeholder="Add a note…"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
