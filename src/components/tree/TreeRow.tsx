@@ -150,7 +150,7 @@ export function TreeRow({
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
         <div
-          className="tree-row group tree-grid px-4 py-1 text-sm"
+          className="tree-row group tree-grid px-5 py-1 text-sm"
           data-selected={selected}
           data-done={done}
           data-drop={drop ?? undefined}
@@ -207,6 +207,11 @@ export function TreeRow({
             {priority && (
               <span className="ml-1.5 flex shrink-0">
                 <PriorityChip priority={priority} />
+              </span>
+            )}
+            {node.status === "blocked" && !done && (
+              <span className="chip ml-1.5 shrink-0" title="Waiting on something. Clear it in the details pane.">
+                blocked
               </span>
             )}
             {fromChecklist && (
@@ -443,7 +448,7 @@ function isLeafRow(hasChildren: boolean): boolean {
 
 /** Group rows keep one decimal so a slow-moving project still visibly moves;
  *  a whole number drops the ".0" so it lines up with the leaf rows. */
-function fmtPct(p: number): string {
+export function fmtPct(p: number): string {
   const r = Math.round(p * 10) / 10;
   return `${Number.isInteger(r) ? r : r.toFixed(1)}%`;
 }

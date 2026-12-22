@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useApp } from "../../store/app";
 import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
+import { courtColumns } from "../../lib/pyramid";
 import type { VelocityRow } from "../../lib/stats";
 import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
@@ -34,13 +35,14 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </p>
           )}
         </div>
-        <div className="outlook-court">
+        <div className="outlook-court" style={{ "--court": courtColumns(measures.length) } as React.CSSProperties}>
           {/* the large one is all projects together, so the ones that are compared have the same size */}
           <figure className="court-all col-span-full min-w-0">
-            <Pyramid parts={overall > 0 ? [{ from: 0, to: overall / 100, color: "var(--pane-all, var(--accent))" }] : []} className="w-full" />
+            <Pyramid parts={overall > 0 ? [{ from: 0, to: overall / 100, color: "var(--pane-all, var(--accent))" }] : []} />
             {measures.length > 0 && (
-              <figcaption className="mt-1.5">
-                <span className="stat text-2xl">{Math.round(overall)}%</span> <span className="text-xs">of all work done</span>
+              <figcaption className="court-share">
+                <span className="stat text-4xl">{Math.round(overall)}%</span>
+                <span className="text-xs">of all work done</span>
               </figcaption>
             )}
           </figure>
@@ -89,8 +91,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         </div>
       </div>
       <header className="outlook-head">
-        <h2 className="outlook-title">{title}</h2>
-        <p className="mt-2 max-w-[60ch] text-balance text-sm text-muted">{detail}</p>
+        <h1 className="outlook-title">{title}</h1>
+        <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">{detail}</p>
       </header>
       <div className="outlook-projects">
         {shown.length > 0 && (

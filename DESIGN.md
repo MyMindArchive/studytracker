@@ -1,7 +1,7 @@
 # Design rules
 
 How StudyTracker decides what a screen looks like. Each rule comes from one of nine
-books, and one skin draws on a longer list named at the end. The nine were read through published summaries, notes and excerpts, not cover to
+books; rules 13 to 16 and one skin also draw on a longer list named at the end. The nine were read through published summaries, notes and excerpts, not cover to
 cover, so where the book itself says otherwise, the book wins.
 
 ## Rules
@@ -45,9 +45,27 @@ cover, so where the book itself says otherwise, the book wins.
     order of the opening card wherever deadlines are compared. The grid helps and does not
     guarantee anything. (Müller-Brockmann)
 12. **Finished steps back, next steps forward.** A full bar would be the longest mark on the
-    screen, so finished rows are faded. Every way in to the app offers the next task with a
+    screen, so finished rows are faded, and blocked ones too. Only the bar fades: words that are
+    still to be read keep 4.5:1. Every way in to the app offers the next task with a
     button that starts it, and that button looks the same everywhere. (Wathan and Schoger)
-13. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
+13. **The words set the size, the picture fills it.** The dashboard's opening is as tall as its
+    finding, its table and the next steps, and the figure takes the room beside them. The other
+    way round the figure grew with the window and pushed the rest of the page off the screen. The
+    finding stands at the left, where every other screen has its title. (Müller-Brockmann, Wathan
+    and Schoger)
+14. **What belongs together stays close.** On a wide screen a row of the tree stops growing: a
+    name and its bar half a screen apart no longer read as one row. In a narrow one the details
+    pane gives way before the names do. (Williams)
+15. **What needs doing comes before what is over.** Under the opening come the tasks that need
+    attention, this week, and the pace that the opening's finding rests on. Hours already studied
+    come after that, and the cards about the past are folded into one, which still says what each
+    of them found. In the same way Settings opens with what is changed often and ends with the
+    storage. (Tidwell, Few)
+16. **The largest words name the thing.** In the details pane that is the task, so the sections
+    under it step back one size. A control stands beside what it changes: blocking a task beside
+    its status, assigning the ticked sessions in the row above them, and only while there is
+    something ticked. (Wathan and Schoger, Norman)
+17. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
 France enters through type, colour and figures that carry data, never through a picture
@@ -131,7 +149,7 @@ that says nothing about the work.
 | Michel Pastoureau, *Blue: The History of a Color* | [publisher's page](https://press.princeton.edu/isbn/9780691251356), [review excerpt](https://muse.jhu.edu/article/46397) |
 | John Berger, *Ways of Seeing* | [study notes](https://pzwiki.wdka.nl/mediadesign/John_Berger_-_Ways_of_Seeing), [overview](https://www.ebsco.com/research-starters/literature-and-writing/ways-seeing-john-berger) |
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
-| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
+| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 
 On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).

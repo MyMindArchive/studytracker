@@ -196,9 +196,13 @@ inherited by everything beneath it.
   manual order is the stored drag-and-drop order and the only mode where dragging is
   enabled. The numeric columns (%, Est. effort, Weight, Due) and the details pane are
   resizable by dragging their dividers (double-click to reset) and remembered per device;
-  Name and Progress keep their own flexible widths. Right panel shows detail, sessions, weekly hours,
-  percent sparkline; with nothing selected it lists the next five tasks, each with a Start
+  Name and Progress keep their own flexible widths, up to a limit, so that a name and its bar
+  stay close on a wide screen. A blocked task says *blocked* on its name. The right panel holds
+  the details: name, status and whether it is blocked, percent, dates, checklist, notes, the last eight weeks
+  (hours above, percent below) and the sessions; with nothing selected it lists the next five tasks, each with a Start
   button. An open task also has one on its row. Header shows root totals and a subject filter.
+  The details pane, here and on Focus, gives way before the names in the list do; where both do not
+  fit it opens as a drawer over the list.
 * **Focus** — the same work as a flat list, without the tree. It lists the *deepest open
   node you marked* with a priority or a deadline: if Chapter 1 is Urgent and Part A inside
   it is Urgent too, only Part A is listed, and Chapter 1 comes back once Part A is finished.
@@ -209,7 +213,7 @@ inherited by everything beneath it.
   just before that. Priority is a head start on the same scale: Low 1 day, Medium 2, High 3,
   Urgent 7, Emergency 14. No deadline counts as 14 days out. A task with no estimate counts
   as no work and says *no estimate*, so leaving the estimate out never moves a task up.
-  Blocked work sits at the bottom. The list shows the spare days in a column of their own
+  Blocked work sits at the bottom, its bar faded. The list shows the spare days in a column of their own
   when it is wide enough. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
   progress slider as the tree; clicking a row opens the details pane, and the play button
@@ -234,23 +238,27 @@ inherited by everything beneath it.
   A tagged run ends with a small card that asks how far the task is now (a percent, or its
   checklist) and takes a note; a cycle asks once, at the end. A timer that is already
   running is never moved to another task: starting a second one says so and changes nothing.
+  **Log time** at the top records hours worked away from the timer, as on the Inbox.
   An idle timer carries the first task of the Focus order until another one, or Untagged, is
   picked. Inside the dial, one ring (or water, by skin) shows today; full is the daily target. The
   running clock is already counted in, there and at the foot of the menu.
-* **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
+* **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
+  list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
   or arch of a bridge, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
-  Start button. Every card below names its subject and then what it found: this week's hours
-  against each weekly target; study time by day, week or month against the target; open
-  tasks that need attention, drawn from the day they were started, pale since they went
-  quiet; pace, one small chart per project; hours spent against planned, with a diamond at
-  what the finished work was worth and a warning past the plan under 80% done; how far
-  estimates were off; sessions with an hour-of-day heatmap.
-* **Settings** — storage folder, daily target, presets, cycle defaults, badge threshold,
-  default roll-up rule, skin, theme, sound, CSV mirror, xlsx export, CSV merge with preview,
-  and **Backup & restore**.
+  Start button. Every card below names its subject and then what it found: open tasks that
+  need attention, drawn from the day they were started, pale since they went quiet, the first
+  five with a button for the rest; this week's hours against each weekly target; pace, one small
+  chart per project; study time by day, week or month against the target. **Look back** says in a
+  line each what the last three cards found and opens them: hours spent against planned, with a
+  diamond at what the finished work was worth and a warning past the plan under 80% done; how far
+  estimates were off; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
+* **Settings**: what is changed most comes first: skin, theme, daily target, badge threshold,
+  presets, cycle defaults, backdrop and sound; then how things are counted: default roll-up rule and
+  pace period; then the data: **Backup & restore**, storage folder, CSV mirror, xlsx export and CSV
+  merge with preview.
 
 ### Pace & finish
 
@@ -262,6 +270,12 @@ far out is cut at the edge so the others stay readable. Pace is points gained di
 the days it took, counted from the day the project started, so a project started this
 morning reads as a day's work rather than an hour's. A pace that rests on a single period
 says so.
+
+## The top of a screen
+
+Every screen but one opens with the same strip, from the same left edge: its name, what there is to
+know, and on the right what can be done there. The dashboard starts at that edge with its finding
+in large letters and has no strip.
 
 ## The menu
 

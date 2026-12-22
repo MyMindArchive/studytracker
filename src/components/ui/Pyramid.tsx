@@ -24,7 +24,7 @@ export function Pyramid({ parts, className }: { parts: Part[]; className?: strin
     };
   }, [parts]);
   return (
-    <svg className={cn("pyramid", className)} viewBox={`-1 -1 ${PYRAMID_W + 2} ${PYRAMID_H + 2}`} aria-hidden>
+    <svg className={cn("pyramid", className)} viewBox={`-1 -1 ${PYRAMID_W + 2} ${PYRAMID_H + 2}`} preserveAspectRatio="xMidYMax" aria-hidden>
       {layers.glass.map((d, t) => (
         <path key={t} d={d} style={{ fill: `var(--pane-glass-${t + 1})` }} />
       ))}

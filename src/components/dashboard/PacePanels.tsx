@@ -63,11 +63,16 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
   const landing = projected?.[1] ?? (needed ? { x: needed[1].x, y: row.currentPct } : undefined);
   const start = history[0];
   return (
-    <figure className="min-w-0" title={paceWhy(row)}>
-      <figcaption className="flex items-baseline gap-2 text-sm">
+    <figure className="@container min-w-0" title={paceWhy(row)}>
+      {/* the verdict goes under the name in a narrow panel, where the two would cut each other */}
+      <figcaption className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 text-sm @min-[24rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span className="dot h-2.5 w-2.5" style={{ background: color }} />
-        <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
-        <Verdict v={row} />
+        <span className="truncate font-medium" title={row.name}>
+          {row.name}
+        </span>
+        <span className="col-start-2 @min-[24rem]:col-start-3">
+          <Verdict v={row} />
+        </span>
       </figcaption>
       <div className="pace-plot">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>

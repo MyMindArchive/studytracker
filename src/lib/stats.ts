@@ -53,10 +53,12 @@ export function median(values: number[]): number | null {
 /* --------------------------------------------------------------- today */
 
 export function hoursToday(sessions: Session[], now = new Date()): number {
+  return sessionsToday(sessions, now).reduce((total, s) => total + sessionHours(s), 0);
+}
+
+export function sessionsToday(sessions: Session[], now = new Date()): Session[] {
   const k = dayKey(now);
-  let total = 0;
-  for (const s of creditedSessions(sessions)) if (dayKey(fromIso(s.started_at)) === k) total += sessionHours(s);
-  return total;
+  return creditedSessions(sessions).filter((s) => dayKey(fromIso(s.started_at)) === k);
 }
 
 /* ---------------------------------------------------------- this week */
@@ -369,6 +371,29 @@ export function pctAsOf(nodes: DbNode[], history: PctHistory[], at: Date, born?:
   return nodes
     .filter((n) => (birth.get(n.id) ?? 0) <= t)
     .map((n) => ({ ...n, pct_complete: latest.get(n.id)?.pct ?? 0 }));
+}
+
+export interface NodeWeek {
+  week: string;
+  hours: number;
+  /** percent at the end of the week, or now in the current one; null before the node existed */
+  pct: number | null;
+}
+
+/** One node week by week, the current one last. `sessions` are the ones on it and below it. */
+export function nodeWeeks(id: string, nodes: DbNode[], sessions: Session[], history: PctHistory[], mode: RollupMode, today: Date, count = 8): NodeWeek[] {
+  const hours = new Map<string, number>();
+  for (const s of creditedSessions(sessions)) {
+    const w = weekKey(fromIso(s.started_at));
+    hours.set(w, (hours.get(w) ?? 0) + s.actual_seconds / 3600);
+  }
+  const born = birthTimes(nodes, history);
+  return Array.from({ length: count }, (_, i) => {
+    const day = addWeeks(today, i - count + 1);
+    const then = i === count - 1 ? nodes : pctAsOf(nodes, history, endOfWeek(day, { weekStartsOn: WEEK_STARTS_ON }), born);
+    const week = weekKey(day);
+    return { week, hours: hours.get(week) ?? 0, pct: computeRollup(then, mode).get(id)?.pct ?? null };
+  });
 }
 
 /**

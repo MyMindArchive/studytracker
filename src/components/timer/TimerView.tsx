@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, BellOff, Check, Pause, Play, Plus, Square, SkipForward, X } from "lucide-react";
+import { Bell, BellOff, CalendarPlus, Check, Pause, Play, Plus, Square, SkipForward, X } from "lucide-react";
 import { useApp } from "../../store/app";
 import { COUNTUP_MAX_SECONDS, TIMER_MODES, useTimer } from "../../store/timer";
 import { NodePicker } from "../ui/NodePicker";
@@ -19,6 +19,10 @@ import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
 import { useToday } from "./useToday";
+import { ViewHeader } from "../layout/ViewHeader";
+import { LogTimeDialog } from "../time/LogTimeDialog";
+import { timerFinding } from "../../lib/findings";
+import { sessionsToday } from "../../lib/stats";
 
 /** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
@@ -34,6 +38,9 @@ export function TimerView() {
   const tone = useApp((s) => s.settings.timer_overlay_tone);
   const nodes = useApp((s) => s.nodes);
   const goal = useApp((s) => s.settings.countup_goal_hours);
+  const sessions = useApp((s) => s.sessions);
+  const blocksToday = useMemo(() => sessionsToday(sessions).length, [sessions]);
+  const [logOpen, setLogOpen] = useState(false);
   /** the same number as in the navigation */
   const { hours: today, target: dailyTarget, measure: todayRing } = useToday();
   // A blob: URL keeps the (possibly large) data: URL out of the DOM; revoked when it changes.
@@ -92,187 +99,195 @@ export function TimerView() {
           : "focus";
 
   return (
-    <div className="timer-stage" data-tone={bgUrl ? tone : undefined} style={{ "--stage-overlay": overlay } as React.CSSProperties}>
-      {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
-      <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
-        <div className="timer-layout">
-          <div className="timer-dial flex flex-col items-center">
-            <div className="dial-wrap">
-              <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
-              <Disc className="pointer-events-none absolute inset-0" rings={[todayRing]} outer={DISC_OUTER} hole={DISC_HOLE} />
-              <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
-              <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <div className={cn("timer-digits", t.phase === "paused" && "opacity-65")} data-long={digits.length > 5}>
-                  {digits}
+    <div className="flex h-full flex-col">
+      <ViewHeader title="Timer" finding={timerFinding(blocksToday)}>
+        <button className="btn" onClick={() => setLogOpen(true)} title="Record hours worked away from the timer">
+          <CalendarPlus size={14} /> Log time
+        </button>
+      </ViewHeader>
+      <div className="timer-stage min-h-0 flex-1" data-tone={bgUrl ? tone : undefined} style={{ "--stage-overlay": overlay } as React.CSSProperties}>
+        {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
+        <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
+          <div className="timer-layout">
+            <div className="timer-dial flex flex-col items-center">
+              <div className="dial-wrap">
+                <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
+                <Disc className="pointer-events-none absolute inset-0" rings={[todayRing]} outer={DISC_OUTER} hole={DISC_HOLE} />
+                <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
+                <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <div className={cn("timer-digits", t.phase === "paused" && "opacity-65")} data-long={digits.length > 5}>
+                    {digits}
+                  </div>
+                  <div className="dial-state mt-1 truncate">{stateLabel}</div>
+                  {bellAt && (
+                    <div className="mt-1 flex items-center gap-1 text-sm text-muted" title={countUp ? `When you reach ${goal}h` : "When the time is up"}>
+                      <Bell size={13} /> {bellAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                  )}
+                  {t.mode === "cycle" && !idle && (
+                    <div className="mt-2 flex items-center gap-1.5" aria-label={`Round ${t.round} of ${t.cycle.rounds}`}>
+                      {Array.from({ length: t.cycle.rounds }, (_, i) => (
+                        <span key={i} className="round-dot" data-state={i + 1 < t.round || (i + 1 === t.round && isBreak) ? "done" : i + 1 === t.round ? "current" : "todo"} />
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div className="dial-state mt-1 truncate">{stateLabel}</div>
-                {bellAt && (
-                  <div className="mt-1 flex items-center gap-1 text-sm text-muted" title={countUp ? `When you reach ${goal}h` : "When the time is up"}>
-                    <Bell size={13} /> {bellAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                  </div>
-                )}
-                {t.mode === "cycle" && !idle && (
-                  <div className="mt-2 flex items-center gap-1.5" aria-label={`Round ${t.round} of ${t.cycle.rounds}`}>
-                    {Array.from({ length: t.cycle.rounds }, (_, i) => (
-                      <span key={i} className="round-dot" data-state={i + 1 < t.round || (i + 1 === t.round && isBreak) ? "done" : i + 1 === t.round ? "current" : "todo"} />
-                    ))}
-                  </div>
+              </div>
+
+              {/* controls */}
+              <div className="mt-5 flex items-center gap-6">
+                {idle ? (
+                  <button className="round-btn" data-primary onClick={t.start}>
+                    <Play size={18} />
+                    <span>Start</span>
+                  </button>
+                ) : (
+                  <>
+                    <button className="round-btn" style={{ "--tint": "var(--stop, var(--danger))" } as React.CSSProperties} onClick={t.requestAbort}>
+                      {isBreak || countUp ? <X size={18} /> : <Square size={16} />}
+                      <span>{isBreak ? "End" : countUp ? "Discard" : "Abort"}</span>
+                    </button>
+                    {countUp ? (
+                      <button className="round-btn" data-primary={running ? true : undefined} style={running ? undefined : ({ "--tint": "var(--ok)" } as React.CSSProperties)} onClick={t.finish} title="Stop and log the time counted">
+                        <Check size={18} />
+                        <span>Finish</span>
+                      </button>
+                    ) : (
+                    <div className="flex items-center gap-2">
+                      <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={() => t.extend(5)}>
+                        <Plus size={12} /> 5
+                      </button>
+                      <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={() => t.extend(10)}>
+                        <Plus size={12} /> 10
+                      </button>
+                      {isBreak && (
+                        <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={t.skipBreak}>
+                          <SkipForward size={12} /> Skip
+                        </button>
+                      )}
+                    </div>
+                    )}
+                    <button className="round-btn" data-primary={running ? undefined : true} style={running ? ({ "--tint": "var(--warn)" } as React.CSSProperties) : undefined} onClick={running ? t.pause : t.resume}>
+                      {running ? <Pause size={18} /> : <Play size={18} />}
+                      <span>{running ? "Pause" : "Resume"}</span>
+                    </button>
+                  </>
                 )}
               </div>
-            </div>
-
-            {/* controls */}
-            <div className="mt-5 flex items-center gap-6">
-              {idle ? (
-                <button className="round-btn" data-primary onClick={t.start}>
-                  <Play size={18} />
-                  <span>Start</span>
+              <p className="timer-note mt-4 text-center text-xs text-balance text-muted">
+                <span className="kbd">space</span> start / pause · {countUp ? `logged when you finish, or at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
+                <br />
+                {/* what the figure in the dial shows; the skin that has the figure shows its line */}
+                <span className="disc-note">
+                  The inner ring is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
+                </span>
+                <span className="basin-note">
+                  The water is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
+                </span>
+              </p>
+              {t.alarmPlaying && (
+                <button className="btn btn-primary mt-3 rounded-[var(--r-pill)] px-4" onClick={t.stopAlarm} title="Stop the bell (Esc)">
+                  <BellOff size={14} /> Stop sound
                 </button>
-              ) : (
-                <>
-                  <button className="round-btn" style={{ "--tint": "var(--stop, var(--danger))" } as React.CSSProperties} onClick={t.requestAbort}>
-                    {isBreak || countUp ? <X size={18} /> : <Square size={16} />}
-                    <span>{isBreak ? "End" : countUp ? "Discard" : "Abort"}</span>
-                  </button>
-                  {countUp ? (
-                    <button className="round-btn" data-primary={running ? true : undefined} style={running ? undefined : ({ "--tint": "var(--ok)" } as React.CSSProperties)} onClick={t.finish} title="Stop and log the time counted">
-                      <Check size={18} />
-                      <span>Finish</span>
-                    </button>
-                  ) : (
-                  <div className="flex items-center gap-2">
-                    <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={() => t.extend(5)}>
-                      <Plus size={12} /> 5
-                    </button>
-                    <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={() => t.extend(10)}>
-                      <Plus size={12} /> 10
-                    </button>
-                    {isBreak && (
-                      <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={t.skipBreak}>
-                        <SkipForward size={12} /> Skip
-                      </button>
-                    )}
-                  </div>
-                  )}
-                  <button className="round-btn" data-primary={running ? undefined : true} style={running ? ({ "--tint": "var(--warn)" } as React.CSSProperties) : undefined} onClick={running ? t.pause : t.resume}>
-                    {running ? <Pause size={18} /> : <Play size={18} />}
-                    <span>{running ? "Pause" : "Resume"}</span>
-                  </button>
-                </>
               )}
             </div>
-            <p className="timer-note mt-4 text-center text-xs text-balance text-muted">
-              <span className="kbd">space</span> start / pause · {countUp ? `logged when you finish, or at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
-              <br />
-              {/* what the figure in the dial shows; the skin that has the figure shows its line */}
-              <span className="disc-note">
-                The inner ring is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
-              </span>
-              <span className="basin-note">
-                The water is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
-              </span>
-            </p>
-            {t.alarmPlaying && (
-              <button className="btn btn-primary mt-3 rounded-[var(--r-pill)] px-4" onClick={t.stopAlarm} title="Stop the bell (Esc)">
-                <BellOff size={14} /> Stop sound
-              </button>
-            )}
-          </div>
 
-          <div className="timer-side flex min-w-0 flex-col gap-5">
-            {/* the mode cannot change while the clock runs, so it is not offered then */}
-            {idle && (
-              <div className="seg seg-lg self-start">
-                {TIMER_MODES.map((m) => (
-                  <button key={m.id} onClick={() => t.setMode(m.id)} className="seg-item" data-active={t.mode === m.id} aria-pressed={t.mode === m.id}>
-                    {m.label}
-                  </button>
-                ))}
+            <div className="timer-side flex min-w-0 flex-col gap-5">
+              {/* the mode cannot change while the clock runs, so it is not offered then */}
+              {idle && (
+                <div className="seg seg-lg self-start">
+                  {TIMER_MODES.map((m) => (
+                    <button key={m.id} onClick={() => t.setMode(m.id)} className="seg-item" data-active={t.mode === m.id} aria-pressed={t.mode === m.id}>
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {idle && t.mode === "single" && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {presets.map((p) => (
+                    <button key={p} className={cn("btn btn-sm rounded-[var(--r-pill)] px-3", t.singleMinutes === p && "btn-primary")} onClick={() => t.setSingleMinutes(p)}>
+                      {p} min
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={600}
+                    className="input w-20 text-right"
+                    value={minutesDraft ?? t.singleMinutes}
+                    onChange={(e) => setMinutesDraft(e.target.value)}
+                    onBlur={() => {
+                      if (minutesDraft !== null) t.setSingleMinutes(Number(minutesDraft) || t.singleMinutes);
+                      setMinutesDraft(null);
+                    }}
+                    onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+                    aria-label="Minutes"
+                  />
+                  <span className="text-sm text-muted">min</span>
+                </div>
+              )}
+              {idle && t.mode === "cycle" && (
+                <div className="card grid grid-cols-6 gap-3 *:col-span-2 [&>*:nth-child(n+4)]:col-span-3">
+                  <Field label="Work" hint="min">
+                    <NumberInput value={t.cycle.workMinutes} min={1} step={1} className="input w-full" onChange={(v) => t.setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
+                  </Field>
+                  <Field label="Break" hint="min">
+                    <NumberInput value={t.cycle.breakMinutes} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ breakMinutes: Math.max(0, v ?? 0) })} />
+                  </Field>
+                  <Field label="Rounds">
+                    <NumberInput value={t.cycle.rounds} min={1} step={1} className="input w-full" onChange={(v) => t.setCycle({ rounds: Math.max(1, Math.round(v ?? 1)) })} />
+                  </Field>
+                  <Field label="Long break every" hint="rounds">
+                    <NumberInput value={t.cycle.longBreakEvery} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ longBreakEvery: Math.max(0, Math.round(v ?? 0)) })} />
+                  </Field>
+                  <Field label="Long break" hint="min">
+                    <NumberInput value={t.cycle.longBreakMinutes} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ longBreakMinutes: Math.max(0, v ?? 0) })} />
+                  </Field>
+                </div>
+              )}
+
+              {countUp && <Goal seconds={elapsed} goal={goal} color={color} large={!idle} />}
+
+              {/* tag */}
+              <div>
+                <label className="mb-1 block text-xs text-muted" htmlFor="timer-task">
+                  Task
+                </label>
+                <NodePicker id="timer-task" value={t.nodeId} onChange={t.setNode} emptyLabel="Untagged (goes to the inbox)" className="input w-full" upNextFirst />
               </div>
-            )}
 
-            {idle && t.mode === "single" && (
-              <div className="flex flex-wrap items-center gap-2">
-                {presets.map((p) => (
-                  <button key={p} className={cn("btn btn-sm rounded-[var(--r-pill)] px-3", t.singleMinutes === p && "btn-primary")} onClick={() => t.setSingleMinutes(p)}>
-                    {p} min
-                  </button>
-                ))}
-                <input
-                  type="number"
-                  min={1}
-                  max={600}
-                  className="input w-20 text-right"
-                  value={minutesDraft ?? t.singleMinutes}
-                  onChange={(e) => setMinutesDraft(e.target.value)}
-                  onBlur={() => {
-                    if (minutesDraft !== null) t.setSingleMinutes(Number(minutesDraft) || t.singleMinutes);
-                    setMinutesDraft(null);
-                  }}
-                  onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                  aria-label="Minutes"
-                />
-                <span className="text-sm text-muted">min</span>
-              </div>
-            )}
-            {idle && t.mode === "cycle" && (
-              <div className="card grid grid-cols-6 gap-3 *:col-span-2 [&>*:nth-child(n+4)]:col-span-3">
-                <Field label="Work" hint="min">
-                  <NumberInput value={t.cycle.workMinutes} min={1} step={1} className="input w-full" onChange={(v) => t.setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
-                </Field>
-                <Field label="Break" hint="min">
-                  <NumberInput value={t.cycle.breakMinutes} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ breakMinutes: Math.max(0, v ?? 0) })} />
-                </Field>
-                <Field label="Rounds">
-                  <NumberInput value={t.cycle.rounds} min={1} step={1} className="input w-full" onChange={(v) => t.setCycle({ rounds: Math.max(1, Math.round(v ?? 1)) })} />
-                </Field>
-                <Field label="Long break every" hint="rounds">
-                  <NumberInput value={t.cycle.longBreakEvery} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ longBreakEvery: Math.max(0, Math.round(v ?? 0)) })} />
-                </Field>
-                <Field label="Long break" hint="min">
-                  <NumberInput value={t.cycle.longBreakMinutes} min={0} step={1} className="input w-full" onChange={(v) => t.setCycle({ longBreakMinutes: Math.max(0, v ?? 0) })} />
-                </Field>
-              </div>
-            )}
-
-            {countUp && <Goal seconds={elapsed} goal={goal} color={color} large={!idle} />}
-
-            {/* tag */}
-            <div>
-              <label className="mb-1 block text-xs text-muted" htmlFor="timer-task">
-                Task
-              </label>
-              <NodePicker id="timer-task" value={t.nodeId} onChange={t.setNode} emptyLabel="Untagged (goes to the inbox)" className="input w-full" upNextFirst />
+              {idle && <UpNext selected={t.nodeId} onPick={t.setNode} />}
             </div>
-
-            {idle && <UpNext selected={t.nodeId} onPick={t.setNode} />}
           </div>
+
+          {/* abort dialog */}
+          <Modal
+            open={t.abortPrompt}
+            onOpenChange={(o) => !o && t.cancelAbort()}
+            title={countUp ? "Discard this session?" : "Abort this session?"}
+            description={countUp ? `You have counted ${fmtDuration(t.elapsed())}. Discarded time is not logged.` : `You've studied for ${fmtDuration(t.elapsed())} of ${fmtDuration(t.plannedSeconds)}. Credit that time or discard it?`}
+            footer={
+              <>
+                <button className="btn" onClick={t.cancelAbort}>
+                  Keep going
+                </button>
+                <button className="btn btn-danger" onClick={() => t.confirmAbort(false)}>
+                  Discard
+                </button>
+                <button className="btn btn-primary" onClick={() => t.confirmAbort(true)}>
+                  {countUp ? "Log" : "Credit"} {fmtDuration(t.elapsed())}
+                </button>
+              </>
+            }
+          />
+
+          {/* untagged prompt */}
+          <TagPrompt />
         </div>
-
-        {/* abort dialog */}
-        <Modal
-          open={t.abortPrompt}
-          onOpenChange={(o) => !o && t.cancelAbort()}
-          title={countUp ? "Discard this session?" : "Abort this session?"}
-          description={countUp ? `You have counted ${fmtDuration(t.elapsed())}. Discarded time is not logged.` : `You've studied for ${fmtDuration(t.elapsed())} of ${fmtDuration(t.plannedSeconds)}. Credit that time or discard it?`}
-          footer={
-            <>
-              <button className="btn" onClick={t.cancelAbort}>
-                Keep going
-              </button>
-              <button className="btn btn-danger" onClick={() => t.confirmAbort(false)}>
-                Discard
-              </button>
-              <button className="btn btn-primary" onClick={() => t.confirmAbort(true)}>
-                {countUp ? "Log" : "Credit"} {fmtDuration(t.elapsed())}
-              </button>
-            </>
-          }
-        />
-
-        {/* untagged prompt */}
-        <TagPrompt />
       </div>
+      <LogTimeDialog open={logOpen} onOpenChange={setLogOpen} />
     </div>
   );
 }
@@ -374,15 +389,17 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
         return (
           <button
             key={i.node.id}
-            className="pick-row flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-sm"
+            className="pick-row flex w-full items-center gap-3 rounded px-1.5 py-1 text-left text-sm"
             onClick={() => onPick(i.node.id)}
             title={`Tag the timer with ${i.node.name}`}
             aria-pressed={active}
           >
-            <span className="dot h-2 w-2 shrink-0" style={{ background: i.subject.color ?? "var(--accent)" }} />
-            <span className="min-w-0 flex-1 truncate">
-              {i.node.name}
-              <span className="ml-2 text-xs text-muted">{i.subject.id === i.node.id ? "" : i.subject.name}</span>
+            <span className="dot h-3 w-3 shrink-0" style={{ background: i.subject.color ?? "var(--accent)" }} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate" title={i.node.name}>
+                {i.node.name}
+              </span>
+              {i.subject.id !== i.node.id && <span className="block truncate text-xs text-muted">{i.subject.name}</span>}
             </span>
             {i.priority !== null && <PriorityChip priority={{ rank: i.priority, inherited: i.priorityInherited }} />}
             {due && (

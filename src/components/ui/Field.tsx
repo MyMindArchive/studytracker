@@ -9,9 +9,10 @@ import { Info } from "lucide-react";
 export function Field({ label, hint, help, children, inline, className = "" }: { label: string; hint?: string; help?: string; children: ReactNode; inline?: boolean; className?: string }) {
   return (
     <label className={`${inline ? "flex items-center justify-between gap-4 py-1.5" : "block py-1.5"} ${className}`}>
-      <span className="flex items-center gap-1 text-xs font-medium text-muted">
-        <span className="truncate">{label}</span>
-        {hint && <span className="shrink-0 font-normal">· {hint}</span>}
+      <span className={`flex gap-1 text-xs font-medium text-muted ${help ? "items-center" : "items-start"}`}>
+        {/* in a narrow column a long hint takes a second line; the label is never what gives way to it */}
+        <span className={hint ? "shrink-0" : "truncate"}>{label}</span>
+        {hint && <span className="font-normal">· {hint}</span>}
         {help && <InfoTip text={help} />}
       </span>
       <div className={inline ? "" : "mt-1"}>{children}</div>

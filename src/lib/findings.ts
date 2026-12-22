@@ -1,10 +1,11 @@
 import type { AgingFlag, AgingRow, BiasRow, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "./stats";
 import { ownDeadline } from "./pace";
+import type { RootTotals } from "./rollup";
 import { fmtHours } from "./time";
 
 /**
- * What each card on the dashboard found, in the words that follow its title. A chart
- * is read through the words beside it, so they say the result and not the method.
+ * What each screen and each card on the dashboard found, in the words that follow its title.
+ * A chart is read through the words beside it, so they say the result and not the method.
  */
 
 /** Hours in a sentence: "8h", "2.3h". */
@@ -17,6 +18,18 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 /** "2.3", "8": a multiple with no more precision than it has. */
 function times(ratio: number): string {
   return ratio >= 20 ? "over 20" : ratio >= 3 ? ratio.toFixed(0) : ratio.toFixed(1);
+}
+
+/** The whole tree in a line. Hours are only added up when every project counts in something that converts to them. */
+export function treeFinding(root: RootTotals, loggedHours: number): string {
+  if (root.subjectCount === 0) return "no projects yet";
+  const parts = [`${Math.round(root.pct)}% done`, `${shortHours(loggedHours)} logged`];
+  if (root.estHours !== null) parts.push(`${shortHours(root.remainingHours ?? 0)} of ${shortHours(root.estHours)} left`);
+  return parts.join(", ");
+}
+
+export function timerFinding(sessionsToday: number): string {
+  return sessionsToday === 0 ? "nothing logged yet today" : `${count(sessionsToday, "session")} logged today`;
 }
 
 export function weekFinding(week: SubjectWeek[]): string {
@@ -79,6 +92,11 @@ export function estimateFinding(rows: BiasRow[]): string {
   if (ratio >= 0.9 && ratio <= 1.1) return `${tasks} took about as long as planned`;
   // The ratio is the median task's, so it is not what the two totals below divide to.
   return `${tasks}, typically ${ratio.toFixed(ratio >= 10 ? 0 : 2)} times the estimate`;
+}
+
+/** What stands beside "Look back" while its cards are folded away. */
+export function lookBackFinding(stats: SessionStats): string {
+  return stats.count === 0 ? "nothing logged yet" : `${fmtHours(stats.totalHours, 0)} studied over ${count(stats.daysLogged, "day")}`;
 }
 
 export function sessionFinding(stats: SessionStats): string {
