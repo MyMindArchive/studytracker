@@ -18,7 +18,9 @@ export default function App() {
   }, [boot]);
 
   useEffect(() => {
-    if (phase === "ready") useTimer.getState().loadDefaults();
+    if (phase !== "ready") return;
+    useTimer.getState().loadDefaults();
+    useTimer.getState().recover();
   }, [phase]);
 
   if (phase === "booting") {

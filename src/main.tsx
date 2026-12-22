@@ -4,6 +4,9 @@ import App from "./App";
 import "@fontsource-variable/eb-garamond";
 import "@fontsource-variable/jost";
 import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource/grenze/500.css";
+import "@fontsource/grenze/600.css";
+import "@fontsource-variable/ysabeau";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

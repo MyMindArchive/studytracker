@@ -65,6 +65,12 @@ export function fmtDuration(seconds: number): string {
   return `${sec}s`;
 }
 
+/** A length of time to the minute, for planning with rather than for watching: "1h 25m", "40 min". */
+export function fmtSpan(seconds: number): string {
+  const m = Math.max(0, Math.round(seconds / 60));
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+}
+
 export function fmtClock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   const h = Math.floor(s / 3600);

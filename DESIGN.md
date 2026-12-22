@@ -1,7 +1,7 @@
 # Design rules
 
 How StudyTracker decides what a screen looks like. Each rule comes from one of nine
-books. They were read through published summaries, notes and excerpts, not cover to
+books, and one skin draws on a longer list named at the end. The nine were read through published summaries, notes and excerpts, not cover to
 cover, so where the book itself says otherwise, the book wins.
 
 ## Rules
@@ -19,7 +19,7 @@ cover, so where the book itself says otherwise, the book wins.
 4. **The ink matches the number.** One lit pane of the pyramid is one percent. All rings
    of the disc have the same area, because rings of equal width make the outer one look
    further along than it is. The water in an arch or in the timer's basin covers its share
-   of the opening, not of its height, because an arch narrows towards the top. The Eiffel
+   of the opening, not of its height, because an arch narrows towards the top, and so does the Mont. The Eiffel
    Tower is read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
@@ -68,14 +68,12 @@ that says nothing about the work.
     does not look like one due tomorrow. Deleting is plain ink, and priority
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
-  * *One warm light.* The lamps: the lit part of the tower, today's arch in the menu and the
+  * *One warm light.* The lamps: the lit part of the towers and the
     water marks in the timer. (Müller-Brockmann)
   * *The picture is the chart.* The tower is all work together, lit from the ground up to the
     share that is done. Each arch of the bridge is one project and its water is what is done,
-    paler up to where the pace lands it. The small bridge at the foot of the menu is the last seven days
-    against the daily target, seven arches like the
-    [Pont des Arts](https://www.napoleon.org/en/magazine/places/pont-des-arts-bridge/). The
-    timer's basin is today, and a count-up lights a small second tower up
+    paler up to where the pace lands it. The tower at the foot of the menu is
+    today against the daily target. The timer's basin is today too, and a count-up lights a second tower up
     to its goal. Parisians have read the Seine against a statue for a long time:
     [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
     (Tufte, Berger)
@@ -87,6 +85,39 @@ that says nothing about the work.
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
+* **Mont-Saint-Michel**: a relief print of the bay in limestone, slate and tide grey.
+  * *Drawn from the real one.* The outline, the abbey, the ramparts and the village only on its
+    sheltered side were measured off
+    [a photograph from the south](https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg).
+    The first version was drawn from memory: far too steep, symmetrical, one house stamped forty
+    times. Drawing what is there and not the idea of it is the whole difference. (Edwards)
+  * *A print, not an illustration.* Four flat inks and gold, light from the left, shapes without
+    outlines and with the uneven edge of a cut block. No gradient, no glow, no reflection. (Jones)
+  * *No red in the menu.* The menu holds no red and nothing near it, in either theme, and what is
+    red elsewhere is gold there. `src/test/design.test.ts` checks the colours. On the page red
+    still means trouble. (Pastoureau)
+  * *The picture is the table.* The other skins show a percentage in the table and again in a
+    figure. Here every row of the table carries its own crossing of the bay: a solid line for
+    what is done, steps for where the pace leads by the deadline, water for what is still missing
+    then. All crossings have one length, so they compare by position. (Few, Bertin, Tufte)
+  * *A picture that explains itself.* The bay has to be crossed before the tide is back, as work
+    has to be done before its deadline. The three marks are named right under the rows, so
+    nobody has to know the bay to read them. (Norman, Krug)
+  * *The Mont is all work together.* It is inked from the water up; the rest is the same print in
+    tones so close to the sky that it reads as one shape. Like the water in an arch it goes by
+    area: the walls and the village hold most of it and the spire almost none, so half the work
+    is less than a third of the height. The number beside the spire says it exactly. The
+    archangel is the last to be inked. (Tufte, Wilkinson, Gombrich)
+  * *The sea is one shape.* The menu and the band under the opening are the same water, and the
+    walls stand in it. That band holds the next tasks, so the strongest contrast on the screen
+    is where the hand should go. (Arnheim)
+  * *Gold is for two things.* The archangel, and trouble in the menu. Buttons on the water are
+    the colour of the lit stone. (Itten, Albers)
+  * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working
+    (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
+  * *Cut letters.* Headings are set in Grenze, half roman and half blackletter, for the
+    manuscripts the abbey was known for. Text is set in Ysabeau, a Garamond without its serifs.
+    Both have the Vietnamese letters. (Lupton)
 
 ## Books and what was read about them
 
@@ -100,6 +131,7 @@ that says nothing about the work.
 | Michel Pastoureau, *Blue: The History of a Color* | [publisher's page](https://press.princeton.edu/isbn/9780691251356), [review excerpt](https://muse.jhu.edu/article/46397) |
 | John Berger, *Ways of Seeing* | [study notes](https://pzwiki.wdka.nl/mediadesign/John_Berger_-_Ways_of_Seeing), [overview](https://www.ebsco.com/research-starters/literature-and-writing/ways-seeing-john-berger) |
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
+| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 
 On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).

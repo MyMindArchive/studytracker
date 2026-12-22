@@ -5,7 +5,7 @@ import { COUNTUP_MAX_SECONDS, TIMER_MODES, useTimer } from "../../store/timer";
 import { NodePicker } from "../ui/NodePicker";
 import { Modal } from "../ui/Modal";
 import { Field, NumberInput } from "../ui/Field";
-import { fmtClock, fmtDuration, fmtHours } from "../../lib/time";
+import { fmtClock, fmtDuration, fmtHours, fmtSpan } from "../../lib/time";
 import { cn } from "../../lib/cn";
 import { Dial } from "./Dial";
 import { subjectIndex } from "../../lib/rollup";
@@ -15,10 +15,10 @@ import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
 import { Basin } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
+import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
-import { dayMeasures } from "../../lib/measure";
-import { hoursToday } from "../../lib/stats";
+import { useToday } from "./useToday";
 
 /** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
@@ -33,10 +33,9 @@ export function TimerView() {
   const overlay = useApp((s) => s.settings.timer_overlay);
   const tone = useApp((s) => s.settings.timer_overlay_tone);
   const nodes = useApp((s) => s.nodes);
-  const sessions = useApp((s) => s.sessions);
-  const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const goal = useApp((s) => s.settings.countup_goal_hours);
-  const todayRing = useMemo(() => dayMeasures(nodes, sessions, dailyTarget, 1), [nodes, sessions, dailyTarget]);
+  /** the same number as in the navigation */
+  const { hours: today, target: dailyTarget, measure: todayRing } = useToday();
   // A blob: URL keeps the (possibly large) data: URL out of the DOM; revoked when it changes.
   const [bgUrl, setBgUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -62,11 +61,8 @@ export function TimerView() {
   }, [idle, nodes, suggestTask]);
   const subject = node ? subjectIndex(nodes).get(node.id) : undefined;
   const color = isBreak ? "var(--ok)" : subject?.color ?? "var(--accent)";
-  // The dial draws what is left; a count-up has no end, so its arc grows through each hour instead.
-  const progress = idle ? (countUp ? 1 : 0) : countUp ? 1 - (elapsed % 3600) / 3600 : 1 - remaining / Math.max(1, t.plannedSeconds);
-
-  /** logged today, the same number as in the navigation */
-  const today = hoursToday(sessions);
+  // The dial draws what is left of a countdown. A count-up fills it: once round is the goal, and past it the ring stays full.
+  const progress = countUp ? 1 - elapsed / (goal * 3600) : idle ? 0 : 1 - remaining / Math.max(1, t.plannedSeconds);
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
 
@@ -76,7 +72,9 @@ export function TimerView() {
   const [minutesDraft, setMinutesDraft] = useState<string | null>(null);
   useEffect(() => setMinutesDraft(null), [t.singleMinutes]);
 
-  const endsAt = running && t.endsAt ? new Date(t.endsAt) : null;
+  // when the bell rings: at the end of a countdown, at the goal of a count-up
+  const toBell = countUp ? goal * 3600 - elapsed : remaining;
+  const bellAt = running && toBell > 0 ? new Date(Date.now() + toBell * 1000) : null;
   const stateLabel = idle
     ? countUp
       ? `count up to ${goal}h`
@@ -101,16 +99,16 @@ export function TimerView() {
           <div className="timer-dial flex flex-col items-center">
             <div className="dial-wrap">
               <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
-              <Disc className="pointer-events-none absolute inset-0" rings={todayRing} outer={DISC_OUTER} hole={DISC_HOLE} />
+              <Disc className="pointer-events-none absolute inset-0" rings={[todayRing]} outer={DISC_OUTER} hole={DISC_HOLE} />
               <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
               <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <div className={cn("timer-digits", t.phase === "paused" && "opacity-50")} data-long={digits.length > 5}>
+                <div className={cn("timer-digits", t.phase === "paused" && "opacity-65")} data-long={digits.length > 5}>
                   {digits}
                 </div>
                 <div className="dial-state mt-1 truncate">{stateLabel}</div>
-                {endsAt && !countUp && (
-                  <div className="mt-1 flex items-center gap-1 text-sm text-muted">
-                    <Bell size={13} /> {endsAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {bellAt && (
+                  <div className="mt-1 flex items-center gap-1 text-sm text-muted" title={countUp ? `When you reach ${goal}h` : "When the time is up"}>
+                    <Bell size={13} /> {bellAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </div>
                 )}
                 {t.mode === "cycle" && !idle && (
@@ -133,11 +131,11 @@ export function TimerView() {
               ) : (
                 <>
                   <button className="round-btn" style={{ "--tint": "var(--stop, var(--danger))" } as React.CSSProperties} onClick={t.requestAbort}>
-                    {isBreak ? <X size={18} /> : <Square size={16} />}
-                    <span>{isBreak ? "End" : "Abort"}</span>
+                    {isBreak || countUp ? <X size={18} /> : <Square size={16} />}
+                    <span>{isBreak ? "End" : countUp ? "Discard" : "Abort"}</span>
                   </button>
                   {countUp ? (
-                    <button className="round-btn" data-primary onClick={t.finish} title="Stop and log the time counted">
+                    <button className="round-btn" data-primary={running ? true : undefined} style={running ? undefined : ({ "--tint": "var(--ok)" } as React.CSSProperties)} onClick={t.finish} title="Stop and log the time counted">
                       <Check size={18} />
                       <span>Finish</span>
                     </button>
@@ -163,8 +161,8 @@ export function TimerView() {
                 </>
               )}
             </div>
-            <p className="mt-4 text-center text-xs text-balance text-muted">
-              <span className="kbd">space</span> start / pause · {countUp ? `logged when you finish · stops by itself at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
+            <p className="timer-note mt-4 text-center text-xs text-balance text-muted">
+              <span className="kbd">space</span> start / pause · {countUp ? `logged when you finish, or at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
               <br />
               {/* what the figure in the dial shows; the skin that has the figure shows its line */}
               <span className="disc-note">
@@ -182,14 +180,16 @@ export function TimerView() {
           </div>
 
           <div className="timer-side flex min-w-0 flex-col gap-5">
-            {/* mode toggle */}
-            <div className="seg seg-lg self-start">
-              {TIMER_MODES.map((m) => (
-                <button key={m.id} disabled={!idle} onClick={() => t.setMode(m.id)} className="seg-item" data-active={t.mode === m.id}>
-                  {m.label}
-                </button>
-              ))}
-            </div>
+            {/* the mode cannot change while the clock runs, so it is not offered then */}
+            {idle && (
+              <div className="seg seg-lg self-start">
+                {TIMER_MODES.map((m) => (
+                  <button key={m.id} onClick={() => t.setMode(m.id)} className="seg-item" data-active={t.mode === m.id} aria-pressed={t.mode === m.id}>
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {idle && t.mode === "single" && (
               <div className="flex flex-wrap items-center gap-2">
@@ -235,7 +235,7 @@ export function TimerView() {
               </div>
             )}
 
-            {countUp && <Goal hours={elapsed / 3600} goal={goal} color={color} />}
+            {countUp && <Goal seconds={elapsed} goal={goal} color={color} large={!idle} />}
 
             {/* tag */}
             <div>
@@ -253,8 +253,8 @@ export function TimerView() {
         <Modal
           open={t.abortPrompt}
           onOpenChange={(o) => !o && t.cancelAbort()}
-          title="Abort this session?"
-          description={countUp ? `You have counted ${fmtDuration(t.elapsed())}. Log that time or discard it?` : `You've studied for ${fmtDuration(t.elapsed())} of ${fmtDuration(t.plannedSeconds)}. Credit that time or discard it?`}
+          title={countUp ? "Discard this session?" : "Abort this session?"}
+          description={countUp ? `You have counted ${fmtDuration(t.elapsed())}. Discarded time is not logged.` : `You've studied for ${fmtDuration(t.elapsed())} of ${fmtDuration(t.plannedSeconds)}. Credit that time or discard it?`}
           footer={
             <>
               <button className="btn" onClick={t.cancelAbort}>
@@ -264,7 +264,7 @@ export function TimerView() {
                 Discard
               </button>
               <button className="btn btn-primary" onClick={() => t.confirmAbort(true)}>
-                Credit {fmtDuration(t.elapsed())}
+                {countUp ? "Log" : "Credit"} {fmtDuration(t.elapsed())}
               </button>
             </>
           }
@@ -277,21 +277,28 @@ export function TimerView() {
   );
 }
 
-/** The count-up against its goal: the skin's own figure, filling as the clock runs, beside the buttons that set how far. */
-function Goal({ hours, goal, color }: { hours: number; goal: number; color: string }) {
-  const share = Math.min(1, hours / goal);
+/**
+ * The count-up against its goal: the skin's own figure, filling as the clock runs, with the
+ * buttons that set how far. While the clock runs the choices beside it are gone and the
+ * figure takes their room.
+ */
+function Goal({ seconds, goal, color, large }: { seconds: number; goal: number; color: string; large: boolean }) {
+  const share = Math.min(1, seconds / (goal * 3600));
+  const left = goal * 3600 - seconds;
   const parts = share > 0 ? [{ from: 0, to: share, color }] : [];
   return (
-    <div className="goal">
+    <div className="goal" data-large={large}>
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
         <Tower share={share} className="tower" />
         <span className="goal-line" />
+        <Mont share={share} />
         <Pyramid parts={parts} />
         <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />
       </div>
       <div className="grid gap-2">
         <p>
-          <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-sm text-muted">{share < 1 ? `of ${goal}h` : `counted, past your ${goal}h`}</span>
+          <span className="stat text-2xl">{!large ? `${goal}h` : fmtSpan(left > 0 ? Math.ceil(left / 60) * 60 : Math.floor(-left / 60) * 60)}</span>{" "}
+          <span className="text-sm text-muted">{!large ? "goal" : left > 0 ? `to your ${goal}h goal` : `past your ${goal}h goal`}</span>
         </p>
         <GoalPicker goal={goal} />
       </div>
@@ -357,7 +364,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
     <div className="card w-full p-2">
       <div className="flex items-center justify-between px-1 pb-1">
         <span className="table-head">Up next</span>
-        <button className="text-xs text-muted hover:text-fg" onClick={() => setView("focus")}>
+        <button className="min-h-6 text-xs text-muted hover:text-fg" onClick={() => setView("focus")}>
           See all →
         </button>
       </div>

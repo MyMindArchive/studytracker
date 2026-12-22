@@ -569,6 +569,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     daily_target_hours: finiteOr(raw.daily_target_hours, d.daily_target_hours),
     storage_path: typeof raw.storage_path === "string" ? raw.storage_path : d.storage_path,
     timer_presets: presets.length ? presets : d.timer_presets,
+    timer_mode: oneOf(raw.timer_mode, ["single", "cycle", "countup"] as const, d.timer_mode),
     countup_goal_hours: Math.min(12, finiteOr(raw.countup_goal_hours, d.countup_goal_hours, 0.25)),
     cycle_defaults: {
       workMinutes: finiteOr(cd.workMinutes, d.cycle_defaults.workMinutes, 1),

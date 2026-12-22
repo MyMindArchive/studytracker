@@ -173,7 +173,7 @@ export function TreeRow({
           >
             <GripVertical size={14} className={cn("shrink-0 text-muted", manual ? "opacity-30 group-hover:opacity-80" : "opacity-10")} />
             <button
-              className={cn("shrink-0 rounded p-0.5 text-muted hover:text-fg", !hasChildren && "invisible")}
+              className={cn("-m-[3px] shrink-0 rounded p-[5px] text-muted hover:text-fg", !hasChildren && "invisible")}
               onClick={(e) => {
                 e.stopPropagation();
                 toggleExpanded(node.id);

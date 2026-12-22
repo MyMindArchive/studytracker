@@ -1,21 +1,22 @@
 import { create } from "zustand";
-import type { CycleDefaults, Session } from "../types";
+import type { CycleDefaults, Session, TimerMode } from "../types";
 import { DEFAULT_SETTINGS } from "../types";
 import { upNext } from "../lib/focus";
 import { uid } from "../lib/ids";
+import { fmtSpan } from "../lib/time";
 import { notify, playChime, stopChime } from "../platform";
 import { useApp } from "./app";
+import { dropClock, keepClock, recoverClock } from "./clockRecord";
 
 export type BlockKind = "work" | "break" | "longbreak";
 export type Phase = "idle" | "running" | "paused";
 
 type PendingSession = Omit<Session, "id" | "tz_offset">;
 
-export type TimerMode = "single" | "cycle" | "countup";
 export const TIMER_MODES: { id: TimerMode; label: string }[] = [
+  { id: "countup", label: "Count up" },
   { id: "single", label: "Single" },
   { id: "cycle", label: "Cycle" },
-  { id: "countup", label: "Count up" },
 ];
 
 /**
@@ -25,6 +26,8 @@ export const TIMER_MODES: { id: TimerMode; label: string }[] = [
  * (settings.countup_goal_hours) is softer: it rings once and the clock goes on.
  */
 export const COUNTUP_MAX_SECONDS = 12 * 3600;
+/** How often a running clock is noted down, so that a crash costs no more than this. */
+const NOTE_EVERY_MS = 10_000;
 
 interface TimerState {
   mode: TimerMode;
@@ -50,6 +53,8 @@ interface TimerState {
   askedTagThisRun: boolean;
 
   abortPrompt: boolean;
+  /** the clock was running when the abort was asked for, so "Keep going" has to start it again */
+  resumeAfterPrompt: boolean;
   /** a session already saved to the inbox, waiting for "which task was that?" */
   tagPrompt: Session | null;
   /** the session just saved, waiting for "how far are you now?" */
@@ -65,6 +70,8 @@ interface TimerState {
   /** With no task on the idle timer, put the first one of the Focus order on it. */
   suggestTask(): void;
   loadDefaults(): void;
+  /** bring back, paused, a clock that was running when the app went away */
+  recover(): void;
 
   start(): void;
   /** One click from a task to a running clock: tag it, start, show the timer. */
@@ -99,14 +106,27 @@ export const useTimer = create<TimerState>((set, get) => {
     interval = null;
   };
 
+  /** Cycles are left out: a round is short, and half a cycle cannot be picked up again. */
+  const noteClock = () => {
+    const s = get();
+    if (s.phase === "idle" || s.mode === "cycle" || s.blockStartedAt === null) return;
+    keepClock({ startedAt: s.blockStartedAt, mode: s.mode, nodeId: s.nodeId, plannedSeconds: s.plannedSeconds, elapsed: s.elapsed() });
+  };
+
   const startTicker = () => {
     clearTicker();
+    noteClock();
+    let noted = Date.now();
     let before = get().elapsed();
     interval = setInterval(() => {
       const s = get();
       if (s.phase !== "running" || s.endsAt === null) return;
       if (Date.now() >= s.endsAt) return completeBlock();
       set({ tick: s.tick + 1 });
+      if (Date.now() - noted >= NOTE_EVERY_MS) {
+        noteClock();
+        noted = Date.now();
+      }
       if (s.mode !== "countup") return;
       const now = s.elapsed();
       const hours = useApp.getState().settings.countup_goal_hours;
@@ -200,12 +220,15 @@ export const useTimer = create<TimerState>((set, get) => {
       });
       // reachable from any view; the action also dismisses the toast
       alarmToastId = app.toast(`${title} · ${body}`, { label: "Stop sound", run: () => get().stopAlarm() }, 60_000);
+    } else {
+      app.toast(`${title} · ${body}`);
     }
     notify(title, body);
   };
 
   const goIdle = () => {
     clearTicker();
+    dropClock(get().blockStartedAt);
     set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work" });
     if (heldCheckIn) set({ checkIn: heldCheckIn });
     heldCheckIn = null;
@@ -246,7 +269,7 @@ export const useTimer = create<TimerState>((set, get) => {
   };
 
   return {
-    mode: "single",
+    mode: DEFAULT_SETTINGS.timer_mode,
     singleMinutes: 25,
     cycle: DEFAULT_SETTINGS.cycle_defaults,
     nodeId: null,
@@ -263,15 +286,24 @@ export const useTimer = create<TimerState>((set, get) => {
     round: 0,
     askedTagThisRun: false,
     abortPrompt: false,
+    resumeAfterPrompt: false,
     tagPrompt: null,
     checkIn: null,
     tick: 0,
     alarmPlaying: false,
 
-    setMode: (mode) => get().phase === "idle" && set({ mode }),
+    setMode(mode) {
+      if (get().phase !== "idle" || get().mode === mode) return;
+      set({ mode });
+      const app = useApp.getState();
+      if (app.db) app.updateSetting("timer_mode", mode).catch((e) => app.toast(`Could not remember the timer mode: ${e}`));
+    },
     setSingleMinutes: (m) => set({ singleMinutes: Math.max(1, Math.min(600, Math.round(m))) }),
     setCycle: (c) => set((s) => ({ cycle: { ...s.cycle, ...c } })),
-    setNode: (nodeId) => set({ nodeId, untagged: nodeId === null }),
+    setNode(nodeId) {
+      set({ nodeId, untagged: nodeId === null });
+      noteClock();
+    },
     suggestTask() {
       const s = get();
       const { nodes, rollup, settings } = useApp.getState();
@@ -282,6 +314,31 @@ export const useTimer = create<TimerState>((set, get) => {
     loadDefaults() {
       const st = useApp.getState().settings;
       set({ cycle: st.cycle_defaults, singleMinutes: st.timer_presets[0] ?? 25 });
+      if (get().phase === "idle") set({ mode: st.timer_mode });
+    },
+
+    recover() {
+      recoverClock((r) => {
+        if (get().phase !== "idle") return;
+        const app = useApp.getState();
+        const known = app.nodes.some((n) => n.id === r.nodeId);
+        set({
+          mode: r.mode,
+          nodeId: known ? r.nodeId : null,
+          untagged: !known,
+          phase: "paused",
+          blockKind: "work",
+          plannedSeconds: r.plannedSeconds,
+          blockStartedAt: r.startedAt,
+          elapsedBefore: r.elapsed,
+          remainingAtPause: Math.max(0, r.plannedSeconds - r.elapsed),
+          endsAt: null,
+          runningSince: null,
+          askedTagThisRun: false,
+        });
+        app.setView("timer");
+        app.toast(`Your timer is back at ${fmtSpan(r.elapsed)}, paused. It stopped counting when the app closed.`, undefined, 12_000);
+      });
     },
 
     start() {
@@ -327,6 +384,7 @@ export const useTimer = create<TimerState>((set, get) => {
         runningSince: null,
         endsAt: null,
       });
+      noteClock();
     },
 
     resume() {
@@ -363,9 +421,13 @@ export const useTimer = create<TimerState>((set, get) => {
         return;
       }
       if (s.phase === "running") get().pause();
-      set({ abortPrompt: true });
+      set({ abortPrompt: true, resumeAfterPrompt: s.phase === "running" });
     },
-    cancelAbort: () => set({ abortPrompt: false }),
+    cancelAbort() {
+      const again = get().abortPrompt && get().resumeAfterPrompt;
+      set({ abortPrompt: false, resumeAfterPrompt: false });
+      if (again) get().resume();
+    },
 
     confirmAbort(credit) {
       const s = get();

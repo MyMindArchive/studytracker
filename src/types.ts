@@ -206,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "louvre" | "paris" | "clean";
+export type SkinId = "louvre" | "paris" | "mont" | "clean";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {
@@ -219,10 +219,14 @@ export type OverlayTone = "dark" | "light";
 /** backdrop resolution cap: 1080p = 1920 px, 2k = 2560 px on the longest side */
 export type BackgroundQuality = "1080p" | "2k";
 
+export type TimerMode = "single" | "cycle" | "countup";
+
 export interface Settings {
   daily_target_hours: number;
   storage_path: string;
   timer_presets: number[]; // minutes
+  /** the mode the timer was last set to; every Start button in the app uses it */
+  timer_mode: TimerMode;
   /** hours a count-up runs towards; reaching it rings once and stops nothing */
   countup_goal_hours: number;
   cycle_defaults: CycleDefaults;
@@ -250,6 +254,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daily_target_hours: 4,
   storage_path: "",
   timer_presets: [25, 50, 90],
+  timer_mode: "countup",
   countup_goal_hours: 2,
   cycle_defaults: {
     workMinutes: 25,

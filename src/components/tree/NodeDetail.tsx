@@ -20,7 +20,7 @@ import { cn } from "../../lib/cn";
 const UNITS = ["hours", "pages", "problems", "chapters"];
 
 const SOURCE_HINT: Record<string, string> = {
-  manual: "Logged by hand after the fact — the hours are real, the clock time is whatever was typed.",
+  manual: "Logged by hand afterwards. The hours are real, the clock time is whatever was typed.",
   imported: "Came in from a file.",
   unknown: "Written before StudyTracker recorded where a session came from.",
   timer: "Recorded by the countdown.",
@@ -326,7 +326,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
           >
             <input
               className="input min-w-0 flex-1"
-              placeholder={items.length ? "Add another item…" : "e.g. Theory, Exercise, Review — Enter to add"}
+              placeholder={items.length ? "Add another item…" : "Add an item, then Enter"}
               value={itemDraft}
               onChange={(e) => setItemDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -390,7 +390,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <div className="mb-2 flex items-baseline justify-between">
           <span className="flex items-center gap-1">
             <span className="section-title">Waiting on something?</span>
-            <InfoTip text="Blocked work is waiting on something outside your hands — a book, a reply, a grade. It is kept apart from work that simply went quiet, and the time it spends waiting is recorded." />
+            <InfoTip text="Blocked work is waiting on something outside your hands: a book, a reply, a grade. It is kept apart from work that simply went quiet, and the time it spends waiting is recorded." />
           </span>
           {blockedSince && <span className="text-xs text-muted">since {blockedSince.toLocaleDateString()}</span>}
         </div>

@@ -215,24 +215,28 @@ inherited by everything beneath it.
   progress slider as the tree; clicking a row opens the details pane, and the play button
   at its start runs the timer on it in one click. The Timer shows the top five as
   **Up next**, and its task picker lists them above the tree.
-* **Timer** — Single (dial or typed duration, editable presets) or Cycle (work, break,
+* **Timer**: opens in the mode used last, Count up the first time, and every Start button in the
+  app uses that mode. Count up (below), Single (dial or typed duration, editable presets) or Cycle (work, break,
   rounds, long break every N). Each work block writes its own session row sharing a
   `cycle_id`; breaks are never logged. Pause/resume, +5/+10, abort with credit or discard.
   Settings › Focus screen adds an optional backdrop image (shrunk to 1920px, stored in the
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
-  **Count up** runs as a stopwatch (the ring sweeps once an hour) towards a goal in hours, set
-  beside the clock and kept as a setting. A small figure next to the goal (tower, pyramid or
-  ring, by skin) fills up to it. Reaching the goal rings once and the clock goes on. Nothing is
-  written until you press Finish (or Abort and credit it), and at 12 h it stops by itself
+  **Count up** runs as a stopwatch towards a goal in hours, set beside the clock and kept as a
+  setting. Once round the ring is the goal, and past it the ring stays full; the dial says at what
+  time the goal is reached. The skin's figure (tower, pyramid or Mont) fills up to it as well. Reaching
+  the goal rings once and the clock goes on. The session is written when you press Finish, and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
+  A running Count up or Single is noted every ten seconds: after a crash or a closed window it is
+  back, paused, at the time last noted. Cycles are not.
   Untagged sessions trigger one skippable tag prompt per run.
   A tagged run ends with a small card that asks how far the task is now (a percent, or its
   checklist) and takes a note; a cycle asks once, at the end. A timer that is already
   running is never moved to another task: starting a second one says so and changes nothing.
   An idle timer carries the first task of the Focus order until another one, or Untagged, is
-  picked. Inside the dial, one ring shows today by project; once round is the daily target.
+  picked. Inside the dial, one ring (or water, by skin) shows today; full is the daily target. The
+  running clock is already counted in, there and at the foot of the menu.
 * **Inbox** — sessions with no task; assign one at a time or many at once. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
@@ -269,20 +273,26 @@ device. In a window under 1000px it is always icons.
 
 The rules behind the look, and the books they come from, are in [DESIGN.md](DESIGN.md).
 
-Three skins restyle the whole app without touching layout or data, each in light and dark:
+Four skins restyle the whole app without touching layout or data, each in light and dark:
 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
   is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
   Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
-  project is an arch of a bridge with water in it, and the menu is the pier it springs from, with
-  the last seven days at its foot. Red appears only for a project past its deadline; a late task is
+  project is an arch of a bridge with water in it, and the menu is the pier it springs from. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber.
+* **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
+  crossing of the bay inside its own table row: a solid line for what is done, steps for where the
+  pace leads by the deadline, water for what is still missing then. The island is inked from
+  the water up by the share of all work that is done. The menu never holds red.
 * **Clean**: the original, quiet greys. Progress is rings, one per project, all of the same area so
   that one percent takes the same amount of colour on each.
 
-The rings, the pyramid and the bridge are charts of the same numbers. All are drawn and the skin
+At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
+the tower, the Mont, or a half ring in Clean.
+
+The rings, the pyramid, the bridge and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
