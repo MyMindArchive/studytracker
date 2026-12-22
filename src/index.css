@@ -416,7 +416,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .due[data-tone="today"] { color: var(--warn); font-weight: 500; }
   .due[data-tone="soon"] { color: var(--warn); }
   .due[data-tone="done"] { text-decoration: line-through; opacity: 0.6; }
-  .due[data-inherited="true"] { opacity: 0.75; font-style: italic; }
+  /* A slanted last letter leans out of its box; without the room "3d" reads "3a". */
+  .due[data-inherited="true"] { opacity: 0.75; font-style: italic; padding-right: 0.2em; }
 
   /* skin picker swatches */
   .swatch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 2.5rem; width: 3.5rem; padding: 3px; border: var(--bw) solid var(--border); border-radius: var(--r-sm); }
