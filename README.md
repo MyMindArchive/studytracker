@@ -228,7 +228,8 @@ inherited by everything beneath it.
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch towards a goal in hours, set beside the clock and kept as a
   setting. Once round the ring is the goal, and past it the ring stays full; the dial says at what
-  time the goal is reached. The skin's figure (tower, pyramid or Mont) fills up to it as well. Reaching
+  time the goal is reached. The skin's figure (tower, pyramid or Mont) fills up to it as well. In Paris the tower is the
+  large picture and the clock is small beside it, and there it also fills through a Single or a Cycle. Reaching
   the goal rings once and the clock goes on. The session is written when you press Finish, and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.

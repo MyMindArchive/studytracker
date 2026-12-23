@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Seine } from "../components/ui/Seine";
 import { Tower } from "../components/ui/Tower";
 import type { DbNode, Session } from "../types";
-import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
+import { dayMeasures, projectMeasures, ringRadii, sector, sessionShare } from "../lib/measure";
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
@@ -337,6 +337,32 @@ describe("the Mont", () => {
     expect(montLevel(0.5)).toBeGreaterThan(0.2);
     expect(montLevel(0.5)).toBeLessThan(0.33);
     expect(montLevel(0.95)).toBeLessThan(0.7);
+  });
+});
+
+describe("how far a session is", () => {
+  const session = { mode: "countup" as const, elapsed: 0, goalSeconds: 7200, remaining: 0, plannedSeconds: 0, round: 0, rounds: 4, isBreak: false };
+
+  it("counts up to the goal and stays full past it", () => {
+    expect(sessionShare({ ...session, elapsed: 1800 })).toBe(0.25);
+    expect(sessionShare({ ...session, elapsed: 9000 })).toBe(1);
+  });
+
+  it("goes through the minutes of a countdown, also when some are added", () => {
+    expect(sessionShare({ ...session, mode: "single", plannedSeconds: 1500, remaining: 750 })).toBe(0.5);
+    expect(sessionShare({ ...session, mode: "single", plannedSeconds: 1800, remaining: 1050 })).toBeCloseTo(0.416);
+  });
+
+  it("goes through all rounds of a cycle, and a break leaves it where it is", () => {
+    const cycle = { ...session, mode: "cycle" as const, plannedSeconds: 1500 };
+    expect(sessionShare({ ...cycle, round: 1, remaining: 1500 })).toBe(0);
+    expect(sessionShare({ ...cycle, round: 2, remaining: 750 })).toBe(0.375);
+    for (const remaining of [300, 150, 0]) expect(sessionShare({ ...cycle, round: 2, isBreak: true, plannedSeconds: 300, remaining })).toBe(0.5);
+    expect(sessionShare({ ...cycle, round: 4, remaining: 0 })).toBe(1);
+  });
+
+  it("only moves in steps of a thousandth, so the picture is not drawn anew at every tick", () => {
+    expect(sessionShare({ ...session, elapsed: 1800.25 })).toBe(sessionShare({ ...session, elapsed: 1803 }));
   });
 });
 
