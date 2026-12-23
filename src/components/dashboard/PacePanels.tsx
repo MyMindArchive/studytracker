@@ -3,6 +3,7 @@ import { cn } from "../../lib/cn";
 import { ownDeadline, pacePanels, type PacePanel, type PacePoint } from "../../lib/pace";
 import type { DeadlineOutlook, DeadlineVerdict, VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
+import { useWidth } from "../../lib/resize";
 
 const TONE: Record<DeadlineVerdict, string> = {
   "on-track": "text-ok",
@@ -12,8 +13,8 @@ const TONE: Record<DeadlineVerdict, string> = {
   done: "text-ok",
 };
 
-/** Labels under the axis closer than this, as a share of the width, would touch. */
-const LABEL_GAP = 0.16;
+/** The words under the axis in pixels, each with the gap it needs: the first day, "today", a deadline. */
+const LABEL = { start: 48, today: 42, date: 48 };
 
 /** Up to three projects share a row; from four on, rows of two or four leave the fewest gaps. */
 const COLUMNS = ["grid-cols-1", "grid-cols-2", "grid-cols-3"];
@@ -63,6 +64,10 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
   const goal = needed?.[1];
   const landing = projected?.[1] ?? (needed ? { x: needed[1].x, y: row.currentPct } : undefined);
   const start = history[0];
+  // the words under the chart are as wide in a narrow panel as in a wide one, so where they fit goes by pixels
+  const [axis, width] = useWidth<HTMLDivElement>();
+  const todayAt = Math.max(today * width, LABEL.start + LABEL.today / 2);
+  const showToday = today * width > LABEL.start && (!goal || goal.x * width - todayAt > (LABEL.today + LABEL.date) / 2);
   return (
     <figure className="@container min-w-0" title={paceWhy(row)}>
       {/* the verdict goes under the name in a narrow panel, where the two would cut each other */}
@@ -98,9 +103,9 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
         </span>
         <span className="pace-dot" style={{ left: `${today * 100}%`, top: `${100 - row.currentPct}%`, background: color }} />
       </div>
-      <div className="relative h-4 text-xs text-muted" aria-hidden>
+      <div ref={axis} className="relative h-4 text-xs text-muted" aria-hidden>
         <span className="absolute left-0">{day(from)}</span>
-        {(!goal || goal.x - today > LABEL_GAP) && today > LABEL_GAP * 1.4 && <AxisLabel x={today}>today</AxisLabel>}
+        {showToday && <AxisLabel x={todayAt / width}>today</AxisLabel>}
         {goal && deadline && <AxisLabel x={goal.x}>{cut ? `${day(deadline)} \u203a` : day(deadline)}</AxisLabel>}
       </div>
       <p className="mt-2 text-xs text-muted">{sentence(row)}</p>

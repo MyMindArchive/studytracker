@@ -330,6 +330,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .pace-line[data-kind="projected"] { stroke-dasharray: 5 4; }
   .pace-needed { stroke: var(--fg); stroke-width: 1; }
   .pace-gap { stroke: currentColor; stroke-width: 4; }
+  /* the target's words lie on the bars when a day went past it */
+  .target-label { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
   .pace-plot > .pace-full { position: absolute; top: 0.125rem; left: 0; font-size: var(--text-xs); line-height: 1rem; color: var(--muted); }
   .pace-dot { position: absolute; width: 9px; height: 9px; border-radius: 999px; translate: -50% -50%; box-shadow: 0 0 0 2px var(--panel); }
 
@@ -690,7 +692,8 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .gallery { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
   .paints { position: absolute; }
   .gallery-large { grid-area: large; position: relative; align-self: start; padding: 1.75rem 0 1.5rem; }
-  .canvas { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(30, 6, 4, 0.45)) drop-shadow(3px 10px 10px rgba(30, 6, 4, 0.4)); }
+  /* the frame is a rectangle, so its shadow is a box's: with drop-shadow() here WebKit, and so the Mac app, leaves a hole in the wall */
+  .canvas { display: block; width: 100%; overflow: visible; box-shadow: 0 2px 4px rgba(30, 6, 4, 0.45), 3px 10px 20px rgba(30, 6, 4, 0.4); }
   .gallery-row { grid-area: row; display: grid; grid-template-columns: repeat(var(--works), minmax(0, 12rem)); justify-content: center; gap: 1rem 1.5rem; padding: 1.25rem 1.25rem 3.25rem; }
   .gallery[data-alone="true"] .gallery-large { padding-bottom: 4rem; } /* room for the heads of the visitors */
   .work { container: work / inline-size; min-width: 0; transition: opacity 150ms; }
@@ -771,7 +774,12 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .nav-list::before { content: ""; position: absolute; top: 1.5rem; bottom: 1.5rem; left: 1.375rem; width: 1.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100'%3E%3Cpath d='M10 0C1 14 1 36 10 50S19 86 10 100' fill='none' stroke='%23e3b655' stroke-width='1.6' stroke-dasharray='4 3.700'/%3E%3C/svg%3E") repeat-y; }
   html[data-skin="louvre"] .nav-item { height: 3rem; line-height: 1.125rem; }
   .nav-label { min-width: 0; }
-  html[data-skin="louvre"] .nav-room { display: block; line-height: 1rem; font-weight: 400; color: var(--muted); }
+  /* a narrow menu has no room beside the second line, so a badge or a clock moves up beside the first */
+  @container nav (width < 13rem) {
+    html:is([data-skin="louvre"], [data-skin="kyoto"]) .nav-item > :is(.badge, .font-mono) { align-self: flex-start; margin-top: -0.1875rem; }
+    html:is([data-skin="louvre"], [data-skin="kyoto"]) .nav-label > :is(.nav-room, .nav-place) { overflow: visible; }
+  }
+  html[data-skin="louvre"] .nav-room { display: block; white-space: nowrap; line-height: 1rem; font-weight: 400; color: var(--muted); }
   html[data-skin="louvre"] .nav-icon { box-sizing: content-box; padding: 0.3125rem; border: 1.5px solid var(--gilt); border-radius: 999px; background: var(--menu); color: #ffffff; }
   html[data-skin="louvre"] .nav-item[data-active="true"] .nav-icon { background: var(--gallery); border-color: #ffffff; box-shadow: 0 0 0 1.5px var(--gallery); }
   @container nav (width < 9rem) { html[data-skin="louvre"] .nav-list::before { left: calc(50% - 0.625rem); } }
@@ -936,7 +944,7 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .nav-item[data-active="true"] { --accent: #74201f; --accent-fg: #ffffff; --muted: #74201f; background: #ffffff; color: #74201f; font-weight: 600; }
 
   /* after dark the canvases are lit by lamps, not by the sky */
-  html[data-skin="louvre"].dark .canvas { filter: brightness(0.88) drop-shadow(0 0 18px rgba(255, 190, 120, 0.16)) drop-shadow(3px 10px 10px rgba(10, 2, 1, 0.6)); }
+  html[data-skin="louvre"].dark .canvas { filter: brightness(0.88); box-shadow: 0 0 36px rgba(255, 190, 120, 0.14), 3px 10px 20px rgba(10, 2, 1, 0.55); }
 
   html[data-skin="louvre"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
   /* the cards are sheets from the drawing cabinet: cream paper in a mount with one gilt line */
@@ -1389,7 +1397,7 @@ html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"]
 html[data-skin="paris"] .outlook-table td:first-child { width: 100% !important; }
 html[data-skin="paris"] .outlook-table th { white-space: nowrap; }
 /* the clock is small here, so a long name or the plan of a cycle may take a second line */
-html[data-skin="paris"] .dial-state { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; }
+html:is([data-skin="paris"], [data-skin="louvre"]) .dial-state { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; }
 /* no frames, so the space between two cards has to be clearly wider than the space inside one */
 html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }
 
@@ -1707,11 +1715,13 @@ html[data-skin="halong"] .timer-stage[data-tone] { --h-field: var(--panel); --h-
   .adrift-boat[data-ticked="true"] .adrift-tag { background: var(--h-gold); color: #1c1210; }
   html[data-skin="halong"] .inbox-empty .empty-figure { display: none; }
 
-  /* the bay in small beside the title, on the screens that have no picture of their own */
-  @media (width >= 76rem) {
-    html[data-skin="halong"] .view-head:not(:has(+ :is(.focus-body, .timer-stage, .inbox-empty, .list-pane)))::before { content: ""; order: 1; width: 14.5rem; height: 2.3rem; margin: 0 0.5rem -0.625rem; align-self: end; background: var(--h-heading) 0 0 / 100% 100%; }
-    html[data-skin="halong"] .view-head > .ml-auto { order: 2; }
-  }
+  /* the bay in small beside the title, on the screens that have no picture of their own. It takes the room that is
+     left and never pushes the controls to a second line; where that room is too little for it, it stays away */
+  html[data-skin="halong"] .view-head:not(:has(+ :is(.focus-body, .timer-stage, .inbox-empty, .list-pane))) { container: head / inline-size; }
+  html[data-skin="halong"] .view-head:not(:has(+ :is(.focus-body, .timer-stage, .inbox-empty, .list-pane)))::before { content: ""; display: none; flex: 1 1 0; order: 1; min-width: 0; max-width: 14.5rem; height: 2.3rem; margin: 0 0.5rem -0.625rem; align-self: end; background: var(--h-heading) no-repeat 0 100% / contain; }
+  @container head (width >= 60rem) { html[data-skin="halong"] .view-head:not(:has(> .ml-auto))::before { display: block; } }
+  @container head (width >= 74rem) { html[data-skin="halong"] .view-head::before { display: block; } }
+  html[data-skin="halong"] .view-head > .ml-auto { order: 2; }
 }
 /* outside the layers, because these answer utilities in the markup */
 html[data-skin="halong"] .timer-stage-content { padding: 0 1.5rem 0 0; }
@@ -1976,6 +1986,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   }
   html[data-skin="kyoto"] .brand-block { height: 6.5rem; padding: 1.6875rem 1rem 0; background: var(--k-noren) round no-repeat 0 0 / 6.5rem 6rem; }
   html[data-skin="kyoto"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
+  /* its serif is the widest of the four: one size down where the name would run past the menu */
+  @container nav (width < 12rem) { html[data-skin="kyoto"] .brand { font-size: var(--text-lg); } }
   html[data-skin="kyoto"] .nav-list { gap: 0.25rem; }
   html[data-skin="kyoto"] .nav-item { height: 3rem; line-height: 1.125rem; font-weight: 500; }
   html[data-skin="kyoto"] .nav-icon { box-sizing: content-box; padding: 1px; color: var(--accent); }
@@ -2226,7 +2238,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the settings: staggered shelves */
   html[data-skin="kyoto"] .shelves { display: grid; }
-  .shelves { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 0.75rem 0 0.75rem; background: var(--k-plaster) 0 0 / max(900px, 100%) 300px; color: var(--k-ink); }
+  .shelves { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 0.75rem 0 0.75rem; background: var(--k-plaster) 0 0 / max(900px, 100%) 300px; color: var(--k-ink); overflow-x: clip; }
   .shelf { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; padding: 1.5rem 0.25rem 0; font-weight: 600; line-height: 1rem; outline: none; cursor: pointer; }
   .shelf:nth-child(4n + 3), .shelf:nth-child(4n) { padding: 0 0.25rem 1.5rem; }
   .shelf > i { position: relative; z-index: 1; width: 100px; height: 88px; margin-inline: -1rem; background: var(--k-tools) calc(var(--at) * -100px) 0 / 800px 88px; transition: translate 150ms; }

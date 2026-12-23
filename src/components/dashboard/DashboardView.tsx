@@ -249,7 +249,7 @@ export function DashboardView() {
                     y={target}
                     stroke="var(--fg)"
                     strokeWidth={1.5}
-                    label={{ value: `target ${shortHours(target)}`, position: "insideBottomRight", fontSize: 12, fill: "var(--fg)" }}
+                    label={{ value: `target ${shortHours(target)}`, position: "insideBottomRight", fontSize: 12, fill: "var(--fg)", className: "target-label" }}
                   />
                 )}
               </BarChart>
@@ -350,10 +350,11 @@ export function DashboardView() {
 }
 
 /** A title and, in a quieter tone on the same line, what the card found. */
+/** A number stays on the line of the word it counts. */
 function CardTitle({ children, finding }: { children: React.ReactNode; finding: string }) {
   return (
     <h2 className="section-title min-w-0">
-      {children} {finding && <span className="finding">{finding}</span>}
+      {children} {finding && <span className="finding">{finding.replace(/(\d\S*) /g, "$1\u00a0")}</span>}
     </h2>
   );
 }

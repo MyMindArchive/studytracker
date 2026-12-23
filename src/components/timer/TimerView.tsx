@@ -199,10 +199,10 @@ export function TimerView() {
                 <br />
                 {/* what the figure in the dial shows; the skin that has the figure shows its line */}
                 <span className="disc-note">
-                  The inner ring is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
+                  The inner ring is today: {`${fmtHours(today)} of ${fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.`.replaceAll(" ", "\u00a0")}
                 </span>
                 <span className="basin-note">
-                  The water is today: {fmtHours(today)} of {fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.
+                  The water is today: {`${fmtHours(today)} of ${fmtHours(dailyTarget, dailyTarget % 1 ? 1 : 0)}.`.replaceAll(" ", "\u00a0")}
                 </span>
               </p>
               {t.alarmPlaying && (

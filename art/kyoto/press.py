@@ -41,10 +41,14 @@ def press(name,o):
     kk=(k*np.clip(.95+n6*.06,.7,1))[...,None];img=img*(1-kk)+INK*kk
     if o.get('seam'): # the end runs into the start again, up and down
         q=60*S;t=np.linspace(0,1,q,dtype=np.float32)[:,None,None];img[:q]=img[-q:]*(1-t)+img[:q]*t;img=img[:-q];H-=q
+    if o.get('seamx'): # the same from side to side, in the design's own pixels
+        e=o['seamx']*S;ramp=np.linspace(0,1,e,dtype=np.float32)[None,:]
+        join=lambda m,r:np.concatenate([m[:,-e:]*(1-r)+m[:,:e]*r,m[:,e:-e]],1)
+        img=join(img,ramp[...,None]);W-=e
     z=o.get('s',2);size=(round(W/S*z),round(H/S*z));q=o.get('q',80);small=lambda m:cv2.resize(m.astype(np.float32),size,interpolation=cv2.INTER_AREA)
     img=(np.clip(small(img),0,1)*255).astype(np.uint8)
     if al is not None:
-        m=(np.clip(small(w(al,wb)),0,1)*255).round().astype(np.uint8);img=np.dstack([img,m])
+        m=(np.clip(small(join(w(al,wb),ramp) if o.get('seamx') else w(al,wb)),0,1)*255).round().astype(np.uint8);img=np.dstack([img,m])
     if o.get('light') and not night: # the lightest parts take this colour: small light things turn grey on their own ink
         px=img[img[...,3]>250][:,:3].astype(float);l=px.mean(1);hi=px[l>np.percentile(l,60)].mean(0);img[...,:3]=np.clip(img[...,:3]*(np.array(o['light'])/hi),0,255).astype(np.uint8)
     Image.fromarray(img).save(f'{OUT}/{name}.webp',quality=q,method=6,alpha_quality=80)

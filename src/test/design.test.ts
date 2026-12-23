@@ -191,3 +191,18 @@ describe("the hint under the timer's clock", () => {
     }
   });
 });
+
+describe("the menu at its narrowest", () => {
+  it("sets the name in Kyoto's wide serif one size down, and keeps the second lines whole", () => {
+    expect(css).toMatch(/@container nav \(width < 12rem\) \{ html\[data-skin="kyoto"\] \.brand \{ font-size: var\(--text-lg\)/);
+    expect(css).toMatch(/@container nav \(width < 13rem\) \{\n[^\n]*align-self: flex-start[^\n]*\n[^\n]*:is\(\.nav-room, \.nav-place\) \{ overflow: visible; \}/);
+  });
+});
+
+describe("the canvases of the Louvre skin", () => {
+  it("cast their shadow without drop-shadow(), which cuts a hole in the wall in WebKit", () => {
+    const rules = css.split("\n").filter((l) => /\.canvas \{/.test(l));
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) expect(rule).not.toContain("drop-shadow");
+  });
+});

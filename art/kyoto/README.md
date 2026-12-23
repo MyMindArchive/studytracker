@@ -26,6 +26,8 @@ python3 press.py
 The first needs Playwright with Chromium, the second NumPy, OpenCV and Pillow. `paper.py` also needs
 SciPy, and `kanji.py` needs fontTools with Brotli. The same drawing always gives the same file.
 
+* `seam` makes a picture run on from its foot into its head, `seamx: n` from its right edge into its left: draw it `n` wider
+  than it repeats.
 * A layer with `day: 1` is the same by day and by night; the others are written twice, as `-day` and `-night`.
 * `mask` adds a layer that holds only a shape, `-cloth`, `-leaf` or `-roof` (snow). The app fills it with the colour of
   the project or of the season.

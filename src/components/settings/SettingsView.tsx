@@ -244,7 +244,7 @@ export function SettingsView() {
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
               />
             </Field>
-            <div className="grid grid-cols-5 gap-3">
+            <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_repeat(2,minmax(0,1.2fr))] gap-3">
               <Field label="Work" hint="min">
                 <NumberInput value={settings.cycle_defaults.workMinutes} min={1} className="input w-full" onChange={(v) => setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
               </Field>
