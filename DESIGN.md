@@ -202,6 +202,18 @@ data to show: it is the table of contents of that page.
   * *A French letter.* Headings are narrow and tall like poster lettering, set in
     [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/), drawn in France with
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
+  * *The tree is a map of the Métro.* The tree is the screen that is used most, and it was a table that could have been
+    anywhere. A project is a line in its colour, a task a station on it, a group a branch, so the line shows what belongs
+    together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
+    a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
+  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is a word and not a filled pill, because ten pills
+    were the darkest marks on the page and the names came after them, and a project does not repeat the priority of a task that is listed
+    under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
+  * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
+    percent of the project; `src/test/walk.test.ts` measures it. The lines set out from the Arc de Triomphe, where the
+    avenues really do fan out, thin until the measuring starts. The arch was chosen over a tower because every tower in this skin
+    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. The map
+    scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
 * **Mont-Saint-Michel**: a relief print of the bay in limestone, slate and tide grey.

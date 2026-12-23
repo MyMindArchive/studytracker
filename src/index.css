@@ -305,7 +305,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   /* The canvases and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
   .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key,
-  .plan, .stairs, .studio, .store, .green-room, .workbench, .nav-room { display: none; }
+  .plan, .metro, .stairs, .studio, .store, .green-room, .workbench, .nav-room { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -454,6 +454,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   /* column template is set once on the list container (--tree-cols) so the header and rows always agree */
   .tree-grid { display: grid; grid-template-columns: var(--tree-cols); align-items: center; column-gap: 0.75rem; min-width: var(--tree-min-w, 0); }
   .tree-grid > * { min-width: 0; }
+  .row-name { padding-left: calc(var(--depth) * 18px); }
+  .rail, .pct-whole { display: none; } /* for the skin that draws a project as a line of the Métro */
   .col-resizer { position: absolute; top: 0; right: -0.375rem; width: 0.75rem; height: 100%; cursor: col-resize; touch-action: none; }
   .col-resizer::after { content: ""; position: absolute; top: 15%; bottom: 15%; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--border); opacity: 0; transition: opacity 120ms; }
   .col-resizer:hover::after, .col-resizer[data-active="true"]::after { opacity: 1; background: var(--accent); }
@@ -1051,6 +1053,7 @@ html[data-skin="paris"] {
   --coat: #2c4a69; --denim: #5f87a8; --linen: #ffffff; --sage: #4f8a78; --rose: #d98a9d;
   --face-1: #edc3a5; --face-2: #a56f50; --hair-1: #2f2a2a; --hair-2: #8a5a3a; --fur: #a9764a; --bird: #4e7391;
   --level: #a55d16; --sky-fg: #12293f; /* on this sky, whatever the tone of the page around it */
+  --arc: #e3d3b4; --arc-side: #cdb992; --arc-shade: #a98f66; /* the stone of the Arc de Triomphe */
   --basin-sky-1: #135c88; --basin-sky-2: #156a92; --basin-water: #0b4a5c;
   --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
   --iron-lit-1: #b06a22; --iron-lit-2: #dd9440; --iron-lit-3: #ffc672; --iron-lit-line: #fff0d2; --iron-lit-floor: #c97f2e;
@@ -1091,6 +1094,7 @@ html[data-skin="paris"].dark {
   --coat: #0d1f35; --denim: #4d6c8c; --linen: #a9bdd2; --sage: #4b7a74; --rose: #a77a90;
   --face-1: #b98f78; --face-2: #7a5848; --hair-1: #0e1a28; --hair-2: #4a3a34; --fur: #8a7565; --bird: #7f9cbd;
   --level: var(--lamp); --sky-fg: #ffffff;
+  --arc: #8a8272; --arc-side: #6f685b; --arc-shade: #4c473f;
   --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
   --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
   --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
@@ -1341,6 +1345,68 @@ html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }
    comes from a task below, the way the priority chips do it. */
 html[data-skin="paris"] :is(.due[data-tone="overdue"], .tag.text-danger) { padding: 0.0625rem 0.375rem; border-color: transparent; border-radius: 2px; background: var(--danger); color: var(--danger-fg); font-weight: 600; }
 html[data-skin="paris"] .due[data-tone="overdue"][data-inherited="true"] { background: none; box-shadow: inset 0 0 0 1px currentColor; color: var(--danger); }
+/* The tree is a map of the Métro: a project is a line in its colour, a task a station on it, a group a branch.
+   The line stands where every other skin has a handle, an arrow and a dot, so there is less on a row and not more.
+   .tree-grid tells these rows from those of Focus, which are a plain list. */
+html[data-skin="paris"] .tree-row.tree-grid { position: relative; min-height: 32px; }
+html[data-skin="paris"] .tree-row[data-depth="0"] { min-height: 36px; margin-top: 0.875rem; }
+html[data-skin="paris"] .table-head + .tree-row { margin-top: 0; }
+html[data-skin="paris"] .rail { display: block; position: absolute; top: 0; left: 1.25rem; height: 100%; overflow: visible; pointer-events: none; }
+.rail :is(line, path) { fill: none; stroke: var(--way); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.rail .rail-start { fill: var(--way); }
+.rail .rail-stop { fill: var(--bg); stroke: var(--way); stroke-width: 2.5; }
+.rail .rail-stop[data-state="blocked"] { stroke-dasharray: 3.2 2.56; }
+.rail .rail-tick { stroke: var(--bg); stroke-width: 1.7; }
+html[data-skin="paris"] .row-name { padding-left: calc(30px + 18px * max(0, var(--depth) - 1)); }
+/* the arrow of a project is cut into the disc its line starts from, that of a group follows its name */
+html[data-skin="paris"] .row-toggle { order: 1; margin: -5px -5px -5px -3px; }
+html[data-skin="paris"] .row-name > :not(.row-label, .row-toggle, .row-grip) { order: 2; }
+html[data-skin="paris"] [data-depth="0"] .row-toggle { position: absolute; left: -2px; margin: 0; color: var(--bg); }
+html[data-skin="paris"] .row-toggle.invisible, html[data-skin="paris"] .row-dot { display: none; }
+/* the handle waits in the margin until the row is reached for */
+html[data-skin="paris"] .row-grip { position: absolute; left: -17px; opacity: 0; }
+html[data-skin="paris"] .tree-row:hover .row-grip { opacity: 0.8; }
+html[data-skin="paris"] .tree-row.tree-grid .row-label { text-decoration: none; }
+html[data-skin="paris"] [data-depth="0"] .row-label { font-size: var(--text-lg); line-height: 1.5rem; font-stretch: 75%; font-weight: 600; }
+html[data-skin="paris"] .tree-row[data-open="true"]:not([data-depth="0"]) .row-label { font-weight: 500; }
+html[data-skin="paris"] .tree-grid .range { --range-h: 0.25rem; }
+html[data-skin="paris"] .tree-grid .progress { height: 0.25rem; }
+html[data-skin="paris"] .pct-exact { display: none; }
+html[data-skin="paris"] .pct-whole { display: inline; }
+html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; } /* no deadline, nothing to say */
+/* The map above the list, which scrolls away with it. Like the plan of the Louvre it leaves a low window to the list. */
+@media (height >= 42rem) { html[data-skin="paris"] .metro { display: block; } }
+.metro { position: sticky; left: 0; width: 100cqw; overflow: hidden; background: var(--panel); border-bottom: 1px solid var(--border); }
+.metro:empty { border: 0; }
+.metro > svg { position: absolute; inset: 0; }
+.metro path { fill: none; }
+.metro-river { stroke: var(--river-far); stroke-width: 18; opacity: 0.17; }
+.metro-lead { stroke: var(--way); stroke-width: 2; stroke-linejoin: round; }
+.metro-open { stroke: var(--way); stroke-width: 5; opacity: 0.26; }
+.metro-done { stroke: var(--way); stroke-width: 5; }
+.metro-dot { fill: var(--way); }
+.metro-stop { fill: var(--panel); stroke: var(--way); stroke-width: 2.5; }
+.metro-tick { stroke: var(--panel); stroke-width: 1.6; }
+.metro-hub { fill: var(--panel); stroke: var(--fg); stroke-width: 2.5; }
+.metro .arc-stone { fill: var(--arc); }
+.metro .arc-side { fill: var(--arc-side); }
+.metro .arc-shade { fill: var(--arc-shade); }
+.metro-reach { position: absolute; cursor: pointer; border-radius: 2px; }
+.metro-reach:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.metro-name { position: absolute; right: 1.25rem; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; cursor: pointer; }
+.metro-name:hover > :first-child { text-decoration: underline; }
+.metro-more { position: absolute; right: 1.25rem; bottom: 0.25rem; color: var(--muted); }
+/* Priority is a word here and not a filled pill: ten pills were the darkest marks on the page, and the names came
+   after them. A project says nothing about its tasks while they are listed under it. */
+html[data-skin="paris"] .tree-grid .chip-priority { padding: 0; border-color: transparent !important; background: none !important; color: var(--accent) !important; }
+html[data-skin="paris"] .tree-grid .chip-priority:is([data-level="low"], [data-level="medium"]) { color: var(--muted) !important; font-weight: 400; }
+html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"] { display: none; }
+/* without its pill a lone letter says nothing, and a word is hardly wider than the pill was */
+@container (width >= 40rem) {
+  html[data-skin="paris"] .tree-grid .chip-word { display: inline; }
+  html[data-skin="paris"] .tree-grid .chip-letter { display: none; }
+}
+
 /* the names get all the room the numbers leave: they are what gets cut first */
 html[data-skin="paris"] .outlook-table td:first-child { width: 100% !important; }
 html[data-skin="paris"] .outlook-table th { white-space: nowrap; }

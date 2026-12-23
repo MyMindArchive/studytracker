@@ -312,6 +312,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
   finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
+  The tree is a map of the Métro: a project is a line, a task a station, a group a branch. A tick is a finished station, the wide ring
+  is the task to do next. Above the list all projects set out from the Arc de Triomphe as lines of one length, in strong
+  colour as far as they are done. Click a station or a name to go there. A low window keeps only the list.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from

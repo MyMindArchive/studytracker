@@ -206,6 +206,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
             No-op outside Tauri.
 xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts, zipped with fflate.
             Only writes; nothing in the app reads .xlsx files
+track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
 skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
@@ -237,6 +238,8 @@ tree/TreeRow.tsx           one row: name (only draggable part, manual order only
                            percent slider/input, checklist chip, Due column (relative label,
                            inherited = earliest open task below), context menu.
                            Exports fmtEffort, shortUnit.
+tree/Rail.tsx              one row's piece of the Métro line with its station (.rail, Paris only); where the lines
+                           run comes from lib/track.ts. Always in the row and hidden in the other skins
 tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fields, checklist editor,
                            notes, last 8 weeks (hours over percent), sessions. Exports StatusPill.
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
@@ -278,6 +281,8 @@ ui/Canvas.tsx              one canvas in its frame, in three states (chalk, brow
 walk/                      the other rooms of the Louvre skin, one for each item of the menu. Like the figures they are
                            always in the page and hidden in the other skins. All show what the list beside them says
 walk/Plan.tsx              Tree: the floor plan, with the way to the open or next task (.plan)
+walk/Metro.tsx             Tree in the Paris skin: a line for every open project, from the Arc de Triomphe (.metro).
+                           Reads the same wings as the plan (lib/walk floorPlan)
 walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step (.stairs)
 walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio)
 walk/Store.tsx             Inbox: untagged sessions seen from the back, as wide as they were long (.store)
@@ -306,6 +311,7 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            .db files, content-based routing, and hand-edited files
                            (missing parents, bad depth, failed restore leaves the
                            database untouched)
+track.test.ts              the lines beside the tree: branches, ends, and lines that pass by
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
 timer.test.ts              the count-up's goal: rings once, keeps running, is remembered
 walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs, which painting a

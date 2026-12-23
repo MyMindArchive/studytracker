@@ -14,7 +14,9 @@ import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
 import { effectiveDeadlines, effectivePriorities, sortSiblings, TREE_SORT_OPTIONS, type EffectiveDeadline, type EffectivePriority } from "../../lib/treeSort";
 import { upNext } from "../../lib/focus";
+import { tracksOf, type Track } from "../../lib/track";
 import { floorPlan, roomOf } from "../../lib/walk";
+import { Metro } from "../walk/Metro";
 import { Plan } from "../walk/Plan";
 import { cn } from "../../lib/cn";
 import { clamp, isNumber, PANE, paneFit, readJson, useHorizontalDrag, useWidth, writeJson } from "../../lib/resize";
@@ -23,6 +25,7 @@ export interface FlatRow {
   node: DbNode;
   hasChildren: boolean;
   expanded: boolean;
+  track: Track;
 }
 
 /* ------------------------------------------------------------ column widths */
@@ -75,7 +78,7 @@ export function TreeView() {
 
   const rows = useMemo(() => {
     const ctx = { rollup, deadlines, priorities, today: new Date(todayMs) };
-    const out: FlatRow[] = [];
+    const out: Omit<FlatRow, "track">[] = [];
     const walk = (parent: string | null) => {
       for (const n of sortSiblings(kids.get(parent) ?? [], treeSort, ctx)) {
         if (parent === null && subjectFilter && n.id !== subjectFilter) continue;
@@ -86,7 +89,8 @@ export function TreeView() {
       }
     };
     walk(null);
-    return out;
+    const tracks = tracksOf(out.map((r) => r.node.depth));
+    return out.map((r, i) => ({ ...r, track: tracks[i] }));
   }, [kids, expanded, subjectFilter, treeSort, rollup, deadlines, priorities, todayMs]);
 
   /**
@@ -245,6 +249,7 @@ export function TreeView() {
           ) : (
             <>
             <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
+            <Metro lines={wings} next={nextRoom} onOpen={goTo} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
@@ -282,6 +287,7 @@ export function TreeView() {
                   today={todayMs}
                   manual={manual}
                   showWeight={showWeight}
+                  next={r.node.id === next}
                   onDelete={requestDelete}
                 />
               ))}

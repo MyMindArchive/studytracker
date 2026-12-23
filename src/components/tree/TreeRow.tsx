@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import { CheckSquare, ChevronDown, ChevronRight, GripVertical, Play, StickyNote } from "lucide-react";
 import { useApp } from "../../store/app";
@@ -10,6 +10,7 @@ import { cn } from "../../lib/cn";
 import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, priorityOfRank, type PriorityLevel } from "../../types";
 import type { FlatRow } from "./TreeView";
+import { Rail } from "./Rail";
 import { subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
 import type { EffectiveDeadline, EffectivePriority } from "../../lib/treeSort";
 import { relativeDue } from "../../lib/time";
@@ -29,6 +30,7 @@ export function TreeRow({
   today,
   manual,
   showWeight,
+  next,
   onDelete,
 }: {
   row: FlatRow;
@@ -43,6 +45,8 @@ export function TreeRow({
   manual: boolean;
   /** whether the tree is showing a Weight column at all (see TreeView) */
   showWeight: boolean;
+  /** the task to do next, as the details pane and the dashboard name it */
+  next: boolean;
   onDelete: (n: DbNode) => void;
 }) {
   const { node, hasChildren, expanded } = row;
@@ -165,6 +169,8 @@ export function TreeRow({
           data-node={node.id}
           data-selected={selected}
           data-done={done}
+          data-depth={node.depth}
+          data-open={hasChildren && expanded}
           data-drop={drop ?? undefined}
           onDragOver={onDragOver}
           onDragLeave={() => setDrop(null)}
@@ -175,17 +181,18 @@ export function TreeRow({
             setEditingName(true);
           }}
         >
+          <Rail track={row.track} depth={node.depth} opens={hasChildren && expanded} state={done ? "done" : node.status === "blocked" ? "blocked" : "open"} next={next} color={color} />
           <div
-            className={cn("relative flex min-w-0 items-center gap-1", manual && "cursor-grab active:cursor-grabbing")}
-            style={{ paddingLeft: node.depth * 18 }}
+            className={cn("row-name relative flex min-w-0 items-center gap-1", manual && "cursor-grab active:cursor-grabbing")}
+            style={{ "--depth": node.depth } as CSSProperties}
             draggable={manual && !editingName}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
             title={manual ? "Drag to reorder; drop on the middle of a row to nest. Alt+↑/↓ moves the selected row." : "Switch to manual order to drag rows"}
           >
-            <GripVertical size={14} className={cn("shrink-0 text-muted", manual ? "opacity-30 group-hover:opacity-80" : "opacity-10")} />
+            <GripVertical size={14} className={cn("row-grip shrink-0 text-muted", manual ? "opacity-30 group-hover:opacity-80" : "opacity-10")} />
             <button
-              className={cn("-m-[3px] shrink-0 rounded p-[5px] text-muted hover:text-fg", !hasChildren && "invisible")}
+              className={cn("row-toggle -m-[3px] shrink-0 rounded p-[5px] text-muted hover:text-fg", !hasChildren && "invisible")}
               onClick={(e) => {
                 e.stopPropagation();
                 toggleExpanded(node.id);
@@ -194,7 +201,7 @@ export function TreeRow({
             >
               {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
-            {node.parent_id === null && <span className="dot mr-1 h-2.5 w-2.5" style={{ background: projectColor(color) }} />}
+            {node.parent_id === null && <span className="row-dot dot mr-1 h-2.5 w-2.5" style={{ background: projectColor(color) }} />}
             {editingName ? (
               <input
                 autoFocus
@@ -214,7 +221,7 @@ export function TreeRow({
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <span className={cn("truncate", node.parent_id === null && "font-medium", done && "text-muted line-through decoration-1")} title={node.name}>
+              <span className={cn("row-label truncate", node.parent_id === null && "font-medium", done && "text-muted line-through decoration-1")} title={node.name}>
                 {node.name}
               </span>
             )}
@@ -282,7 +289,10 @@ export function TreeRow({
                 onCommit={commitPct}
               />
             ) : (
-              <span className="text-muted">{fmtPct(pct)}</span>
+              <span className="text-muted" title={fmtPct(pct)}>
+                <span className="pct-exact">{fmtPct(pct)}</span>
+                <span className="pct-whole">{Math.round(pct)}%</span>
+              </span>
             )}
           </div>
 
@@ -420,6 +430,8 @@ export function PriorityChip({ priority }: { priority: EffectivePriority }) {
   return (
     <span
       className="chip chip-priority shrink-0 font-medium"
+      data-level={lvl.id}
+      data-inherited={priority.inherited}
       title={title}
       style={
         priority.inherited
