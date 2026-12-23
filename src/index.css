@@ -1647,7 +1647,7 @@ html[data-skin="kyoto"] {
   --disc-soft: #12243f; --disc-hole: #12243f;
 
   /* the words in a picture keep their colours when a photo behind the timer turns the others */
-  --k-ink: #171c26; --k-ink-2: #45484c; --k-sheet: #fbf5e4; --k-key: #171a22; --k-rim: #6f9ab5;
+  --k-ink: #171c26; --k-ink-2: #45484c; --k-sheet: #fbf5e4; --k-key: #171a22; --k-rim: #6f9ab5; --k-sheer-line: #fdf8eab0;
   --k-series: linear-gradient(#dfae52, #f6e8bf 50%);
   --k-sky: #6e9cb6; --k-sky-top: #1d3f6c; --k-dim: transparent;
   --k-trees: none; /* a filter: the maples are printed once and dimmed at night */
@@ -1700,7 +1700,7 @@ html[data-skin="kyoto"].dark {
   --prio-low: #43566d; --prio-medium: #55708d; --prio-high: #8fb0cf; --prio-urgent: #bcd3e8; --prio-emergency: #eef4fa;
   --prio-high-fg: #0e1624; --prio-urgent-fg: #0e1624; --prio-emergency-fg: #0e1624;
   --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.85);
-  --k-ink: #f0e7d2; --k-ink-2: #c3ccd8; --k-sheet: #1f2c40; --k-key: #56697f; --k-rim: #6f8fb0;
+  --k-ink: #f0e7d2; --k-ink-2: #c3ccd8; --k-sheet: #1f2c40; --k-key: #56697f; --k-rim: #6f8fb0; --k-sheer-line: #8fabc890;
   --k-series: linear-gradient(#5a4a22, #2a3346 55%);
   --k-sky: #0a1019; --k-sky-top: #050910; --k-dim: rgba(14, 22, 36, 0.42);
   --k-trees: brightness(0.55) saturate(0.75);
@@ -1811,9 +1811,15 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   /* the clouds carry the words */
   html[data-skin="kyoto"] .k-cloud { display: block; }
   .k-cloud { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .k-cloud-line { fill: none; stroke: var(--k-key); stroke-width: 2.6; }
-  .k-cloud-paper { fill: var(--panel); }
+  .k-cloud-line { flood-color: var(--k-key); }
+  .k-cloud-paper { flood-color: var(--panel); flood-opacity: var(--sheer, 1); }
   .k-cloud-rim { flood-color: var(--k-rim); }
+  /* over the city a cloud is thin, with a pale line, and the small words on it are darker for that */
+  :is(.k-cloud-head, .k-cloud-share) { --sheer: 0.55; }
+  .k-cloud-next { --sheer: 0.65; } /* trees stand behind the last task */
+  :is(.k-cloud-head, .k-cloud-next, .k-cloud-share) .k-cloud-line { flood-color: var(--k-sheer-line); }
+  :is(.k-cloud-head, .k-cloud-next, .k-cloud-share) .k-cloud-rim { flood-opacity: 0; }
+  html[data-skin="kyoto"] :is(.outlook-head, .outlook-next) { --muted: var(--k-ink); }
 
   /* the slips in the corner of a print */
   html[data-skin="kyoto"] .k-slip { display: flex; }

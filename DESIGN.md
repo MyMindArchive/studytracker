@@ -137,7 +137,9 @@ data to show: they are the table of contents of that page.
     outline. A pine or a maple stands large and cut off at the edge, with the view behind it. The fade and the cut-off trees are described
     by museums (see below); the hills without outline are our own judgement.
   * *The clouds carry the words.* Painters of folding screens laid clouds between the parts of a city, which hide what does not matter and
-    hold the scenes apart. Here they are bare paper, and the finding, the next steps and the share of all work stand on them. (Gombrich)
+    hold the scenes apart. Here the finding, the next steps and the share of all work stand on them. (Gombrich)
+    The three over the city are thin, so that the season shows through, with a pale line and no black one; the small words on them are as dark as
+    the large ones for that. Where a table or a foot stands on a cloud it is bare paper.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth

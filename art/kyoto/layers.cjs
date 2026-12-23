@@ -33,7 +33,7 @@ for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN
  if(k==='spring'){srand(44);s+=[[356,312,1.2],[1030,300,1.1],[1140,302,1.25],[205,310,1.2]].map(([x,y,q])=>SE.smallTree(x+CX,y+CY,q,k)).join('')}
  if(k==='autumn'){srand(45);s+=more([[352,318,1.35],[1036,312,1.3]].map(([x,y,q])=>SE.persimmon(x+CX,y+CY,q)).join(''))+[[388,328,.8],[1070,328,.8],[250,330,.85],[1000,330,.7],[-100,330,.8],[1300,330,.8]].map(([x,y,q])=>SE.susuki(x+CX,y+CY,q)).join('')}
  [[530,329],[562,327],[586,329],[606,326],[676,329],[706,328],[736,326],[766,329],[798,326],[820,328],[-140,328],[-104,330],[-60,327],[1340,329],[1384,327],[1420,330]].forEach(([x,y],i)=>s+=man(x+CX,y+CY-2,1.05,winter?i*6+4+(i%2):i));
- if(k==='spring')s+=more(SE.swallow(700+CX,96+CY,.8,-12),SE.swallow(748+CX,128+CY,.62,10),SE.swallow(500+CX,150+CY,.6,-20))+SE.petals(W,150,380,190,61,I.leaf,2.1);
+ if(k==='spring')s+=more(SE.swallow(700+CX,96+CY,.8,-12),SE.swallow(560+CX,112+CY,.62,10),SE.swallow(500+CX,150+CY,.6,-20))+SE.petals(W,150,380,190,61,I.leaf,2.1);
  if(k==='autumn')s+=more(SE.geese(770+CX,72+CY,1),SE.geese(330+CX,150+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
  if(k==='summer')s+=more(SE.fireflies(W,300,390,60,63));if(winter)s+=SE.snowfall(W,H,900,64);return [W,H,s]});
 for(const [n,k] of [['city-pine',''],['city-pine-winter','winter']])add(n,{s:1.5,q:80,alpha:1},()=>{srand(6);return [220,210,SE.bpine(42,206,3.5,1,k)+SE.bpine(118,200,2.1,-1,k)]});
