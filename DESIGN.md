@@ -108,6 +108,12 @@ that says nothing about the work.
     four areas are harder to compare than four positions. The tower at the foot of the menu is
     today against the daily target. The timer's basin is today too, and a count-up lights a second
     tower up to its goal. (Tufte, Bertin, Cleveland and McGill)
+  * *Water has no colour of its own to spare.* Still water is a mirror, so its colour comes from the sky. Where you look
+    across it, at the far bank, it mirrors most: there it is the blue of the sky, with the warm horizon and the
+    trees upside down in it. Where you look down into it, at the near bank, it shows its own green.
+    It is darker than the sky throughout, as a reflection is. An even petrol tone was there before, which was nowhere in the sky
+    above it, and a plain strong blue was tried and was too loud. People like the blues of clear skies and clean
+    water, and dislike murky browns. (Minnaert, Gurney, Palmer and Schloss)
   * *White words on the river.* The water is deep enough for white text in either theme, and the names
     and numbers stand clear of the wakes. The light on the water lies only under the wakes, where no word stands.
     Sails and flags have a cream edge, because no single tone of ten projects shows on every water.
@@ -184,6 +190,9 @@ that says nothing about the work.
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 | John Thomas Smith, *Remarks on Rural Scenery* (1797) | [scan](https://ia800206.us.archive.org/13/items/remarksonruralsc00smit/remarksonruralsc00smit.pdf), [what he wrote on thirds](https://www.bhphotovideo.com/explora/photography/tips-and-solutions/who-wrote-the-rule-of-thirds). Read as passages in search results, not as a whole |
 | Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapter on balance](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |
+| Marcel Minnaert, *Light and Color in the Outdoors* | [passages on water, from a Stanford course](https://graphics.stanford.edu/courses/cs99d-99/AshleyRich/AshleyRich.html). Read as passages in search results |
+| James Gurney, *Color and Light* | [the author on transparency](https://gurneyjourney.blogspot.com/2008/03/transparency-of-water.html), [and on reflections](https://gurneyjourney.blogspot.com/2007/12/water-reflections-part-1.html). Read as passages in search results |
+| Stephen Palmer and Karen Schloss, *An ecological valence theory of human color preference* (2010) | [the paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC2889342), read as a summary |
 | Arthur Wesley Dow, *Composition* | [the chapter on landscape](https://www.gutenberg.org/files/45410/45410-h/45410-h.html). Read as passages in search results |
 
 On a single object in a frame: [the Berkeley experiments on position](https://palmerlab.berkeley.edu/spatial.html) by Palmer and others, read as summaries. On the golden section: [a review of the studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485848), read as a summary.

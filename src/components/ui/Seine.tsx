@@ -116,9 +116,11 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
         <path d={ROOFS} />
       </svg>
       <svg className="seine-trees" viewBox={`0 0 ${BANK} ${FOOT}`} aria-hidden>
-        {(Object.keys(TREES) as (keyof typeof TREES)[]).map((part) => (
-          <path key={part} className={`tree-${part}`} d={TREES[part]} />
-        ))}
+        <g id={`${id}trees`}>
+          {(Object.keys(TREES) as (keyof typeof TREES)[]).map((part) => (
+            <path key={part} className={`tree-${part}`} d={TREES[part]} />
+          ))}
+        </g>
       </svg>
       <svg className="seine-lamps" viewBox={`0 0 ${BANK} ${FOOT}`} aria-hidden>
         <radialGradient id={id}>
@@ -146,14 +148,16 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
       </div>
       <div className="river">
         <Tower share={overall} className="tower tower-mirror" mirror />
-        <svg className="river-lamps" viewBox={`0 0 ${BANK} 34`} preserveAspectRatio="none" aria-hidden>
+        {/* what stands on the bank, upside down in the water: the trees, and the lamps when they are lit */}
+        <svg className="river-bank" viewBox={`0 0 ${BANK} 34`} preserveAspectRatio="none" aria-hidden>
+          <use className="river-trees" href={`#${id}trees`} transform={`translate(0 ${FOOT * 0.72}) scale(1 -0.72)`} />
           <radialGradient id={`${id}water`}>
             <stop className="lamp-glow" stopOpacity={1} />
             <stop className="lamp-glow" offset={0.5} stopOpacity={0.6} />
             <stop className="lamp-glow" offset={1} stopOpacity={0} />
           </radialGradient>
           {LAMPS.map((x) => (
-            <ellipse key={x} cx={x} rx={6.5} ry={34} fill={`url(#${id}water)`} />
+            <ellipse key={x} className="lamp-halo" cx={x} rx={6.5} ry={34} fill={`url(#${id}water)`} />
           ))}
         </svg>
         {ways.map((w) => (

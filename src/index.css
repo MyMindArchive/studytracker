@@ -774,12 +774,13 @@ html[data-skin="paris"] {
   --cloud: #ffffff; --cloud-shade: #dcecf7;
   --roof: #c9cfd3;
   --tree-trunk: #7a6a55; --tree-leaf: #6fae7f; --tree-light: #97cb98; --tree-blossom: #ec9fae; --tree-petal: #f8c6cd;
-  /* deep enough for white text all the way down */
-  --river-far: #19718e; --river-near: #155d82; --river-edge: #8fd0dc;
+  /* still water mirrors the sky where you look across it, and shows its own green where you look down into it.
+     A step darker than the sky, as a reflection is, and deep enough for white text all the way down. */
+  --river-far: #16719f; --river-near: #0f6373; --river-edge: #f6e6cc;
   --stone: #f0e2c6; --stone-edge: #fdf5e4; --stone-fg: #4a3a22; --wood: #dcb888; --wood-line: #a9824f;
   --lamp-post: #4a6478; --lamp-glass: #eef6fa;
   --level: #a55d16;
-  --basin-sky-1: #165a82; --basin-sky-2: #1f7095; --basin-water: #0d3f66;
+  --basin-sky-1: #135c88; --basin-sky-2: #156a92; --basin-water: #0b4a5c;
   --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
   --iron-lit-1: #b06a22; --iron-lit-2: #dd9440; --iron-lit-3: #ffc672; --iron-lit-line: #fff0d2; --iron-lit-floor: #c97f2e;
   color-scheme: light;
@@ -813,7 +814,7 @@ html[data-skin="paris"].dark {
   --cloud: #4c6c9b; --cloud-shade: #3d5c8a;
   --roof: #28486a;
   --tree-trunk: #1b2c33; --tree-leaf: #1f4d4c; --tree-light: #2e6660; --tree-blossom: #7d5068; --tree-petal: #996a7f;
-  --river-far: #17527a; --river-near: #0c3358; --river-edge: #7fa3bd;
+  --river-far: #1a4f7f; --river-near: #0b3350; --river-edge: #9a86a0;
   --stone: #3b4552; --stone-edge: #5d6a78; --stone-fg: #e4eaf0; --wood: #6b5a4c; --wood-line: #453a33;
   --lamp-post: #0b1f33; --lamp-glass: #ffd998;
   --level: var(--lamp);
@@ -921,12 +922,13 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .tree-blossom { fill: var(--tree-blossom); }
   .tree-petal { fill: var(--tree-petal); }
   /* the same lamps by day and in the evening, when they are lit: small and few, because the tower's gold is the one that counts */
-  html[data-skin="paris"]:not(.dark) :is(.lamp-halo, .river-lamps) { display: none; }
+  html[data-skin="paris"]:not(.dark) .lamp-halo { display: none; }
   .lamp-post { fill: var(--lamp-post); }
   .lamp-light { fill: var(--lamp-glass); }
   .lamp-glow { stop-color: var(--lamp); }
-  /* their light on the water, cut by the ripples; it ends above the first number, however low the lanes are */
-  .river-lamps { position: absolute; top: 0; left: calc(var(--at) - 112.5rem); width: 225rem; height: calc(var(--lane) - 1.375rem); mask: repeating-linear-gradient(#000 0 4px, transparent 4px 6px); }
+  /* the bank in the water, cut by the ripples; it ends above the first number, however low the lanes are */
+  .river-trees { opacity: 0.6; }
+  .river-bank { position: absolute; top: 0; left: calc(var(--at) - 112.5rem); width: 225rem; height: calc(var(--lane) - 1.375rem); mask: linear-gradient(#000 45%, transparent), repeating-linear-gradient(#000 0 4px, transparent 4px 5.5px); mask-composite: intersect; }
   .seine-tower { grid-area: 1 / 1; position: relative; isolation: isolate; }
   .seine .tower { position: absolute; left: calc(var(--at) - var(--tower) * 0.2182); bottom: 0; height: var(--tower); }
   .tower-level {
