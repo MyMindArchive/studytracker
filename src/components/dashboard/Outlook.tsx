@@ -11,8 +11,8 @@ import { Gallery } from "../ui/Gallery";
 import { Mont } from "../ui/Mont";
 import { Seine } from "../ui/Seine";
 
-/** More rings than this would be too thin to read as rings. */
-const MAX_SHOWN = 8;
+/** More rings than this would be too thin to read as rings, and more canvases too small to be pictures. */
+const MAX_SHOWN = 10;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
@@ -26,7 +26,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const works = useMemo(() => measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) })), [measures, shown]);
 
   return (
-    <section className="card outlook col-span-12" style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
+    <section className="card outlook col-span-12" data-many={shown.length > 8} style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
       {/* The same numbers as the table, as a disc, canvases in the red gallery, boats on the Seine, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <div className="outlook-disc">

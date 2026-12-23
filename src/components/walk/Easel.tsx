@@ -84,6 +84,7 @@ export const Easel = memo(function Easel({ painting, share, round, label }: { pa
           <path className="easel" d={`M${middle - 34} ${top - 46}L${middle - 112} 712M${middle + 34} ${top - 46}L${middle + 112} 712M${middle} ${top - 66}V640M${middle - 74} 628H${middle + 74}`} />
           <path className="easel-tray" d={`M${PICTURE.x - 8} ${PICTURE.foot - 2}H${PICTURE.x + PICTURE.w + 8}V${PICTURE.foot + 11}H${PICTURE.x - 8}ZM${middle - 26} ${top - 12}H${middle + 26}V${top + 3}H${middle - 26}Z`} />
           {/* a table with brushes, oil and rags */}
+          <ellipse className="studio-shade" cx={546} cy={735} rx={66} ry={6} />
           <path className="easel" strokeWidth={5} d="M506 634L498 734M580 634L590 734" />
           <path className="easel-tray" d="M490 624H598V636H490Z" />
           <path style={limb("wood", 2.200)} d="M514 602L506 566M520 602L519 558M526 602L533 562M517 602L513 572" />

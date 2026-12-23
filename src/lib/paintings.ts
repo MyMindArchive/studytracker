@@ -13,6 +13,8 @@ export interface Touch {
   line?: number;
   /** leaves, flowers, clouds: in chalk they are scribbled, not outlined one by one */
   loose?: boolean;
+  /** shadows and glints that come with the colour: a drawing would only get crowded */
+  late?: boolean;
 }
 export interface Painting {
   /** what it is painted after; all of these hang in the Louvre */
@@ -26,6 +28,7 @@ export const LARGE = { w: 330, h: 206 };
 
 const fill = (ink: string, d: string, to?: string): Touch => ({ ink, d, to });
 const loose = (ink: string, d: string): Touch => ({ ink, d, loose: true });
+const late = (ink: string, d: string): Touch => ({ ink, d, late: true });
 const line = (ink: string, width: number, d: string): Touch => ({ ink, d, line: width });
 const n = (v: number) => Math.round(v * 10) / 10;
 const box = (x: number, y: number, w: number, h: number) => `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}z`;
@@ -74,7 +77,7 @@ const seaport = (): Painting => ({
   ],
 });
 
-/** After Chardin, Le Gobelet d'argent. */
+/** After Chardin, Le Gobelet d'argent: the goblet on the left, the bowl on the right, three red apples between them. */
 const stillLife = (): Painting => ({
   after: "Chardin, Le Gobelet d'argent",
   touches: [
@@ -83,28 +86,30 @@ const stillLife = (): Painting => ({
     fill("#b1905f", box(0, 86, 160, 18), "#8d6d45"),
     fill("#5d452e", box(0, 104, 160, 16), "#3d2d20"),
     // the bowl and its spoon
-    fill("#47301f", stroke(88, 92, 66, 6)),
-    fill("#8a4f2b", "M94 62Q95 90 112 92H130Q147 90 148 62Z", "#54301c"),
-    fill("#b57742", oval(121, 62, 27, 6.5)),
-    fill("#402618", oval(121, 63, 23, 4.6)),
-    line("#c9a56a", 2.6, "M118 63L146 42"),
-    fill("#c98a52", "M100 70q1 12 8 17l3-1q-7-7-7-16z"),
-    // the goblet
-    fill("#4b3a2b", stroke(52, 92, 44, 5)),
-    fill("#8f9490", "M60 38L63 89Q74 93 86 89L89 38Z", "#646a68"),
-    fill("#d8dcd2", "M64 42l2 44 5 1-2-45zM84 42l-2 44-2 .5 1.5-44z"),
-    fill("#a8583c", "M71 66q5 4 9 0l-.5 18q-4 2-8 0z"),
-    fill("#c4c8be", oval(74.5, 38, 14.5, 4)),
-    fill("#4f5654", oval(74.5, 38.5, 11.5, 2.6)),
-    // apples and chestnuts
-    fill("#47361f", stroke(8, 95, 50, 5)),
-    fill("#c9a13e", oval(39, 70, 11.5, 11)),
-    fill("#a8372a", oval(22, 82, 12.5, 12)),
-    fill("#bf5a30", oval(46, 86, 11.5, 10.5)),
-    fill("#dc8a48", "M14 78q3-6 9-6-4 4-5 11zM38 83q3-5 8-5-4 3-4 9zM33 66q2-4 6-5-3 4-2 8z"),
-    line("#3d2c1c", 1.4, "M39 61q1-3 4-4M22 71q0-3 2-5M47 77q1-2 3-3"),
-    fill("#53301d", oval(68, 98, 6, 4.5) + oval(82, 100, 5.5, 4)),
-    fill("#a8754a", stroke(64, 97, 7, 1.8) + stroke(79, 99, 6, 1.6)),
+    fill("#47301f", stroke(88, 91, 68, 6)),
+    fill("#8a4f2b", "M94 60Q95 89 112 91H130Q147 89 148 60Z", "#54301c"),
+    fill("#b57742", oval(121, 60, 27, 6.5)),
+    fill("#402618", oval(121, 61, 23, 4.6)),
+    line("#c9a56a", 2.6, "M118 61L147 38"),
+    fill("#d9b87c", oval(148, 37, 3.6, 2.6)),
+    fill("#c98a52", "M138 70q-1 12-8 16l-2-1q6-6 7-15z"),
+    // the goblet, which has the apples in its side
+    fill("#4b3a2b", stroke(8, 93, 50, 5)),
+    fill("#8f9490", "M17 32L21 88Q34 93 48 88L52 32Z", "#5f6563"),
+    fill("#d8dcd2", "M22 37l3 48 5 1-2-49zM46 37l-1 20-2 .5 .5-20.500z"),
+    fill("#a8452f", "M35 63q7 3 12-1l-1 21q-5 2.500-10 0z"),
+    fill("#d98a4c", "M43 66l2-.5-.5 7-2 .5z"),
+    fill("#c4c8be", oval(34.500, 32, 17.500, 4.400)),
+    fill("#4f5654", oval(34.500, 32.600, 14.200, 3)),
+    // three red apples, two chestnuts at the edge of the table
+    fill("#47361f", stroke(50, 97, 56, 5)),
+    fill("#b0392b", oval(78, 74, 11.500, 10.500), "#7c2720"),
+    fill("#c2452f", oval(65, 86, 12, 11), "#8c2c21"),
+    fill("#b83d2c", oval(90, 88, 12, 11), "#7a261f"),
+    fill("#e39a52", "M57 82q3-6 9-6-5 4-5 11zM83 84q3-6 9-6-5 4-5 11zM71 70q3-5 8-5-4 3-4 9z"),
+    line("#3d2c1c", 1.4, "M78 65q1-3 4-4M65 76q0-3 3-5M91 78q1-2 4-3"),
+    fill("#53301d", oval(121, 99, 6, 4.5) + oval(134, 101, 5.5, 4)),
+    fill("#a8754a", stroke(117, 98, 7, 1.8) + stroke(131, 100, 6, 1.6)),
   ],
 });
 
@@ -112,53 +117,67 @@ const stillLife = (): Painting => ({
 const lake = (): Painting => ({
   after: "Corot, Souvenir de Mortefontaine",
   touches: [
-    fill("#bccac9", box(0, 0, 160, 70), "#ece6d0"),
-    fill("#9db0a3", "M0 60Q14 50 30 54T62 56T96 52T130 57T160 50V74H0Z"),
+    fill("#b9c9ca", box(0, 0, 160, 70), "#efe8d2"),
+    fill("#a9bab0", "M0 62Q14 53 30 57T62 58T96 55T130 59T160 53V74H0Z"),
     fill("#c4d2cd", box(0, 70, 160, 26), "#93a79c"),
-    fill("#8a9f8f", stroke(4, 74, 46, 3) + stroke(58, 77, 40, 2.400) + stroke(104, 74, 50, 3)),
-    fill("#e9ead9", stroke(34, 82, 50, 2) + stroke(70, 87, 40, 1.800)),
-    fill("#77824f", "M0 92Q36 84 74 92T160 88V120H0Z", "#3f4a2c"),
-    // the great tree leans in from the right
-    fill("#4a4030", "M112 112Q118 84 108 62Q100 44 84 34L87 31Q104 40 112 56Q116 40 128 26L131 28Q120 46 119 64Q124 88 128 112Z"),
-    loose("#4f5f3c", scatter(21, 60, 116, 22, 50, 26, [4, 8])),
-    loose("#6c7c4c", scatter(22, 64, 110, 18, 50, 21, [2.5, 5])),
-    loose("#98a56e", scatter(23, 54, 102, 14, 48, 17, [1.4, 3])),
-    // the thin one on the left
-    line("#54462f", 2.2, "M34 104Q38 80 32 60Q28 46 34 30"),
-    line("#54462f", 1.2, "M34 78Q26 70 18 68M35 70Q44 60 50 58M32 56Q24 48 22 40M33 50Q42 42 44 36"),
-    loose("#76865a", scatter(31, 34, 33, 44, 20, 23, [1.2, 2.8])),
-    // a woman reaches up, two children with her
-    fill("#a4553c", "M44 106l3-14h5l4 14z"),
-    fill("#e6d3b0", "M46 93l1-8h5l1 8z"),
-    line("#d9ab86", 1.5, "M48 86L42 76M51 86L46 75"),
-    fill("#c98f6c", oval(49.5, 82, 2.4)),
-    fill("#38506a", "M62 108l2-9h4l2.500 9z"),
-    fill("#ead9b8", "M22 110l2-8h4l2 8z"),
-    fill("#c98f6c", oval(66, 97, 2) + oval(26, 100, 2)),
-    loose("#e8d28c", scatter(41, 22, 84, 110, 74, 7, [0.6, 1.2])),
+    // the trees on the far shore, and the same trees in the water
+    loose("#8fa494", scatter(24, 30, 66, 56, 24, 12, [4, 8]) + scatter(25, 16, 26, 62, 20, 6, [3, 6])),
+    fill("#8a9f8f", stroke(36, 75, 62, 6) + stroke(44, 80, 46, 4) + stroke(2, 74, 46, 3) + stroke(104, 74, 50, 3)),
+    fill("#e9ead9", stroke(88, 80, 40, 1.800) + stroke(44, 86, 56, 1.800) + stroke(8, 82, 26, 1.600)),
+    fill("#77824f", "M0 92Q36 84 74 92T160 86V120H0Z", "#3f4a2c"),
+    // the great tree stands on the right and leans over to the middle
+    fill("#443a2c", "M124 114Q132 92 124 72Q116 56 96 42L78 34L80 31L98 37Q112 44 120 54Q122 36 116 20L120 19Q128 36 127 58Q134 48 146 40L149 43Q134 54 132 72Q138 92 142 114Z"),
+    line("#443a2c", 1.6, "M100 40Q90 26 76 22M118 30Q108 18 100 6M128 54Q142 40 156 34M96 42Q84 44 74 42"),
+    loose("#4f5f3c", scatter(21, 44, 122, 16, 40, 18, [4, 8]) + scatter(26, 18, 84, 28, 20, 11, [3, 6]) + scatter(27, 12, 150, 38, 12, 9, [3, 6])),
+    loose("#6c7c4c", scatter(22, 44, 116, 12, 42, 15, [2.5, 5]) + scatter(28, 16, 80, 25, 19, 9, [2, 4])),
+    loose("#98a56e", scatter(23, 40, 108, 8, 42, 12, [1.4, 3]) + scatter(29, 12, 78, 21, 17, 7, [1.2, 2.600])),
+    // the thin one on the left, bent, with its last leaves
+    line("#54462f", 2.2, "M30 106Q36 82 30 62Q26 46 38 28"),
+    line("#54462f", 1.2, "M32 80Q24 72 15 70M32 68Q42 60 49 60M29 56Q22 48 20 38M31 46Q40 40 46 40"),
+    loose("#76865a", scatter(31, 38, 32, 44, 20, 22, [1.2, 2.8])),
+    // a woman reaches up to it, two children with her
+    fill("#a4553c", "M47 108Q49 98 51 93H57Q60 100 61 108Z"),
+    fill("#e6d3b0", "M50.500 94L51 84Q54 82 57 84L57.500 94Z"),
+    line("#d9ab86", 1.6, "M52 85L46 73M56 85L49 72"),
+    fill("#5a3a26", oval(54.500, 80, 2.500)),
+    fill("#d9ab86", "M52 80.500q1.500 2.500 3.500 1.500l-1 1.500h-1.500z"),
+    fill("#38506a", "M67 111l2-10h4.500l2.500 10z"),
+    fill("#ead9b8", "M19 112l2.500-10h4l2.500 10z"),
+    fill("#7a5230", oval(71.300, 98.500, 2.100) + oval(23.500, 99.500, 2.100)),
+    loose("#e8d28c", scatter(41, 22, 84, 112, 74, 6, [0.6, 1.2])),
   ],
 });
 
-/** After Caspar David Friedrich, L'Arbre aux corbeaux. */
+/** After Caspar David Friedrich, L'Arbre aux corbeaux: an oak on a barrow, and behind it the chalk cliffs of Arkona. */
 const crows = (): Painting => ({
   after: "Caspar David Friedrich, L'Arbre aux corbeaux",
   touches: [
-    fill("#5c6791", box(0, 0, 160, 88), "#f4b060"),
-    fill("#b58a98", stroke(0, 34, 90, 7) + stroke(74, 26, 86, 7) + stroke(20, 48, 80, 5)),
-    fill("#f0a765", stroke(6, 60, 70, 5) + stroke(84, 54, 76, 5) + stroke(50, 68, 80, 4)),
-    fill("#fbdc8e", stroke(0, 78, 100, 7) + stroke(80, 74, 80, 6)),
-    fill("#7d6d86", "M0 88V80l14-4 10 5 16 1 12 5zM120 88l18-6 22-2v8z"),
-    fill("#4f3b38", "M0 92Q32 78 66 84T122 88T160 84V120H0Z", "#231a1a"),
-    fill("#7a5240", stroke(18, 96, 50, 3) + stroke(92, 98, 48, 3) + stroke(50, 108, 60, 3)),
+    fill("#56668f", box(0, 0, 160, 88), "#f4b060"),
+    late("#a98299", stroke(0, 34, 90, 7) + stroke(74, 26, 86, 7) + stroke(20, 48, 80, 5)),
+    late("#f0a765", stroke(6, 60, 70, 5) + stroke(84, 54, 76, 5) + stroke(50, 68, 80, 4)),
+    fill("#fbdc8e", stroke(0, 76, 100, 7) + stroke(80, 72, 80, 6)),
+    // the sea, and the cliffs that run out into it
+    fill("#6f7fa0", box(0, 80, 160, 24)),
+    fill("#efe6d6", "M0 82V75l8-1 10 1.500 7-1 9 3 3 4.500z"),
+    fill("#67704f", "M0 76v-3l8-1 10 1.500 7-1 9 3-9-.5-7 1-10-1.500z"),
+    // the barrow under the oak, and two stumps in the shade before it
+    fill("#4f3b38", "M0 96Q30 92 48 86Q76 74 104 86Q128 94 160 90V120H0Z", "#1f1717"),
+    late("#7a5240", stroke(30, 98, 44, 3) + stroke(96, 100, 48, 3) + stroke(54, 110, 60, 3)),
+    fill("#2a1d1b", "M14 112L17 97l-2-5 4 3 2-6 2 6 4-2-2 5 3 14z"),
+    fill("#a8714c", "M20 97l2 .5 1 13-2 .5z"),
+    fill("#2a1d1b", "M108 110q14-8 34-8l4-4 1 4 5 1-2 6q-20 4-40 6z"),
+    fill("#8a5c42", "M112 109q14-6 30-6l-1 1.500q-16 1-28 6z"),
     // the oak, all elbows
-    line("#2b2022", 7, "M76 102Q80 86 74 74"),
-    line("#2b2022", 4.6, "M74 76Q64 64 70 50Q76 40 68 28M75 74Q88 62 100 60"),
-    line("#2b2022", 2.6, "M70 52Q56 46 46 50Q38 52 34 44M100 60Q114 60 118 48Q122 40 132 42M72 42Q86 36 88 24Q90 16 98 14M68 28Q60 20 62 10M90 62Q98 48 110 40"),
-    line("#2b2022", 1.3, "M46 50Q36 58 28 56M50 48Q48 38 40 34M56 47Q58 36 52 28M34 44L26 42M118 48Q112 40 116 30M132 42L142 36M126 41L130 32M88 24L80 16M98 14L108 18M94 15L96 6M62 10L54 6M64 18L72 10M110 40L108 30M110 40L120 36M104 60Q112 68 122 66M80 40L94 40M66 32L56 34"),
-    // the crows
-    fill("#1d1719", "M112 27q3-3 6-1l4-3-2 5q-3 4-7 2zM36 31q3-3 6-1l4-2-2 4q-3 4-7 2z"),
-    line("#1d1719", 1.3, "M16 22q4-4 7 0q4-4 7 0M30 12q3-3 5 0q3-3 5 0M130 18q4-4 7 0q4-4 7 0M144 28q3-3 5 0q3-3 5 0M122 8q3-3 5 0q3-3 5 0"),
-    fill("#6d4a3a", "M104 104q10-8 26-6l12 6-6 5h-28z"),
+    line("#2b2022", 7, "M79 92Q83 80 76 68"),
+    line("#2b2022", 4.6, "M76 70Q66 60 71 47Q77 37 69 26M77 69Q90 58 102 56"),
+    line("#2b2022", 2.6, "M71 49Q56 43 45 47Q36 49 31 41M102 56Q116 56 120 45Q124 37 135 39M73 40Q87 34 89 22Q91 14 99 12M69 26Q61 18 63 8M92 59Q100 46 113 37M74 60Q60 62 48 60"),
+    line("#2b2022", 1.3, "M45 47Q35 55 24 53M50 45Q47 35 38 31M57 44Q59 33 52 25M31 41L20 38M120 45Q113 37 117 27M135 39L148 33M129 38L133 28M89 22L80 13M99 12L111 16M95 13L97 3M63 8L54 4M65 16L73 7M113 37L111 26M113 37L125 32M106 56Q115 64 128 62M81 37L96 38M67 30L56 32M48 60L38 66M118 50L132 52M54 60L46 54M140 36L144 26M24 53L16 58"),
+    // the last leaves it kept
+    loose("#a4552c", scatter(45, 9, 40, 40, 20, 14, [0.9, 1.7]) + scatter(46, 9, 120, 36, 22, 14, [0.9, 1.7]) + scatter(47, 5, 84, 16, 16, 8, [0.8, 1.500])),
+    // two crows sit in it, the others come home
+    fill("#1d1719", "M114 24q3-3 6-1l4-3-2 5q-3 4-7 2zM35 28q3-3 6-1l4-2-2 4q-3 4-7 2z"),
+    line("#1d1719", 1.3, "M12 20q4-4 7 0q4-4 7 0M28 10q3-3 5 0q3-3 5 0M134 16q4-4 7 0q4-4 7 0M146 25q3-3 5 0q3-3 5 0M122 7q3-3 5 0q3-3 5 0"),
+    line("#1d1719", 1, "M6 34q2-2 4 0q2-2 4 0M16 29q2-2 3.500 0q2-2 3.500 0M4 9q2-2 4 0q2-2 4 0M40 17q2-2 3.500 0q2-2 3.500 0M145 6q2-2 4 0q2-2 4 0M106 6q2-2 3.500 0q2-2 3.500 0M22 40q1.500-1.500 3 0q1.500-1.500 3 0"),
   ],
 });
 
@@ -215,30 +234,46 @@ const sunbeam = (): Painting => ({
   touches: [
     fill("#5f87aa", box(0, 0, 160, 72), "#d9d8c4"),
     // two thirds of it are clouds, dark underneath and bright where the sun gets through
-    loose("#8d97a0", scatter(61, 22, 40, 22, 48, 13, [6, 12], 0.62) + scatter(62, 18, 130, 34, 40, 11, [6, 11], 0.6)),
-    loose("#f2ead6", scatter(63, 18, 46, 13, 44, 9, [4, 9], 0.62) + scatter(64, 15, 128, 25, 34, 8, [4, 8], 0.6)),
-    loose("#6f7b86", scatter(65, 12, 52, 34, 46, 5, [5, 9], 0.45) + scatter(66, 9, 126, 46, 34, 4, [4, 8], 0.45)),
-    fill("#7d93a2", "M0 72Q20 60 44 66T84 64T122 58T160 66V80H0Z"),
-    fill("#6d7a4a", "M0 78Q40 68 80 72T160 70V120H0Z", "#4d5630"),
+    loose("#8d97a0", scatter(61, 22, 40, 20, 48, 12, [6, 12], 0.62) + scatter(62, 18, 130, 32, 40, 11, [6, 11], 0.6)),
+    loose("#f2ead6", scatter(63, 18, 46, 11, 44, 8, [4, 9], 0.62) + scatter(64, 15, 128, 23, 34, 8, [4, 8], 0.6)),
+    loose("#6f7b86", scatter(65, 12, 52, 32, 46, 5, [5, 9], 0.45) + scatter(66, 9, 126, 44, 34, 4, [4, 8], 0.45)),
+    // the plain, the hills beyond the river, and half-way up them a ruined castle
+    fill("#7d93a2", "M60 74Q90 62 116 66T160 62V84H60Z"),
+    fill("#76855c", "M0 58Q22 46 44 50Q70 56 96 74V88H0Z", "#5c6a3f"),
+    fill("#a8906a", "M36 62V50l3-2v4h3v-7h6v5l3 1v-3l4 2v12z", "#84704f"),
+    fill("#5b4a35", box(41, 54, 2, 3.500) + box(48, 53, 2, 3.500)),
+    fill("#56643a", "M0 78Q40 70 84 78T160 76V120H0Z", "#46502c"),
     // the ray of sun on the field
-    fill("#eed67f", "M46 81Q74 73 112 77Q126 80 108 84Q76 90 46 81Z"),
-    fill("#c9b35f", stroke(56, 82, 48, 1.8) + stroke(70, 79, 36, 1.4)),
-    fill("#46522e", stroke(0, 80, 50, 4) + stroke(104, 88, 60, 5)),
-    // a mill beside it, a castle on the hill
-    fill("#5c4630", "M71 78l1.5-11h5l1.5 11z"),
-    line("#4a3726", 1.1, "M75 66L66 58M75 66L84 57M75 66L68 75M75 66L83 74"),
-    fill("#5d6a3c", "M112 82Q126 62 146 62T160 68V92Q136 92 112 82Z", "#46512d"),
-    fill("#a8906a", "M126 66V52h4v-4h5v6h5V44h7v8h4v14z", "#84704f"),
-    fill("#5b4a35", box(129, 56, 2, 4) + box(142, 49, 2.4, 4) + box(136, 59, 2, 4)),
-    // the river, its bridge, and people who bathe
-    fill("#8fa9b2", "M64 88Q84 92 74 98Q56 104 66 110T84 120H142Q118 108 112 102T96 90Q82 86 64 88Z", "#5f7a86"),
-    fill("#dfe5dc", stroke(74, 95, 26, 1.5) + stroke(72, 104, 34, 1.600) + stroke(88, 112, 34, 1.600)),
-    fill("#a18a66", "M18 98V90Q42 80 68 88V98h-6a7 7 0 0 0-14 0h-6a7 7 0 0 0-14 0z", "#7c6a4c"),
-    fill("#3c3b22", "M0 96Q26 96 48 104T72 120H0ZM160 98Q134 100 122 110T112 120H160Z", "#24240f"),
-    loose("#5f6b38", scatter(67, 20, 16, 94, 18, 9, [2.500, 5.500]) + scatter(68, 14, 150, 100, 12, 7, [2, 4.500])),
-    fill("#e2b48c", "M94 106l1-6h3l1 6zM102 108l1-5h2.600l1 5z" + oval(96.5, 98.5, 1.5) + oval(104.3, 101.6, 1.3)),
-    fill("#a5432f", "M52 108l2-8h4l2 8z"),
-    fill("#e2b48c", oval(56, 98.5, 1.7)),
+    fill("#f0d97f", "M4 80Q34 71 72 77Q82 80 62 84Q28 89 4 80Z"),
+    fill("#c9b35f", stroke(16, 81, 42, 1.8) + stroke(30, 78, 32, 1.4)),
+    // a mill on the right, and the church of a village behind it
+    fill("#6b7a86", "M152 74V64l1.500-5 1.500 5v10zM144 74v-4h8v4z"),
+    fill("#5c4630", "M131 78l2-16h6l2 16z"),
+    line("#4a3726", 1.2, "M136 62L125 53M136 62L146 51M136 62L127 72M136 62L146 71"),
+    fill("#c9b48a", "M125 53l3-1 7 8-1 1.500zM146 51l1 3-9 8-1-1z"),
+    fill("#5d6a3c", "M104 86Q126 76 160 78V100Q128 100 104 92Z", "#46512d"),
+    // the river comes out from under the bridge and spreads to the right
+    fill("#8fa9b2", "M58 92H112Q128 98 160 97V120H96Q92 108 58 99Z", "#5f7a86"),
+    fill("#dfe5dc", stroke(84, 100, 34, 1.500) + stroke(108, 107, 40, 1.600) + stroke(104, 115, 44, 1.600)),
+    // four arches, and the tower they lead to
+    fill("#b39b74", "M50 90Q80 79 114 84V97H109a4.500 5 0 0 0-9 0H96a4.500 5 0 0 0-9 0H83a4.500 5 0 0 0-9 0H70a4.500 5 0 0 0-9 0H50Z", "#7c6a4c"),
+    line("#dcc699", 1.1, "M50 90Q80 79 114 84"),
+    fill("#a38b66", "M106 88V66l3-2 2 2 3-3 3 2 2-1 2 3v21z", "#7a6648"),
+    fill("#3f3423", "M110 88v-7a3.500 3.500 0 0 1 7 0v7z"),
+    // the near bank with its road
+    fill("#3c3b22", "M0 96Q26 88 54 94T98 120H0Z", "#24240f"),
+    fill("#a98d5c", "M8 120Q22 104 52 92L57 94Q36 106 34 120Z", "#6d5836"),
+    loose("#5f6b38", scatter(67, 18, 8, 100, 12, 9, [2.500, 5.500]) + scatter(68, 12, 72, 112, 14, 5, [2, 4])),
+    // a horseman in a red cloak, a beggar, a dog that runs ahead
+    line("#2b2018", 1.4, "M33 111V104M36 111V104M43 111V104M46 111V104"),
+    fill("#e3d8c4", "M31 105Q30 99 35 99H44L47 94L51 95L52 98L49 99L47 105Q40 107 31 105Z"),
+    fill("#b8352a", "M36 103Q35 93 39 90Q43 89 44 93L45 102Z"),
+    fill("#2b2018", oval(41, 87.500, 2.100) + stroke(37.500, 86.500, 7, 2)),
+    fill("#8a6f4c", "M57 110l1-8q2-2 4 0l1 8z" + oval(60, 99.500, 1.700)),
+    fill("#e3d8c4", "M66 110l1-3 5-1 2-1.500 1.500 1-1.500 1.500 .5 3h-1l-1-2h-3.500l-1 2z"),
+    // three who bathe
+    fill("#e2b48c", "M122 111l1-6h3l1 6zM131 113l1-5h2.600l1 5zM141 110l1-5h2.600l1 5z" + oval(124.500, 103.500, 1.500) + oval(133.300, 106.600, 1.300) + oval(143.300, 103.600, 1.300)),
+    fill("#6f6a58", "M112 113q3-5 8-3l4 3zM146 114q4-5 10-2l2 3z"),
   ],
 });
 
@@ -311,13 +346,130 @@ const night = (): Painting => ({
     fill("#47647c", "M105 43h22q-2 6-11 6t-11-6zM125 49h20q-2 5-10 5t-10-5z"),
     // the fire on the shore
     fill("#101a24", "M0 104Q40 94 78 104T160 100V120H0Z"),
-    fill("#c9622c", oval(36, 105, 14, 6)),
+    fill("#6b3a26", oval(36, 108, 20, 5)),
+    fill("#b85a2a", oval(36, 108, 12, 3)),
     fill("#f7a63c", "M28 107q-1-8 4-12 0 4 2 5 1-7 5-10 0 6 3 8 3 3 2 9z"),
     fill("#ffe48e", "M32 107q0-5 3-7 1 2 2 2 1-3 2-4 2 5 1 9z"),
-    fill("#0c141c", "M12 112q0-11 5-12t5 12zM50 112q-1-11 5-12t6 12zM62 113q0-9 4-10t5 10z" + oval(17, 98, 2.6) + oval(55, 98, 2.6) + oval(66, 101, 2.4)),
-    fill("#d9853c", "M21 101q2 2 1.5 9l-1.5 1zM50.500 102q-1 3-.5 9l1.5 1 .5-9z"),
+    // two sit, one kneels, one stands and looks out
+    fill("#2a3442", "M8 114Q9 104 15 102Q20 102 21 107L27 109L27 112L19 114ZM47 114L46 110L52 107Q53 102 58 102Q63 105 63 114ZM70 114L71 100Q73 96 77 97L79 114Z" + oval(16.500, 99.500, 2.600) + oval(56.500, 99.500, 2.600) + oval(75, 94, 2.300)),
+    fill("#d9853c", "M19 102.500q3 1.500 2.500 4.500l5.500 2-.5 2-7.500-2zM54 102.500q-3 1.500-2.500 4.500l-5.500 3 .5 2 7.500-3.500zM17.500 97.200q2.500 .8 1.800 3.600l-2 .6zM55.500 97.200q-2.500 .8-1.800 3.600l2 .6zM71.500 101q-1 6-.5 12.500l1.800 .5 .7-13z"),
   ],
 });
+
+/** Sets a shape down somewhere else, in another size. It has to be written in absolute pairs. */
+const put = (d: string, x: number, y: number, size: number) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a: string, b: string) => `${n(x + Number(a) * size)} ${n(y + Number(b) * size)}`);
+
+/** A horse in the flying gallop of the English prints, no leg on the ground, and the one who rides it. */
+const rider = (x: number, y: number, size: number, [coat, shade, mane]: [string, string, string], shirt: string, cap: string, whip: boolean): Touch[] => {
+  const at = (d: string) => put(d, x, y, size);
+  return [
+    fill(shade, at("M10 -2Q26 4 36 11L48 15L47 19L34 16Q20 9 6 5ZM-22 -2Q-33 6 -41 10L-53 12L-57 17L-52 17L-39 15Q-27 11 -14 5Z")),
+    fill(mane, at("M-29 -12Q-42 -18 -54 -12Q-42 -11 -31 -4Z")),
+    fill(coat, at("M-31 -4Q-33 -15 -20 -16Q-6 -13 6 -15L13 -18Q22 -27 31 -30L32 -35L36 -30Q43 -26 49 -19Q50 -15 45 -15Q38 -17 34 -18Q29 -11 23 -4Q18 4 8 5Q-8 2 -16 5Q-29 6 -31 -4Z"), shade),
+    fill(coat, at("M14 -7Q30 -3 41 4L54 5L55 9L41 9Q26 6 11 3ZM-25 -9Q-38 -3 -47 1L-59 0L-64 4L-59 6L-46 7Q-34 6 -20 3Z")),
+    line(mane, 2.2 * size, at("M13 -19Q21 -28 30 -31")),
+    fill("#efe7d6", at("M-7 -18Q0 -21 9 -18L12 -8L7 -7L4 -13L-5 -13Z")),
+    fill("#1e1a1a", at("M6 -9L12 -9L10 0L15 2L14 5L5 4Z")),
+    fill(shirt, at("M-6 -16L-1 -28Q4 -35 13 -33L18 -29L15 -25L9 -17Z")),
+    line(shirt, 4 * size, at(whip ? "M8 -29L-2 -39L-10 -36" : "M12 -28L17 -22L25 -21")),
+    fill("#dba57f", at("M14 -33Q15 -39 20 -38Q24 -36 22 -32Q19 -29 15 -31Z")),
+    fill(cap, at("M13 -35Q13 -42 19 -42Q24 -41 24 -37L28 -36L27 -35L13 -34Z")),
+    ...(whip ? [line("#2a1d15", 1.2 * size, at("M-10 -36L-22 -42"))] : []),
+  ];
+};
+
+/** After Géricault, Le Derby de 1821 à Epsom. */
+const race = (): Painting => ({
+  after: "Théodore Géricault, Le Derby de 1821 à Epsom",
+  touches: [
+    fill("#4a5560", box(0, 0, 160, 64), "#c3c0a4"),
+    // a storm, and one clear strip under it
+    loose("#39424d", scatter(91, 20, 46, 10, 56, 9, [8, 15], 0.5) + scatter(92, 14, 130, 16, 36, 9, [7, 13], 0.5)),
+    loose("#6d7780", scatter(93, 14, 70, 26, 66, 6, [6, 11], 0.42)),
+    fill("#e6ddb8", stroke(4, 48, 92, 5) + stroke(82, 52, 78, 4)),
+    // hills, a hedge, the winning post
+    fill("#55694f", "M0 60Q28 50 58 56T112 54T160 58V70H0Z", "#41553c"),
+    loose("#33452f", scatter(94, 16, 24, 61, 26, 2.500, [2, 4]) + scatter(95, 14, 134, 61, 26, 2.500, [2, 4])),
+    fill("#8f9a55", box(0, 63, 160, 57), "#35412a"),
+    late("#98a05a", stroke(0, 70, 90, 2.400) + stroke(70, 74, 90, 2.400) + stroke(20, 80, 80, 2)),
+    fill("#efe7d6", box(148, 36, 2.600, 34)),
+    fill("#8f3a2c", box(146.500, 34, 5.600, 5)),
+    // the shadows run along under them
+    late("#26301b", stroke(4, 88, 64, 5) + stroke(26, 106, 74, 6) + stroke(68, 85, 64, 4.500) + stroke(82, 112, 74, 6)),
+    ...rider(36, 70, 0.55, ["#5a3521", "#38211a", "#1f1512"], "#e8dcc0", "#2d4a6b", true),
+    ...rider(101, 67, 0.55, ["#9aa0a2", "#6d7376", "#d9dad4"], "#c2453a", "#1f1b1c", false),
+    ...rider(64, 86, 0.63, ["#8a4d26", "#5c3119", "#2a1a12"], "#d9a43c", "#d9a43c", false),
+    ...rider(119, 92, 0.63, ["#a8652f", "#74421f", "#3a2415"], "#3f6b8f", "#efe7d6", true),
+    // turf that flies up
+    loose("#4b5a2c", scatter(96, 22, 80, 112, 76, 4, [0.8, 1.800])),
+  ],
+});
+
+/** After Ambrosius Bosschaert, Bouquet de fleurs dans une arcature de pierre s'ouvrant sur un paysage. */
+const bouquet = (): Painting => {
+  const petals = (x: number, y: number, r: number, count: number, turn = 0) =>
+    Array.from({ length: count }, (_, i) => { const a = turn + (i * 2 * Math.PI) / count; return oval(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, r * 0.55); }).join("");
+  /** a rose of a hundred leaves: a ball with its rims lit */
+  const rose = (x: number, y: number, r: number, dark: string, mid: string, pale: string): Touch[] => [
+    fill(dark, petals(x, y, r, 7) + oval(x, y, r * 0.8)),
+    fill(mid, petals(x, y - r * 0.08, r * 0.74, 6, 0.4) + oval(x, y, r * 0.55)),
+    fill(pale, `M${n(x - r * 0.6)} ${n(y - r * 0.1)}Q${n(x - r * 0.2)} ${n(y - r * 0.8)} ${n(x + r * 0.4)} ${n(y - r * 0.4)}Q${n(x - r * 0.1)} ${n(y - r * 0.4)} ${n(x - r * 0.6)} ${n(y - r * 0.1)}Z`),
+    fill(dark, oval(x + r * 0.08, y + r * 0.06, r * 0.16)),
+  ];
+  /** a tulip, with the flames that made it dear */
+  const tulip = (x: number, y: number, size: number, ground: string, flame: string): Touch[] => [
+    fill(ground, put("M-8 -6Q-9 -18 -5 -22Q-3 -18 -2 -15Q0 -22 2 -24Q3 -19 3 -15Q5 -19 8 -20Q10 -14 8 -5Q5 4 0 4Q-6 3 -8 -6Z", x, y, size)),
+    fill(flame, put("M-5 -4Q-7 -12 -5 -18Q-3 -10 -3 2ZM0 3Q-2 -8 1 -20Q3 -8 1 3ZM5 -2Q5 -10 7 -16Q8 -8 6 -1Z", x, y, size)),
+  ];
+  return {
+    after: "Ambrosius Bosschaert, Bouquet de fleurs dans une arcature de pierre",
+    touches: [
+      // what lies behind the arch: a bay, a river, blue hills
+      fill("#8fb6cf", box(0, 0, 160, 80), "#f1e6c8"),
+      loose("#f6f0de", scatter(101, 8, 48, 22, 14, 6, [3, 6], 0.5) + scatter(102, 7, 116, 30, 12, 5, [3, 6], 0.5)),
+      fill("#86a5b0", "M20 72Q34 62 50 66T84 68T112 62T142 68V84H20Z"),
+      fill("#8aa07a", "M20 80Q44 72 70 76T142 74V104H20Z", "#667d56"),
+      fill("#cfe0de", "M96 78Q120 78 138 82Q112 84 104 88Q98 94 122 100H92Q84 90 96 78Z"),
+      fill("#c9b38c", "M40 78v-5l3-4 3 4v5zM47 78v-3h6v3z"),
+      loose("#5a7350", scatter(103, 12, 34, 84, 12, 4, [2, 4]) + scatter(104, 8, 130, 92, 9, 4, [2, 4])),
+      // the arch
+      fill("#a3957c", "M0 0H160V120H0ZM28 104H132V52A52 46 0 0 0 28 52Z", "#7c705b"),
+      fill("#d6c9ad", "M28 104V52A52 46 0 0 1 80 6V10A47 42 0 0 0 33 52V104Z"),
+      fill("#5e5443", "M132 104V52A52 46 0 0 0 80 6V10A47 42 0 0 1 127 52V104Z"),
+      line("#6b604d", 0.8, "M0 34H28M0 70H27M132 34H160M133 70H160M40 25L22 6M120 25L138 6M80 6V0M14 34V70M147 0V34M146 70V104"),
+      fill("#cbbd9f", box(0, 102, 160, 7)),
+      fill("#897c65", box(0, 109, 160, 11), "#5f5545"),
+      // leaves
+      fill("#33482f", "M80 88Q56 84 44 66Q62 66 78 80ZM80 88Q104 84 118 64Q98 64 82 78ZM78 80Q60 60 58 40Q74 52 82 74ZM82 80Q100 60 104 38Q88 50 80 72Z"),
+      fill("#55703f", "M80 84Q62 78 50 74Q66 86 80 88ZM82 84Q98 78 112 76Q98 86 82 88Z"),
+      line("#4c6640", 1.4, "M80 84V20M78 80Q66 50 62 24M82 80Q96 50 101 26M76 78Q56 62 46 50M84 78Q104 62 115 48"),
+      // blue ones first, they sit at the back
+      loose("#5a6fb0", scatter(105, 16, 113, 44, 5, 11, [1.6, 2.6]) + scatter(106, 14, 47, 46, 5, 9, [1.6, 2.600])),
+      loose("#a9b8e0", scatter(107, 9, 112, 41, 4, 9, [0.8, 1.400]) + scatter(108, 8, 46, 44, 4, 7, [0.8, 1.400])),
+      ...tulip(61, 30, 0.82, "#f0e4cc", "#b8342f"),
+      ...tulip(101, 31, 0.82, "#eebf4a", "#c2502c"),
+      ...tulip(81, 25, 0.95, "#c23a34", "#f4e6cc"),
+      ...rose(64, 48, 10, "#c46a78", "#e59aa2", "#f8d3d0"),
+      ...rose(97, 50, 9.500, "#d6c39a", "#f3e8cc", "#fffaf0"),
+      fill("#b3302c", petals(80, 41, 7.500, 6, 0.2)),
+      fill("#2a1c2a", oval(80, 41, 2.400)),
+      ...rose(80, 62, 11, "#b84d62", "#dc8391", "#f6c4c4"),
+      fill("#e9b93f", petals(58, 65, 5.500, 5)),
+      fill("#a8642a", oval(58, 65, 1.600)),
+      fill("#4f62a8", petals(102, 67, 5.800, 5, 0.5)),
+      fill("#f4e6b8", oval(102, 67, 1.700)),
+      // the glass, green and studded
+      fill("#7f9a6a", "M67 78Q64 90 72 95L73 102H70V105H91V102H88L89 95Q97 90 94 78Z", "#4f6b48"),
+      fill("#c9d8b0", "M69 80Q67 89 73 93L74 91Q70 87 71.500 80Z"),
+      fill("#3e5638", oval(76, 97, 1.300) + oval(80.500, 97.500, 1.300) + oval(85, 97, 1.300) + oval(78, 100.500, 1.200) + oval(83, 100.500, 1.200)),
+      // a fallen flower on the sill, a dragonfly beside it
+      fill("#e59aa2", petals(112, 104, 4.600, 5, 0.3)),
+      fill("#b84d62", oval(112, 104, 1.300)),
+      line("#33463f", 1.4, "M40 106L52 103"),
+      line("#e8efe6", 1.5, "M44 105L40 98M46 104.500L46 97M44 105L42 112M47 104.500L49 111"),
+    ],
+  };
+};
 
 /** The museum itself: the court with the pyramid, in the last sun. */
 const court = (): Touch[] => {
@@ -381,13 +533,13 @@ const court = (): Touch[] => {
   ];
 };
 
-/** The eight canvases a project can get, and the large one for all work together. */
-export const PAINTINGS: Painting[] = [seaport(), crows(), stillLife(), lake(), ruins(), astronomer(), night(), sunbeam()];
+/** The ten canvases a project can get, and the large one for all work together. */
+export const PAINTINGS: Painting[] = [seaport(), crows(), stillLife(), lake(), ruins(), astronomer(), night(), sunbeam(), race(), bouquet()];
 export const COURT: Touch[] = court();
 
 /**
- * Which project gets which painting, from the ids in the order the projects were made. Any eight that follow each
- * other have eight different ones. A project keeps its painting for as long as it lives: on the easel, on the red
+ * Which project gets which painting, from the ids in the order the projects were made. Any ten that follow each
+ * other have ten different ones. A project keeps its painting for as long as it lives: on the easel, on the red
  * wall and at last in the green room, whatever is added or finished after it.
  */
 export function hang(ids: string[]): Map<string, number> {

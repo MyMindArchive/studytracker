@@ -288,9 +288,10 @@ export const SUBJECT_COLORS = [
   "#14b8a6",
   "#f97316",
   "#84cc16",
+  "#a16207",
 ];
 
-/** The colour a new project gets. Red is left out: it means trouble, so it is only ever picked by hand. */
+/** The colour a new project gets, ten before one comes back. Red is left out: it means trouble, so it is only ever picked by hand. */
 export const nextSubjectColor = (projects: number): string => {
   const colors = SUBJECT_COLORS.filter((c) => c !== "#ef4444");
   return colors[projects % colors.length];

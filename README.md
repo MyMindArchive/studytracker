@@ -299,8 +299,8 @@ Four skins restyle the whole app without touching layout or data, each in light 
 * **Louvre**: a wall in the red picture galleries (by lamplight in the dark theme), courtyard stone and slate, headings in
   Garamond. Each project is a canvas in a gilt frame on its way from a chalk drawing to a painting: painted from the foot up is
   what is done, laid in with brown is where the pace gets it by the deadline, bare chalk is what is still missing then. The large
-  one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. A few visitors
-  keep it company; they stand for nothing and never move. The menu is one walk through the museum, a room for every screen:
+  one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. Up to ten
+  projects hang there, each with a painting of its own. A few visitors keep it company; they stand for nothing and never move. The menu is one walk through the museum, a room for every screen:
   * *Tree, the plan*: a wing for every open project, a room for every task, coloured as far as it is done, and a dotted line to
     the open task or the next one. Click a room to go to its task.
   * *Focus, the stairs*: the first six tasks climb to the Winged Victory, one step for every five percent. The red label is what to do next.

@@ -181,8 +181,8 @@ describe("the task on an idle timer", () => {
   });
 });
 
-it("a new project never gets red by itself", () => {
+it("a new project never gets red by itself, and ten in a row all look different", () => {
   const given = Array.from({ length: 30 }, (_, i) => nextSubjectColor(i));
   expect(given).not.toContain("#ef4444");
-  expect(new Set(given.slice(0, 9)).size).toBe(9);
+  expect(new Set(given.slice(0, 10)).size).toBe(10);
 });

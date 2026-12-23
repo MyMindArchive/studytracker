@@ -19,6 +19,15 @@ const Picture = memo(function Picture({ touches, state, id }: { touches: Touch[]
     return (
       <>
         {touches.map((t, i) => {
+          if (t.late) return null;
+          // a bough is wide enough to have two sides
+          if (t.line && t.line > 2.5)
+            return (
+              <g key={i}>
+                <path className="chalk-line" d={t.d} style={{ strokeWidth: t.line + 0.8 }} />
+                <path className="chalk-band" d={t.d} strokeWidth={t.line - 0.8} />
+              </g>
+            );
           if (t.line) return <path key={i} className="chalk-line" d={t.d} strokeWidth={Math.min(1.3, 0.5 + t.line * 0.2)} />;
           // the round of every leaf stays open, so many of them read as foliage
           if (t.loose) return <path key={i} className="chalk-line" d={t.d.replace(/a(\S+ \S+) 0 1 0 (\S+) 0a[^z]*z/g, "a$1 0 0 1 $2 0")} strokeWidth={0.6} />;

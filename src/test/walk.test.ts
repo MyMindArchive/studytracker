@@ -58,6 +58,14 @@ describe("the plan at the entrance", () => {
     expect(["rest", "write", "thesis", null, "gone"].map((id) => roomOf(id, TREE))).toEqual(["write", "write", "thesis", null, null]);
   });
 
+  it("has room for ten wings, and says how many more are in the list", () => {
+    const wings = (n: number) => floorPlan(...(() => { const nodes = Array.from({ length: n }, (_, i) => node({ id: `wing-${i}.`, sort_order: i })); return [nodes, computeRollup(nodes)] as const; })());
+    const html = (n: number) => renderToStaticMarkup(createElement(Plan, { wings: wings(n), to: null, here: false, onOpen: vi.fn() }));
+    for (let i = 0; i < 10; i++) expect(html(10)).toContain(`wing-${i}.`);
+    expect(html(10)).not.toContain("more in the list");
+    expect(html(12)).toContain("2 more in the list");
+  });
+
   it("draws one way, and names every room", () => {
     const wings = floorPlan(TREE, computeRollup(TREE));
     const html = renderToStaticMarkup(createElement(Plan, { wings, to: "write", here: true, onOpen: vi.fn() }));
@@ -114,6 +122,11 @@ describe("the stairs", () => {
 describe("the wall", () => {
   const ids = Array.from({ length: PAINTINGS.length + 1 }, (_, i) => `project-${i * 37}`);
 
+  it("has a different painting for each of ten projects", () => {
+    expect(PAINTINGS.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(PAINTINGS.map((p) => p.after)).size).toBe(PAINTINGS.length);
+  });
+
   it("shows every painting once before one comes back", () => {
     const wall = hang(ids);
     expect(new Set(ids.slice(0, PAINTINGS.length).map((id) => wall.get(id))).size).toBe(PAINTINGS.length);
@@ -121,7 +134,7 @@ describe("the wall", () => {
   });
 
   it("keeps a project's painting when another is added or the list is sorted anew", () => {
-    const nodes = ids.map((id, i) => node({ id, created_at: `2026-0${i + 1}-01T08:00:00.000Z` }));
+    const nodes = ids.map((id, i) => node({ id, created_at: `2026-01-${String(i + 1).padStart(2, "0")}T08:00:00.000Z` }));
     const all = wallOf(nodes);
     expect(wallOf([...nodes].reverse())).toEqual(all);
     const before = wallOf(nodes.slice(0, 4));

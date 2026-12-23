@@ -4,7 +4,7 @@ import { projectColor } from "../../lib/projectColor";
 import { useWidth } from "../../lib/resize";
 
 /** More wings than this and the plan would be taller than the list has room for. */
-const MAX_WINGS = 8;
+const MAX_WINGS = 10;
 const EDGE = 20;
 const WING = 64;
 const NAME = 18;

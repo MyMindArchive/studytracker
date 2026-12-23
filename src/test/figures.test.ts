@@ -278,6 +278,8 @@ describe("the red gallery of the Louvre skin", () => {
     const full = renderToStaticMarkup(createElement(Gallery, { works, overall: 0.4, active: null }));
     expect(full.match(/class="canvas"/g)).toHaveLength(3);
     expect(full.match(/40%/g)).toHaveLength(3);
+    const ten = Array.from({ length: 10 }, (_, i) => ({ ...works[0], key: `p${i}`, title: `p${i}`, painting: i }));
+    expect(renderToStaticMarkup(createElement(Gallery, { works: ten, overall: 0.4, active: null })).match(/class="canvas"/g)).toHaveLength(11);
     const bare = renderToStaticMarkup(createElement(Gallery, { works: [], overall: 0, active: null }));
     expect(bare.match(/class="canvas"/g)).toHaveLength(1);
     expect(bare).not.toContain("0%");
@@ -302,7 +304,7 @@ describe("figures", () => {
   });
 
   it("the canvases never leave one alone in a second row", () => {
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 10; n++) {
       const last = n % courtColumns(n);
       expect(n <= courtColumns(n) || last !== 1, `${n} projects`).toBe(true);
       expect(courtColumns(n)).toBeGreaterThanOrEqual(3); // a project never as large as all the work

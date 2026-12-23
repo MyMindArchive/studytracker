@@ -63,7 +63,7 @@ export const Regular = () => (
     <path style={ink("loden")} d="M-10-71Q-7-76 0-76T10-71Q13-46 13-22H-13Q-13-46-10-71Z" />
     <path style={limb("shade", 0.9)} d="M0-46V-22" />
     <path style={limb("loden", 5)} d="M-10-69Q-17-56-4-48M10-69Q17-56 4-48" />
-    <path style={ink("skin-1")} d="M-4.500-50H4.500V-45.500H-4.500ZM-2.500-80H2.500V-74H-2.500Z" />
+    <path style={ink("skin-1")} d="M-5.500-48.500Q-3-51.500 1-50Q5-50 5.500-47Q3-44 0-45Q-4-44.500-5.500-48.500ZM-2.500-80H2.500V-74H-2.500Z" />
     <path style={ink("hair-3")} d="M-6-85Q-6-91 0-91T6-85Q6-78.500 0-78.500T-6-85Z" />
   </>
 );
@@ -96,7 +96,7 @@ const Copyist = () => (
     <path style={limb("linen", 4.4)} d="M7-53Q15-46 23-50" />
     <path style={limb("shade", 1.2)} d="M23-50L29-53" />
     <path style={ink("skin-2")} d="M-1.500-63H3V-57H-1.500Z" />
-    <path style={ink("hair-2")} d="M-5-67Q-5-73.500 1-73.500T7-67Q7-61 1-61T-5-67ZM-5-74a3.600 3.600 0 1 1 7 0z" />
+    <path style={ink("hair-2")} d="M-5-67Q-5-73.500 1-73.500T7-67Q7-61 1-61T-5-67ZM-3-72.500Q-6.500-78-1.500-79.500Q3.500-79.500 2.500-73Z" />
   </>
 );
 

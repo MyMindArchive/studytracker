@@ -20,9 +20,9 @@ export const PANES: { d: string; tone: number }[] = Array.from({ length: ROWS },
 
 /**
  * How many canvases hang side by side in the Louvre skin when a narrow window needs a second row. Never one
- * alone in it, never wider than a third of the wall, so that the large one stays the large one; up to eight are shown.
+ * alone in it, never wider than a third of the wall, so that the large one stays the large one; up to ten are shown.
  */
-export const courtColumns = (projects: number): number => (projects <= 3 || projects === 6 ? 3 : projects === 5 ? 5 : 4);
+export const courtColumns = (projects: number): number => (projects <= 3 || projects === 6 ? 3 : projects === 5 || projects > 8 ? 5 : 4);
 
 /** The bars: diagonals only, which is what turns the triangles into the pyramid's diamonds. */
 export const PYRAMID_LEAD = Array.from({ length: ROWS + 1 }, (_, i) => {

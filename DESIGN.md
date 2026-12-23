@@ -84,9 +84,16 @@ data to show: it is the table of contents of that page.
     McGill, Jones)
   * *The large one is all work together.* It shows the court with the pyramid. Before anything is done it is a bare chalk drawing, which
     is also what an empty dashboard shows.
-  * *Eight pictures that hang there.* A project keeps its painting when the order of the wall changes. The canvases are simplified
+  * *Ten pictures that hang there.* A project keeps its painting when the order of the wall changes. The canvases are simplified
     after works in the Louvre, and pointing at one names it. The Vermeer and the Hubert Robert were redrawn beside a photograph
-    of the original, and both had been quite wrong before that. The other six are from general knowledge and still have to be compared. (Edwards)
+    of the original, and both had been quite wrong before that. The Chardin, the Friedrich, the Corot, the Ruisdael, the Géricault and
+    the Bosschaert follow written descriptions of what stands where, not a photograph. For the Vernet only the motifs are confirmed, not
+    their places. The arch of the Bosschaert is upright in the original and is widened here to fit the frame. (Edwards)
+  * *Ten is the limit, and it fits.* The dashboard and the plan show ten open projects, and there are ten paintings and ten
+    colours before one comes back. One row of nine or ten would be stamps, so from nine on they hang in two rows of five
+    beside the table, as pictures hung above each other in the Salon. (Tufte)
+  * *Less in chalk than in paint.* Glints, streaks of evening light and shadows on the grass come with the colour. In the drawing
+    they would only cross out what it shows. (Edwards)
   * *Words on the wall.* The finding stands left of the pictures like the text at the entrance of a room, and each project has a card
     under its canvas. The words are cream or gold, never red or green on the red. Past its deadline a project gets a filled
     cream label, the only one on the wall. (Bertin, Pastoureau)

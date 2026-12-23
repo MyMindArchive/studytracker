@@ -717,7 +717,8 @@ html[data-skin="louvre"].dark {
   .work[data-dim="true"] { opacity: 0.4; }
   .chalk-paper, .chalk-shape { fill: #efe2c6; }
   .chalk-shape, .chalk-line { stroke: #8f3a22; stroke-width: 0.8; stroke-linejoin: round; stroke-linecap: round; }
-  .chalk-line { fill: none; }
+  .chalk-line, .chalk-band { fill: none; }
+  .chalk-band { stroke: #efe2c6; stroke-linejoin: round; stroke-linecap: round; }
   .wash-shape { stroke: rgba(122, 62, 34, 0.6); stroke-width: 0.6; stroke-linejoin: round; }
   .chalk-hatch { stroke: #a4543a; }
   .gilt-1 { stop-color: #f8e0a0; }
@@ -749,6 +750,15 @@ html[data-skin="louvre"].dark {
     .gallery-row { grid-template-columns: repeat(var(--works), minmax(0, 14rem)); }
   }
   @container dash (width < 72rem) { html[data-skin="louvre"] .card.outlook { --large: 23rem; --gap: 1.5rem; } }
+  /* nine or ten hang in two rows beside their table, as in the old Salon: in one row they would be stamps */
+  @container dash (width >= 62rem) {
+    html[data-skin="louvre"] .card.outlook[data-many="true"] { grid-template: "head large next" auto "projects large next" auto "projects row row" 1fr "floor floor floor" var(--floor) / minmax(0, var(--left, 1fr)) var(--large) minmax(0, 1fr); }
+    [data-many="true"] .gallery-row { grid-template-columns: repeat(5, minmax(0, 14rem)); justify-content: space-between; align-content: start; gap: 1rem 1.25rem; padding: 0.25rem 1.25rem 3.75rem 0; }
+    html[data-skin="louvre"] .card.outlook[data-many="true"] { --floor: 4rem; }
+    [data-many="true"] .gallery-large { padding-bottom: 1.25rem; }
+    [data-many="true"] .plaque { bottom: 0.5rem; }
+  }
+  @container dash (width >= 72rem) { html[data-skin="louvre"] .card.outlook[data-many="true"] { --left: 1.2fr; } }
   @container dash (width < 62rem) {
     html[data-skin="louvre"] .card.outlook { grid-template: "head large" auto "projects large" 1fr "next next" auto "row row" auto "floor floor" var(--floor) / minmax(0, 1fr) min(var(--large), 46cqw); }
     html[data-skin="louvre"] .outlook-next { padding: 0.75rem 1.25rem 0.5rem; }
@@ -902,7 +912,8 @@ html[data-skin="louvre"].dark {
 
   /* the green room, where finished work hangs */
   html[data-skin="louvre"] .card.green-room { --fg: #f6f1e2; --muted: #cfe0d6; display: block; margin: 0.75rem -1.25rem -1.25rem; padding: 1.5rem 1.25rem 0; border: 0; color: var(--fg); background: radial-gradient(60% 80% at 50% 0, rgba(255, 240, 190, 0.12), transparent), linear-gradient(var(--verdure), var(--verdure-foot)); }
-  .green-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 12rem)); justify-content: center; gap: 1.5rem 1.75rem; padding: 1.25rem 0 4.5rem; }
+  .green-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 1.75rem; padding: 1.25rem 0 4.5rem; }
+  .green-row > li { flex: 0 1 12rem; min-width: 0; }
   .brass { width: fit-content; max-width: 100%; margin: 0.75rem auto 0; padding: 0.1875rem 0.75rem 0.25rem; border-radius: 2px; background: var(--brass); color: #2a1a10; text-align: center; box-shadow: 0 1px 3px rgba(4, 16, 12, 0.5); }
   .brass b { font-weight: 600; }
   .brass .dot { box-shadow: 0 0 0 1.5px #fff6e0; }
@@ -1089,11 +1100,11 @@ html[data-skin="paris"].dark {
    on zinc or in the morning sky is lost on the river and at night. Checked for neighbours that a colour-blind reader would confuse. */
 html[data-skin="paris"], html[data-skin="paris"].dark .timer-stage[data-tone="light"] {
   --project-6366f1: #5d57a6; --project-0ea5e9: #008eb9; --project-10b981: #00734d; --project-f59e0b: #b56f19; --project-ef4444: #b8433f;
-  --project-ec4899: #9a3569; --project-8b5cf6: #8f66c4; --project-14b8a6: #008d79; --project-f97316: #91472a; --project-84cc16: #598b20;
+  --project-ec4899: #9a3569; --project-8b5cf6: #8f66c4; --project-14b8a6: #008d79; --project-f97316: #91472a; --project-84cc16: #598b20; --project-a16207: #6b5c34;
 }
 html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[data-tone="dark"]) {
   --project-6366f1: #8a86dc; --project-0ea5e9: #52caf9; --project-10b981: #58a876; --project-f59e0b: #eaae5b; --project-ef4444: #f0857c;
-  --project-ec4899: #cd7192; --project-8b5cf6: #b6a5fd; --project-14b8a6: #49d4c1; --project-f97316: #c78451; --project-84cc16: #92c977;
+  --project-ec4899: #cd7192; --project-8b5cf6: #b6a5fd; --project-14b8a6: #49d4c1; --project-f97316: #c78451; --project-84cc16: #92c977; --project-a16207: #c3b27c;
 }
 @layer components {
   /* narrow and tall, for everything that is read from a distance */
@@ -1274,7 +1285,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .btn-danger { color: var(--fg); }
   html[data-skin="paris"] .round-btn { --stop: var(--muted); }
   html[data-skin="paris"] .timer-stage[data-tone="dark"] { --danger: #ffd08c; --danger-fg: var(--night); --warn: #ffd08c; }
-  html[data-skin="paris"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; border-radius: 2px; background: #c2161d; font-weight: 600; }
+  html[data-skin="paris"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; border-radius: 2px; background: #c2161d; font-weight: 600; white-space: nowrap; }
   html[data-skin="paris"] .btn-primary:hover { background: var(--primary-hover); }
   html[data-skin="paris"] input[type="checkbox"]:not(:checked) {
     appearance: none; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
@@ -1470,6 +1481,7 @@ html[data-skin="mont"].dark {
   }
   html[data-skin="mont"] .outlook-head { padding: 1.75rem 0 0 var(--edge); }
   html[data-skin="mont"] .outlook-projects { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem 0 1.25rem var(--edge); }
+  html[data-skin="mont"] [data-many="true"] .outlook-projects { padding-right: 0.75rem; }
   html[data-skin="mont"] .outlook-stage { position: relative; z-index: 1; place-items: end center; padding: 1.5rem 1rem 0 0; background: none; pointer-events: none; }
   html[data-skin="mont"] .outlook-mont { position: relative; width: 100%; margin-bottom: calc(var(--mont) * -0.095); }
   html[data-skin="mont"] .outlook-mont .mont { width: 100%; }
