@@ -80,6 +80,27 @@ const ParentAndChild = () => (
   </>
 );
 
+/** A hen and a fox who are friends: side by side, and both look up at the tower. A little larger than life, or nobody would know them. */
+const HenAndFox = () => (
+  <>
+    <path style={fill("fox")} d="M-3.6 0Q-10.600.3-10.800-4.300Q-10.800-7.200-8.900-8.600Q-8.500-5-5.600-3.200Z" />
+    <path style={fill("linen")} d="M-8.900-8.600Q-10.500-7.400-10.700-5.300L-8-5.200Q-8.800-6.700-8.900-8.600Z" />
+    <path style={fill("fox")} d="M-4.900 0Q-6-5.600-2.200-8.600L1.500-10Q3.700-6 3.500 0Z" />
+    <path style={fill("linen")} d="M.9-9.400Q4-7.700 3.500-3.200Q1.200-4.600.9-9.400Z" />
+    <path style={fill("coat")} d="M1.500-1.700H3.500V0H1.500Z" />
+    <path style={fill("fox")} d="M-1.900-10.200Q-2.200-13-.700-13.700L-1.300-17.400L1.100-15L2.100-14.900L3.400-17.100L3.900-13.700L7.800-11.100Q6.700-9.700 4-9.500Q.7-8.500-1.900-10.200Z" />
+    <path style={fill("linen")} d="M1.500-10.600Q4.500-10.300 7.800-11.100Q6.700-9.700 4-9.500Q2.500-9 1.100-9.200Z" />
+    <path style={fill("coat")} d="M7-11.500a.6.6 0 1 1 .01 0ZM3.300-12a.45.45 0 1 1 .01 0Z" />
+    <g transform="translate(13 0)">
+      <path style={fill("comb")} d="M1.900-11.500Q1.300-13.600 2.700-13.300Q3.300-14.700 4.200-13.500Q5.500-13.800 5.100-11.500ZM4.300-9.200h1.300q.2 1.700-.6 1.700t-.7-1.700Z" />
+      <path style={fill("beak")} d="M4.700-11L6.900-9.900L4.700-9.200Z" />
+      <path style={fill("linen")} d="M-6.600-10.200Q-4.600-7.200-2-6.600Q.4-6.800 1.200-9.800Q1.600-12.200 3.300-12.200Q5.100-12.100 5-9.800Q4.700-7.500 5.100-5.400Q5.100 0 0 0Q-5.600 0-5.900-5.600Q-6.200-7.800-6.600-10.200Z" />
+      <path style={fill("hen-wing")} d="M-3.400-4.700Q-.200-6 2-4.200Q1-1.500-1-1.500Q-3.100-1.800-3.400-4.700Z" />
+      <path style={fill("coat")} d="M3.700-10a.42.42 0 1 1 .01 0Z" />
+    </g>
+  </>
+);
+
 /**
  * Where they are on the far bank, from the middle of the tower: apart from each other, clear of the
  * lamps and of the number that stands beside the tower, and turned towards it. The second value is the
@@ -88,7 +109,8 @@ const ParentAndChild = () => (
 const PLACES: [number, 1 | -1, () => ReactNode][] = [
   [-426, 1, Couple],
   [-240, 1, Reader],
-  [172, -1, Cyclist],
+  [122, -1, HenAndFox],
+  [186, -1, Cyclist],
   [398, -1, ParentAndChild],
 ];
 

@@ -10,29 +10,39 @@ const SHAPES = {
 } as const;
 
 /**
- * A cloud the way screen painters and printers put it between two scenes: bare paper with a blue rim, in round
- * bars. Words stand on it, so it is as large as its box. For the Kyoto skin.
+ * A cloud the way screen painters and printers put it between two scenes: paper with a blue rim, in round bars.
+ * Those that float over the city are thin, and it shows through; those that the table or a foot stands on are bare
+ * paper (`--sheer` in the CSS). Words stand on it, so it is as large as its box. For the Kyoto skin.
  */
 export function Cloud({ shape }: { shape: keyof typeof SHAPES }) {
   const id = useId();
-  const bars = SHAPES[shape].map(([x, y, w, h], i) => <rect key={i} x={`${x}%`} y={`${y}%`} width={`${w}%`} height={`${h}%`} rx={shape === "share" ? 17 : 24} />);
   return (
     <svg className={`k-cloud k-cloud-${shape}`} aria-hidden>
-      {/* the rim is dyed from the edge inwards */}
+      {/* the bars become one shape first, so that no line inside it shows through the paper */}
       <filter id={id} x="-10%" y="-30%" width="120%" height="160%">
-        <feFlood className="k-cloud-rim" result="f" />
-        <feComposite in="f" in2="SourceAlpha" operator="out" />
+        <feFlood className="k-cloud-paper" />
+        <feComposite in2="SourceAlpha" operator="in" result="paper" />
+        {/* the rim is dyed from the edge inwards */}
+        <feFlood className="k-cloud-rim" />
+        <feComposite in2="SourceAlpha" operator="out" />
         <feGaussianBlur stdDeviation={3.4} />
-        <feComposite in2="SourceAlpha" operator="in" result="r" />
+        <feComposite in2="SourceAlpha" operator="in" result="rim" />
+        {/* the line is a little off the paper, so that it swells and thins like one cut by hand */}
+        <feMorphology in="SourceAlpha" operator="dilate" radius={1.1} />
+        <feOffset dx={0.6} dy={0.7} />
+        <feComposite in2="SourceAlpha" operator="out" result="edge" />
+        <feFlood className="k-cloud-line" />
+        <feComposite in2="edge" operator="in" result="line" />
         <feMerge>
-          <feMergeNode in="SourceGraphic" />
-          <feMergeNode in="r" />
+          <feMergeNode in="paper" />
+          <feMergeNode in="rim" />
+          <feMergeNode in="line" />
         </feMerge>
       </filter>
-      <g className="k-cloud-line">{bars}</g>
-      {/* a little off the line, which then swells and thins like one cut by hand */}
-      <g className="k-cloud-paper" filter={`url(#${id})`} transform="translate(-0.6 -0.7)">
-        {bars}
+      <g filter={`url(#${id})`}>
+        {SHAPES[shape].map(([x, y, w, h], i) => (
+          <rect key={i} x={`${x}%`} y={`${y}%`} width={`${w}%`} height={`${h}%`} rx={shape === "share" ? 17 : 24} />
+        ))}
       </g>
     </svg>
   );
