@@ -81,26 +81,29 @@ describe("the step chest", () => {
     ({ id, name: id, color: "#6366f1", done: shares.reduce((a, [s, d]) => a + s * d, 0), rooms: shares.map(([share, done], i) => ({ id: `${id}${i}`, name: `${id} ${i}`, share, done })) }) as Wing;
 
   it("has a drawer as wide as the task counts, dyed as far as it is done, and opens one", () => {
-    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.25, 1], [0.75, 0.2]])], to: "a1", onOpen: () => {}, onPoint: () => {} }));
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.25, 1], [0.75, 0.2]])], to: "a1", here: true, onOpen: () => {}, onPoint: () => {} }));
     expect(html).toContain("flex-grow:0.25;--done:1");
     expect(html).toContain("flex-grow:0.75;--done:0.2");
     expect(html.match(/data-open="true"/g)).toHaveLength(1);
     expect(html).toContain("40%");
+    expect(html).toContain("the framed one is open");
   });
 
-  it("leaves the names to the list, and says which drawer is under the pointer", () => {
-    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.5, 1], [0.5, 0]])], to: null, onOpen: () => {}, onPoint: () => {} }));
-    expect(html.replace(/title="[^"]*"/g, "")).not.toContain("a 0");
-    expect(html).toContain('title="a 0, 100%"');
+  it("leaves the names to the list and to the line above, and speaks of a frame only when there is one", () => {
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.5, 1], [0.5, 0]])], to: null, here: false, onOpen: () => {}, onPoint: () => {} }));
+    expect(html).not.toContain("a 0");
+    expect(html).not.toContain("framed");
     expect(html).toContain("Point at one to find it in the list");
     const view = readFileSync(new URL("../components/tree/TreeView.tsx", import.meta.url), "utf8");
     expect(view).toContain("pointed={r.node.id === pointedRow}");
+    // handles on the drawers looked like a row of eyes
+    expect(readFileSync(new URL("../index.css", import.meta.url), "utf8")).not.toContain("--k-pull");
   });
 
   it("says how many projects had no room, and is not there without any", () => {
     const many = Array.from({ length: 13 }, (_, i) => wing(`w${i}`, [[1, 0.5]]));
-    expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, onOpen: () => {}, onPoint: () => {} }))).toContain("3 more in the list");
-    expect(renderToStaticMarkup(createElement(Chest, { wings: [], to: null, onOpen: () => {}, onPoint: () => {} }))).toBe("");
+    expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, here: false, onOpen: () => {}, onPoint: () => {} }))).toContain("3 more in the list");
+    expect(renderToStaticMarkup(createElement(Chest, { wings: [], to: null, here: false, onOpen: () => {}, onPoint: () => {} }))).toBe("");
   });
 });
 

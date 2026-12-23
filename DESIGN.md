@@ -146,8 +146,9 @@ data to show: they are the table of contents of that page.
     with the tower of Paris the height counts, read against a line with its number. (Tufte)
   * *One town house, one room for each screen.* The menu is its wooden front, and every item says where it leads. (Tidwell, Norman)
     * *Tree, the chest.* Stairs and drawers in one. A step is a project, a drawer a task, as wide as it counts and dyed as far as
-      it is done. The open drawer is the open task, or else the next one. The drawers carry no names, which covered the colour and were
-      cut short in narrow ones: pointing at a drawer lights up its row and its bar in the list below. (Tufte)
+      it is done. The framed drawer is the open task, or else the next one. The drawers carry no names, which covered the colour and were
+      cut short in narrow ones: pointing at a drawer lights up its row and its bar in the list below, and names it above the chest. (Tufte)
+      They have no handles, and the corner plates no rings: a dark plate over a pale ring, repeated, was a row of eyes looking out.
     * *Focus, the garden path.* Twenty stones from the gate to the tea house, five percent each. The first six tasks hang there as lanterns, and the
       lit one is what to do next. The labels open like a fan, so no post crosses one; `src/test/kyoto.test.ts` checks it. (Bertin)
     * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. It is

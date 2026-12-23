@@ -258,7 +258,7 @@ export function TreeView() {
             <>
             <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <Metro lines={wings} next={nextRoom} onOpen={goTo} />
-            <Chest wings={wings} to={openRoom ?? nextRoom} onOpen={goTo} onPoint={setPointed} />
+            <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
@@ -266,7 +266,7 @@ export function TreeView() {
                 <span className="relative text-right">
                   %{resizer("pct")}
                 </span>
-                <span className="relative text-right" title="Estimated effort">
+                <span className="relative pr-9 text-right" title="Estimated effort">
                   Est.
                   {resizer("est")}
                 </span>
