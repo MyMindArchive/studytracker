@@ -108,6 +108,14 @@ that says nothing about the work.
     pace gets it by the deadline. The bridge that was here before filled its arches with water, and
     four areas are harder to compare than four positions. The tower at the foot of the menu is
     today against the daily target. The basin in the timer's clock is today too. (Tufte, Bertin, Cleveland and McGill)
+  * *A few people, and only a few.* Without anyone the bank looked like a stage before the play. Painters have
+    always put small figures and animals into a landscape to make it lived in, but one has to decide first
+    whether the landscape leads or the figures do. Here the tower and the boats lead. So there are seven people, a dog, a cat
+    and three birds, in tones the picture has already, about as high as a third of a lamp, and next to nothing of them is left when you
+    blur the picture. A version with 35 people was tried and was only noise at the foot of the tower. We look at people
+    before anything else, so they show no face up close: the one near you, with the cat, sits with the back to you
+    and looks at your boats, as you do. Nobody is on the water, where everything is a project, and nobody moves. On the timer
+    you are alone with the tower. (Poore)
   * *A large tower and a small clock.* On the timer the same view fills a window as high as the screen, and the
     clock with its buttons is small beside it. A running clock draws the eye again and again and says
     little; how far the tower is gold can be seen from across the room. It is lit up to the goal of a count-up, through
@@ -194,12 +202,13 @@ that says nothing about the work.
 | Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 | John Thomas Smith, *Remarks on Rural Scenery* (1797) | [scan](https://ia800206.us.archive.org/13/items/remarksonruralsc00smit/remarksonruralsc00smit.pdf), [what he wrote on thirds](https://www.bhphotovideo.com/explora/photography/tips-and-solutions/who-wrote-the-rule-of-thirds). Read as passages in search results, not as a whole |
-| Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapter on balance](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |
+| Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapters on balance and on the figure in landscape](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |
 | Marcel Minnaert, *Light and Color in the Outdoors* | [passages on water, from a Stanford course](https://graphics.stanford.edu/courses/cs99d-99/AshleyRich/AshleyRich.html). Read as passages in search results |
 | James Gurney, *Color and Light* | [the author on transparency](https://gurneyjourney.blogspot.com/2008/03/transparency-of-water.html), [and on reflections](https://gurneyjourney.blogspot.com/2007/12/water-reflections-part-1.html). Read as passages in search results |
 | Stephen Palmer and Karen Schloss, *An ecological valence theory of human color preference* (2010) | [the paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC2889342), read as a summary |
 | Arthur Wesley Dow, *Composition* | [the chapter on landscape](https://www.gutenberg.org/files/45410/45410-h/45410-h.html). Read as passages in search results |
 
 On a single object in a frame: [the Berkeley experiments on position](https://palmerlab.berkeley.edu/spatial.html) by Palmer and others, read as summaries. On the golden section: [a review of the studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485848), read as a summary.
+On small figures in a landscape: [staffage](https://en.wikipedia.org/wiki/Staffage). On looking at people first: [Fletcher-Watson and others (2008)](https://orca.cardiff.ac.uk/30809/1/Fletcher-Watson%202008.pdf), read as a summary.
 On position against area: Cleveland and McGill, *Graphical Perception* (1984), used from general knowledge.
 On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).

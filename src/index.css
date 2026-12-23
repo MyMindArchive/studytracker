@@ -784,6 +784,9 @@ html[data-skin="paris"] {
   --river-far: #16719f; --river-near: #0f6373; --river-edge: #f6e6cc;
   --stone: #f0e2c6; --stone-edge: #fdf5e4; --stone-fg: #4a3a22; --wood: #dcb888; --wood-line: #a9824f;
   --lamp-post: #4a6478; --lamp-glass: #eef6fa;
+  /* the few people and animals: tones that are in the picture already, and no red */
+  --coat: #2c4a69; --denim: #5f87a8; --linen: #ffffff; --sage: #4f8a78; --rose: #d98a9d;
+  --face-1: #edc3a5; --face-2: #a56f50; --hair-1: #2f2a2a; --hair-2: #8a5a3a; --fur: #a9764a; --bird: #4e7391;
   --level: #a55d16; --sky-fg: #12293f; /* on this sky, whatever the tone of the page around it */
   --basin-sky-1: #135c88; --basin-sky-2: #156a92; --basin-water: #0b4a5c;
   --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
@@ -822,6 +825,8 @@ html[data-skin="paris"].dark {
   --river-far: #1a4f7f; --river-near: #0b3350; --river-edge: #9a86a0;
   --stone: #3b4552; --stone-edge: #5d6a78; --stone-fg: #e4eaf0; --wood: #6b5a4c; --wood-line: #453a33;
   --lamp-post: #0b1f33; --lamp-glass: #ffd998;
+  --coat: #0d1f35; --denim: #4d6c8c; --linen: #a9bdd2; --sage: #4b7a74; --rose: #a77a90;
+  --face-1: #b98f78; --face-2: #7a5848; --hair-1: #0e1a28; --hair-2: #4a3a34; --fur: #8a7565; --bird: #7f9cbd;
   --level: var(--lamp); --sky-fg: #ffffff;
   --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
   --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
@@ -930,8 +935,9 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .lamp-light { fill: var(--lamp-glass); }
   .lamp-glow { stop-color: var(--lamp); }
   /* the bank in the water, cut by the ripples; it ends above the first number, however low the lanes are */
-  .river-trees { opacity: 0.6; }
+  .river-trees, .river-folk { opacity: 0.6; }
   .river-bank { position: absolute; top: 0; left: calc(var(--at) - 112.5rem); width: 225rem; height: calc(var(--lane) - 1.375rem); mask: linear-gradient(#000 45%, transparent), repeating-linear-gradient(#000 0 4px, transparent 4px 5.5px); mask-composite: intersect; }
+  .seine-folk { z-index: 1; overflow: visible; } /* their feet are on the edge of the bank, in front of the trees */
   .seine-tower { grid-area: 1 / 1; position: relative; isolation: isolate; }
   .seine .tower { position: absolute; left: calc(var(--at) - var(--tower) * 0.2182); bottom: 0; height: var(--tower); }
   .tower-level {
@@ -985,6 +991,8 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
 
   .quay { position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0 1.25rem; border-top: 3px solid var(--stone-edge); background: var(--stone); color: var(--stone-fg); }
   .quay .lane-flag { position: relative; left: 0; height: 1rem; background-image: linear-gradient(currentColor, currentColor); }
+  /* on the edge of the quay, behind the names and before the line where the boats start, so never in the way of either */
+  .onlooker { position: absolute; left: 12.75rem; bottom: 100%; width: 35px; }
   .river-finish { position: absolute; right: 0; width: var(--pier); text-align: center; }
 
   /* less room, from a narrow window or a wide menu: first the tower steps back, then it makes way to the right */
@@ -992,11 +1000,13 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
     html[data-skin="paris"] .card.outlook { --side: 19.5rem; }
     .seine .cloud-left { visibility: hidden; } /* the headline needs its place */
     .lane { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
+    .onlooker { left: 10.75rem; }
   }
   @container dash (width < 62rem) {
     html[data-skin="paris"] .card.outlook { --side: 17rem; --at: calc(100% - 6.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
     html[data-skin="paris"] .outlook-head { margin-right: 0; }
     .seine:not([data-high="true"]) .cloud-left { visibility: visible; }
+    .birds { display: none; } /* the edge would cut them */
     html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
     html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 calc(var(--bank) + 1.25rem) 1.25rem; }
   }
@@ -1038,6 +1048,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .timer-scene .seine { grid-template: var(--bank) var(--river) / minmax(0, 1fr); margin: 0; }
   html[data-skin="paris"] .timer-scene .seine-clouds { top: calc(var(--view) * 0.07); }
   html[data-skin="paris"] .timer-scene .quay, .timer-scene .river::after { display: none; } /* no boats, so no pier */
+  .timer-scene .seine-folk, .timer-scene .river-folk { display: none; } /* here you are alone with the tower */
   .timer-scene .river::before { inset: 1.5rem 0 0; }
   .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }

@@ -1,5 +1,6 @@
 import { memo, useId } from "react";
 import type { Measure } from "../../lib/measure";
+import { Birds, Onlooker, Strollers } from "./Strollers";
 import { Tower, towerReach } from "./Tower";
 
 /** The same numbers every time, so the trees do not move between two visits. */
@@ -138,6 +139,14 @@ export const Seine = memo(function Seine({ lanes, overall, label, active }: { la
           </g>
         ))}
       </svg>
+      <svg className="seine-folk" viewBox={`0 0 ${BANK} ${FOOT}`} aria-hidden>
+        <g id={`${id}folk`} transform={`translate(${BANK / 2} ${FOOT + 2})`}>
+          <Strollers />
+        </g>
+        <g transform={`translate(${BANK / 2} ${FOOT})`}>
+          <Birds />
+        </g>
+      </svg>
       <div className="seine-tower">
         <Tower share={overall} className="tower" />
         {label && (
@@ -149,9 +158,10 @@ export const Seine = memo(function Seine({ lanes, overall, label, active }: { la
       </div>
       <div className="river">
         <Tower share={overall} className="tower tower-mirror" mirror />
-        {/* what stands on the bank, upside down in the water: the trees, and the lamps when they are lit */}
+        {/* what stands on the bank, upside down in the water: the trees, the people, and the lamps when they are lit */}
         <svg className="river-bank" viewBox={`0 0 ${BANK} 34`} preserveAspectRatio="none" aria-hidden>
           <use className="river-trees" href={`#${id}trees`} transform={`translate(0 ${FOOT * 0.72}) scale(1 -0.72)`} />
+          <use className="river-folk" href={`#${id}folk`} transform={`translate(0 ${FOOT * 0.72}) scale(1 -0.72)`} />
           <radialGradient id={`${id}water`}>
             <stop className="lamp-glow" stopOpacity={1} />
             <stop className="lamp-glow" offset={0.5} stopOpacity={0.6} />
@@ -192,6 +202,7 @@ export const Seine = memo(function Seine({ lanes, overall, label, active }: { la
           </>
         )}
         {ways.length > 0 && <span className="river-finish">finished</span>}
+        <Onlooker />
       </p>
     </div>
   );

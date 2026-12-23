@@ -201,7 +201,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
 xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts, zipped with fflate.
             Only writes; nothing in the app reads .xlsx files
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch)
+skins.ts    SKINS registry: paris | louvre | mont | clean (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -266,6 +266,7 @@ settings/StoragePicker.tsx first-run folder choice
 ui/Disc.tsx, ui/Pyramid.tsx, ui/Seine.tsx  the figures that draw a Measure. All are always in
                            the page and CSS shows the one the skin asks for (.disc / .pyramid /
                            .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
+ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
 ui/Mont.tsx                Mont-Saint-Michel, inked up to a share of its area (.mont). The shapes are in
