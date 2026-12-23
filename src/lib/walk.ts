@@ -48,17 +48,32 @@ export function floorPlan(nodes: DbNode[], rollup: Map<string, NodeRollup>): Win
     });
 }
 
-/** With more tasks than this a project wants the whole width, or its parts get too thin to point at. */
+/** With more tasks than this a project needs more room, or its parts get too thin to point at. */
 const MANY_TASKS = 7;
 
 /**
- * Which projects get the whole width, from the number of tasks in each, when the others share it. As many as `fits`
- * allows for the number of narrow and of wide ones: those with the most tasks first, and those with as many alike.
+ * Which projects get more room, from the number of tasks in each. As many as `fits` allows for the number of small
+ * and of large ones: those with the most tasks first, and those with as many alike.
  */
-export function fullWidth(tasks: number[], fits: (narrow: number, wide: number) => boolean): boolean[] {
+export function roomier(tasks: number[], fits: (small: number, large: number) => boolean): boolean[] {
   const least = [...new Set(tasks.filter((n) => n > MANY_TASKS))].sort((a, b) => a - b);
   const from = least.find((n) => fits(tasks.filter((t) => t < n).length, tasks.filter((t) => t >= n).length)) ?? Infinity;
   return tasks.map((n) => n >= from);
+}
+
+/**
+ * The rooms of a large wing in two rows. Every task goes to the row that is shorter by then, so that tasks done in
+ * their order colour both rows from the left, and a large wing compares with a small one by length. One row, if a
+ * single task is so large that the other row would be a slit.
+ */
+export function twoRows(rooms: Room[]): Room[][] {
+  const rows: { part: number; rooms: Room[] }[] = [{ part: 0, rooms: [] }, { part: 0, rooms: [] }];
+  for (const r of rooms) {
+    const row = rows[1].part < rows[0].part - 1e-9 ? rows[1] : rows[0];
+    row.rooms.push(r);
+    row.part += r.share;
+  }
+  return Math.min(rows[0].part, rows[1].part) < 0.3 ? [rooms] : rows.map((r) => r.rooms);
 }
 
 /** The room a task is in: the task itself or the one above it right under its project. */

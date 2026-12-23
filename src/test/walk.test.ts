@@ -12,7 +12,7 @@ import { sectionId, Workbench } from "../components/walk/Workbench";
 import { hang, PAINTINGS, wallOf } from "../lib/paintings";
 import { computeRollup } from "../lib/rollup";
 import { VICTORY } from "../lib/victory";
-import { finishedWorks, floorPlan, fullWidth, roomOf, spread } from "../lib/walk";
+import { finishedWorks, floorPlan, roomier, roomOf, spread, twoRows } from "../lib/walk";
 import type { DbNode, PctHistory, RollupMode, Session } from "../types";
 
 // the plan draws itself once it knows its width, which a page made of text does not have
@@ -80,24 +80,34 @@ describe("the plan at the entrance", () => {
     expect(renderToStaticMarkup(createElement(Plan, { wings, to: null, here: false, onOpen: vi.fn(), onPoint: vi.fn() }))).not.toContain('class="plan-way"');
   });
 
-  it("gives a project with many tasks a wing as wide as the plan, under the others, and the way finds into it", () => {
-    const nodes = [2, 9, 12, 3].flatMap((n, i) => [node({ id: `p${i}`, sort_order: i }), ...Array.from({ length: n }, (_, k) => node({ id: `p${i}t${k}`, parent_id: `p${i}`, depth: 1, sort_order: k }))]);
+  it("gives a project with many tasks a wing twice as deep, and the way finds into every room", () => {
+    const nodes = [2, 9, 12, 3].flatMap((n, i) => [node({ id: `p${i}`, sort_order: i }), ...Array.from({ length: n }, (_, k) => node({ id: `p${i}t${k}`, parent_id: `p${i}`, depth: 1, sort_order: k, pct_complete: k % 2 ? 100 : 30 }))]);
     const wings = floorPlan(nodes, computeRollup(nodes));
     const html = (to: string) => renderToStaticMarkup(createElement(Plan, { wings, to, here: false, onOpen: vi.fn(), onPoint: vi.fn() }));
-    const wide = html("p2t1");
-    expect([...wide.matchAll(/class="plan-floor"[^>]* width="([\d.]+)"/g)].map((m) => +m[1] === 860)).toEqual([false, false, true, true]);
-    expect(wide.indexOf(">p3<")).toBeLessThan(wide.indexOf(">p1<"));
+    const sizes = (kind: string) => [...html("p2t1").matchAll(new RegExp(`class="${kind}"[^>]* width="([\\d.]+)" height="([\\d.]+)"`, "g"))].map((m) => [+m[1], +m[2]]);
+    const floors = sizes("plan-floor");
+    expect(floors.map(([, high]) => high)).toEqual([24, 48, 48, 24]);
+    expect(new Set(floors.map(([wide]) => wide)).size).toBe(1);
+    // the colour covers the percent, in two rows as in one
+    expect(sizes("plan-done").reduce((a, [wide, high]) => a + wide * high, 0)).toBeCloseTo(wings.reduce((a, l, i) => a + l.done * floors[i][0] * floors[i][1], 0), 3);
     for (const to of nodes.filter((n) => n.parent_id).map((n) => n.id)) {
       const pin = html(to).match(/class="plan-pin" cx="([\d.]+)" cy="([\d.]+)"/)!;
       expect(html(to).match(/class="plan-way" d="([^"]+)"/)![1]).toMatch(new RegExp(` ${pin[2]}H${pin[1]}$`));
-      expect(html(to)).not.toMatch(/NaN|undefined/);
+      expect(html(to)).not.toMatch(/NaN|undefined|Infinity/);
     }
   });
 
-  it("gives the whole width to those with the most tasks when there is no room for all", () => {
-    expect(fullWidth([8, 7, 12], () => true)).toEqual([true, false, true]);
-    expect(fullWidth([8, 7, 12, 8], (_, wide) => wide <= 2)).toEqual([false, false, true, false]);
-    expect(fullWidth([20, 20], (_, wide) => wide === 0)).toEqual([false, false]);
+  it("gives more room to those with the most tasks when there is not enough for all", () => {
+    expect(roomier([8, 7, 12], () => true)).toEqual([true, false, true]);
+    expect(roomier([8, 7, 12, 8], (_, large) => large <= 2)).toEqual([false, false, true, false]);
+    expect(roomier([20, 20], (_, large) => large === 0)).toEqual([false, false]);
+  });
+
+  it("fills the two rows of a large wing side by side, unless one task takes most of it", () => {
+    const rooms = (shares: number[]) => shares.map((share, i) => ({ id: `${i}`, name: "", share, done: 0 }));
+    expect(twoRows(rooms(Array(9).fill(1 / 9))).map((r) => r.map((q) => +q.id))).toEqual([[0, 2, 4, 6, 8], [1, 3, 5, 7]]);
+    expect(twoRows(rooms([0.4, 0.1, 0.1, 0.1, 0.1, 0.1, 0.05, 0.05])).map((r) => r.length)).toEqual([2, 6]);
+    expect(twoRows(rooms([0.03, 0.03, 0.03, 0.82, 0.03, 0.03, 0.03]))).toHaveLength(1);
   });
 });
 

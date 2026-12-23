@@ -1,5 +1,5 @@
 import type { Season } from "../types";
-import { fullWidth } from "./walk";
+import { roomier } from "./walk";
 
 /** What the rooms of the Kyoto skin show, worked out from the same data as the lists beside them. */
 
@@ -92,7 +92,7 @@ const CHEST_ROWS = 4;
  */
 export function chestSteps(drawers: number[]): { cols: number; wide: boolean[]; top: number } {
   const abreast = (narrow: number, wide: number) => (narrow > 6 ? [3] : [2, 3]).find((cols) => Math.floor(narrow / cols) + 1 + wide <= CHEST_ROWS);
-  const wide = fullWidth(drawers, (n, w) => abreast(n, w) !== undefined);
+  const wide = roomier(drawers, (n, w) => abreast(n, w) !== undefined);
   const narrow = wide.filter((w) => !w).length;
   const cols = abreast(narrow, drawers.length - narrow) ?? 3;
   return { cols, wide, top: (narrow % cols) + 1 };

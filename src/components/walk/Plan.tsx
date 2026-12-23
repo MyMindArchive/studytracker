@@ -1,31 +1,35 @@
 import { memo, useState } from "react";
-import { fullWidth, type Wing } from "../../lib/walk";
+import { roomier, twoRows, type Wing } from "../../lib/walk";
 import { projectColor } from "../../lib/projectColor";
 import { useWidth } from "../../lib/resize";
 
 /** More wings than this and the plan would be taller than the list has room for. */
 const MAX_WINGS = 10;
-const MAX_ROWS = 5;
 const EDGE = 20;
-const WING = 54;
+const TOP = 10;
 const NAME = 18;
 const ROOM = 24;
+const GAP = 12;
+const SMALL = NAME + ROOM + GAP;
+const LARGE = SMALL + ROOM;
+/** As tall as five small wings in a column. */
+const MAX_COLUMN = 5 * SMALL;
 /** The court in the middle, with the pyramid you come in through and the words under it. */
 const COURT = 156;
 const COURT_H = 100;
 const PYRAMID = 38;
 /** Everybody walks along the middle of the rooms, through doors this wide. */
-const DOOR = ROOM / 2;
-const HALF = 4;
+const DOOR = 8;
 
 const px = (v: number) => Math.round(v * 10) / 10;
 
 /**
- * The fold-out plan from the entrance: a wing for every open project, a room for every task in it. A room is as
- * wide as its task counts, and coloured as far as it is done. A project with many tasks has a wing as wide as the
- * plan, under the others. A dotted line leads from the pyramid to the open task, or else to the next one, and the
- * walls have doors only where it goes. The rooms carry no names, which were cut short in all but the widest:
- * pointing at one names it beside its project and lights up its row in the tree. For the skin that shows it.
+ * The fold-out plan from the entrance: a wing for every open project, a room for every task in it. The area of a
+ * room is what its task counts in the project, coloured as far as it is done. A project with many tasks has a wing
+ * twice as deep, with its rooms in two rows. A dotted line leads from the pyramid to the open task, or else to the
+ * next one, and the walls have doors only where it goes. The rooms carry no names, which were cut short in all but
+ * the widest: pointing at one names it beside its project and lights up its row in the tree. For the skin that
+ * shows it.
  */
 export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { wings: Wing[]; to: string | null; here: boolean; onOpen: (id: string) => void; onPoint: (id: string | null) => void }) {
   const [ref, w] = useWidth<HTMLDivElement>();
@@ -35,47 +39,57 @@ export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { w
     onPoint(id);
   };
   const shown = wings.slice(0, MAX_WINGS);
-  const wide = fullWidth(shown.map((l) => l.rooms.length), (n, m) => Math.max(n > 0 ? 2 : 1, Math.ceil(n / 2)) + m <= MAX_ROWS);
-  const narrow = shown.filter((_, i) => !wide[i]);
-  /** a single short wing has the pyramid at its side */
-  const one = narrow.length === 1;
-  const rows = Math.ceil(narrow.length / (one ? 1 : 2));
-  /** the narrow wings stand around the court, the wide ones under it */
-  const around = Math.max(rows * WING, narrow.length > 0 ? COURT_H : COURT_H - NAME);
-  const h = 10 + around + (shown.length - narrow.length) * WING + 8;
+  /** a single wing has the pyramid at its side, and is wide enough for one row */
+  const one = shown.length === 1;
+  const large = roomier(shown.map((l) => l.rooms.length), (n, m) => !one && (n * SMALL + m * LARGE) / 2 <= MAX_COLUMN);
+  const long = one ? w - 2 * EDGE - COURT : (w - 2 * EDGE - COURT) / 2;
+  /** in the order of the tree, each into the column that is shorter by then */
+  const left = { x: one ? EDGE + COURT : EDGE, h: 0, n: 0 };
+  const right = { x: w - EDGE - long, h: 0, n: 0 };
+  const placed = shown.map((wing, i) => {
+    const column = right.h < left.h ? right : left;
+    const spot = { wing, column, down: column.h, k: column.n, rows: large[i] ? twoRows(wing.rooms) : [wing.rooms], deep: large[i] ? 2 * ROOM : ROOM };
+    column.h += large[i] ? LARGE : SMALL;
+    column.n += 1;
+    return spot;
+  });
+  const around = Math.max(COURT_H, left.h, right.h);
+  const h = TOP + around + 8;
   const cx = one ? EDGE + COURT / 2 : w / 2;
-  const cy = 10 + PYRAMID / 2 + Math.max(0, (around - COURT_H) / 2) + 4;
-  const full = w - 2 * EDGE;
-  const half = one ? full - COURT : (full - COURT) / 2;
+  const cy = TOP + PYRAMID / 2 + (around - COURT_H) / 2 + 4;
 
-  const laid = [...narrow, ...shown.filter((_, i) => wide[i])].map((wing, i) => {
-    const under = i - narrow.length;
-    const long = under >= 0 ? full : half;
-    const x = under < 0 && (one || i % 2) ? w - EDGE - long : EDGE;
-    const y = 10 + NAME + (under >= 0 ? around + under * WING : (around - rows * WING) / 2 + (one ? 0 : i >> 1) * WING);
-    let next = x;
-    const rooms = wing.rooms.map((r) => {
-      const room = { ...r, x: next, w: r.share * long };
-      next += room.w;
-      return room;
+  const laid = placed.map(({ wing, column, down, k, rows, deep }) => {
+    // the shorter column spreads out, as far as that is little, so that both end together
+    const spread = Math.min(1.5 * GAP, (around - column.h) / Math.max(1, column.n - 1));
+    const y = TOP + NAME + down + k * spread;
+    let top = y;
+    const rooms = rows.flatMap((row) => {
+      const part = row.reduce((a, r) => a + r.share, 0);
+      const [t, high] = [top, part * deep];
+      top += high;
+      let next = column.x;
+      return row.map((r) => {
+        const room = { ...r, x: next, y: t, w: (r.share / part) * long, h: high };
+        next += room.w;
+        return room;
+      });
     });
-    return { ...wing, x, y, long, under: under >= 0, rooms };
+    return { ...wing, x: column.x, y, deep, rooms };
   });
 
-  const target = laid.flatMap((l) => l.rooms.map((r) => ({ x: r.x + r.w / 2, y: l.y + DOOR, id: r.id, wing: l }))).find((r) => r.id === to);
+  const target = laid.flatMap((l) => l.rooms.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, id: r.id }))).find((r) => r.id === to);
   const side = target && target.x < cx ? -1 : 1;
   const corner = cx + side * (COURT / 2 - 12);
   /** out of the pyramid, along the court to the right row, and through every room on the way */
   const way = target && (() => {
-    const on = Math.sign(target.x - corner) || side;
-    const down = Math.min(8, Math.abs(target.y - cy) / 2) * Math.sign(target.y - cy);
-    const bend = Math.min(8, Math.abs(target.x - corner));
-    return `M${px(cx + side * (PYRAMID / 2 + 3))} ${px(cy)}H${px(corner - side * 8)}Q${px(corner)} ${px(cy)} ${px(corner)} ${px(cy + down)}V${px(target.y - down)}Q${px(corner)} ${px(target.y)} ${px(corner + on * bend)} ${px(target.y)}H${px(target.x)}`;
+    const turn = Math.min(8, Math.abs(target.y - cy) / 2) * Math.sign(target.y - cy);
+    return `M${px(cx + side * (PYRAMID / 2 + 3))} ${px(cy)}H${px(corner - side * 8)}Q${px(corner)} ${px(cy)} ${px(corner)} ${px(cy + turn)}V${px(target.y - turn)}Q${px(corner)} ${px(target.y)} ${px(corner + side * 8)} ${px(target.y)}H${px(target.x)}`;
   })();
-  /** where the way goes through a wall that stands at `x` in this wing */
-  const through = (l: (typeof laid)[number], x: number) => target?.wing === l && x > Math.min(corner, target.x) && x < Math.max(corner, target.x);
-  const upright = (l: (typeof laid)[number], x: number) => (through(l, x) ? `M${px(x)} ${l.y}v${DOOR - HALF}M${px(x)} ${l.y + DOOR + HALF}v${ROOM - DOOR - HALF}` : `M${px(x)} ${l.y}v${ROOM}`);
-  const level = (l: (typeof laid)[number], y: number, crossed: boolean) => (crossed ? `M${px(l.x - 1)} ${y}H${px(corner - HALF)}M${px(corner + HALF)} ${y}H${px(l.x + l.long + 1)}` : `M${px(l.x - 1)} ${y}h${px(l.long + 2)}`);
+  /** the wall at `x` along one room, with a door if the way goes through it */
+  const wall = (x: number, y: number, high: number) => {
+    const door = target && y < target.y && target.y < y + high && (x - corner) * (x - target.x) < 0;
+    return door ? `M${px(x)} ${px(y)}V${px(target.y - DOOR / 2)}M${px(x)} ${px(target.y + DOOR / 2)}V${px(y + high)}` : `M${px(x)} ${px(y)}v${px(high)}`;
+  };
 
   return (
     <div ref={ref} className="plan" style={w > 0 ? { height: h } : undefined} aria-hidden>
@@ -84,11 +98,14 @@ export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { w
           <svg width={w} height={h}>
             {laid.map((l) => (
               <g key={l.id} style={{ "--way": projectColor(l.color) } as React.CSSProperties}>
-                <rect className="plan-floor" x={l.x} y={l.y} width={l.long} height={ROOM} />
-                {l.rooms.map((r) => r.done > 0 && <rect key={r.id} className="plan-done" x={r.x} y={l.y} width={r.w * r.done} height={ROOM} />)}
+                <rect className="plan-floor" x={l.x} y={l.y} width={long} height={l.deep} />
+                {l.rooms.map((r) => r.done > 0 && <rect key={r.id} className="plan-done" x={r.x} y={r.y} width={r.w * r.done} height={r.h} />)}
                 <path
                   className="plan-wall"
-                  d={[level(l, l.y, l.under && !!target && target.y > l.y), level(l, l.y + ROOM, l.under && !!target && target.y > l.y + ROOM), ...l.rooms.map((r) => upright(l, r.x)), upright(l, l.x + l.long)].join("")}
+                  d={[
+                    ...[...new Set([...l.rooms.map((r) => r.y), l.y + l.deep])].map((y) => `M${px(l.x - 1)} ${px(y)}h${px(long + 2)}`),
+                    ...l.rooms.map((r) => wall(r.x, r.y, r.h) + (r.x + r.w > l.x + long - 1 ? wall(l.x + long, r.y, r.h) : "")),
+                  ].join("")}
                 />
               </g>
             ))}
@@ -105,15 +122,14 @@ export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { w
             const room = l.rooms.find((r) => r.id === at && r.id !== l.id);
             return (
               <div key={l.id}>
-                <p className="plan-name text-xs" style={{ left: l.x, top: l.y - NAME, width: l.long }}>
-                  {/* under the court the way comes down through this line */}
-                  <span className="truncate" style={l.under ? { maxWidth: cx - COURT / 2 - EDGE } : undefined} title={l.name}>
+                <p className="plan-name text-xs" style={{ left: l.x, top: l.y - NAME, width: long }}>
+                  <span className="truncate" title={l.name}>
                     {room ? <b>{room.name}, {Math.round(room.done * 100)}%</b> : l.name}
                   </span>
                   <span className="tabular-nums">{Math.round(l.done * 100)}%</span>
                 </p>
                 {l.rooms.map((r) => (
-                  <div key={r.id} className="plan-room" data-open={r.id === to && here} style={{ left: r.x, top: l.y, width: r.w, height: ROOM }} onClick={() => onOpen(r.id)} onPointerEnter={() => point(r.id)} onPointerLeave={() => point(null)} />
+                  <div key={r.id} className="plan-room" data-open={r.id === to && here} style={{ left: r.x, top: r.y, width: r.w, height: r.h }} onClick={() => onOpen(r.id)} onPointerEnter={() => point(r.id)} onPointerLeave={() => point(null)} />
                 ))}
               </div>
             );
