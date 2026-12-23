@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import type { Measure } from "../../lib/measure";
 import { Tower, towerReach } from "./Tower";
 
@@ -92,21 +92,22 @@ function Boat() {
 }
 
 /**
- * A fair day on the Seine. The Eiffel Tower in the middle is all work together, gold up to the
- * share that is done. Every project is a boat on its way to the pier: all start from one line
+ * A fair day on the Seine. The Eiffel Tower in the middle is gold up to the share `overall` that is
+ * done, and `label` says of what: all work on the dashboard, this session on the timer, where no
+ * boats sail. Every project is a boat on its way to the pier: all start from one line
  * and the way is equally long for each, so they compare by position. The flag ahead of a boat is
  * where its pace gets it by the deadline. Hidden from screen readers: whatever shows it says
  * the same in words.
  */
-export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: string })[]; overall: number; active: string | null }) {
+export const Seine = memo(function Seine({ lanes, overall, label, active }: { lanes: (Measure & { color: string })[]; overall: number; label?: string; active: string | null }) {
   const ways = lanes.map((m) => ({ ...m, now: m.parts.find((p) => !p.soft)?.to ?? 0, lands: m.parts.at(-1)?.to ?? 0 }));
   const high = overall > 0.82;
   const id = useId();
   return (
-    <div className="seine" data-high={high} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
+    <div className="seine" data-high={high} data-upper={overall > 0.6} data-dark={overall <= 0} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
       <svg className="seine-clouds" viewBox={`0 0 ${BANK} 240`} aria-hidden>
         {SKY.map(([which, x, y, size]) => (
-          <g key={x} className={x < 0 ? "cloud-left" : undefined} transform={`translate(${BANK / 2 + x} ${y}) scale(${size})`}>
+          <g key={x} className={x < 0 ? "cloud-left" : x < 100 ? "cloud-mast" : undefined} transform={`translate(${BANK / 2 + x} ${y}) scale(${size})`}>
             <path d={CLOUDS[which][0]} />
             <path className="cloud-shade" d={CLOUDS[which][1]} />
           </g>
@@ -139,10 +140,10 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
       </svg>
       <div className="seine-tower">
         <Tower share={overall} className="tower" />
-        {lanes.length > 0 && (
+        {label && (
           <p className="tower-level">
             <span className="stat text-4xl">{Math.round(overall * 100)}%</span>
-            <span className="text-xs">of all work done</span>
+            <span className="text-xs">{label}</span>
           </p>
         )}
       </div>
@@ -194,4 +195,4 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
       </p>
     </div>
   );
-}
+});

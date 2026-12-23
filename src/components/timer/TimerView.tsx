@@ -17,17 +17,20 @@ import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
-import { Tower } from "../ui/Tower";
+import { Seine } from "../ui/Seine";
 import { useToday } from "./useToday";
 import { ViewHeader } from "../layout/ViewHeader";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import { timerFinding } from "../../lib/findings";
 import { sessionsToday } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
+import { sessionShare } from "../../lib/measure";
 
 /** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
 const DISC_OUTER = 160;
 const DISC_HOLE = 144;
+/** The river on the timer carries no boats. */
+const NO_LANES: never[] = [];
 /** One click goals for a count-up, in hours. */
 const GOALS = [1, 2, 3, 4];
 
@@ -72,6 +75,10 @@ export function TimerView() {
   // The dial draws what is left of a countdown. A count-up fills it: once round is the goal, and past it the ring stays full.
   const progress = countUp ? 1 - elapsed / (goal * 3600) : idle ? 0 : 1 - remaining / Math.max(1, t.plannedSeconds);
 
+  /** what the large picture beside the clock shows, in the skin that has one */
+  const lit = idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
+  const litOf = countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
+
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
 
   // Re-render every 250ms while running via tick subscription
@@ -110,7 +117,10 @@ export function TimerView() {
         {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
         <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
           <div className="timer-layout">
-            <div className="timer-dial flex flex-col items-center">
+            <div className="timer-scene" role="img" aria-label={idle ? "The Eiffel Tower, not lit yet" : `${Math.round(lit * 100)}% ${litOf}`}>
+              <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
+            </div>
+            <div className="timer-dial">
               <div className="dial-wrap">
                 <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
                 <Disc className="pointer-events-none absolute inset-0" rings={[todayRing]} outer={DISC_OUTER} hole={DISC_HOLE} />
@@ -121,7 +131,7 @@ export function TimerView() {
                   </div>
                   <div className="dial-state mt-1 truncate">{stateLabel}</div>
                   {bellAt && (
-                    <div className="mt-1 flex items-center gap-1 text-sm text-muted" title={countUp ? `When you reach ${goal}h` : "When the time is up"}>
+                    <div className="dial-bell mt-1 flex items-center gap-1 text-muted" title={countUp ? `When you reach ${goal}h` : "When the time is up"}>
                       <Bell size={13} /> {bellAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                     </div>
                   )}
@@ -136,7 +146,7 @@ export function TimerView() {
               </div>
 
               {/* controls */}
-              <div className="mt-5 flex items-center gap-6">
+              <div className="dial-controls">
                 {idle ? (
                   <button className="round-btn" data-primary onClick={t.start}>
                     <Play size={18} />
@@ -154,7 +164,7 @@ export function TimerView() {
                         <span>Finish</span>
                       </button>
                     ) : (
-                    <div className="flex items-center gap-2">
+                    <div className="dial-extend flex items-center gap-2">
                       <button className="btn btn-sm rounded-[var(--r-pill)] px-3" onClick={() => t.extend(5)}>
                         <Plus size={12} /> 5
                       </button>
@@ -175,8 +185,8 @@ export function TimerView() {
                   </>
                 )}
               </div>
-              <p className="timer-note mt-4 text-center text-xs text-balance text-muted">
-                <span className="kbd">space</span> start / pause · {countUp ? `logged when you finish, or at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
+              <p className="timer-note text-center text-xs text-balance text-muted">
+                <span className="kbd">space</span> start / pause{"\u00a0"}· {countUp ? `logged when you finish, or at ${COUNTUP_MAX_SECONDS / 3600} h` : `elapsed ${fmtDuration(elapsed)}`}
                 <br />
                 {/* what the figure in the dial shows; the skin that has the figure shows its line */}
                 <span className="disc-note">
@@ -187,7 +197,7 @@ export function TimerView() {
                 </span>
               </p>
               {t.alarmPlaying && (
-                <button className="btn btn-primary mt-3 rounded-[var(--r-pill)] px-4" onClick={t.stopAlarm} title="Stop the bell (Esc)">
+                <button className="dial-alarm btn btn-primary rounded-[var(--r-pill)] px-4" onClick={t.stopAlarm} title="Stop the bell (Esc)">
                   <BellOff size={14} /> Stop sound
                 </button>
               )}
@@ -230,7 +240,7 @@ export function TimerView() {
                 </div>
               )}
               {idle && t.mode === "cycle" && (
-                <div className="card grid grid-cols-6 gap-3 *:col-span-2 [&>*:nth-child(n+4)]:col-span-3">
+                <div className="card grid grid-cols-12 items-end gap-3 *:col-span-4 [&>*:nth-child(4)]:col-span-7 [&>*:nth-child(5)]:col-span-5">
                   <Field label="Work" hint="min">
                     <NumberInput value={t.cycle.workMinutes} min={1} step={1} className="input w-full" onChange={(v) => t.setCycle({ workMinutes: Math.max(1, v ?? 1) })} />
                   </Field>
@@ -296,7 +306,7 @@ export function TimerView() {
 /**
  * The count-up against its goal: the skin's own figure, filling as the clock runs, with the
  * buttons that set how far. While the clock runs the choices beside it are gone and the
- * figure takes their room.
+ * figure takes their room. Paris has its figure in the large picture, .timer-scene.
  */
 function Goal({ seconds, goal, color, large }: { seconds: number; goal: number; color: string; large: boolean }) {
   const share = Math.min(1, seconds / (goal * 3600));
@@ -305,8 +315,6 @@ function Goal({ seconds, goal, color, large }: { seconds: number; goal: number; 
   return (
     <div className="goal" data-large={large}>
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
-        <Tower share={share} className="tower" />
-        <span className="goal-line" />
         <Mont share={share} />
         <Pyramid parts={parts} />
         <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />

@@ -101,13 +101,18 @@ that says nothing about the work.
   * *Large and small together.* The trees stand in clumps, and stay low by the tower so that the sky shows
     through its arch. (Dow)
   * *The picture is the chart.* The tower is all work together, gold from the ground up to the
-    share that is done. Each boat is one project. They all start from one line and the way
+    share that is done. Its number stands at that height, left of the mast, and from 60% on its right, where
+    the headline leaves the sky free. Each boat is one project. They all start from one line and the way
     to the pier is equally long for each, so they compare by position. The wake is as long as what is done, and a
     boat is read at its bow: the one that touches the pier is finished. The flag ahead is where the
     pace gets it by the deadline. The bridge that was here before filled its arches with water, and
     four areas are harder to compare than four positions. The tower at the foot of the menu is
-    today against the daily target. The timer's basin is today too, and a count-up lights a second
-    tower up to its goal. (Tufte, Bertin, Cleveland and McGill)
+    today against the daily target. The basin in the timer's clock is today too. (Tufte, Bertin, Cleveland and McGill)
+  * *A large tower and a small clock.* On the timer the same view fills a window as high as the screen, and the
+    clock with its buttons is small beside it. A running clock draws the eye again and again and says
+    little; how far the tower is gold can be seen from across the room. It is lit up to the goal of a count-up, through
+    the minutes of a single countdown, and through all rounds of a cycle, with the share written at the line. There are
+    no boats on this river, because it is about one session.
   * *Water has no colour of its own to spare.* Still water is a mirror, so its colour comes from the sky. Where you look
     across it, at the far bank, it mirrors most: there it is the blue of the sky, with the warm horizon and the
     trees upside down in it. Where you look down into it, at the near bank, it shows its own green.

@@ -41,6 +41,17 @@ export function ringRadii(n: number, outer: number, hole: number, maxRing = Infi
   return Array.from({ length: n + 1 }, (_, i) => Math.sqrt(outer ** 2 - area * i));
 }
 
+/**
+ * How far a session of the timer is, 0 to 1: a count-up on its way to the goal, a countdown through its
+ * minutes, a cycle through all its rounds of work (a break leaves it where it is). In steps of a
+ * thousandth, so the picture that shows it is not drawn anew four times a second.
+ */
+export function sessionShare(t: { mode: "countup" | "single" | "cycle"; elapsed: number; goalSeconds: number; remaining: number; plannedSeconds: number; round: number; rounds: number; isBreak: boolean }): number {
+  const block = 1 - t.remaining / Math.max(1, t.plannedSeconds);
+  const share = t.mode === "countup" ? t.elapsed / Math.max(1, t.goalSeconds) : t.mode === "single" ? block : (t.round - 1 + (t.isBreak ? 1 : clamp(block))) / Math.max(1, t.rounds);
+  return Math.floor(clamp(share) * 1000) / 1000;
+}
+
 /** One per project: how far it is, then how much further the pace takes it by its own deadline. */
 export function projectMeasures(rows: VelocityRow[]): Measure[] {
   return rows.map((v) => {

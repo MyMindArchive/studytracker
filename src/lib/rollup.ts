@@ -147,7 +147,9 @@ export interface RootTotals {
 
 /**
  * Root totals. Overall pct is hours-weighted where conversions exist, else the
- * mean of subject percents (units differ, so effort cannot be summed).
+ * mean of subject percents (units differ, so effort cannot be summed). A project
+ * without any estimate counts like an average one: with no weight at all it could
+ * be finished and the total would not move.
  */
 export function rootTotals(nodes: DbNode[], roll: Map<string, NodeRollup>): RootTotals {
   const subjects = nodes.filter((n) => n.parent_id === null);
@@ -155,15 +157,21 @@ export function rootTotals(nodes: DbNode[], roll: Map<string, NodeRollup>): Root
   const allConvertible = subjects.every((s) => hoursPerUnit(s) !== null);
   if (allConvertible) {
     let est = 0,
-      done = 0;
+      done = 0,
+      estimated = 0,
+      unestimatedPct = 0;
     for (const s of subjects) {
       const r = roll.get(s.id)!;
       const f = hoursPerUnit(s)!;
       est += r.estTotal * f;
       done += r.doneTotal * f;
+      if (r.estTotal > 0) estimated++;
+      else unestimatedPct += r.pct;
     }
+    const average = estimated > 0 ? est / estimated : 1;
+    const weight = est + average * (subjects.length - estimated);
     return {
-      pct: est > 0 ? (done / est) * 100 : 0,
+      pct: clampPct(((done + (average * unestimatedPct) / 100) / weight) * 100),
       estHours: est,
       remainingHours: Math.max(0, est - done),
       subjectCount: subjects.length,

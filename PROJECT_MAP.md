@@ -165,7 +165,8 @@ outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
 findings.ts the words after the title of each screen and dashboard card: what it found
 pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)
 measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then
-            the projection), dayMeasures (a day against the target, by project); sector()
+            the projection), dayMeasures (a day against the target, by project), sessionShare
+            (how far the timer is: goal, minutes or rounds); sector()
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
@@ -235,9 +236,12 @@ tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fie
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right;
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris
+                           the picture on the left, all of these on the right);
                            single/cycle controls, presets, the count-up's goal (Goal:
-                           .goal-stage shows the skin's figure, small, beside GoalPicker),
+                           .goal-stage shows the skin's figure, small, beside GoalPicker);
+                           .timer-scene is Paris' large picture (Seine without boats, lit to
+                           sessionShare) and shows in that skin only,
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration

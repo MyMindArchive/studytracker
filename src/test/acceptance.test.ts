@@ -204,6 +204,31 @@ describe("roll-up", () => {
     rt = rootTotals(nodes, computeRollup(nodes));
     expect(rt.estHours).toBeCloseTo(20);
   });
+
+  it("moves the total when a project without an estimate gets done", async () => {
+    const total = async () => {
+      const nodes = await listNodes(db);
+      return rootTotals(nodes, computeRollup(nodes));
+    };
+    const a = await createNode(db, { parent_id: null, name: "A" });
+    const a1 = await createNode(db, { parent_id: a.id, name: "a1" });
+    expect((await total()).pct).toBe(0);
+    await setPct(db, a1.id, 100);
+    expect((await total()).pct).toBe(100);
+
+    // beside 10 h and 30 h of work it counts like the average of the two, 20 h
+    const b = await createNode(db, { parent_id: null, name: "B" });
+    const b1 = await createNode(db, { parent_id: b.id, name: "b1", est_effort: 10 });
+    const c = await createNode(db, { parent_id: null, name: "C" });
+    await createNode(db, { parent_id: c.id, name: "c1", est_effort: 30 });
+    expect((await total()).pct).toBeCloseTo((20 / 60) * 100);
+    await setPct(db, b1.id, 100);
+    const t = await total();
+    expect(t.pct).toBeCloseTo((30 / 60) * 100);
+    // the hours only know what was estimated
+    expect(t.estHours).toBeCloseTo(40);
+    expect(t.remainingHours).toBeCloseTo(30);
+  });
 });
 
 describe("sessions", () => {
