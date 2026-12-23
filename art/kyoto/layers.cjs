@@ -13,7 +13,7 @@ const CX=560,CY=70;
 const NEAR=[[150,318,190,66,0],[340,318,150,78,1],[505,322,120,80,0],[745,322,130,86,1],[870,322,90,72,0],[1090,318,130,60,1],[1205,318,110,70,0]];
 for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN(),I=SE.INKS[k],winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
  if(N)s+=stars(W,240,winter?60:170,3)+(k==='autumn'?moon(578+CX,140,22):moon(592+CX,150,17));
- if(k==='summer')s+=wide([[190,300,120,150],[1000,290,120,120],[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
+ if(k==='summer')s+=wide([[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
  srand(31);s+=SE.hills(k,()=>wide([[70,300,190,96,2,'az'],[255,300,170,120,2,'mal'],[430,300,150,168,1,'az'],[560,300,130,122,1,'mal'],[800,300,170,196,1,'az'],[930,300,150,140,1,'mal'],[1090,300,170,118,2,'az'],[1215,300,120,96,2,'mal']],600,1232).map(([x,y,w,h,c,m])=>mound(x+CX,y+CY,w,h,M[m][c],.95)).join(''));
  if(k==='summer')s+=more(SE.dai(480+CX,190+CY,15));
  s+=vg(B(0,H-110,W,110),H-110,H,[[0,I.field[0],0],[.5,I.field[1],.95],[1,I.field[2],1]]);s+=SE.hills(k,()=>wide(NEAR,600,1232).map(([x,y,w,h,c])=>mound(x+CX,y+CY,w,h,M.mal[c])).join(''));
@@ -34,7 +34,7 @@ for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN
  if(k==='autumn'){srand(45);s+=more([[352,318,1.35],[1036,312,1.3]].map(([x,y,q])=>SE.persimmon(x+CX,y+CY,q)).join(''))+[[388,328,.8],[1070,328,.8],[250,330,.85],[1000,330,.7],[-100,330,.8],[1300,330,.8]].map(([x,y,q])=>SE.susuki(x+CX,y+CY,q)).join('')}
  [[530,329],[562,327],[586,329],[606,326],[676,329],[706,328],[736,326],[766,329],[798,326],[820,328],[-140,328],[-104,330],[-60,327],[1340,329],[1384,327],[1420,330]].forEach(([x,y],i)=>s+=man(x+CX,y+CY-2,1.05,winter?i*6+4+(i%2):i));
  if(k==='spring')s+=more(SE.swallow(700+CX,96+CY,.8,-12),SE.swallow(560+CX,112+CY,.62,10),SE.swallow(500+CX,150+CY,.6,-20))+SE.petals(W,150,380,190,61,I.leaf,2.1);
- if(k==='autumn')s+=more(SE.geese(770+CX,72+CY,1),SE.geese(330+CX,150+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
+ if(k==='autumn')s+=more(SE.geese(850+CX,58+CY,1),SE.geese(425+CX,167+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
  if(k==='summer')s+=more(SE.fireflies(W,300,390,60,63));if(winter)s+=SE.snowfall(W,H,900,64);return [W,H,s]});
 for(const [n,k] of [['city-pine',''],['city-pine-winter','winter']])add(n,{s:1.5,q:80,alpha:1},()=>{srand(6);return [220,210,SE.bpine(42,206,3.5,1,k)+SE.bpine(118,200,2.1,-1,k)]});
 // the tree close by, cut off at the edge: a weeping cherry, a willow, a maple, and bare boughs
@@ -127,11 +127,13 @@ add('raked',{s:1.6,q:80},()=>{const rk=Z('#7f93a0','#2A3B50');let l='';for(let y
 // what the season drops on the gravel, over the raked lines: the rows stay readable, so it gathers round the stones
 for(const k of ['spring','autumn','winter'])add('ground-'+k,{s:1.6,q:74,alpha:1},()=>{let t='';const l=SE.INKS[k].leaf||M.leaf;srand(83);for(const [x,y,w,rs] of isl){if(k==='winter'){t+=c(O(x-2,y+1,w*.52,w*.17),'#f4f7f6','opacity=".82"');for(const [a,b,rw,rh] of rs)t+=stone(x+a,y+b,rw,rh)+SE.cap(x+a-rw*.05,y+b-rh*.55,rw*.8,rh*.52,rh*.3,1.1)}else t+=SE.fallen(x+8,y+8,w*.95,w*.4,26,l,3)}
  if(k!=='winter')t+=SE.fallen(gx+gw/2,(T0+B0)/2,gw*.48,(B0-T0)*.46,26,l,2.8);return [gw,B0-T0,`<g transform="translate(${-gx} ${-T0})">${t}</g>`]});
+// at night the gardener carries an oil lamp by its wire: a brass bowl, a flame, a glass chimney. Capitals keep an ink out of night.cjs
+const oilLamp=(x,y)=>{const G=`M${f(x-4)} ${f(y+27)}q-6.5 -7 -1.5 -13l1 -6h9l1 6q5 6 -1.5 13z`;return L(`M${f(x-9)} ${f(y+30)}Q${f(x-10)} ${f(y+6)} ${f(x)} ${f(y)}Q${f(x+10)} ${f(y+6)} ${f(x+9)} ${f(y+30)}`,1.1)+c(G,'#FFE3A0')+c(`M${f(x)} ${f(y+11.5)}q5 7.5 2.6 12.5h-5.2q-2.400 -5 2.6 -12.5z`,'#FF9A3C')+c(`M${f(x)} ${f(y+17)}q2.4 4 1.2 7h-2.4q-1.2 -3 1.2 -7z`,'#FFFBEA')+L(G,1.1)+g(B(x-5.5,y+26.5,11,3.4),'#C9973F',1)+g(`M${f(x-9.5)} ${f(y+30)}h19q-1 8 -6 9l2 3h-11l2 -3q-5 -1 -6 -9z`,'#D8A74C',1.2)+g(O(x,y,4.4),'#efcfa3',1.2)};
 add('gardener',{s:2,q:84,alpha:1},()=>{const X=42,x=X+20,y=156,A=a=>f(x+a),E=b=>f(y+b),ind='#355f8c',ind2='#264a73';let s=c(O(x+5,y+3,34,7),Z('#8f9a94','#33445A'),'opacity=".75"');
  s+=pl(`M${A(18)} ${E(-78)}L${f(X-20)} ${E(4)}`,'#c79a62',3.4,2)+pl(`M${f(X-33)} ${E(-7)}l24 19`,'#c79a62',5,2.2)+pl(`M${f(X-32)} ${E(-4)}l-4 9M${f(X-26)} ${E(1)}l-4 9M${f(X-20)} ${E(6)}l-4 9M${f(X-14)} ${E(11)}l-4 9`,'#c79a62',2,1.6);
  s+=g(`M${A(-10)} ${E(-8)}l-2 10q5 3 12 0l1 -10zM${A(6)} ${E(-8)}l1 10q6 3 12 0l-2 -10z`,'#ead9ad',1.3)+L(`M${A(-11)} ${E(-3)}h10M${A(7)} ${E(-3)}h10`,.9)+g(`M${A(-13)} ${E(-54)}h33q2 26 -1 48q-6 2 -13 0l-3.5 -30l-3 30q-7 2 -13 0q-1 -24 .5 -48z`,ind2,1.5)+L(`M${A(-6)} ${E(-48)}q-3 20 -1 38M${A(12)} ${E(-48)}q3 20 1 38`,1,.8);
  s+=g(`M${A(-12)} ${E(-104)}Q${A(3)} ${E(-114)} ${A(18)} ${E(-104)}Q${A(25)} ${E(-78)} ${A(22)} ${E(-46)}Q${A(4)} ${E(-41)} ${A(-16)} ${E(-46)}Q${A(-19)} ${E(-78)} ${A(-12)} ${E(-104)}z`,ind,1.7);let kd='';for(let j=0;j<6;j++)for(let i=0;i<5;i++)kd+=`M${A(-12+i*7+(j%2)*3)} ${E(-98+j*7)}h2.6`;s+=cl(kd,'#dfe8ea',1.3,'opacity=".85"')+L(`M${A(3)} ${E(-104)}q2 26 0 42M${A(-10)} ${E(-90)}q3 14 2 26M${A(16)} ${E(-90)}q-2 14 0 26`,1,.8)+pl(`M${A(-17)} ${E(-59)}Q${A(3)} ${E(-55)} ${A(23)} ${E(-59)}`,'#e2c77c',4.5,2)+g(`M${A(-1)} ${E(-59)}l-5 15l4 1l4 -12l4 12l4 -1l-5 -15z`,'#e2c77c',1.1);
- s+=pl(`M${A(-11)} ${E(-99)}q-17 14 -13 38l13 4`,ind,10,3)+pl(`M${A(18)} ${E(-98)}q12 11 1 24`,ind,10,3)+g(O(x-9,y-56,4.6),'#efcfa3',1.2)+g(B(x-2,y-114,10,10),'#efcfa3',1.2);
+ s+=pl(`M${A(-11)} ${E(-99)}q-17 14 -13 38l13 4`,ind,10,3)+(isN()?pl(`M${A(18)} ${E(-98)}q13 9 11 25`,ind,10,3)+oilLamp(x+29,y-68):pl(`M${A(18)} ${E(-98)}q12 11 1 24`,ind,10,3))+g(O(x-9,y-56,4.6),'#efcfa3',1.2)+g(B(x-2,y-114,10,10),'#efcfa3',1.2);
  const hat=`M${A(-31)} ${E(-112)}Q${A(3)} ${E(-152)} ${A(37)} ${E(-112)}Q${A(3)} ${E(-103)} ${A(-31)} ${E(-112)}z`;s+=vg(hat,y-150,y-105,[[0,'#f0dba4'],[1,'#cfa860']])+L(hat,1.7)+L(`M${A(3)} ${E(-132)}L${A(-20)} ${E(-111)}M${A(3)} ${E(-132)}L${A(-8)} ${E(-108)}M${A(3)} ${E(-132)}V${E(-107)}M${A(3)} ${E(-132)}L${A(14)} ${E(-108)}M${A(3)} ${E(-132)}L${A(26)} ${E(-111)}M${A(-17)} ${E(-119)}Q${A(3)} ${E(-114)} ${A(23)} ${E(-119)}`,.9,.75);return [104,182,s]});
 add('boards',{s:1.5,q:74},()=>[TW,140,`<g transform="translate(0 -6)">${boards(6,20)}</g>`]);
 // a paper door, slid open to either side of the garden

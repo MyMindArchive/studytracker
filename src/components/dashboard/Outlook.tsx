@@ -10,7 +10,6 @@ import { Gallery } from "../ui/Gallery";
 import { Mont } from "../ui/Mont";
 import { Avenue } from "../kyoto/Avenue";
 import { City } from "../kyoto/City";
-import { Cloud } from "../kyoto/Cloud";
 import { AVENUES } from "../../lib/kyoto";
 import { Seine } from "../ui/Seine";
 
@@ -46,12 +45,10 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
       </div>
       <header className="outlook-head">
-        <Cloud shape="head" />
         <h1 className="outlook-title">{title}</h1>
         <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">{detail}</p>
       </header>
       <div className="outlook-projects">
-        <Cloud shape="low" />
         {shown.length > 0 && (
           <table className="outlook-table w-full text-sm">
             <thead className="table-head text-left">
@@ -80,7 +77,6 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         )}
       </div>
       <div className="outlook-next">
-        <Cloud shape="next" />
         <DoNext />
       </div>
     </section>

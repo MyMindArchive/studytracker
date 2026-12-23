@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Cloud } from "./Cloud";
 import { Pagoda } from "./Pagoda";
 import { Slip } from "./Slip";
 
@@ -14,7 +13,6 @@ export const City = memo(function City({ overall, label }: { overall: number; la
       <Pagoda share={overall} line={label !== undefined} />
       {label && (
         <p className="city-share">
-          <Cloud shape="share" />
           <span className="stat text-2xl">{Math.round(overall * 100)}%</span> <span className="text-xs">{label}</span>
         </p>
       )}

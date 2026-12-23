@@ -140,10 +140,8 @@ data to show: they are the table of contents of that page.
     block by hand. Lines swell and thin, each ink lies a little beside its line, and each has its own grain. The hills far away have no
     outline. A pine or a maple stands large and cut off at the edge, with the view behind it. The fade and the cut-off trees are described
     by museums (see below); the hills without outline are our own judgement.
-  * *The clouds carry the words.* Painters of folding screens laid clouds between the parts of a city, which hide what does not matter and
-    hold the scenes apart. Here the finding, the next steps and the share of all work stand on them. (Gombrich)
-    The three over the city are thin, so that the season shows through, with a pale line and no black one; the small words on them are as dark as
-    the large ones for that. Where a table or a foot stands on a cloud it is bare paper.
+  * *The words stand on the picture.* Clouds lay under them once, as on a folding screen, and hid the season. Without them the picture has to leave
+    room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
@@ -158,7 +156,8 @@ data to show: they are the table of contents of that page.
       A project with more than seven tasks is a step as wide as the chest, at its foot, so that its drawers can be pointed at, as long as the chest stays four rows high.
     * *Focus, the garden path.* Twenty stones from the gate to the tea house, five percent each. The first six tasks hang there as lanterns, and the
       lit one is what to do next. The labels open like a fan, so no post crosses one; `src/test/kyoto.test.ts` checks it. (Bertin)
-    * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. It is
+    * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. At night the gardener
+      carries an oil lamp, so the light is where the work is. It is
       quieter than the clock on purpose. (Edwards)
     * *Inbox, the entrance.* A session without a task is a parcel in its wrapping cloth: nobody knows yet what is in it. It is as wide as it was long
       in time. An empty shelf is the goal. (Norman)

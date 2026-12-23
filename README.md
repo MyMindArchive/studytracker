@@ -314,7 +314,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   together, printed in colour up to the share that is done. The menu leads through one house, a place for every screen:
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
-  * *Timer, the stone garden*: the gravel is raked as far as the session is.
+  * *Timer, the stone garden*: the gravel is raked as far as the session is. In the dark theme the gardener carries an oil lamp.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.
   * *Dashboard, the folding screen*, and at the end of the page a stamp book for finished projects, with the date and the hours.
   * *Settings, the shelves*: a thing for every section. Click one to go there.

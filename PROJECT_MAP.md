@@ -301,8 +301,8 @@ walk/Workbench.tsx         Settings: a tool for every section, a click goes ther
                            tool of the same title; walk.test.ts fails without
 kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboard), Avenue (a table row), Chest (Tree), GardenPath
                            (Focus), StoneGarden (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
-                           a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud and Slip are
-                           the clouds under the words and the signs. The pictures themselves are CSS backgrounds
+                           a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud is what the
+                           foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
 ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)

@@ -1596,9 +1596,8 @@ html[data-skin="mont"] .truncate { padding-bottom: 0.2em; margin-bottom: -0.2em;
 /* =====================================================================
    Skin: Kyoto. The city as a woodblock print: Prussian blue, straw and a
    few plant colours on paper, by day, and by night with the lamps lit.
-   Clouds of bare paper lie between the scenes and carry the words, as
-   painters of folding screens did it. Every project is an avenue, and the
-   clouds over it clear as the work gets done. The menu is the wooden front
+   The words of the dashboard stand on the sky of the picture. Every project
+   is an avenue, and the clouds over it clear as the work gets done. The menu is the wooden front
    of a town house with a cloth over its door. The pictures are printed
    beforehand (art/kyoto) and only put together here; the trees wear the
    season of the date, or the one chosen in the settings.
@@ -1650,7 +1649,7 @@ html[data-skin="kyoto"] {
   --disc-soft: #12243f; --disc-hole: #12243f;
 
   /* the words in a picture keep their colours when a photo behind the timer turns the others */
-  --k-ink: #171c26; --k-ink-2: #45484c; --k-sheet: #fbf5e4; --k-key: #171a22; --k-rim: #6f9ab5; --k-sheer-line: #fdf8eab0;
+  --k-ink: #171c26; --k-ink-2: #45484c; --k-sheet: #fbf5e4; --k-key: #171a22; --k-rim: #6f9ab5;
   --k-series: linear-gradient(#dfae52, #f6e8bf 50%);
   --k-sky: #6e9cb6; --k-sky-top: #1d3f6c; --k-dim: transparent;
   --k-trees: none; /* a filter: the maples are printed once and dimmed at night */
@@ -1703,7 +1702,7 @@ html[data-skin="kyoto"].dark {
   --prio-low: #43566d; --prio-medium: #55708d; --prio-high: #8fb0cf; --prio-urgent: #bcd3e8; --prio-emergency: #eef4fa;
   --prio-high-fg: #0e1624; --prio-urgent-fg: #0e1624; --prio-emergency-fg: #0e1624;
   --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.85);
-  --k-ink: #f0e7d2; --k-ink-2: #c3ccd8; --k-sheet: #1f2c40; --k-key: #56697f; --k-rim: #6f8fb0; --k-sheer-line: #8fabc890;
+  --k-ink: #f0e7d2; --k-ink-2: #c3ccd8; --k-sheet: #1f2c40; --k-key: #56697f; --k-rim: #6f8fb0;
   --k-series: linear-gradient(#5a4a22, #2a3346 55%);
   --k-sky: #0a1019; --k-sky-top: #050910; --k-dim: rgba(14, 22, 36, 0.42);
   --k-trees: brightness(0.55) saturate(0.75);
@@ -1811,18 +1810,15 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] aside .card { padding: 1rem 0 0; border-top: 1px solid var(--border); background: none; }
   html[data-skin="kyoto"] .timer-side .card { --strip: var(--k-heri); padding: 1.5rem 1.25rem 1rem; }
 
-  /* the clouds carry the words */
+  /* the cloud under the foot of the garden path */
   html[data-skin="kyoto"] .k-cloud { display: block; }
   .k-cloud { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .k-cloud-line { flood-color: var(--k-key); }
-  .k-cloud-paper { flood-color: var(--panel); flood-opacity: var(--sheer, 1); }
+  .k-cloud-paper { flood-color: var(--panel); }
   .k-cloud-rim { flood-color: var(--k-rim); }
-  /* over the city a cloud is thin, with a pale line, and the small words on it are darker for that */
-  :is(.k-cloud-head, .k-cloud-share) { --sheer: 0.55; }
-  .k-cloud-next { --sheer: 0.65; } /* trees stand behind the last task */
-  :is(.k-cloud-head, .k-cloud-next, .k-cloud-share) .k-cloud-line { flood-color: var(--k-sheer-line); }
-  :is(.k-cloud-head, .k-cloud-next, .k-cloud-share) .k-cloud-rim { flood-opacity: 0; }
+  /* these words stand on the picture itself, so the small ones are as dark as the large ones */
   html[data-skin="kyoto"] :is(.outlook-head, .outlook-next) { --muted: var(--k-ink); }
+  html[data-skin="kyoto"].dark .outlook-next { --muted: #fffaf0; } /* snow at night is a middle grey */
 
   /* the slips in the corner of a print */
   html[data-skin="kyoto"] .k-slip { display: flex; }
@@ -1862,15 +1858,15 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the dashboard: the city from above */
   html[data-skin="kyoto"] .card.outlook {
-    --side: 21rem; --view: 19.375rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
+    --side: 21rem; --view: 20.5rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; padding: 0; border: 20px solid transparent; border-image: var(--k-frame) 12.5% / 20px round; border-radius: 0;
     background: var(--k-paper) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box;
     grid-template: "head . next" minmax(var(--view), auto) "projects projects projects" auto / minmax(0, 27rem) minmax(0, 1fr) var(--side);
   }
   html[data-skin="kyoto"] :is(.outlook-head, .outlook-next, .outlook-projects) { position: relative; z-index: 1; isolation: isolate; }
-  html[data-skin="kyoto"] .outlook-head { align-self: start; padding: 1.125rem 4.5rem 2.25rem 1.25rem; }
+  html[data-skin="kyoto"] .outlook-head { align-self: start; padding: 1.125rem 2.5rem 1rem 1.25rem; }
   html[data-skin="kyoto"] .outlook-title { font-size: var(--text-4xl); line-height: 2.5rem; }
-  html[data-skin="kyoto"] .outlook-next { align-self: start; padding: 0.875rem 0.75rem 1.125rem 3.5rem; }
+  html[data-skin="kyoto"] .outlook-next { align-self: start; padding: 1.125rem 1rem 1rem 1.5rem; }
   html[data-skin="kyoto"] .outlook-next .btn { padding: 0.375rem 0.75rem; font-size: var(--text-sm); line-height: 1.125rem; }
   html[data-skin="kyoto"] .outlook-projects { padding: 1.25rem 1.25rem 1rem; }
   html[data-skin="kyoto"] .outlook-stage { grid-area: 1 / 1 / 2 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
@@ -1881,7 +1877,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .city-near { position: absolute; right: -10px; bottom: 0; width: 130px; height: 170px; background: var(--k-city-near) 0 0 / 100% 100%; }
   .city .k-slip { top: 10px; left: calc(var(--x) - 150px); }
   .city .pagoda { position: absolute; bottom: 4px; left: calc(var(--x) - 82px); width: 164px; }
-  .city-share { position: absolute; top: 84px; left: calc(var(--x) + 82px); isolation: isolate; width: 184px; height: 66px; margin: 0; padding: 0.375rem 0 0; text-align: center; white-space: nowrap; color: var(--k-ink); }
+  .city-share { position: absolute; top: 84px; left: calc(var(--x) + 108px); margin: 0; padding: 0.375rem 0 0; white-space: nowrap; color: var(--k-ink); }
 
   html[data-skin="kyoto"] .pagoda { display: block; }
   .pagoda { position: relative; aspect-ratio: 164 / 300; }
@@ -1893,7 +1889,6 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .city .pagoda-line { margin-inline: -1px -18px; }
 
   /* Every row of the table has its avenue between the number for now and the one for the deadline. */
-  html[data-skin="kyoto"] .outlook-projects .k-cloud { inset: -26px 0 auto; height: 100px; clip-path: inset(-10px 0 42px); }
   html[data-skin="kyoto"] .outlook-table, html[data-skin="kyoto"] .outlook-table :is(thead, tbody) { display: block; }
   html[data-skin="kyoto"] .outlook-table tr { display: grid; grid-template: "name now way by date" auto / minmax(0, 13.5rem) 2.75rem minmax(0, 1fr) 5.25rem 4.5rem; align-items: center; column-gap: 0.75rem; }
   html[data-skin="kyoto"] .outlook-table tbody tr { min-height: 3.375rem; }
@@ -1938,14 +1933,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-clear > i { mask-position: var(--from) 100%; }
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-end { scale: 0.8; transform-origin: 50% 100%; }
   @container dash (width < 72rem) {
-    html[data-skin="kyoto"] .card.outlook { --side: 19rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
+    html[data-skin="kyoto"] .card.outlook { --side: 19rem; --view: 22rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
     .city .k-slip { visibility: hidden; }
   }
   /* no room for three: the next steps go under the table, and the pagoda to the right */
   @container dash (width < 62rem) {
     html[data-skin="kyoto"] .card.outlook { --x: calc(100cqw - 17.5rem); grid-template: "head ." minmax(var(--view), auto) "projects projects" auto "next next" auto / minmax(0, 27rem) minmax(16rem, 1fr); }
     html[data-skin="kyoto"] .outlook-next { padding: 0.5rem 1.25rem 1.25rem; border-top: 1px solid var(--border); }
-    html[data-skin="kyoto"] .outlook-next .k-cloud { display: none; }
   }
   @container dash (width < 52rem) {
     html[data-skin="kyoto"] .outlook-table tbody tr { grid-template: "name now by date" auto "way way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; padding-block: 0.375rem; row-gap: 0.25rem; }
@@ -1955,7 +1949,6 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     /* and the picture stands above the words */
     html[data-skin="kyoto"] .card.outlook { --x: 50cqw; grid-template: "." var(--view) "head" auto "projects" auto "next" auto / minmax(0, 1fr); }
     html[data-skin="kyoto"] .outlook-head { padding: 1rem 1.25rem 0.5rem; }
-    html[data-skin="kyoto"] .outlook-head .k-cloud { display: none; }
     .city-pine { left: -110px; }
   }
 
@@ -2047,7 +2040,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .garden-gravel > .garden-round { clip-path: inset(0 calc(100% - var(--round) * 100%) 0 0); opacity: 0.35; }
   .garden-gravel > .garden-raked { clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0); }
   .garden-gravel > .garden-edge { left: calc(var(--share) * 100%); width: 0; background: none; border-left: 1.5px dashed var(--k-ink-2); }
-  .garden-man { position: absolute; top: 48.3%; left: clamp(3.8%, 3.576% + var(--share) * 92.85% - 5.78%, 85.1%); width: 14.3%; aspect-ratio: 104 / 182; background: var(--k-gardener) 0 0 / 100% 100%; }
+  .garden-man { position: absolute; top: 48.3%; left: clamp(3.8%, 3.576% + var(--share) * 92.85% - 5.78%, 85.1% - max(0px, (100% - 100cqw) / 2)); width: 14.3%; aspect-ratio: 104 / 182; background: var(--k-gardener) 0 0 / 100% 100%; }
+  /* at night the gardener carries an oil lamp, and it lights what is around it */
+  .dark .garden-man::after { content: ""; position: absolute; left: 87.5%; top: 59%; width: 270%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, #ffb347b8, #ff9d3a5c 22%, #ff8f2e26 55%, transparent); mix-blend-mode: screen; pointer-events: none; }
   .garden .k-slip { top: 11%; right: calc(max(0px, (100% - 100cqw) / 2) + 4.5%); }
   .garden-label { position: absolute; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5rem); bottom: max(2rem, 100% - 100cqh + 2rem); margin: 0; padding: 0.125rem 0.625rem; border: 1.5px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); }
   html[data-skin="kyoto"] .dial-wrap { background: radial-gradient(circle, var(--k-dim) 48.4%, transparent 48.6%), var(--k-dial) 0 0 / 100% 100%; }
