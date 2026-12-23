@@ -918,7 +918,6 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .seine > svg { grid-area: 1 / 1; display: block; position: relative; left: calc(var(--at) - 112.5rem); width: 225rem; height: 100%; }
   html[data-skin="paris"] .seine-clouds { position: absolute; top: 0; height: 15rem; fill: var(--cloud); }
   .cloud-shade { fill: var(--cloud-shade); }
-  .seine[data-high="true"] .cloud-left { visibility: hidden; } /* the number of a tower lit to the top hangs there */
   .seine-roofs { fill: var(--roof); }
   .tree-trunk { fill: var(--tree-trunk); }
   .tree-leaf { fill: var(--tree-leaf); }
@@ -940,8 +939,16 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
     position: absolute; z-index: -1; right: calc(100% - var(--at)); bottom: calc(var(--tower) * var(--share));
     display: grid; justify-items: end; padding: 0 calc(var(--tower) * var(--reach) + 0.875rem) 0.25rem 0; border-bottom: 1.5px solid var(--level); color: var(--fg); line-height: 1.1; white-space: nowrap;
   }
+  /* the first percents lie behind the hedge: the words stand above it, and the line stays where it is, once there is one */
+  .seine:not([data-high="true"]) .tower-level { padding-bottom: max(0.25rem, 2.5rem - var(--tower) * var(--share)); }
+  .seine[data-dark="true"] .tower-level { border-color: transparent; }
   /* near the top there is no sky left above the line, so the number hangs under it */
   .seine[data-high="true"] .tower-level { bottom: auto; top: calc(var(--bank) - var(--tower) * var(--share)); padding-block: 0.25rem 0; border-width: 1.5px 0 0; }
+  /* on the dashboard the headline is up there on the left, so in the upper part the number stands on the other side of the mast */
+  @container dash (width >= 62rem) {
+    .outlook .seine[data-upper="true"] .tower-level { right: auto; left: var(--at); justify-items: start; padding-inline: calc(var(--tower) * var(--reach) + 0.875rem) 0; }
+    .outlook .seine[data-upper="true"] .cloud-mast { visibility: hidden; }
+  }
 
   .river {
     position: relative; overflow: hidden; padding-top: 0.875rem; color: #ffffff;
@@ -989,7 +996,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   @container dash (width < 62rem) {
     html[data-skin="paris"] .card.outlook { --side: 17rem; --at: calc(100% - 6.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
     html[data-skin="paris"] .outlook-head { margin-right: 0; }
-    .seine[data-high="false"] .cloud-left { visibility: visible; }
+    .seine:not([data-high="true"]) .cloud-left { visibility: visible; }
     html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
     html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 calc(var(--bank) + 1.25rem) 1.25rem; }
   }
@@ -1034,8 +1041,6 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .timer-scene .river::before { inset: 1.5rem 0 0; }
   .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }
-  /* the first minutes lie behind the hedge, so the words stand above it and the line stays where it is */
-  .timer-scene .seine:not([data-high="true"]) .tower-level { padding-bottom: max(0.25rem, 2.5rem - var(--tower) * var(--share)); }
   html[data-skin="paris"] .goal-stage { display: none; }
   html[data-skin="paris"] .goal { grid-template-columns: minmax(0, 1fr); }
 

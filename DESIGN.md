@@ -101,7 +101,8 @@ that says nothing about the work.
   * *Large and small together.* The trees stand in clumps, and stay low by the tower so that the sky shows
     through its arch. (Dow)
   * *The picture is the chart.* The tower is all work together, gold from the ground up to the
-    share that is done. Each boat is one project. They all start from one line and the way
+    share that is done. Its number stands at that height, left of the mast, and from 60% on its right, where
+    the headline leaves the sky free. Each boat is one project. They all start from one line and the way
     to the pier is equally long for each, so they compare by position. The wake is as long as what is done, and a
     boat is read at its bow: the one that touches the pier is finished. The flag ahead is where the
     pace gets it by the deadline. The bridge that was here before filled its arches with water, and

@@ -104,10 +104,10 @@ export const Seine = memo(function Seine({ lanes, overall, label, active }: { la
   const high = overall > 0.82;
   const id = useId();
   return (
-    <div className="seine" data-high={high} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
+    <div className="seine" data-high={high} data-upper={overall > 0.6} data-dark={overall <= 0} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
       <svg className="seine-clouds" viewBox={`0 0 ${BANK} 240`} aria-hidden>
         {SKY.map(([which, x, y, size]) => (
-          <g key={x} className={x < 0 ? "cloud-left" : undefined} transform={`translate(${BANK / 2 + x} ${y}) scale(${size})`}>
+          <g key={x} className={x < 0 ? "cloud-left" : x < 100 ? "cloud-mast" : undefined} transform={`translate(${BANK / 2 + x} ${y}) scale(${size})`}>
             <path d={CLOUDS[which][0]} />
             <path className="cloud-shade" d={CLOUDS[which][1]} />
           </g>

@@ -56,7 +56,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </figure>
           ))}
         </div>
-        <Seine lanes={measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) }))} overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} active={active} />
+        <Seine lanes={measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) }))} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
         <div className="outlook-mont">
           <Mont share={overall / 100} />
           {measures.length > 0 && (

@@ -174,7 +174,8 @@ inherited by everything beneath it.
 * `estTotal` is always the plain sum of descendant leaf estimates so hour statistics are
   comparable across rules; `doneTotal = estTotal × pct / 100` follows the displayed percent.
 * Status is derived: 0 → Not started, 100 → Done, otherwise In progress.
-* Root shows overall percent and total hours logged. Estimated and remaining hours appear
+* Root shows overall percent and total hours logged. Projects weigh by their estimated hours, and one
+  without any estimate weighs as much as the average of the others, so finishing it always shows. Estimated and remaining hours appear
   only when every subject can be converted to hours (`hours_per_unit` set, or unit is
   `hours`).
 
