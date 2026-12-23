@@ -17,11 +17,9 @@ cover, so where the book itself says otherwise, the book wins.
    twice as much. Charts of the same thing share their axes and stand side by side instead
    of on top of each other. (Tufte)
 4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. On its plan
-   the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent. All rings
-   of the disc have the same area, because rings of equal width make the outer one look
-   further along than it is. The water in the timer's basin covers its share
+   the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent, as is one stone on the garden path in Kyoto. The water in the timer's basin covers its share
    of the circle, not of its height, because a circle narrows towards the top, and so does the Mont. The Eiffel
-   Tower is read against a level line, so there it is the height that counts. (Tufte)
+   Tower and the pagoda are read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
 6. **Pick the mark by the kind of data.** Length and position for amounts, light to dark
@@ -29,7 +27,7 @@ cover, so where the book itself says otherwise, the book wins.
    nothing else. (Bertin)
 7. **Judge a colour by its neighbours.** Two colours of equal lightness melt together at
    the edge, so touching projects are parted by a line. The same effect is used on purpose
-   for the glass of the pyramid and the ground of the disc: tones this close to each other
+   for the glass of the pyramid and the ring around the timer's clock: tones this close to each other
    read as one quiet surface. (Albers)
 8. **Red is for trouble.** A colour means what people agreed it means, so red marks a
    missed or missing deadline, a high priority and deleting, and nothing neutral. New
@@ -69,9 +67,9 @@ cover, so where the book itself says otherwise, the book wins.
 17. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
-France enters through type, colour and figures that carry data, never through a picture
-that says nothing about the work. The one exception is the bench in the Louvre's settings, where there is no
-data to show: it is the table of contents of that page.
+A place enters through type, colour and figures that carry data, never through a picture
+that says nothing about the work. The exceptions are the bench in the Louvre's settings and the shelves in Kyoto's, where there is no
+data to show: they are the table of contents of that page.
 
 * **Louvre**: Garamond, and a wall in the red rooms, by day under the glass roof and in the dark theme by lamplight.
   * *A canvas on its way.* In Paris a project sails to the pier. Here it goes the way of a painting: a drawing in chalk, laid in
@@ -127,6 +125,47 @@ data to show: it is the table of contents of that page.
       and the workshop are from general knowledge and simplified; they are not a survey of the building. (Edwards)
   * *Priority in slate.* The house is red already, so an order drawn in reds would hide a missed
     deadline. It runs from light to dark in the grey of the roofs. (Bertin, Pastoureau)
+* **Kyoto**: the city as a woodblock print, by day and by night.
+  * *A print, not a painting and not gold.* Several styles were drawn, a painted one among them. The print won because its
+    flat inks and firm outlines leave room for words and stay readable when small. The series on the signs, "famous places of Kyoto", is the name
+    Hiroshige gave to his prints of the city.
+  * *One blue leads.* Prussian blue is the sky, the menu's cloth, the frame and the buttons. Around it stand straw, moss and
+    the orange of the maples, and every ink has less strength than it could have. The strongest contrast is blue against warm paper, so a button is
+    the first thing to be seen. (Itten, Albers)
+  * *What makes it look printed.* The sky is darkest at its upper edge and fades down, as a printer wipes the ink off the
+    block by hand. Lines swell and thin, each ink lies a little beside its line, and each has its own grain. The hills far away have no
+    outline. A pine or a maple stands large and cut off at the edge, with the view behind it. The fade and the cut-off trees are described
+    by museums (see below); the hills without outline are our own judgement.
+  * *The clouds carry the words.* Painters of folding screens laid clouds between the parts of a city, which hide what does not matter and
+    hold the scenes apart. Here they are bare paper, and the finding, the next steps and the share of all work stand on them. (Gombrich)
+  * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
+    table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
+    deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
+    on the houses and the float has the project's colour. (Tufte, Bertin, Cleveland and McGill)
+  * *The pagoda is all work together.* It is printed in colour from the foot up to the share that is done, and above that only its outline is there. As
+    with the tower of Paris the height counts, read against a line with its number. (Tufte)
+  * *One town house, one room for each screen.* The menu is its wooden front, and every item says where it leads. (Tidwell, Norman)
+    * *Tree, the chest.* Stairs and drawers in one. A step is a project, a drawer a task, as wide as it counts and dyed as far as
+      it is done. The open drawer is the open task, or else the next one. (Tufte)
+    * *Focus, the garden path.* Twenty stones from the gate to the tea house, five percent each. The first six tasks hang there as lanterns, and the
+      lit one is what to do next. The labels open like a fan, so no post crosses one; `src/test/kyoto.test.ts` checks it. (Bertin)
+    * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. It is
+      quieter than the clock on purpose. (Edwards)
+    * *Inbox, the entrance.* A session without a task is a parcel in its wrapping cloth: nobody knows yet what is in it. It is as wide as it was long
+      in time. An empty shelf is the goal. (Norman)
+    * *Dashboard, the folding screen, and the stamp book under it.* Temples stamp a page for whoever has been there. A finished project
+      leaves the city and gets a page, with its date and hours, and the next page is always free.
+    * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
+      the timer, because time was once sold by the stick.
+  * *The trees tell the time of year, and nothing else.* Cherry blossom, green, red maples or snow, by the date or as chosen in the settings. No
+    number depends on them, and the project colours stay the same all year.
+  * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
+    their project for the same reason. (Pastoureau)
+  * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.
+  * *Letters.* Headings in Noto Serif JP, whose strokes end like those of a brush, text in M PLUS 2. Both have the Vietnamese letters. The Japanese words
+    are signs and nothing depends on them: everything they say stands beside them in English. (Bringhurst)
+  * *What it was drawn from.* Written descriptions of the pagoda, the stone garden, the step chest, the town houses and the floats, and general knowledge.
+    The places are simplified and moved together; it is not a map.
 * **Paris**: zinc grey, with a fair day on the Seine painted on it like a printed poster. In the
   dark theme it is the evening of the same day.
   * *A quiet ground, one painted picture.* The page is the grey of the roofs, with a little of
@@ -274,4 +313,5 @@ data to show: it is the table of contents of that page.
 On a single object in a frame: [the Berkeley experiments on position](https://palmerlab.berkeley.edu/spatial.html) by Palmer and others, read as summaries. On the golden section: [a review of the studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485848), read as a summary.
 On small figures in a landscape: [staffage](https://en.wikipedia.org/wiki/Staffage). On looking at people first: [Fletcher-Watson and others (2008)](https://orca.cardiff.ac.uk/30809/1/Fletcher-Watson%202008.pdf), read as a summary.
 On position against area: Cleveland and McGill, *Graphical Perception* (1984), used from general knowledge.
-On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).
+On Hiroshige's prints: [the British Museum's texts on his landscapes](https://www.britishmuseum.org/exhibitions/hiroshige-artist-open-road/hiroshige-large-print-guide), [the Brooklyn Museum on the large things cut off in front](https://artsandculture.google.com/story/hiroshige-s-one-hundred-famous-views-of-edo-brooklyn-museum/pgWRwzk-PQcA8A?hl=en), [JAANUS on the dark band at the upper edge](https://projects.mcah.columbia.edu/jaanus/node/3857). Read as passages in search results.
+On screens of the city: [Views in and around Kyoto](https://emuseum.cornell.edu/objects/26902/rakuchurakugai-in-and-around-kyoto) at Cornell. On the avenues: [the capital's plan](https://jlit.hcommons.org/heian-capital/). On town houses: [their features](https://www.nippon.com/en/guide-to-japan/gu900011/). On the stone garden: [Ryoan-ji](https://www.worldhistory.org/Ryoanji/). All read as passages in search results.

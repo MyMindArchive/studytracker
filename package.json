@@ -19,6 +19,8 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/eb-garamond": "^5.3.1",
     "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource-variable/m-plus-2": "^5.3.2",
+    "@fontsource-variable/noto-serif-jp": "^5.3.2",
     "@fontsource-variable/ysabeau": "^5.3.1",
     "@fontsource/grenze": "^5.3.1",
     "@radix-ui/react-context-menu": "^2.2.6",

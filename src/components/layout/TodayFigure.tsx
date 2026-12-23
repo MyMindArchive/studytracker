@@ -1,19 +1,13 @@
-import { ringRadii, sector } from "../../lib/measure";
 import { fmtHours } from "../../lib/time";
 import { useToday } from "../timer/useToday";
 import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
 
-const R = 104;
-const [OUTER, INNER] = ringRadii(1, R, 72);
-/** The half circle runs from nine o'clock to three, so a full day is half a turn. */
-const half = (v: number) => -0.25 + v / 2;
-
 /**
  * Today's hours against the daily target, at the foot of the menu on every screen: the
- * skin's own symbol, full when the target is reached. A half ring, the pyramid, the
- * tower or the Mont; the skin shows one.
+ * skin's own symbol, full when the target is reached. The pyramid, the tower, the
+ * Mont or a paper window that lights up; the skin shows one.
  */
 export function TodayFigure() {
   const { hours, target, measure: today } = useToday();
@@ -23,15 +17,10 @@ export function TodayFigure() {
       <p className="today-text">
         <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-xs text-muted">of {fmtHours(target, target % 1 ? 1 : 0)} today</span>
       </p>
-      <svg className="disc w-full" viewBox={`0 0 ${R * 2} ${R}`} aria-hidden>
-        <path d={sector(R, R, INNER, OUTER, half(0), half(1))} style={{ fill: "var(--disc-rest)" }} />
-        {today.parts.map((p) => (
-          <path key={p.from} d={sector(R, R, INNER, OUTER, half(p.from), half(p.to))} style={{ fill: p.color }} />
-        ))}
-      </svg>
       <Pyramid parts={today.parts} className="w-full" />
       <Tower share={share} className="tower" />
       <Mont share={share} />
+      <i className="lamp" style={{ "--share": share } as React.CSSProperties} aria-hidden />
     </div>
   );
 }

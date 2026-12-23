@@ -3,9 +3,10 @@ import type { SqlDriver } from "../db/driver";
 import { defaultStoragePath, openDatabase, rememberStoragePath, savedStoragePath } from "../db";
 import { SqlJsDriver } from "../db/sqljs";
 import * as repo from "../db/repo";
-import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, SkinId, StatusHistory } from "../types";
+import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, StatusHistory } from "../types";
 import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
+import { seasonOf } from "../lib/kyoto";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
 import { writeMirror } from "../lib/mirror";
 import { backupDatabase, dirname, isTauri } from "../platform";
@@ -294,7 +295,7 @@ export const useApp = create<AppState>((set, get) => {
         if (!isTauri() && get().nodes.length) navigator.storage?.persist?.().catch(() => {});
         // expand subjects by default
         set((s) => ({ expanded: new Set(s.nodes.filter((n) => n.parent_id === null).map((n) => n.id)), phase: "ready" }));
-        applyTheme(get().settings.theme, get().settings.skin);
+        applyTheme(get().settings);
         // Daily backup, keep 7. Re-check hourly for long-running sessions.
         const runBackup = () =>
           backupDatabase(opened.path, 7)
@@ -328,7 +329,7 @@ export const useApp = create<AppState>((set, get) => {
         checklistStats.set(it.node_id, s);
       }
       set({ nodes, sessions, history, statusHistory, checklist, checklistStats, settings, rollup, root: rootTotals(nodes, rollup) });
-      applyTheme(settings.theme, settings.skin);
+      applyTheme(settings);
     },
 
     setView: (view) => set({ view }),
@@ -652,18 +653,19 @@ let mediaBound = false;
  * of its styling lives in CSS. Unknown skin ids (e.g. one that was removed)
  * fall back to the first skin.
  */
-export function applyTheme(theme: Settings["theme"], skin: SkinId = DEFAULT_SETTINGS.skin) {
+export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season">) {
+  const { theme, skin, season } = settings;
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const def = SKINS.find((s) => s.id === skin) ?? SKINS[0];
   const dark = theme === "dark" || (theme === "system" && mq.matches);
   root.classList.toggle("dark", dark);
   root.dataset.skin = def.id;
+  root.dataset.season = season === "auto" ? seasonOf(new Date()) : season; // for the skin with trees
   if (!mediaBound) {
     mediaBound = true;
     mq.addEventListener("change", () => {
-      const s = useApp.getState().settings;
-      applyTheme(s.theme, s.skin);
+      applyTheme(useApp.getState().settings);
     });
   }
 }

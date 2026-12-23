@@ -1,0 +1,32 @@
+# The prints of the Kyoto skin
+
+The skin's pictures are drawn by code, then given the look of a woodblock print. The app never runs
+any of this: it only loads the finished files in `src/assets/kyoto`.
+
+| File | What it does |
+|---|---|
+| `layers.cjs` | every picture, cut into the layers the app puts together. Start here |
+| `kit.cjs`, `pk.cjs`, `lib.cjs`, `tools.cjs`, `patterns.cjs` | what they are drawn with: trees, houses, stones, wood grain, skies, the things on the shelves, the cloth patterns |
+| `night.cjs` | turns the inks of the day into those of the night |
+| `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
+| `paper.py` | the fibres of the paper, `paper.webp` |
+| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 29 characters on the signs |
+
+To change a picture, run this in this folder. A name can end in `*`; without a name all of them are drawn.
+
+```bash
+node layers.cjs 'city*' garden
+```
+
+```bash
+python3 press.py
+```
+
+The first needs Playwright with Chromium, the second NumPy, OpenCV and Pillow. `paper.py` also needs
+SciPy, and `kanji.py` needs fontTools with Brotli. The same drawing always gives the same file.
+
+* A layer with `day: 1` is the same by day and by night; the others are written twice, as `-day` and `-night`.
+* `mask` adds a layer that holds only a shape, `-cloth` or `-leaf`. The app fills it with the colour of
+  the project or of the season.
+* The trees that change with the season are layers of their own, `-spring`, `-summer`, `-autumn` and `-winter`.
+* A new character on a sign has to be added to `kanji.py` first, or it falls back to another font.

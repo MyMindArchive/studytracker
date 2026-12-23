@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { projectColor } from "../lib/projectColor";
-import { SUBJECT_COLORS } from "../types";
+import { SKINS } from "../lib/skins";
+import { SEASON_CHOICES, SUBJECT_COLORS } from "../types";
 
 // read from disk: the test runner hands out stylesheets empty
 const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
@@ -40,7 +41,7 @@ describe("the menu of the Mont-Saint-Michel skin", () => {
     const deg = max === r ? ((g - b) / chroma) * 60 : max === g ? 120 + ((b - r) / chroma) * 60 : 240 + ((r - g) / chroma) * 60;
     return { deg: (deg + 360) % 360, chroma };
   };
-  const skin = css.slice(css.indexOf("Skin: Mont-Saint-Michel"));
+  const skin = css.slice(css.indexOf("Skin: Mont-Saint-Michel"), css.indexOf("Skin: Kyoto"));
 
   it("holds no red and nothing near it, in either theme", () => {
     // every rule that paints the menu, and the tokens those rules read
@@ -79,12 +80,13 @@ describe("the wall of the Louvre skin", () => {
   });
 });
 
+const light = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+
 describe("the project colours of the Paris skin", () => {
-  const light = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
   const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Mont-Saint-Michel"));
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
@@ -115,5 +117,58 @@ describe("the project colours of the Paris skin", () => {
     expect(projectColor(null)).toBe("var(--accent)");
     expect(projectColor(projectColor("#84cc16"))).toBe(projectColor("#84cc16"));
     expect(css.slice(0, css.indexOf("Skin: Paris"))).not.toContain("--project-");
+  });
+});
+
+describe("the inks of the Kyoto skin", () => {
+  const skin = css.slice(css.indexOf("Skin: Kyoto"));
+  /** a token's value, in the order the themes are written: light, then dark */
+  const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
+
+  it("can be read on paper and on the page, by day and by night", () => {
+    for (const theme of [0, 1]) {
+      for (const ground of ["panel", "bg", "btn"])
+        for (const ink of ["fg", "muted", "danger", "ok", "warn"]) expect(contrast(token(ink)[theme], token(ground)[theme]), `${ink} on ${ground}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("accent")[theme], token("accent-fg")[theme])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("seal")[theme], "#ffffff"), "words on a seal").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("k-ink")[theme], token("k-sheet")[theme]), "words in a picture").toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("has two mixes of every project colour, for paper and for the night", () => {
+    const [bg, bgDark] = token("bg");
+    for (const c of SUBJECT_COLORS) {
+      const [onPage, onDark, ...more] = token(`project-${c.slice(1)}`);
+      expect(more).toEqual([]);
+      expect(contrast(onPage, bg), `${c} on the page`).toBeGreaterThanOrEqual(3);
+      expect(contrast(onPage, "#ffffff"), `the name of the avenue on ${c}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(onDark, bgDark), `${c} at night`).toBeGreaterThanOrEqual(3);
+      expect(contrast(onDark, "#10151d"), `the name of the avenue on ${c} at night`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("has every picture it asks for, and asks for every picture it has", () => {
+    const asked = [...new Set([...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]))].sort();
+    expect(asked.length).toBeGreaterThan(90);
+    expect(asked).toEqual(readdirSync(new URL("../assets/kyoto", import.meta.url)).sort());
+  });
+
+  it("has trees for every season", () => {
+    for (const s of SEASON_CHOICES.filter((s) => s !== "auto")) {
+      const block = skin.match(new RegExp(`html\\[data-season="${s}"\\] \\{\\n([^}]*)\\}`))![1];
+      for (const at of ["city", "city-near", "garden", "veranda"]) expect(block).toContain(`--k-${at}-trees: url("./assets/kyoto/${at}-${s}.webp")`);
+      expect(block).toMatch(/--k-leaf: #[0-9a-f]{6}/);
+    }
+  });
+});
+
+describe("the hint under the timer's clock", () => {
+  it("speaks of the ring or of the water, whichever the skin has", () => {
+    for (const { id } of SKINS) {
+      const rules = css.split("\n").filter((l) => l.includes(`html[data-skin="${id}"]`));
+      const water = rules.some((l) => l.includes(".basin-note { display: inline; }"));
+      const ringHidden = rules.some((l) => l.includes(".disc-note") && l.includes("display: none"));
+      expect(ringHidden, id).toBe(water);
+    }
   });
 });

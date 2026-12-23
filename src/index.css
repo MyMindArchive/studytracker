@@ -82,15 +82,8 @@
   --disc-tint-2: color-mix(in srgb, var(--fg) 11%, var(--panel));
   --disc-tint-3: color-mix(in srgb, var(--fg) 5%, var(--panel));
   --disc-tint-4: color-mix(in srgb, var(--fg) 14%, var(--panel));
-  --disc-core-1: var(--disc-tint-4);
-  --disc-core-2: var(--disc-tint-1);
-  --disc-core-3: var(--disc-tint-3);
-  --disc-core-4: var(--disc-tint-2);
-  --disc-rest: var(--disc-tint-2);
   --disc-soft: var(--panel);
   --disc-hole: var(--bg);
-  --disc-ink: var(--fg);
-  --disc-ink-2: var(--muted);
 
   /* The pyramid, for skins that show it: three tones of unlit glass and the bars between. */
   --pane-glass-1: var(--disc-tint-1);
@@ -277,14 +270,11 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 
   .list-pane { background: var(--list); }
 
-  /* the disc and the dashboard's opening, where it is largest */
-  .disc-ring { transition: opacity 150ms; }
-  .disc-ring[data-dim="true"] { opacity: 0.25; }
+  /* the ring in the timer's clock, and the dashboard's opening */
   .disc-hole { fill: var(--disc-hole); }
   /* Two projects of equal lightness melt into each other where they touch, so a line
      in the colour of the middle parts every ring from the next. */
   .disc-line { fill: none; stroke: var(--disc-hole); stroke-width: 1.5; }
-  .disc-number { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; color: var(--disc-ink); --muted: var(--disc-ink-2); }
   /* the answer first, where every other screen has its title, and the picture beside it */
   .card.outlook { display: grid; grid-template: "head stage" auto "projects stage" auto "next stage" 1fr / minmax(0, 7fr) minmax(0, 5fr); padding: 0; overflow: hidden; }
   /* its text starts at the same edge as the text of the cards below, in every skin */
@@ -293,19 +283,19 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .outlook-projects { grid-area: projects; min-width: 0; padding: 1rem var(--edge) 0; }
   .outlook-next { grid-area: next; min-width: 0; padding: 1.5rem var(--edge); }
   .outlook-stage { grid-area: stage; display: grid; place-items: center; padding: 1.25rem; background: var(--disc-stage); }
-  .outlook-disc { position: relative; width: min(100%, 27rem); }
   /* half a screen has no room for both side by side: the words first, the picture under them */
   @container dash (width < 42rem) {
     .card.outlook { grid-template: "head" auto "projects" auto "next" auto "stage" auto / minmax(0, 1fr); }
   }
-  .today-figure { position: relative; }
+  .today-figure { position: relative; margin-top: auto; }
   .today-text { position: absolute; inset: auto 0 0.25rem; display: grid; justify-items: center; }
   .empty-figure { width: 9.5rem; }
 
   /* The canvases and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
   .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key,
-  .plan, .metro, .stairs, .studio, .store, .green-room, .workbench, .nav-room { display: none; }
+  .plan, .metro, .stairs, .studio, .store, .green-room, .workbench, .nav-room,
+  .k-cloud, .k-slip, .city, .pagoda, .avenue, .avenue-sign, .avenue-name, .chest, .path, .garden, .entrance, .shelves, .stamp-book, .lamp, .nav-place, .nav-sign, .season-field { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -351,7 +341,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .sidebar { container: nav / inline-size; position: relative; z-index: 2; display: flex; flex-direction: column; flex-shrink: 0; width: min(var(--nav-w, 13rem), 22vw); }
   .brand-block { padding: 1.25rem 1rem 0.75rem; }
   .nav-list { display: flex; flex-direction: column; gap: 0.125rem; padding: 0 0.5rem; }
-  .nav-keys { display: flex; flex-direction: column; gap: 0.25rem; margin-top: auto; padding: 0 1rem 1rem; }
   .nav-resizer { position: absolute; inset: 0 -4px 0 auto; width: 8px; cursor: col-resize; touch-action: none; }
   .nav-resizer:is(:hover, :focus-visible, [data-active="true"]) { outline: none; background: linear-gradient(90deg, transparent 2.5px, var(--accent-2) 0 5.5px, transparent 0); }
   @media (max-width: 999px) {
@@ -499,9 +488,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .goal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1.25rem; align-items: center; }
   .goal-stage { position: relative; display: grid; place-items: center; width: 6.5rem; }
   .goal[data-large="true"] { grid-template-columns: minmax(0, 1fr); }
-  /* its figure would be the dial's ring once more, only smaller */
-  html[data-skin="clean"] .goal { grid-template-columns: minmax(0, 1fr); }
-  html[data-skin="clean"] .goal-stage { display: none; }
   .timer-stage { container: stage / inline-size; }
   /* Focus screen backdrop: image + translucent wash under the timer. With a dark
      wash the tokens are re-pointed to light values so every control stays readable. */
@@ -522,12 +508,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
     --border: #b9bcc4; --sel: #e8e9ee; --note: #f4ecc8;
     --accent: #26272e; --accent-fg: #ffffff; --accent-hover: #3a3c46; --danger: #b3261e; --ok: #1c6b3c; --warn: #7a5000;
     color: var(--fg); color-scheme: light;
-  }
-  /* the ring of today was mixed from the page's colours, so it has to be mixed again from these */
-  html[data-skin="clean"] .timer-stage[data-tone] {
-    --disc-hole: var(--panel); --disc-soft: var(--panel);
-    --disc-tint-1: color-mix(in srgb, var(--fg) 7%, var(--panel)); --disc-tint-2: color-mix(in srgb, var(--fg) 14%, var(--panel));
-    --disc-tint-3: var(--disc-tint-1); --disc-tint-4: var(--disc-tint-2);
   }
   /* words need a ground of their own: a photo is light and dark in the same line */
   .timer-stage[data-tone] :is(.timer-side, .timer-note) { background: color-mix(in srgb, var(--panel) 92%, transparent); border-radius: var(--r-lg); }
@@ -691,7 +671,6 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] :is(.brand, .h1, .stat, .section-title, .outlook-title, .timer-digits) { font-family: var(--font-heading); font-size-adjust: none; font-weight: 500; letter-spacing: 0; }
 
   html[data-skin="louvre"] .pyramid { display: block; }
-  html[data-skin="louvre"] :is(.outlook-disc, .sidebar .disc, .empty-figure.disc) { display: none; }
   html[data-skin="louvre"] .today-text { position: static; display: block; padding: 0 1rem 0.5rem; }
   /* The opening is a wall of the red rooms: what the words say stands on it as wall text, the large canvas
      hangs in the middle, the projects under it on one line, and in front the oak floor with a few visitors.
@@ -797,7 +776,6 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .nav-icon { box-sizing: content-box; padding: 0.3125rem; border: 1.5px solid var(--gilt); border-radius: 999px; background: var(--menu); color: #ffffff; }
   html[data-skin="louvre"] .nav-item[data-active="true"] .nav-icon { background: var(--gallery); border-color: #ffffff; box-shadow: 0 0 0 1.5px var(--gallery); }
   @container nav (width < 9rem) { html[data-skin="louvre"] .nav-list::before { left: calc(50% - 0.625rem); } }
-  @media (height < 44rem) { html[data-skin="louvre"] .nav-keys { visibility: hidden; height: 0; padding: 0; } }
 
   /* the plan. It lies above the list and scrolls away with it; a low window keeps its height for the list */
   @media (height >= 42rem) { html[data-skin="louvre"] .plan { display: block; } }
@@ -966,7 +944,7 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-color: var(--border); }
   html[data-skin="louvre"] .section-title { font-size: var(--text-2xl); line-height: 1.25; }
   /* beside a list the title is the name of the task, so its sections step back one size */
-  html:is([data-skin="louvre"], [data-skin="paris"], [data-skin="mont"]) aside .section-title { font-size: var(--text-lg); line-height: 1.5rem; }
+  html:is([data-skin="louvre"], [data-skin="kyoto"], [data-skin="paris"], [data-skin="mont"]) aside .section-title { font-size: var(--text-lg); line-height: 1.5rem; }
   html[data-skin="louvre"] .outlook-title { font-size: var(--text-4xl); line-height: 1.04; letter-spacing: -0.01em; }
   html[data-skin="louvre"] .table-head { font-size: var(--text-xs); text-transform: none; letter-spacing: 0; }
   html[data-skin="louvre"] .table-head :is(th, span) { font-weight: 500; }
@@ -1132,7 +1110,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .dial-readout { --muted: #d5e8f5; --border: #6fa9d6; --accent: var(--light); color: #ffffff; }
 
   /* its figures */
-  html[data-skin="paris"] :is(.disc, .outlook-disc, .disc-note) { display: none; }
+  html[data-skin="paris"] :is(.disc, .disc-note) { display: none; }
   html[data-skin="paris"] :is(.seine, .tower, .basin) { display: block; }
   html[data-skin="paris"] .basin-note { display: inline; }
   html[data-skin="paris"] .empty-figure.tower { width: auto; height: 11rem; }
@@ -1302,7 +1280,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
   /* The timer is a large window on the same day, and a small clock beside it: nobody watches a clock, but the
      tower that turns gold can be seen from across the room. It lights up to the goal, or through the countdown. */
-  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-layout {
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-layout {
     --view: max(22rem, 100vh - 7.25rem); /* all the height there is */
     --column: clamp(23.75rem, 100cqw - 3rem - var(--view) * 0.74 - var(--between), 27rem); --between: clamp(1.5rem, 4cqw, 4rem);
     grid-template: 1fr auto auto 1fr / minmax(0, calc(var(--view) * 0.78)) var(--column); gap: 0 var(--between); align-items: stretch;
@@ -1319,20 +1297,20 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .timer-scene .river::before { inset: 1.5rem 0 0; }
   .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .goal-stage { display: none; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .goal { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .goal-stage { display: none; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .goal { grid-template-columns: minmax(0, 1fr); }
 
   /* the small clock, with its buttons at its side */
-  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-wrap { grid-area: clock; width: var(--clock); }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-controls .round-btn { width: 4rem; height: 4rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-note { grid-area: note; margin-top: 0.75rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-alarm { grid-area: alarm; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
-  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-side { grid-area: 3 / 2; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-wrap { grid-area: clock; width: var(--clock); }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-controls .round-btn { width: 4rem; height: 4rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-note { grid-area: note; margin-top: 0.75rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-alarm { grid-area: alarm; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-side { grid-area: 3 / 2; }
   html[data-skin="paris"] .timer-side .card:not(.outlook) { padding-block: 0.75rem 0; }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }
@@ -1508,7 +1486,7 @@ html[data-skin="mont"].dark {
   html[data-skin="mont"] .table-head { text-transform: none; letter-spacing: 0; }
 
   /* its figures */
-  html[data-skin="mont"] :is(.disc, .outlook-disc, .disc-note) { display: none; }
+  html[data-skin="mont"] :is(.disc, .disc-note) { display: none; }
   html[data-skin="mont"] :is(.mont, .basin, .outlook-mont) { display: block; }
   html[data-skin="mont"] .basin-note { display: inline; }
   html[data-skin="mont"] .empty-figure.mont { width: 14rem; }
@@ -1608,3 +1586,504 @@ html[data-skin="mont"] .truncate { padding-bottom: 0.2em; margin-bottom: -0.2em;
   html[data-skin="mont"] .outlook-next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
   html[data-skin="mont"] .outlook-next li { border-top: 0; }
 }
+
+/* =====================================================================
+   Skin: Kyoto. The city as a woodblock print: Prussian blue, straw and a
+   few plant colours on paper, by day, and by night with the lamps lit.
+   Clouds of bare paper lie between the scenes and carry the words, as
+   painters of folding screens did it. Every project is an avenue, and the
+   clouds over it clear as the work gets done. The menu is the wooden front
+   of a town house with a cloth over its door. The pictures are printed
+   beforehand (art/kyoto) and only put together here; the trees wear the
+   season of the date, or the one chosen in the settings.
+   ===================================================================== */
+@font-face { font-family: "M PLUS 2 Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/m-plus-2/files/m-plus-2-vietnamese-wght-normal.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "M PLUS 2 Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/m-plus-2/files/m-plus-2-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "M PLUS 2 Variable"; font-weight: 100 900; font-display: swap; src: url("@fontsource-variable/m-plus-2/files/m-plus-2-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("@fontsource-variable/noto-serif-jp/files/noto-serif-jp-vietnamese-wght-normal.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("@fontsource-variable/noto-serif-jp/files/noto-serif-jp-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("@fontsource-variable/noto-serif-jp/files/noto-serif-jp-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* only the characters that stand in the pictures: the whole font has seven thousand */
+@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("./assets/kyoto/kanji.woff2") format("woff2"); unicode-range: U+4E00, U+4E03, U+4E09, U+4E4B, U+4E5D, U+4E8C, U+4E94, U+4EAC, U+5168-9FFF; }
+
+html[data-skin="kyoto"] {
+  --prussian: #1f3f68;
+  --bg: #e2d8bd;
+  --panel: #f8f1de;
+  --panel-2: #e6e0cc;
+  --border: #d3cbb3;
+  --edge: #8f8a78;
+  --btn: #fdf8ea;
+  --fg: #171c26;
+  --muted: #525452;
+  --accent: #1f3f68;
+  --accent-fg: #ffffff;
+  --accent-hover: #142d4d;
+  --accent-2: #1f3f68;
+  --accent-on-dark: #e3b35a;
+  --accent-on-dark-fg: #1a140a;
+  --danger: #a8231a;
+  --seal: #a8231a;
+  --ok: #2b6647;
+  --warn: #7d4c0a;
+  --sel: #ece1c0;
+  --note: #f0dca0;
+  --list: var(--k-paper) var(--panel);
+  /* Red is the seal and means trouble, so priority runs from thin to thick indigo. */
+  --prio-low: #5f7488; --prio-medium: #45648a; --prio-high: #305279; --prio-urgent: #1f3f68; --prio-emergency: #101f35;
+
+  --font-body: "M PLUS 2 Variable", "Hiragino Sans", "Yu Gothic", var(--font-sans);
+  --font-heading: "Noto Serif JP Variable", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --r-sm: 2px; --r-md: 2px; --r-lg: 2px; --r-pill: 2px;
+  --shadow-pop: 0 16px 36px -14px rgba(23, 28, 38, 0.55);
+
+  --dial-glow: 0px;
+  --dial-fade: 1;
+  --disc-stage: transparent;
+  --disc-tint-1: #2b3b52; --disc-tint-2: #2b3b52; --disc-tint-3: #2b3b52; --disc-tint-4: #2b3b52;
+  --disc-soft: #12243f; --disc-hole: #12243f;
+
+  /* the words in a picture keep their colours when a photo behind the timer turns the others */
+  --k-ink: #171c26; --k-ink-2: #45484c; --k-sheet: #fbf5e4; --k-key: #171a22; --k-rim: #6f9ab5;
+  --k-series: linear-gradient(#dfae52, #f6e8bf 50%);
+  --k-sky: #6e9cb6; --k-sky-top: #1d3f6c; --k-dim: transparent;
+  --k-trees: none; /* a filter: the maples are printed once and dimmed at night */
+  --k-heri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath fill='%231f3f68' d='M0 0h16v8H0z'/%3E%3Cpath d='M8 1l5 3-5 3-5-3z' fill='none' stroke='%23e2c77c'/%3E%3Cg fill='%23e2c77c'%3E%3Ccircle cy='4' r='1'/%3E%3Ccircle cx='16' cy='4' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  /* four old cloth patterns, all in one ink, because other colours belong to projects: waves, hemp leaf, linked rings, checks */
+  --k-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath fill='%231f3f68' d='M0 0h20v12H0z'/%3E%3Cg fill='none' stroke='%239dc0cb'%3E%3Cpath d='M-10 6a10 10 0 0 1 20 0a10 10 0 0 1 20 0M-6 6a6 6 0 0 1 12 0M14 6a6 6 0 0 1 12 0'/%3E%3Cg fill='%231f3f68'%3E%3Ccircle cx='10' cy='12' r='9.500'/%3E%3Ccircle cx='10' cy='12' r='6'/%3E%3Ccircle cx='10' cy='12' r='2.500'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --k-hemp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath fill='%231f3f68' d='M0 0h24v12H0z'/%3E%3Cpath d='M0 0l12 12L24 0M0 12L12 0l12 12M0 0v12M12 0v12M24 0v12M0 0l12 4L24 0M0 12l12-4 12 4' fill='none' stroke='%239dc0cb' stroke-width='.8'/%3E%3C/svg%3E");
+  --k-rings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%231f3f68' d='M0 0h12v12H0z'/%3E%3Cg fill='none' stroke='%239dc0cb' stroke-width='.9'%3E%3Ccircle cx='6' cy='6' r='6'/%3E%3Ccircle r='6'/%3E%3Ccircle cx='12' r='6'/%3E%3Ccircle cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --k-checks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath fill='%231f3f68' d='M0 0h18v12H0z'/%3E%3Cpath fill='%239dc0cb' d='M9 0h9v12H9z'/%3E%3C/svg%3E");
+  --k-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-6 3a6 3 0 0 1 12 0a6 3 0 0 1 12 0M0 6a6 3 0 0 1 12 0' fill='none' stroke='%23b4a67c' stroke-width='.8'/%3E%3C/svg%3E");
+  /* the ragged end of a cloud over an avenue; its middle is the number */
+  --k-cloud-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cpath d='M26 0H15q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8h10z' fill='%23fdf8ea'/%3E%3Cpath d='M17 0q-7 1-7 7t6 7H11q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%236f9ab5' stroke-width='3' opacity='.55'/%3E%3Cpath d='M15 0q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%23171a22' stroke-width='1.200'/%3E%3C/svg%3E");
+  --k-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='15'%3E%3Cpath d='M0 0h16q-2 4-8 5q-1 7-8 10z' fill='%231c1d24'/%3E%3Ccircle cx='4' cy='4' r='1.500' fill='none' stroke='%23e8d5a6'/%3E%3C/svg%3E");
+  --k-pull: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13'%3E%3Cpath d='M2 4.500q10-6 20 0q-10 6-20 0z' fill='%231a1a1f'/%3E%3Cpath d='M6 5q0 7 6 7t6-7' fill='none' stroke='%23e8d5a6' stroke-width='1.600'/%3E%3C/svg%3E");
+  --k-dial: url("./assets/kyoto/dial.webp"); --k-float-cloth: url("./assets/kyoto/float-cloth.webp"); --k-lamp: url("./assets/kyoto/lamp.webp");
+  --k-lamp-lit: url("./assets/kyoto/lamp-lit.webp"); --k-paper: url("./assets/kyoto/paper.webp"); --k-street-cloth: url("./assets/kyoto/street-cloth.webp");
+  --k-street-leaf: url("./assets/kyoto/street-leaf.webp"); --k-wood: url("./assets/kyoto/wood.webp"); --k-boards: url("./assets/kyoto/boards-day.webp");
+  --k-bonsai: url("./assets/kyoto/bonsai-day.webp"); --k-cat: url("./assets/kyoto/cat-day.webp"); --k-chest: url("./assets/kyoto/chest-day.webp");
+  --k-city: url("./assets/kyoto/city-day.webp"); --k-city-pine: url("./assets/kyoto/city-pine-day.webp"); --k-drawer: url("./assets/kyoto/drawer-day.webp");
+  --k-entrance: url("./assets/kyoto/entrance-day.webp"); --k-float: url("./assets/kyoto/float-day.webp"); --k-frame: url("./assets/kyoto/frame-day.webp");
+  --k-garden: url("./assets/kyoto/garden-day.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-day.webp"); --k-gardener: url("./assets/kyoto/gardener-day.webp");
+  --k-gate: url("./assets/kyoto/gate-day.webp"); --k-landmarks: url("./assets/kyoto/landmarks-day.webp"); --k-lanterns: url("./assets/kyoto/lanterns-day.webp");
+  --k-noren: url("./assets/kyoto/noren-day.webp"); --k-pagoda: url("./assets/kyoto/pagoda-day.webp"); --k-pagoda-line: url("./assets/kyoto/pagoda-line-day.webp");
+  --k-parcel-104: url("./assets/kyoto/parcel-104-day.webp"); --k-parcel-148: url("./assets/kyoto/parcel-148-day.webp"); --k-parcel-204: url("./assets/kyoto/parcel-204-day.webp");
+  --k-parcel-268: url("./assets/kyoto/parcel-268-day.webp"); --k-parcel-42: url("./assets/kyoto/parcel-42-day.webp"); --k-parcel-70: url("./assets/kyoto/parcel-70-day.webp");
+  --k-plaster: url("./assets/kyoto/plaster-day.webp"); --k-post: url("./assets/kyoto/post-day.webp"); --k-raked: url("./assets/kyoto/raked-day.webp");
+  --k-sandals: url("./assets/kyoto/sandals-day.webp"); --k-shelf: url("./assets/kyoto/shelf-day.webp"); --k-shoji: url("./assets/kyoto/shoji-day.webp");
+  --k-stones: url("./assets/kyoto/stones-day.webp"); --k-street: url("./assets/kyoto/street-day.webp"); --k-street-mist: url("./assets/kyoto/street-mist-day.webp");
+  --k-teahouse: url("./assets/kyoto/teahouse-day.webp"); --k-tools: url("./assets/kyoto/tools-day.webp"); --k-umbrella: url("./assets/kyoto/umbrella-day.webp");
+  --k-veranda: url("./assets/kyoto/veranda-day.webp");
+}
+html[data-skin="kyoto"].dark {
+  --bg: #0e1624;
+  --panel: #172131;
+  --panel-2: #2a384d;
+  --border: #2b3a50;
+  --edge: #56697f;
+  --btn: #1f2c40;
+  --fg: #f0e7d2;
+  --muted: #a9b4c2;
+  --accent: #e3b35a;
+  --accent-fg: #1a140a;
+  --accent-hover: #f0c97c;
+  --accent-2: #e3b35a;
+  --danger: #f2917f;
+  --seal: #b93326;
+  --ok: #8ec7a0;
+  --warn: #e5b45c;
+  --sel: #26344a;
+  --note: #4b3f1f;
+  --prio-low: #43566d; --prio-medium: #55708d; --prio-high: #8fb0cf; --prio-urgent: #bcd3e8; --prio-emergency: #eef4fa;
+  --prio-high-fg: #0e1624; --prio-urgent-fg: #0e1624; --prio-emergency-fg: #0e1624;
+  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.85);
+  --k-ink: #f0e7d2; --k-ink-2: #c3ccd8; --k-sheet: #1f2c40; --k-key: #56697f; --k-rim: #6f8fb0;
+  --k-series: linear-gradient(#5a4a22, #2a3346 55%);
+  --k-sky: #0a1019; --k-sky-top: #050910; --k-dim: rgba(14, 22, 36, 0.42);
+  --k-trees: brightness(0.55) saturate(0.75);
+  --k-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-6 3a6 3 0 0 1 12 0a6 3 0 0 1 12 0M0 6a6 3 0 0 1 12 0' fill='none' stroke='%2350647d' stroke-width='.8'/%3E%3C/svg%3E");
+  --k-cloud-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cpath d='M26 0H15q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8h10z' fill='%231f2c40'/%3E%3Cpath d='M15 0q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%236f8fb0' stroke-width='1.300'/%3E%3C/svg%3E");
+  --k-boards: url("./assets/kyoto/boards-night.webp"); --k-bonsai: url("./assets/kyoto/bonsai-night.webp"); --k-cat: url("./assets/kyoto/cat-night.webp");
+  --k-chest: url("./assets/kyoto/chest-night.webp"); --k-city: url("./assets/kyoto/city-night.webp"); --k-city-pine: url("./assets/kyoto/city-pine-night.webp");
+  --k-drawer: url("./assets/kyoto/drawer-night.webp"); --k-entrance: url("./assets/kyoto/entrance-night.webp"); --k-float: url("./assets/kyoto/float-night.webp");
+  --k-frame: url("./assets/kyoto/frame-night.webp"); --k-garden: url("./assets/kyoto/garden-night.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-night.webp");
+  --k-gardener: url("./assets/kyoto/gardener-night.webp"); --k-gate: url("./assets/kyoto/gate-night.webp"); --k-landmarks: url("./assets/kyoto/landmarks-night.webp");
+  --k-lanterns: url("./assets/kyoto/lanterns-night.webp"); --k-noren: url("./assets/kyoto/noren-night.webp"); --k-pagoda-line: url("./assets/kyoto/pagoda-line-night.webp");
+  --k-pagoda: url("./assets/kyoto/pagoda-night.webp"); --k-parcel-104: url("./assets/kyoto/parcel-104-night.webp"); --k-parcel-148: url("./assets/kyoto/parcel-148-night.webp");
+  --k-parcel-204: url("./assets/kyoto/parcel-204-night.webp"); --k-parcel-268: url("./assets/kyoto/parcel-268-night.webp"); --k-parcel-42: url("./assets/kyoto/parcel-42-night.webp");
+  --k-parcel-70: url("./assets/kyoto/parcel-70-night.webp"); --k-plaster: url("./assets/kyoto/plaster-night.webp"); --k-post: url("./assets/kyoto/post-night.webp");
+  --k-raked: url("./assets/kyoto/raked-night.webp"); --k-sandals: url("./assets/kyoto/sandals-night.webp"); --k-shelf: url("./assets/kyoto/shelf-night.webp");
+  --k-shoji: url("./assets/kyoto/shoji-night.webp"); --k-stones: url("./assets/kyoto/stones-night.webp"); --k-street-mist: url("./assets/kyoto/street-mist-night.webp");
+  --k-street: url("./assets/kyoto/street-night.webp"); --k-teahouse: url("./assets/kyoto/teahouse-night.webp"); --k-tools: url("./assets/kyoto/tools-night.webp");
+  --k-umbrella: url("./assets/kyoto/umbrella-night.webp"); --k-veranda: url("./assets/kyoto/veranda-night.webp");
+}
+/* What the trees wear, on <html data-season>. In winter the rest of the print loses its strength too. */
+html { --k-weather: saturate(1); }
+html[data-season="winter"] { --k-weather: saturate(0.45) brightness(1.08); }
+html[data-season="winter"].dark { --k-weather: saturate(0.6); }
+html[data-season="spring"] {
+  --k-leaf: #eeb4c0;
+  --k-city-trees: url("./assets/kyoto/city-spring.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-spring.webp"); --k-garden-trees: url("./assets/kyoto/garden-spring.webp");
+  --k-veranda-trees: url("./assets/kyoto/veranda-spring.webp");
+}
+html[data-season="summer"] {
+  --k-leaf: #7ba462;
+  --k-city-trees: url("./assets/kyoto/city-summer.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-summer.webp"); --k-garden-trees: url("./assets/kyoto/garden-summer.webp");
+  --k-veranda-trees: url("./assets/kyoto/veranda-summer.webp");
+}
+html[data-season="autumn"] {
+  --k-leaf: #dd8a45;
+  --k-city-trees: url("./assets/kyoto/city-autumn.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-autumn.webp"); --k-garden-trees: url("./assets/kyoto/garden-autumn.webp");
+  --k-veranda-trees: url("./assets/kyoto/veranda-autumn.webp");
+}
+html[data-season="winter"] {
+  --k-leaf: #f6f7f4;
+  --k-city-trees: url("./assets/kyoto/city-winter.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-winter.webp"); --k-garden-trees: url("./assets/kyoto/garden-winter.webp");
+  --k-veranda-trees: url("./assets/kyoto/veranda-winter.webp");
+}
+/* The projects' colours, mixed like dyes: indigo, madder, gardenia and what they make together. Dark ones for paper, light ones for the night. */
+html[data-skin="kyoto"], html[data-skin="kyoto"].dark .timer-stage[data-tone="light"] {
+  --project-6366f1: #4a4fa3; --project-0ea5e9: #1a6a9e; --project-10b981: #2a7a5a; --project-f59e0b: #b35c0e; --project-ef4444: #a63a2c;
+  --project-ec4899: #a8336d; --project-8b5cf6: #6b4a99; --project-14b8a6: #0f7378; --project-f97316: #8c4424; --project-84cc16: #5f7414; --project-a16207: #6d5a2c;
+}
+html[data-skin="kyoto"].dark, html[data-skin="kyoto"] :is(.sidebar, .dial-wrap, .timer-stage[data-tone="dark"]) {
+  --project-6366f1: #8d92e6; --project-0ea5e9: #5fb0e2; --project-10b981: #5cbf95; --project-f59e0b: #ec9a44; --project-ef4444: #ee8d80;
+  --project-ec4899: #e67cb0; --project-8b5cf6: #b195e0; --project-14b8a6: #4fc3c0; --project-f97316: #d08a5e; --project-84cc16: #a9c65a; --project-a16207: #c2ae70;
+}
+html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: var(--border); }
+
+@layer components {
+  html[data-skin="kyoto"] body { background: var(--k-paper) var(--bg); }
+  html[data-skin="kyoto"] :is(.brand, .h1, .stat, .section-title, .outlook-title, .timer-digits) { font-family: var(--font-heading); font-weight: 600; letter-spacing: 0; }
+  html[data-skin="kyoto"] .season-field { display: block; }
+
+  /* ------------------------------------------------ paper, cloth and seals */
+  html[data-skin="kyoto"] .panel-head { background: var(--k-paper) var(--panel); }
+  html[data-skin="kyoto"] aside.bg-panel { background: var(--k-paper) var(--panel); }
+  /* the line under the title of a screen is the cloth edge of a tatami mat */
+  html[data-skin="kyoto"] .view-head { padding-bottom: 1.125rem; border-bottom: 0; background: var(--k-heri) repeat-x 0 100%, var(--k-paper) var(--panel); }
+  html[data-skin="kyoto"] :is(.btn, .input, .seg, .start-btn, .choice, .swatch):not(.btn-ghost, .btn-primary) { background: var(--btn); border-color: var(--edge); }
+  html[data-skin="kyoto"] .input-quiet:not(:hover, :focus) { background: transparent; border-color: transparent; }
+  html[data-skin="kyoto"] :is(.btn, .start-btn, .choice, .round-btn-sm):not(.btn-ghost, .btn-primary):hover { background: var(--panel-2); }
+  html[data-skin="kyoto"] .start-btn:is(:hover, :focus-visible) { background: var(--accent); }
+  html[data-skin="kyoto"] :is(.btn, .seg-item) { font-weight: 600; }
+  html[data-skin="kyoto"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
+  html[data-skin="kyoto"] .choice[data-active="true"] { background: var(--sel); border-color: var(--accent); }
+  html[data-skin="kyoto"] :is(.menu, .dialog, .toast) { border-color: var(--k-key); background: var(--k-paper) var(--panel); }
+  html[data-skin="kyoto"] .table-head { text-transform: none; letter-spacing: 0; }
+  html[data-skin="kyoto"] .table-head :is(th, span) { font-weight: 600; }
+  html[data-skin="kyoto"] .section-title { font-size: var(--text-2xl); line-height: 1.25; }
+  html[data-skin="kyoto"] .switch { border-color: var(--edge); }
+  html[data-skin="kyoto"] .hour-track { background: var(--k-sand) var(--panel-2); }
+  html[data-skin="kyoto"] .timer-digits { font-size: 21cqw; }
+  html[data-skin="kyoto"] .timer-digits[data-long="true"] { font-size: 15cqw; }
+
+  /* a card is a sheet mounted like a hanging scroll, with a strip of brocade above it */
+  html[data-skin="kyoto"] .card { --strip: var(--k-waves); border: 0; border-radius: 0; padding: 2rem 1.5rem 1.5rem; background: linear-gradient(var(--k-key), var(--k-key)) repeat-x 0 0 / auto 1px, var(--strip) repeat-x 0 0, var(--k-paper) var(--panel); }
+  html[data-skin="kyoto"] :is(.dash-grid, .settings-cards) > .card:nth-child(4n + 2) { --strip: var(--k-hemp); }
+  html[data-skin="kyoto"] :is(.dash-grid, .settings-cards) > .card:nth-child(4n + 3) { --strip: var(--k-rings); }
+  html[data-skin="kyoto"] :is(.dash-grid, .settings-cards) > .card:nth-child(4n) { --strip: var(--k-checks); }
+  html[data-skin="kyoto"] aside .card { padding: 1rem 0 0; border-top: 1px solid var(--border); background: none; }
+  html[data-skin="kyoto"] .timer-side .card { --strip: var(--k-heri); padding: 1.5rem 1.25rem 1rem; }
+
+  /* the clouds carry the words */
+  html[data-skin="kyoto"] .k-cloud { display: block; }
+  .k-cloud { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .k-cloud-line { fill: none; stroke: var(--k-key); stroke-width: 2.6; }
+  .k-cloud-paper { fill: var(--panel); }
+  .k-cloud-rim { flood-color: var(--k-rim); }
+
+  /* the slips in the corner of a print */
+  html[data-skin="kyoto"] .k-slip { display: flex; }
+  .k-slip { position: absolute; flex-direction: row-reverse; align-items: flex-start; gap: 3px; pointer-events: none; }
+  .k-slip > span, .k-name { box-sizing: border-box; padding: 5px 2px; border: 1.5px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); font: 600 var(--text-sm) / 1.125rem var(--font-heading); text-align: center; writing-mode: vertical-rl; }
+  .k-slip > span:first-child { order: 1; background: var(--k-series); }
+
+  /* ------------------------------------------------ the menu: the front of a town house */
+  html[data-skin="kyoto"] .sidebar {
+    --fg: #f6ecd6; --muted: #cdbb9c; --panel: transparent; --panel-2: rgba(255, 236, 200, 0.1); --border: rgba(255, 236, 200, 0.3);
+    --accent: #e2bd6d; --accent-fg: #241a15; --accent-2: #e2bd6d;
+    color: var(--fg); border-right: 0;
+    background: radial-gradient(9rem 13rem at 50% calc(100% - 4rem), rgba(255, 190, 96, 0.24), transparent), var(--k-wood) 50% 0, #241811;
+  }
+  html[data-skin="kyoto"] .brand-block { height: 6.5rem; padding: 1.6875rem 1rem 0; background: var(--k-noren) round no-repeat 0 0 / 6.5rem 6rem; }
+  html[data-skin="kyoto"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="kyoto"] .nav-list { gap: 0.25rem; }
+  html[data-skin="kyoto"] .nav-item { height: 3rem; line-height: 1.125rem; font-weight: 500; }
+  html[data-skin="kyoto"] .nav-icon { box-sizing: content-box; padding: 1px; color: var(--accent); }
+  html[data-skin="kyoto"] .nav-place { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1rem; font-weight: 400; color: var(--muted); }
+  @container nav (width >= 11rem) {
+    html[data-skin="kyoto"] .nav-item:not(:has(.badge, .font-mono)) .nav-sign { display: block; }
+  }
+  .nav-sign { font: 500 var(--text-xs) / 0.8125rem var(--font-heading); writing-mode: vertical-rl; white-space: nowrap; color: #cba968; }
+  /* the open screen is a paper window with a lamp behind it */
+  html[data-skin="kyoto"] .nav-item[data-active="true"] { --muted: #5f5446; --accent: #23446b; --accent-fg: #ffffff; background: #fff6df; color: #241a15; font-weight: 700; box-shadow: inset 0 0 0 3px #fff6df, inset 0 0 0 4px #cdb68b, 0 0 0 2px #120b07, 0 0 22px rgba(255, 196, 102, 0.45); }
+  html[data-skin="kyoto"] .nav-item[data-active="true"] .nav-sign { color: #7d4c0a; }
+  html[data-skin="kyoto"].dark .nav-item[data-active="true"] { --muted: #cdbb9c; --accent: #e2bd6d; --accent-fg: #241a15; background: #1f2c40; color: #f6ecd6; box-shadow: inset 0 0 0 1.5px #e3b35a, 0 0 0 2px #0b111c; }
+  html[data-skin="kyoto"].dark .nav-item[data-active="true"] .nav-sign { color: #cba968; }
+  html[data-skin="kyoto"] .nav-item:focus-visible { box-shadow: 0 0 0 2px #241811, 0 0 0 4px #e2bd6d; }
+  /* today: a paper window that lights up from the sill, full when the target is reached */
+  html[data-skin="kyoto"] .today-text { position: static; display: block; padding: 0 1rem 0.25rem; }
+  @media (height >= 38rem) { html[data-skin="kyoto"] .lamp { display: block; } }
+  .lamp { position: relative; width: 142px; height: 128px; margin: 0 auto; background: var(--k-lamp) 0 0 / 100% 100%; }
+  .lamp::after { content: ""; position: absolute; inset: 0; background: var(--k-lamp-lit) 0 0 / 100% 100%; clip-path: inset(calc(113px - 104px * var(--share)) 0 0); }
+  @container nav (width < 9rem) { html[data-skin="kyoto"] .brand-block { padding-inline: 0; background-repeat: no-repeat; background-position: 50% 0; } }
+
+  /* ------------------------------------------------ the dashboard: the city from above */
+  html[data-skin="kyoto"] .card.outlook {
+    --side: 21rem; --view: 19.375rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
+    position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; padding: 0; border: 20px solid transparent; border-image: var(--k-frame) 12.5% / 20px round; border-radius: 0;
+    background: var(--k-paper) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box;
+    grid-template: "head . next" minmax(var(--view), auto) "projects projects projects" auto / minmax(0, 27rem) minmax(0, 1fr) var(--side);
+  }
+  html[data-skin="kyoto"] :is(.outlook-head, .outlook-next, .outlook-projects) { position: relative; z-index: 1; isolation: isolate; }
+  html[data-skin="kyoto"] .outlook-head { align-self: start; padding: 1.125rem 4.5rem 2.25rem 1.25rem; }
+  html[data-skin="kyoto"] .outlook-title { font-size: var(--text-4xl); line-height: 2.5rem; }
+  html[data-skin="kyoto"] .outlook-next { align-self: start; padding: 0.875rem 0.75rem 1.125rem 3.5rem; }
+  html[data-skin="kyoto"] .outlook-next .btn { padding: 0.375rem 0.75rem; font-size: var(--text-sm); line-height: 1.125rem; }
+  html[data-skin="kyoto"] .outlook-projects { padding: 1.25rem 1.25rem 1rem; }
+  html[data-skin="kyoto"] .outlook-stage { grid-area: 1 / 1 / 2 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
+  html[data-skin="kyoto"] .city { display: block; }
+  .city { container-type: inline-size; position: relative; overflow: hidden; }
+  .city-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 40px), var(--k-city) repeat-x calc(var(--x) - 1200px) 100% / 2400px 400px, var(--k-sky); filter: var(--k-weather); }
+  .city-land::after { content: ""; position: absolute; inset: auto 0 0; height: 170px; background: var(--k-city-trees) repeat-x calc(var(--x) - 1200px) 100% / 2400px 170px; filter: var(--k-trees); }
+  .city-pine { position: absolute; left: -22px; bottom: 0; width: 220px; height: 210px; background: var(--k-city-pine) 0 0 / 100% 100%; }
+  .city-near { position: absolute; right: -10px; bottom: 0; width: 130px; height: 170px; background: var(--k-city-near-trees) 0 0 / 100% 100%; filter: var(--k-trees); }
+  .city .k-slip { top: 10px; left: calc(var(--x) - 150px); }
+  .city .pagoda { position: absolute; bottom: 4px; left: calc(var(--x) - 82px); width: 164px; }
+  .city-share { position: absolute; top: 84px; left: calc(var(--x) + 82px); isolation: isolate; width: 184px; height: 66px; margin: 0; padding: 0.375rem 0 0; text-align: center; white-space: nowrap; color: var(--k-ink); }
+
+  html[data-skin="kyoto"] .pagoda { display: block; }
+  .pagoda { position: relative; aspect-ratio: 164 / 300; }
+  .pagoda > i { position: absolute; inset: 0; }
+  .pagoda-plain { background: var(--k-pagoda-line) 0 0 / 100% 100%; }
+  .pagoda-done { background: var(--k-pagoda) 0 0 / 100% 100%; clip-path: inset(calc((298 - 291 * var(--share)) / 300 * 100%) 0 0); transition: clip-path 300ms; }
+  .pagoda > .pagoda-line { inset: calc((298 - 291 * var(--share)) / 300 * 100%) 0 auto; height: 1.5px; background: var(--k-ink); }
+  .pagoda-line::before { content: ""; position: absolute; left: -7px; top: -4px; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: var(--k-ink); }
+  .city .pagoda-line { margin-inline: -1px -18px; }
+
+  /* Every row of the table has its avenue between the number for now and the one for the deadline. */
+  html[data-skin="kyoto"] .outlook-projects .k-cloud { inset: -26px 0 auto; height: 100px; clip-path: inset(-10px 0 42px); }
+  html[data-skin="kyoto"] .outlook-table, html[data-skin="kyoto"] .outlook-table :is(thead, tbody) { display: block; }
+  html[data-skin="kyoto"] .outlook-table tr { display: grid; grid-template: "name now way by date" auto / minmax(0, 13.5rem) 2.75rem minmax(0, 1fr) 5.25rem 4.5rem; align-items: center; column-gap: 0.75rem; }
+  html[data-skin="kyoto"] .outlook-table tbody tr { min-height: 3.375rem; }
+  html[data-skin="kyoto"] .outlook-table td:first-child { display: contents; }
+  html[data-skin="kyoto"] .outlook-table :is(th, td) { padding: 0; }
+  html[data-skin="kyoto"] .outlook-table tr > :nth-child(2) { grid-area: now; }
+  html[data-skin="kyoto"] .outlook-table tr > :nth-child(3) { grid-area: by; font-weight: 700; }
+  html[data-skin="kyoto"] .outlook-table tr > :nth-child(4) { grid-area: date; color: var(--fg); }
+  html[data-skin="kyoto"] .outlook-table th:nth-child(n) { font-weight: 500; color: var(--muted); }
+  html[data-skin="kyoto"] .outlook-table tbody td:nth-child(2) { font: 600 var(--text-lg) / 1.5rem var(--font-heading); }
+  html[data-skin="kyoto"] .outlook-table td:first-child > :first-child { grid-area: name; min-width: 0; }
+  html[data-skin="kyoto"] .outlook-table .dot { display: none; }
+  html[data-skin="kyoto"] .avenue-sign { display: block; }
+  html[data-skin="kyoto"] .avenue-name { display: block; }
+  .avenue-sign { flex-shrink: 0; padding: 2px 3px; color: #ffffff; font: 600 var(--text-xs) / 0.875rem var(--font-heading); writing-mode: vertical-rl; }
+  html[data-skin="kyoto"].dark .avenue-sign { color: #10151d; }
+  html[data-skin="kyoto"] .outlook .text-overdue { padding: 0.125rem 0.4375rem; border-radius: 2px; background: var(--seal); color: #ffffff; font-size: var(--text-xs); white-space: nowrap; }
+
+  html[data-skin="kyoto"] .avenue { display: block; }
+  .avenue { --end: 60px; position: relative; grid-area: way; min-width: 0; height: 46px; margin-left: 0.75rem; }
+  .avenue-street { position: absolute; inset: 0 var(--end) 0 0; overflow: hidden; border-radius: 5px; background: var(--btn); }
+  .avenue-street::after { content: ""; position: absolute; inset: 0; border: 1.75px solid var(--k-key); border-radius: 5px; }
+  .avenue-street > i { position: absolute; inset: 0 auto 0 0; background: repeat-x var(--from) 0 / 1800px 46px; }
+  .avenue-street > .avenue-mist { width: calc(var(--lands) * 100%); background-image: var(--k-street-mist); }
+  .avenue-street > .avenue-clear { width: calc(var(--now) * 100%); background-image: var(--k-street); filter: var(--k-weather); }
+  .avenue-clear > i { position: absolute; inset: 0; mask: repeat-x var(--from) 0 / 1800px 46px; }
+  .avenue-clear > .avenue-leaf { background: var(--k-leaf); mask-image: var(--k-street-leaf); filter: var(--k-trees); }
+  .avenue-clear > .avenue-cloth { background: var(--way); mask-image: var(--k-street-cloth); }
+  .avenue-street > .avenue-cloud { inset: 0 0 0 calc(var(--lands) * 100% - 8px); background: var(--k-cloud-end) no-repeat 0 0 / 26px 46px, linear-gradient(var(--btn), var(--btn)) no-repeat 25px 0 / 100% 100%; }
+  .avenue-float { position: absolute; bottom: 0; left: calc(var(--now) * (100% - var(--end))); width: 38px; height: 50px; margin-left: -19px; background: var(--k-float) 0 0 / 100% 100%; }
+  .avenue-float > i { position: absolute; inset: 0; background: var(--way); mask: var(--k-float-cloth) 0 0 / 100% 100%; }
+  .avenue-end { position: absolute; right: 0; bottom: -2px; width: 60px; height: 56px; background: var(--k-landmarks) calc(var(--no) * -60px) 0 / 600px 56px; }
+  /* three samples say what the three states mean */
+  html[data-skin="kyoto"] .crossing-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; margin-top: 0.375rem; }
+  html[data-skin="kyoto"] .crossing-key > span::before { content: ""; display: inline-block; width: 2rem; height: 1rem; margin-right: 0.5rem; vertical-align: -0.1875rem; border: 1px solid var(--k-key); background: var(--sample, var(--btn)); }
+  html[data-skin="kyoto"] .crossing-key-done { --sample: var(--k-street) -150px -18px / 1400px 36px; }
+  html[data-skin="kyoto"] .crossing-key-steps { --sample: var(--k-street-mist) -150px -18px / 1400px 36px; }
+  /* nine or ten avenues: the rows move together, the picture stays */
+  html[data-skin="kyoto"] .outlook[data-many="true"] tbody tr { min-height: 2.875rem; }
+  html[data-skin="kyoto"] .outlook[data-many="true"] .avenue { height: 38px; }
+  html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-street > i { background-position-y: 100%; }
+  html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-clear > i { mask-position: var(--from) 100%; }
+  html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-end { scale: 0.8; transform-origin: 50% 100%; }
+  @container dash (width < 72rem) {
+    html[data-skin="kyoto"] .card.outlook { --side: 19rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
+    .city .k-slip { visibility: hidden; }
+  }
+  /* no room for three: the next steps go under the table, and the pagoda to the right */
+  @container dash (width < 62rem) {
+    html[data-skin="kyoto"] .card.outlook { --x: calc(100cqw - 17.5rem); grid-template: "head ." minmax(var(--view), auto) "projects projects" auto "next next" auto / minmax(0, 27rem) minmax(16rem, 1fr); }
+    html[data-skin="kyoto"] .outlook-next { padding: 0.5rem 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+    html[data-skin="kyoto"] .outlook-next .k-cloud { display: none; }
+  }
+  @container dash (width < 52rem) {
+    html[data-skin="kyoto"] .outlook-table tbody tr { grid-template: "name now by date" auto "way way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; padding-block: 0.375rem; row-gap: 0.25rem; }
+    html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by date" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; }
+    .avenue { margin-left: 0; }
+    .city-near { display: none; }
+    /* and the picture stands above the words */
+    html[data-skin="kyoto"] .card.outlook { --x: 50cqw; grid-template: "." var(--view) "head" auto "projects" auto "next" auto / minmax(0, 1fr); }
+    html[data-skin="kyoto"] .outlook-head { padding: 1rem 1.25rem 0.5rem; }
+    html[data-skin="kyoto"] .outlook-head .k-cloud { display: none; }
+    .city-pine { left: -110px; }
+  }
+
+  /* ------------------------------------------------ the tree: a step chest */
+  @media (height >= 42rem) { html[data-skin="kyoto"] .chest { display: block; } }
+  .chest { container: chest / inline-size; position: sticky; left: 0; width: 100cqw; padding: 0.75rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 1.25rem), #7f9a62 calc(100% - 1.25rem) calc(100% - 1.125rem), #a9b57c calc(100% - 1.125rem) calc(100% - 0.25rem), #5c7a4c calc(100% - 0.25rem)), var(--k-plaster) 0 0 / 900px 300px; }
+  html[data-skin="kyoto"].dark .chest { background: linear-gradient(transparent calc(100% - 1.25rem), #2b4336 calc(100% - 1.25rem) calc(100% - 1.125rem), #1f342b calc(100% - 1.125rem) calc(100% - 0.25rem), #15261f calc(100% - 0.25rem)), var(--k-plaster) 0 0 / 900px 300px; }
+  .chest-steps { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-bottom: 0.625rem; }
+  .chest-top { grid-area: 1 / var(--top) / 2 / -1; display: flex; align-items: center; gap: 0.625rem; min-height: 3.375rem; padding: 0 1.25rem 0 0.75rem; color: var(--k-ink); }
+  .chest-top > p { flex: 1 1 0; min-width: 0; max-width: 16rem; }
+  .chest-top > .k-name { flex-shrink: 0; }
+  .chest-bonsai, .chest-cat { align-self: flex-end; flex-shrink: 0; background: 0 0 / 100% 100%; }
+  .chest-bonsai { width: 92px; height: 74px; margin: -1.25rem 0 -3px auto; background-image: var(--k-bonsai); }
+  .chest-cat { width: 54px; height: 50px; margin-bottom: -2px; background-image: var(--k-cat); }
+  .chest-block { position: relative; display: flex; flex-direction: column; gap: 1px; height: 3.875rem; padding: 0.3125rem 0.75rem 0.4375rem; background: var(--k-corner) no-repeat 0 0, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
+  html[data-skin="kyoto"].dark .chest-block { border-color: #10161f; }
+  .chest-block::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 15px; background: var(--k-corner); scale: -1 1; }
+  .chest-name { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 0.375rem; font-weight: 700; }
+  .chest-row { display: flex; flex: 1; gap: 3px; min-height: 0; }
+  .chest-drawer { container: drawer / inline-size; position: relative; flex: 1 1 0; min-width: 0; background: var(--k-drawer) 0 0 / 100% 100%; box-shadow: 0 0 0 1.25px #2a1a10; cursor: pointer; }
+  /* dyed as far as the task is done */
+  .chest-drawer::before { content: ""; position: absolute; inset: 0 calc(100% - var(--done) * 100%) 0 0; background: var(--way); opacity: 0.92; }
+  .chest-drawer::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 24px; height: 13px; translate: -50% 0; background: var(--k-pull); }
+  .chest-drawer:hover { filter: brightness(1.08); }
+  .chest-drawer[data-open="true"] { z-index: 1; translate: 0 5px; box-shadow: 0 0 0 1.75px #14100c, 0 -6px 0 0 #120b07, 0 5px 6px rgba(20, 10, 4, 0.55); }
+  .chest-label { position: absolute; inset: 3px 4px auto; padding: 0 0.3125rem; background: #fdf8ea; color: #171c26; line-height: 1.125rem; }
+  html[data-skin="kyoto"].dark .chest-label { background: #1f2c40; color: #f0e7d2; }
+  @container drawer (width < 2.75rem) { .chest-label { display: none; } }
+  @container chest (width < 44rem) { .chest-bonsai { display: none; } }
+  @container chest (width < 34rem) { .chest-steps, .chest { display: none !important; } }
+  html[data-skin="kyoto"] .tree-row.tree-grid[data-depth="0"] { border-top: 1px solid var(--border); font-weight: 600; }
+  html[data-skin="kyoto"] .tree-row[data-selected="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+  /* ------------------------------------------------ the Focus list: a garden path under it */
+  @media (height >= 44rem) {
+    html[data-skin="kyoto"] .path { display: block; }
+    html[data-skin="kyoto"] .focus-body:has(> .path) { flex-direction: column; }
+    html[data-skin="kyoto"] .focus-body:has(> .path) .empty-figure { display: none; }
+  }
+  .path { container-type: size; position: relative; flex: 0 0 clamp(18.75rem, 46vh, 29.25rem); overflow: hidden; }
+  .path-view { --u: calc(100cqh / 468); --w: 100cqw; position: absolute; inset: 0; }
+  .path-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 8%), var(--k-garden) 50% 0 / max(100cqw, 512.8cqh) 100%; filter: var(--k-weather); }
+  .path-land::after { content: ""; position: absolute; inset: 0; background: var(--k-garden-trees) no-repeat 50% 0 / max(100cqw, 512.8cqh) 45.3%; filter: var(--k-trees); }
+  .path .k-slip { top: 0.5rem; right: 1rem; }
+  .path-view > i { position: absolute; background: 0 0 / 100% 100%; }
+  .path-view > .path-gate { left: calc(var(--u) * 38); top: calc(var(--u) * 284); width: calc(var(--u) * 122); height: calc(var(--u) * 122); background-image: var(--k-gate); }
+  .path-view > .path-house { right: calc(var(--u) * -14); top: calc(var(--u) * 264); width: calc(var(--u) * 232); height: calc(var(--u) * 164); background-image: var(--k-teahouse); }
+  .path-view > .path-pine { left: 0; top: calc(var(--u) * 16); width: calc(var(--u) * 200); height: calc(var(--u) * 430); background-image: var(--k-garden-pine); pointer-events: none; }
+  .path-view > .path-stone { width: calc(var(--u) * 50); height: calc(var(--u) * 34); margin: calc(var(--u) * -15) 0 0 calc(var(--u) * -25); background: var(--k-stones) calc(var(--no) * var(--u) * -50) 0 / calc(var(--u) * 250) 100%; }
+  .path-post { position: absolute; width: 0; }
+  .path-post::before { content: ""; position: absolute; inset: 0 auto calc(var(--u) * 36) -1.5px; width: 3px; background: linear-gradient(90deg, #7a5232, #4d3424); }
+  .path-post::after { content: ""; position: absolute; bottom: calc(var(--u) * 3); left: calc(var(--u) * -15); width: calc(var(--u) * 30); height: calc(var(--u) * 38); background: var(--k-lanterns) 0 0 / 200% 100%; }
+  .path-post[data-next="true"]::after { background-position: 100% 0; filter: drop-shadow(0 0 calc(var(--u) * 14) #ffd674) drop-shadow(0 0 calc(var(--u) * 5) #ffe9a8); }
+  .path-label { position: absolute; z-index: 1; top: 0; display: flex; align-items: center; gap: 0.625rem; width: max-content; height: 1.625rem; padding: 0 0.5rem 0 0.375rem; border: 1.25px solid var(--k-key); border-left: 7px solid var(--way); background: var(--k-sheet); color: var(--k-ink); font-weight: 600; cursor: pointer; }
+  .path-post[data-side="left"] .path-label { right: -1px; }
+  .path-post[data-side="right"] .path-label { left: -1px; }
+  .path-post[data-next="true"] .path-label { background: var(--prussian); color: #ffffff; }
+  html[data-skin="kyoto"].dark .path-post[data-next="true"] .path-label { background: #e3b35a; color: #1a140a; }
+  .path-label:hover > .truncate { text-decoration: underline; text-underline-offset: 3px; }
+  .path-foot { position: absolute; isolation: isolate; inset: auto 0 0; display: flex; justify-content: space-between; gap: 1rem; height: 2.5rem; padding: 1rem 1.25rem 0 4.25rem; font-weight: 500; color: var(--k-ink); }
+  .path-foot > span:nth-of-type(2) { font-weight: 400; }
+  html[data-skin="kyoto"] .path-foot .k-cloud { clip-path: inset(-10px 0 0); }
+  @container focus (width < 48rem) { .path-foot > span:nth-of-type(2) { display: none; } }
+
+  /* ------------------------------------------------ the timer: a stone garden to rake */
+  html[data-skin="kyoto"] .timer-scene { container-type: inline-size; grid-area: 1 / 1 / -1 / 2; position: sticky; top: 0; display: block; height: var(--view); overflow: hidden; }
+  html[data-skin="kyoto"] .timer-stage .timer-layout { --view: max(26rem, 100vh - 4rem); grid-template-columns: minmax(0, 1fr) var(--column); }
+  html[data-skin="kyoto"] .timer-dial { --clock: clamp(9.5rem, var(--column) - 11.5rem, 14.5rem); padding-top: 1.5rem; }
+  html[data-skin="kyoto"] .timer-side { padding-bottom: 1.5rem; }
+  html[data-skin="kyoto"] .garden { display: block; }
+  /* in a tall and narrow window the floor ends a little below the picture */
+  .garden { container-type: size; position: absolute; inset: 0 0 auto; height: min(100%, 123cqw + 6rem); background: var(--k-boards) 50% 100% / 727px 140px; }
+  .garden::before, .garden::after { content: ""; position: absolute; top: 0; width: calc(100cqh * 700 / 2722); height: 100%; background: var(--k-shoji) 100% 0 / auto 100%; }
+  .garden::before { right: calc(50% + 43.4cqh); } .garden::after { left: calc(50% + 43.4cqh); }
+  .garden-picture { position: absolute; top: 0; left: 50%; width: min(100cqh * 727 / 836, 107cqw); aspect-ratio: 727 / 836; translate: -50% 0; background: var(--k-veranda) 0 0 / 100% 100%; }
+  .garden-trees { position: absolute; left: 0; top: 9.57%; width: 100%; height: 19.14%; background: var(--k-veranda-trees) 0 0 / 100% 100%; filter: var(--k-trees); }
+  .garden-gravel { position: absolute; left: 3.576%; top: 43.06%; width: 92.85%; height: 39.23%; }
+  .garden-gravel > i { position: absolute; inset: 0; background: var(--k-raked) 0 0 / 100% 100%; }
+  .garden-gravel > .garden-round { clip-path: inset(0 calc(100% - var(--round) * 100%) 0 0); opacity: 0.35; }
+  .garden-gravel > .garden-raked { clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0); }
+  .garden-gravel > .garden-edge { left: calc(var(--share) * 100%); width: 0; background: none; border-left: 1.5px dashed var(--k-ink-2); }
+  .garden-man { position: absolute; top: 48.3%; left: clamp(0%, 3.576% + var(--share) * 92.85% - 5.78%, 85.1%); width: 14.3%; aspect-ratio: 104 / 182; background: var(--k-gardener) 0 0 / 100% 100%; }
+  .garden .k-slip { top: 11%; right: calc(max(0px, (100% - 100cqw) / 2) + 4.5%); }
+  .garden-label { position: absolute; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5rem); bottom: max(2rem, 100% - 100cqh + 2rem); margin: 0; padding: 0.125rem 0.625rem; border: 1.5px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); }
+  html[data-skin="kyoto"] .dial-wrap { background: radial-gradient(circle, var(--k-dim) 48.4%, transparent 48.6%), var(--k-dial) 0 0 / 100% 100%; }
+  html[data-skin="kyoto"] :is(.dial-tick, .goal-stage) { display: none; }
+  html[data-skin="kyoto"] .goal { grid-template-columns: minmax(0, 1fr); }
+  html[data-skin="kyoto"] .dial-track { stroke: transparent; }
+  html[data-skin="kyoto"] .dial-wrap .disc { --muted: #a9b4c2; }
+  html[data-skin="kyoto"] .dial-readout { --fg: #ffffff; --muted: #d8e0ea; --accent: #e3b35a; --border: #56697f; color: #ffffff; }
+  html[data-skin="kyoto"] .round-btn { border-radius: 999px; font-weight: 600; }
+  html[data-skin="kyoto"] .round-btn:not(:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--edge); }
+  html[data-skin="kyoto"] .round-btn[data-primary]:not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4px var(--accent-fg), inset 0 0 0 6px var(--accent), inset 0 0 0 7px var(--accent-fg); }
+  html[data-skin="kyoto"] .round-dot { border-radius: 999px; }
+
+  /* ------------------------------------------------ the inbox: parcels in the entrance */
+  html[data-skin="kyoto"] .entrance { display: block; }
+  .entrance { container: entrance / inline-size; position: sticky; left: 0; height: 212px; overflow: hidden; background: var(--k-entrance) repeat-x 0 0 / 1400px 212px; color: var(--k-ink); }
+  .entrance-shelf { position: absolute; left: 1.875rem; right: 1.875rem; bottom: 66px; display: flex; align-items: flex-end; gap: 1.875rem; }
+  .parcel { position: relative; flex: 0 1 var(--wide); min-width: 0; height: 106px; cursor: pointer; transition: translate 150ms; }
+  .parcel > i { --sheet: var(--k-parcel-42); --drawn: 42; position: absolute; top: 0; left: calc(-14 / var(--drawn) * 100%); width: calc((1 + 28 / var(--drawn)) * 100%); height: 112px; background: var(--sheet) 0 calc(var(--cloth) * -112px) / 100% 448px; }
+  .parcel[data-drawn="70"] > i { --sheet: var(--k-parcel-70); --drawn: 70; }
+  .parcel[data-drawn="104"] > i { --sheet: var(--k-parcel-104); --drawn: 104; }
+  .parcel[data-drawn="148"] > i { --sheet: var(--k-parcel-148); --drawn: 148; }
+  .parcel[data-drawn="204"] > i { --sheet: var(--k-parcel-204); --drawn: 204; }
+  .parcel[data-drawn="268"] > i { --sheet: var(--k-parcel-268); --drawn: 268; }
+  .parcel:hover { translate: 0 -3px; }
+  .parcel[data-ticked="true"] { translate: 0 -9px; }
+  .parcel-tag { position: absolute; top: calc(100% - 12px); left: 50%; display: grid; justify-items: center; padding: 0.0625rem 0.375rem; translate: -50% 0; border: 1.25px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); white-space: nowrap; }
+  .parcel[data-ticked="true"] .parcel-tag { background: var(--accent); color: var(--accent-fg); }
+  .entrance-more { align-self: center; padding: 0.125rem 0.5rem; background: var(--k-sheet); white-space: nowrap; }
+  .entrance-note { position: absolute; top: 20px; right: 15rem; width: 19rem; margin: 0; padding: 0.5rem 0.75rem; border: 1.25px solid var(--k-key); background: var(--k-sheet); line-height: 1.125rem; }
+  .entrance .k-slip { top: 14px; right: 8.5rem; }
+  .entrance > i { position: absolute; background: 0 0 / 100% 100%; }
+  .entrance-sandals { right: 200px; bottom: 2px; width: 92px; height: 44px; background-image: var(--k-sandals) !important; }
+  .entrance-umbrella { right: 28px; bottom: 2px; width: 70px; height: 196px; background-image: var(--k-umbrella) !important; }
+  @container entrance (width >= 64rem) { .entrance-shelf { right: 35.5rem; } }
+  @container entrance (width < 64rem) { .entrance:not([data-bare="true"]) :is(.entrance-note, .k-slip) { display: none; } .entrance-shelf { right: 7rem; } .entrance-sandals { right: 96px; } }
+  @container entrance (width < 40rem) { .entrance[data-bare="true"] .k-slip { display: none; } .entrance-note { right: 7rem; } }
+  html[data-skin="kyoto"] .inbox-empty .empty-figure { display: none; }
+  .inbox-empty .entrance { align-self: stretch; flex-shrink: 0; margin-bottom: 3rem; text-align: left; }
+
+  /* ------------------------------------------------ the settings: staggered shelves */
+  html[data-skin="kyoto"] .shelves { display: grid; }
+  .shelves { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 0.75rem 0 0.75rem; background: var(--k-plaster) 0 0 / 900px 300px; color: var(--k-ink); }
+  .shelf { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; padding: 1.5rem 0.25rem 0; font-weight: 600; line-height: 1rem; outline: none; cursor: pointer; }
+  .shelf:nth-child(4n + 3), .shelf:nth-child(4n) { padding: 0 0.25rem 1.5rem; }
+  .shelf > i { position: relative; z-index: 1; width: 100px; height: 88px; margin-inline: -1rem; background: var(--k-tools) calc(var(--at) * -100px) 0 / 800px 88px; transition: translate 150ms; }
+  .shelf:hover > i { translate: 0 -3px; }
+  .shelf > span { margin-top: 1.125rem; }
+  .shelf:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: 3px; }
+  .shelf:focus-visible > span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  /* one board under every two things, and a short post where the next one is higher or lower */
+  .shelf:nth-child(odd)::before { content: ""; position: absolute; top: calc(1.5rem + 60px); left: 0; width: 200%; height: 44px; background: var(--k-shelf) 0 0 / 100% 100%; }
+  .shelf:nth-child(4n + 3)::before { top: 60px; }
+  .shelf:nth-child(odd):not(:first-child)::after { content: ""; position: absolute; z-index: 2; top: 73px; left: -7px; width: 14px; height: 44px; background: var(--k-post) 0 0 / 100% 100%; }
+
+  /* ------------------------------------------------ the stamp book */
+  html[data-skin="kyoto"] .card.stamp-book { display: block; padding: 0.5rem 0 0; background: none; }
+  .stamp-pages { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-top: 0.75rem; border: 10px solid var(--prussian); outline: 1.25px solid var(--k-key); outline-offset: -1px; box-shadow: 0 7px 0 -1px color-mix(in srgb, var(--k-key) 28%, transparent); background: var(--btn); }
+  .stamp-pages > li { display: flex; flex-direction: column; align-items: center; min-height: 12rem; padding: 1rem 0.625rem 0.875rem; border-left: 1px solid var(--border); text-align: center; color: var(--muted); }
+  .stamp-pages > li:nth-child(even) { background: var(--panel); }
+  .stamp-pages b { margin-top: 0.5rem; color: var(--fg); }
+  .stamp-pages svg { width: 6rem; height: 6rem; rotate: -4deg; }
+  .stamp-pages li:nth-child(even) svg { rotate: 3deg; }
+  .stamp-pages :is(.stamp-lines, .stamp-edge) { fill: none; stroke: var(--way); stroke-width: 1.75; }
+  .stamp-pages .stamp-edge { stroke-width: 3.5; }
+  .stamp-core { fill: var(--way); }
+  .stamp-done { font: 700 24px/1 var(--font-heading); text-anchor: middle; fill: #fffaf0; }
+  html[data-skin="kyoto"].dark .stamp-done { fill: #10151d; }
+  .stamp-free > i { width: 4.375rem; height: 4.375rem; margin: 0.8125rem 0 1.375rem; border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, transparent); }
+  @container dash (width < 62rem) { .stamp-pages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @container dash (width < 32rem) { .stamp-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}
+/* Outside the layers, because these answer utilities in the markup. A late task carries the seal; hollow when it comes from a task below. */
+html[data-skin="kyoto"] :is(.due[data-tone="overdue"], .tag.text-danger) { padding: 0.125rem 0.4375rem; border-color: transparent; border-radius: 2px; background: var(--seal); color: #ffffff; font-weight: 600; }
+html[data-skin="kyoto"] .due[data-tone="overdue"][data-inherited="true"] { background: none; box-shadow: inset 0 0 0 1px currentColor; color: var(--danger); }
+html[data-skin="kyoto"] .timer-stage-content { padding: 0 1.5rem 0 0; }
+html[data-skin="kyoto"] .timer-side .card { padding: 1.25rem 0.75rem 0.75rem; }
+html[data-skin="kyoto"] .inbox-empty { justify-content: flex-start; padding: 0; }

@@ -22,6 +22,12 @@ export const SKINS: SkinDef[] = [
     swatch: ["#822a24", "#fdf9f0", "#74201f", "#e3b655"],
   },
   {
+    id: "kyoto",
+    label: "Kyoto",
+    blurb: "A woodblock print of the city. Every project is an avenue, and the clouds clear as the work gets done. By day or by night.",
+    swatch: ["#1f3f68", "#f8f1de", "#8db184", "#dd8a45"],
+  },
+  {
     id: "paris",
     label: "Paris",
     blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
@@ -32,12 +38,6 @@ export const SKINS: SkinDef[] = [
     label: "Mont-Saint-Michel",
     blurb: "A print of the bay in limestone, slate and tide grey. Projects cross before the tide, and the abbey is inked as the work gets done. Light or dark.",
     swatch: ["#22343b", "#dcdedb", "#57626a", "#e6dfd0"],
-  },
-  {
-    id: "clean",
-    label: "Clean",
-    blurb: "The original. Quiet greys, graphite accent, light or dark.",
-    swatch: ["#f7f7f8", "#ffffff", "#1c1c22", "#6b6b76"],
   },
 ];
 

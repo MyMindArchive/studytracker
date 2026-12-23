@@ -1,5 +1,5 @@
-import { Disc } from "./Disc";
 import { Mont } from "./Mont";
+import { Pagoda } from "../kyoto/Pagoda";
 import { Pyramid } from "./Pyramid";
 import { Tower } from "./Tower";
 
@@ -7,10 +7,10 @@ import { Tower } from "./Tower";
 export function EmptyFigure() {
   return (
     <>
-      <Disc className="empty-figure" />
       <Pyramid parts={[]} className="empty-figure" />
       <Tower share={0} className="tower empty-figure" />
       <Mont share={0} className="empty-figure" />
+      <Pagoda share={0} className="empty-figure" />
     </>
   );
 }

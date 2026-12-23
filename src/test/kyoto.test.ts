@@ -1,0 +1,153 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { Avenue } from "../components/kyoto/Avenue";
+import { Chest } from "../components/kyoto/Chest";
+import { GardenPath } from "../components/kyoto/GardenPath";
+import { Parcels } from "../components/kyoto/Parcels";
+import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
+import { StampBook } from "../components/kyoto/StampBook";
+import { StoneGarden } from "../components/kyoto/StoneGarden";
+import { sectionId } from "../components/walk/Workbench";
+import { AVENUES, cloth, pages, parcel, PARCELS, posts, seasonOf } from "../lib/kyoto";
+import { PAINTINGS } from "../lib/paintings";
+import { spread, type Wing } from "../lib/walk";
+import type { Session } from "../types";
+
+vi.mock("../lib/resize", async (real) => ({ ...(await real<typeof import("../lib/resize")>()), useWidth: () => [{ current: null }, 1200] }));
+
+const session = (id: string, minutes: number): Session => ({ id, node_id: null, cycle_id: null, mode: "single", planned_seconds: minutes * 60, actual_seconds: minutes * 60, started_at: "2026-10-05T08:00:00.000Z", ended_at: "2026-10-05T09:00:00.000Z", ended_reason: "completed", note: null, source: "timer", tz_offset: 0 });
+
+describe("the seasons of the Kyoto skin", () => {
+  it("follow the date, with red maples until the end of the year", () => {
+    const by = Array.from({ length: 12 }, (_, m) => seasonOf(new Date(2026, m, 15)));
+    expect(by).toEqual(["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "summer", "autumn", "autumn", "autumn"]);
+  });
+
+  it("are offered in the settings, where only the skin with trees shows them", () => {
+    const view = readFileSync(new URL("../components/settings/SettingsView.tsx", import.meta.url), "utf8");
+    const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+    expect(view).toMatch(/className="season-field">\s*<Field label="Season"/);
+    expect(css).toMatch(/\.season-field \{ display: none; \}/);
+    expect([...css.matchAll(/html\[data-skin="(\w+)"\] \.season-field/g)].map((m) => m[1])).toEqual(["kyoto"]);
+  });
+});
+
+describe("an avenue", () => {
+  it("is there for every place on the wall", () => {
+    expect(AVENUES).toHaveLength(PAINTINGS.length);
+    expect(new Set(AVENUES.map((a) => a.kanji)).size).toBe(AVENUES.length);
+  });
+
+  it("is clear up to what is done, misty up to where the pace gets, and cloudy after that", () => {
+    const html = (parts: { from: number; to: number; color: string; soft?: boolean }[]) => renderToStaticMarkup(createElement(Avenue, { parts, no: 2, color: "red" }));
+    const some = html([{ from: 0, to: 0.4, color: "red" }, { from: 0.4, to: 0.62, color: "red", soft: true }]);
+    expect(some).toContain("--now:0.4;--lands:0.62");
+    for (const layer of ["avenue-clear", "avenue-mist", "avenue-cloud"]) expect(some).toContain(layer);
+    const all = html([{ from: 0, to: 1, color: "red" }]);
+    expect(all).not.toMatch(/avenue-mist|avenue-cloud/);
+    const none = html([]);
+    expect(none).toContain("--now:0;--lands:0");
+    expect(none).not.toMatch(/avenue-mist|avenue-clear/);
+  });
+});
+
+describe("the garden path", () => {
+  it("hangs the labels so that no post crosses one, however close the lanterns are", () => {
+    for (const pcts of [[63, 40, 51, 44, 43, 3], [50, 50, 50, 50, 50, 50], [0, 0, 100], [10]]) {
+      const p = posts(pcts, 0.03, spread);
+      expect(p.map((x) => x.i).sort()).toEqual(pcts.map((_, i) => i));
+      for (const a of p)
+        for (const b of p) {
+          if (a === b) continue;
+          // the label of `a` runs away from its post; every post on that side has to start lower than it
+          if (a.side === "left" ? b.at < a.at : b.at > a.at) expect(b.level, `${b.i} beside ${a.i} of ${pcts}`).toBeGreaterThan(a.level);
+        }
+    }
+  });
+
+  it("lights the lantern of the first task only", () => {
+    const climbing = [63, 40, 51].map((pct, i) => ({ id: `t${i}`, name: `Task ${i}`, pct, color: "red" }));
+    const html = renderToStaticMarkup(createElement(GardenPath, { climbing, onOpen: () => {} }));
+    expect(html.match(/data-next="true"[\s\S]*?<\/div>/)![0]).toContain("Task 0");
+    expect(html.match(/data-next="true"/g)).toHaveLength(1);
+    expect(html.match(/path-stone/g)).toHaveLength(20);
+  });
+});
+
+describe("the step chest", () => {
+  const wing = (id: string, shares: [number, number][]): Wing =>
+    ({ id, name: id, color: "#6366f1", done: shares.reduce((a, [s, d]) => a + s * d, 0), rooms: shares.map(([share, done], i) => ({ id: `${id}${i}`, name: `${id} ${i}`, share, done })) }) as Wing;
+
+  it("has a drawer as wide as the task counts, dyed as far as it is done, and opens one", () => {
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.25, 1], [0.75, 0.2]])], to: "a1", here: true, onOpen: () => {} }));
+    expect(html).toContain("flex-grow:0.25;--done:1");
+    expect(html).toContain("flex-grow:0.75;--done:0.2");
+    expect(html.match(/data-open="true"/g)).toHaveLength(1);
+    expect(html).toContain("40%");
+  });
+
+  it("says how many projects had no room, and is not there without any", () => {
+    const many = Array.from({ length: 13 }, (_, i) => wing(`w${i}`, [[1, 0.5]]));
+    expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, here: false, onOpen: () => {} }))).toContain("3 more in the list");
+    expect(renderToStaticMarkup(createElement(Chest, { wings: [], to: null, here: false, onOpen: () => {} }))).toBe("");
+  });
+});
+
+describe("the stone garden", () => {
+  it("is raked as far as the session, and faintly as far as the round will get", () => {
+    const html = renderToStaticMarkup(createElement(StoneGarden, { share: 0.3, round: 0.5, label: "of 4 rounds" }));
+    expect(html).toContain("--share:0.3;--round:0.5");
+    expect(html).toContain("garden-round");
+    expect(html).toContain("30%");
+    expect(renderToStaticMarkup(createElement(StoneGarden, { share: 0.3, round: 0.3 }))).not.toMatch(/garden-round|garden-label/);
+  });
+});
+
+describe("the entrance", () => {
+  it("wraps a longer session in a wider parcel, and always in the same cloth", () => {
+    const wide = [5, 15, 25, 50, 90, 240].map((m) => parcel(m * 60));
+    for (let i = 1; i < wide.length; i++) expect(wide[i].width).toBeGreaterThanOrEqual(wide[i - 1].width);
+    for (const p of wide) {
+      expect(PARCELS).toContain(p.drawn);
+      expect(Math.max(p.width / p.drawn, p.drawn / p.width)).toBeLessThan(1.35); // hardly stretched
+    }
+    expect(cloth("some-session")).toBe(cloth("some-session"));
+    for (const id of ["a", "b", "c", "session-17"]) expect([0, 1, 2, 3]).toContain(cloth(id));
+  });
+
+  it("has a parcel for each of the newest twelve, and counts the rest", () => {
+    const props = { ticked: new Set(["s1"]), onTick: () => {} };
+    const html = renderToStaticMarkup(createElement(Parcels, { ...props, sessions: Array.from({ length: 15 }, (_, i) => session(`s${i}`, 25)) }));
+    expect(html.match(/class="parcel"/g)).toHaveLength(12);
+    expect(html.match(/data-ticked="true"/g)).toHaveLength(1);
+    expect(html).toContain("3 more in the list");
+    expect(renderToStaticMarkup(createElement(Parcels, { ...props, sessions: [] }))).toContain("The shelf is empty");
+  });
+});
+
+describe("the shelves", () => {
+  it("hold one thing for every section of the settings, in the order of the page", () => {
+    const view = readFileSync(new URL("../components/settings/SettingsView.tsx", import.meta.url), "utf8");
+    const sections = [...view.matchAll(/<Section\s+title="([^"]+)"/g)].map((m) => sectionId(m[1])).sort();
+    expect(ON_THE_SHELF.map((t) => sectionId(t.title)).sort()).toEqual(sections);
+    expect(ON_THE_SHELF.map((t) => t.at).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(renderToStaticMarkup(createElement(Shelves)).match(/<button/g)).toHaveLength(8);
+  });
+});
+
+describe("the stamp book", () => {
+  it("always has a free page after the last stamp, in whole rows", () => {
+    expect([0, 1, 7, 8, 15].map(pages)).toEqual([8, 8, 8, 16, 16]);
+  });
+
+  it("stamps the finished projects and says how many there are", () => {
+    const works = Array.from({ length: 17 }, (_, i) => ({ id: `p${i}`, name: `Project ${i}`, color: "#6366f1", on: new Date(2026, 5, i + 1), hours: 2 }));
+    const html = renderToStaticMarkup(createElement(StampBook, { works, wall: new Map() }));
+    expect(html.match(/stamp-done/g)).toHaveLength(15);
+    expect(html.match(/stamp-free/g)).toHaveLength(1);
+    expect(html).toContain("17 projects, 34h, the last 15 are here");
+    expect(renderToStaticMarkup(createElement(StampBook, { works: [], wall: new Map() }))).toContain("nothing yet");
+  });
+});

@@ -11,7 +11,7 @@ import { buildWorkbook, workbookBytes } from "../lib/xlsx";
 import { strFromU8, unzipSync } from "fflate";
 import { weekKey } from "../lib/time";
 import { SKINS } from "../lib/skins";
-import { DEFAULT_SETTINGS } from "../types";
+import { SEASON_CHOICES, DEFAULT_SETTINGS } from "../types";
 
 let db: SqlJsDriver;
 beforeEach(async () => {
@@ -1117,7 +1117,7 @@ describe("skins", () => {
     }
     expect(sanitizeSettings({ skin: "not-a-skin" }).skin).toBe(DEFAULT_SETTINGS.skin);
     // removed skins, still saved in someone's settings or backup
-    for (const skin of ["rythme", "terminal", "soft", "press"]) expect(sanitizeSettings({ skin }).skin).toBe("louvre");
+    for (const skin of ["rythme", "terminal", "soft", "press", "clean"]) expect(sanitizeSettings({ skin }).skin).toBe("louvre");
   });
 
   it("starts in the Louvre everywhere, and a skin somebody chose stays", async () => {
@@ -1127,6 +1127,14 @@ describe("skins", () => {
     expect((await loadSettings(db)).skin).toBe("louvre");
     await saveSetting(db, "skin", "paris");
     expect((await loadSettings(db)).skin).toBe("paris");
+  });
+
+  it("keeps the season somebody chose, and goes by the date until then", async () => {
+    expect(DEFAULT_SETTINGS.season).toBe("auto");
+    for (const season of SEASON_CHOICES) expect(sanitizeSettings({ season }).season).toBe(season);
+    expect(sanitizeSettings({ season: "monsoon" }).season).toBe("auto");
+    await saveSetting(db, "season", "winter");
+    expect((await loadSettings(db)).season).toBe("winter");
   });
 
   it("each skin defines the tokens the picker swatch needs", () => {

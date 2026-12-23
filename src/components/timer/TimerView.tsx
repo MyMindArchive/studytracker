@@ -15,10 +15,10 @@ import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
 import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
+import { StoneGarden } from "../kyoto/StoneGarden";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Mont } from "../ui/Mont";
-import { Pyramid } from "../ui/Pyramid";
 import { Seine } from "../ui/Seine";
 import { useToday } from "./useToday";
 import { ViewHeader } from "../layout/ViewHeader";
@@ -126,6 +126,7 @@ export function TimerView() {
               <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
               {/* in steps of half a percent: there is a lot of paint to dry */}
               <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
             </div>
             <div className="timer-dial">
               <div className="dial-wrap">
@@ -266,7 +267,7 @@ export function TimerView() {
                 </div>
               )}
 
-              {countUp && <Goal seconds={elapsed} goal={goal} color={color} large={!idle} />}
+              {countUp && <Goal seconds={elapsed} goal={goal} large={!idle} />}
 
               {/* tag */}
               <div>
@@ -313,18 +314,16 @@ export function TimerView() {
 /**
  * The count-up against its goal: the skin's own figure, filling as the clock runs, with the
  * buttons that set how far. While the clock runs the choices beside it are gone and the
- * figure takes their room. Paris has its figure in the large picture, .timer-scene.
+ * figure takes their room. Only the Mont stands here: the other skins have their figure in the
+ * large picture, .timer-scene.
  */
-function Goal({ seconds, goal, color, large }: { seconds: number; goal: number; color: string; large: boolean }) {
+function Goal({ seconds, goal, large }: { seconds: number; goal: number; large: boolean }) {
   const share = Math.min(1, seconds / (goal * 3600));
   const left = goal * 3600 - seconds;
-  const parts = share > 0 ? [{ from: 0, to: share, color }] : [];
   return (
     <div className="goal" data-large={large}>
       <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
         <Mont share={share} />
-        <Pyramid parts={parts} />
-        <Disc rings={[{ key: "goal", title: "", parts }]} hole={132} />
       </div>
       <div className="grid gap-2">
         <p>

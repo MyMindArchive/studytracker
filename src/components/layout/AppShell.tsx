@@ -17,16 +17,16 @@ import { cn } from "../../lib/cn";
 import { isNumber, NAV, navStep, navWidth, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
 
 /**
- * `keys` goes in the tooltip: a menu of icons alone has no room for the list of shortcuts. `room` is the stop the
- * screen is on the walk through the Louvre; the skin that is one shows it.
+ * `keys` goes in the tooltip. `room` is the stop the screen is on the walk through the Louvre, `place` and `sign` where
+ * it is in Kyoto; the skin that is one shows it.
  */
-const VIEWS: { id: View; label: string; room: string; icon: typeof ListTree; keys?: string }[] = [
-  { id: "tree", label: "Tree", room: "the plan", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
-  { id: "focus", label: "Focus", room: "the stairs", icon: Target },
-  { id: "timer", label: "Timer", room: "the studio", icon: TimerIcon, keys: "Space start / pause" },
-  { id: "inbox", label: "Inbox", room: "the store", icon: Inbox },
-  { id: "dashboard", label: "Dashboard", room: "the red room", icon: BarChart3 },
-  { id: "settings", label: "Settings", room: "the workshop", icon: SettingsIcon },
+const VIEWS: { id: View; label: string; room: string; place: string; sign: string; icon: typeof ListTree; keys?: string }[] = [
+  { id: "tree", label: "Tree", room: "the plan", place: "the chest", sign: "箪笥", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
+  { id: "focus", label: "Focus", room: "the stairs", place: "the garden path", sign: "露地", icon: Target },
+  { id: "timer", label: "Timer", room: "the studio", place: "the stone garden", sign: "石庭", icon: TimerIcon, keys: "Space start / pause" },
+  { id: "inbox", label: "Inbox", room: "the store", place: "the entrance", sign: "玄関", icon: Inbox },
+  { id: "dashboard", label: "Dashboard", room: "the red room", place: "the folding screen", sign: "屏風", icon: BarChart3 },
+  { id: "settings", label: "Settings", room: "the workshop", place: "the shelves", sign: "棚", icon: SettingsIcon },
 ];
 
 const NAV_KEY = "studytracker.nav_w";
@@ -147,10 +147,9 @@ export function AppShell() {
         <div className="brand-block">
           <div className="brand @max-[9rem]/nav:hidden">StudyTracker</div>
           <div className="brand @min-[9rem]/nav:hidden" title="StudyTracker">ST</div>
-          <div className="brand-note text-xs text-muted @max-[9rem]/nav:hidden">local-first</div>
         </div>
         <ul className="nav-list">
-          {VIEWS.map(({ id, label, room, icon: Icon, keys }) => (
+          {VIEWS.map(({ id, label, room, place, sign, icon: Icon, keys }) => (
             <li key={id}>
               <button
                 onClick={() => setView(id)}
@@ -164,6 +163,7 @@ export function AppShell() {
                 <span className="nav-label flex-1 text-left @max-[9rem]/nav:hidden">
                   {label}
                   <span className="nav-room text-xs">{room}</span>
+                  <span className="nav-place text-xs">{place}</span>
                 </span>
                 {id === "inbox" && showBadge && (
                   <>
@@ -177,24 +177,13 @@ export function AppShell() {
                     <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 @min-[9rem]/nav:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
                   </>
                 )}
+                <span className="nav-sign @max-[9rem]/nav:hidden" lang="ja" aria-hidden>
+                  {sign}
+                </span>
               </button>
             </li>
           ))}
         </ul>
-        <div className="nav-keys text-xs text-muted @max-[9rem]/nav:hidden">
-          <div>
-            <span className="kbd">space</span> start / pause
-          </div>
-          <div>
-            <span className="kbd">N</span> new task
-          </div>
-          <div>
-            <span className="kbd">E</span> edit percent
-          </div>
-          <div>
-            <span className="kbd">{MOD}Z</span> undo
-          </div>
-        </div>
         <TodayFigure />
         <div
           className="nav-resizer"
