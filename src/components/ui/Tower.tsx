@@ -11,6 +11,8 @@ const curve = (points: [number, number][]) => (h: number) => {
   return w0 * (w1 / w0) ** ((h - h0) / (h1 - h0));
 };
 const outer = curve([[0, 62.5], [30, 46], [57, 33.5], [86, 25], [115, 18.8], [160, 12.4], [210, 8], [276, 4.8], [300, 3.4]]);
+/** How far the iron reaches from the middle at a share of its height, as a share of its height. */
+export const towerReach = (share: number) => outer(share * HEIGHT) / HEIGHT;
 /** the inside of each leg; they meet at 190 m */
 const inner = curve([[0, 38], [30, 26.5], [57, 17.5], [86, 11.6], [115, 7.4], [150, 3], [190, 0.4]]);
 

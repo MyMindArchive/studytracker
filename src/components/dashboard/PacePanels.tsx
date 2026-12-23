@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { cn } from "../../lib/cn";
 import { ownDeadline, pacePanels, type PacePanel, type PacePoint } from "../../lib/pace";
 import type { DeadlineOutlook, DeadlineVerdict, VelocityRow } from "../../lib/stats";
+import { projectColor } from "../../lib/projectColor";
 
 const TONE: Record<DeadlineVerdict, string> = {
   "on-track": "text-ok",
@@ -57,7 +58,7 @@ const path = (pts: PacePoint[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${(p
 
 function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: Date }) {
   const { row, history, projected, needed, cut } = panel;
-  const color = row.color ?? "var(--accent)";
+  const color = projectColor(row.color);
   const deadline = ownDeadline(row);
   const goal = needed?.[1];
   const landing = projected?.[1] ?? (needed ? { x: needed[1].x, y: row.currentPct } : undefined);

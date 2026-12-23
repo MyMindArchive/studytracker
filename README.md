@@ -246,7 +246,7 @@ inherited by everything beneath it.
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
-  or arch of a bridge, depending on the skin) per project with what is done and, lighter, where the pace lands
+  or boat on the Seine, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -292,9 +292,10 @@ Four skins restyle the whole app without touching layout or data, each in light 
 * **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
   Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
   is all work together, the small ones are the projects. Priority runs from light to dark slate.
-* **Paris**: a zinc grey page with the blue hour painted at the top of the dashboard, and headings in
-  Bricolage Grotesque. The Eiffel Tower is lit up to the share of all work that is done, each
-  project is an arch of a bridge with water in it, and the menu is the pier it springs from. Red appears only for a project past its deadline; a late task is
+* **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
+  in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
+  all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
+  finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
@@ -306,7 +307,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
 the tower, the Mont, or a half ring in Clean.
 
-The rings, the pyramid, the bridge and the crossings are charts of the same numbers. All are drawn and the skin
+The rings, the pyramid, the boats and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,

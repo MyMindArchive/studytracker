@@ -14,6 +14,7 @@ import { creditedSessions, nodeWeeks, type NodeWeek } from "../../lib/stats";
 import { dayKey, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
 import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
+import { projectColor } from "../../lib/projectColor";
 import { fmtPct } from "./TreeRow";
 
 const UNITS = ["hours", "pages", "problems", "chapters"];
@@ -119,7 +120,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
     <div className="flex flex-col gap-4 p-4">
       <div key={`head-${node.id}`}>
         <div className="flex items-start gap-3">
-          {isSubject && <span className="dot mt-2.5 h-3 w-3" style={{ background: color ?? "var(--accent)" }} />}
+          {isSubject && <span className="dot mt-2.5 h-3 w-3" style={{ background: projectColor(color) }} />}
           <NameField name={node.name} onSave={(name) => patchNode(node.id, { name })} />
         </div>
         <Status
@@ -259,7 +260,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
                       <button
                         key={c}
                         className={cn("dot h-5 w-5 border-2", node.color === c ? "border-fg" : "border-transparent")}
-                        style={{ background: c }}
+                        style={{ background: projectColor(c) }}
                         onClick={() => patchNode(node.id, { color: c })}
                         aria-label={`Color ${c}`}
                       />
@@ -375,7 +376,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
 
       <div className="card">
         <div className="section-title mb-2">Last {weeks.length} weeks</div>
-        <Weeks weeks={weeks} color={color ?? "var(--accent)"} />
+        <Weeks weeks={weeks} color={projectColor(color)} />
       </div>
 
       <div className="card">

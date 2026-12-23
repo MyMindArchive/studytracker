@@ -38,6 +38,7 @@ import { dayKey, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
 import { cn } from "../../lib/cn";
 import { readJson, writeJson } from "../../lib/resize";
+import { projectColor } from "../../lib/projectColor";
 import { InfoTip } from "../ui/Field";
 import { HourBar } from "./HourBar";
 import { Outlook } from "./Outlook";
@@ -140,7 +141,7 @@ export function DashboardView() {
                 {week.map((w) => (
                   <li key={w.subjectId}>
                     <div className="flex items-baseline gap-2 text-sm">
-                      <span className="dot h-2.5 w-2.5" style={{ background: w.color ?? "var(--accent)" }} />
+                      <span className="dot h-2.5 w-2.5" style={{ background: projectColor(w.color) }} />
                       <span className="min-w-0 flex-1 truncate">{w.name}</span>
                       <span className="whitespace-nowrap tabular-nums">
                         {shortHours(w.hours)}
@@ -195,7 +196,7 @@ export function DashboardView() {
               if (total === 0) return null;
               return (
                 <li key={k.key} className="flex items-baseline gap-1.5">
-                  <span className="dot h-2 w-2" style={{ background: k.key === UNASSIGNED ? UNASSIGNED_COLOR : k.color ?? "var(--accent)" }} />
+                  <span className="dot h-2 w-2" style={{ background: k.key === UNASSIGNED ? UNASSIGNED_COLOR : projectColor(k.color) }} />
                   {k.name} <span className="tabular-nums text-muted">{shortHours(total)}</span>
                 </li>
               );
@@ -229,7 +230,7 @@ export function DashboardView() {
                     dataKey={k.key}
                     name={k.name}
                     stackId="t"
-                    fill={k.key === UNASSIGNED ? UNASSIGNED_COLOR : k.color ?? "var(--accent)"}
+                    fill={k.key === UNASSIGNED ? UNASSIGNED_COLOR : projectColor(k.color)}
                     stroke="var(--panel)"
                     strokeWidth={1.5}
                     radius={0}
@@ -437,7 +438,7 @@ function AgingRowView({ r, span, onOpen }: { r: AgingRow; span: number; onOpen: 
     .filter(Boolean)
     .join("\n");
   const at = (daysAgo: number) => `${Math.max(0, Math.min(100, 100 - (daysAgo / span) * 100))}%`;
-  const color = r.color ?? "var(--accent)";
+  const color = projectColor(r.color);
   const idle = r.idleDays ?? 0;
 
   return (
@@ -522,7 +523,7 @@ function BiasTable({ rows }: { rows: BiasRow[] }) {
                 }
               >
                 <td className="max-w-0 truncate py-1.5">
-                  {r.color && <span className="dot mr-2 h-2 w-2" style={{ background: r.color }} />}
+                  {r.color && <span className="dot mr-2 h-2 w-2" style={{ background: projectColor(r.color) }} />}
                   {r.name}
                 </td>
                 <td className="py-1.5 text-right tabular-nums">{r.samples}</td>
@@ -588,7 +589,7 @@ function PlannedRow({ row, scale, leaf }: { row: PlannedActualRow; scale: number
   return (
     <div className={cn("grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_8.5rem] items-center gap-4 text-sm", leaf && "mt-1 text-xs text-muted")}>
       <span className={cn("flex min-w-0 items-center gap-2", leaf && "pl-[1.125rem]")}>
-        {!leaf && <span className="dot h-2.5 w-2.5" style={{ background: row.color ?? "var(--accent)" }} />}
+        {!leaf && <span className="dot h-2.5 w-2.5" style={{ background: projectColor(row.color) }} />}
         <span className="truncate" title={row.name}>
           {row.name}
         </span>
