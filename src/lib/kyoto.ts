@@ -49,11 +49,30 @@ export function posts(pcts: number[], gap: number, apart: (at: number[], gap: nu
 export const PARCELS = [42, 70, 104, 148, 204, 268];
 const PX_PER_MINUTE = 2.8;
 
-/** As wide as the session was long, and the drawing that comes closest to it, so that a pattern is hardly stretched. */
-export function parcel(seconds: number): { width: number; drawn: number } {
-  const width = Math.min(PARCELS.at(-1)!, Math.max(PARCELS[0], (seconds / 60) * PX_PER_MINUTE));
+export interface Parcel {
+  width: number;
+  /** the width of the drawing that comes closest, so that a pattern is hardly stretched */
+  drawn: number;
+}
+
+/** As wide as the session was long. `scale` makes all parcels of a shelf smaller together. */
+export function parcel(seconds: number, scale = 1): Parcel {
+  const width = Math.max(PARCELS[0], Math.min(PARCELS.at(-1)!, (seconds / 60) * PX_PER_MINUTE) * scale);
   const drawn = PARCELS.reduce((a, b) => (Math.abs(Math.log(b / width)) < Math.abs(Math.log(a / width)) ? b : a));
   return { width: Math.round(width), drawn };
+}
+
+/**
+ * The parcels that fit on a shelf `room` pixels wide, `gap` apart. When it gets crowded all of them shrink by the same
+ * share, at most to half, so that they still compare, and those that find no room even then stay in the list: `note` is
+ * the space for the words that say how many. One always stands there.
+ */
+export function shelve(seconds: number[], room: number, gap: number, note: number): Parcel[] {
+  const wide = (scale: number, n = seconds.length) => seconds.slice(0, n).reduce((a, s) => a + parcel(s, scale).width + gap, -gap);
+  for (let scale = 1; scale >= 0.5; scale -= 0.05) if (wide(scale) <= room) return seconds.map((s) => parcel(s, scale));
+  let n = seconds.length - 1;
+  while (n > 1 && wide(0.5, n) + gap + note > room) n--;
+  return seconds.slice(0, Math.max(1, n)).map((s) => parcel(s, 0.5));
 }
 
 /** One of four cloths, always the same one for the same session. */

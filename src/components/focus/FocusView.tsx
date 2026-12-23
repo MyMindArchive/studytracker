@@ -131,7 +131,7 @@ export function FocusView() {
         </div>
       </ViewHeader>
 
-      <div ref={bodyRef} className="focus-body relative flex min-h-0 flex-1">
+      <div ref={bodyRef} className="focus-body relative min-h-0 flex-1">
         <section className="list-pane @container min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
@@ -171,13 +171,9 @@ export function FocusView() {
             </div>
           )}
         </section>
-        {/* the details need the room when they are open beside the list */}
-        {!(detail && paneW !== null) && (
-          <>
-            <Stairs climbing={climbing} onOpen={select} />
-            <GardenPath climbing={climbing} onOpen={select} />
-          </>
-        )}
+        {/* the stairs stand beside the list, where the details need the room when they are open; the garden lies under it */}
+        {!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}
+        <GardenPath climbing={climbing} onOpen={select} />
         {detail}
       </div>
 

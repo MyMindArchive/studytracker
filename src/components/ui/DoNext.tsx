@@ -25,7 +25,7 @@ export function DoNext({ limit = 3 }: { limit?: number }) {
               <li key={i.node.id} className="flex items-center gap-3 border-t border-app py-2 first:border-t-0">
                 <span className="dot h-3 w-3" style={{ background: projectColor(i.subject.color) }} />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-sm font-medium" title={i.node.name}>
+                  <span className="line-clamp-2 text-sm font-medium wrap-anywhere" title={i.node.name}>
                     {i.node.name}
                   </span>
                   {/* in a narrow pane the date goes under the name, which needs the width more */}

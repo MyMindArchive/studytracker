@@ -10,7 +10,7 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, cloth, pages, parcel, PARCELS, posts, seasonOf } from "../lib/kyoto";
+import { AVENUES, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -88,6 +88,15 @@ describe("the step chest", () => {
     expect(html).toContain("40%");
   });
 
+  it("has a word on every drawer, and speaks of an open one only when there is one", () => {
+    const bare: Wing = { ...wing("p", [[1, 0.56]]), rooms: [{ id: "p", name: "p", share: 1, done: 0.56 }] };
+    const html = (to: string | null) => renderToStaticMarkup(createElement(Chest, { wings: [bare, wing("a", [[1, 0]])], to, here: false, onOpen: () => {} }));
+    expect(html("a0")).toContain("no tasks yet");
+    expect(html("a0")).toContain("The open drawer is your next task");
+    // the deadline sits on the project, which is no drawer
+    for (const to of ["a", null]) expect(html(to)).not.toMatch(/open drawer|data-open="true"/);
+  });
+
   it("says how many projects had no room, and is not there without any", () => {
     const many = Array.from({ length: 13 }, (_, i) => wing(`w${i}`, [[1, 0.5]]));
     expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, here: false, onOpen: () => {} }))).toContain("3 more in the list");
@@ -117,9 +126,23 @@ describe("the entrance", () => {
     for (const id of ["a", "b", "c", "session-17"]) expect([0, 1, 2, 3]).toContain(cloth(id));
   });
 
+  it("never puts more on the shelf than fits, and keeps them comparable", () => {
+    const gap = 30;
+    for (const room of [120, 400, 634, 1100])
+      for (const minutes of [[720, 20, 29, 38, 47, 56, 65, 74, 83, 92, 101, 110], [5, 5, 5], [240], Array.from({ length: 12 }, () => 240)]) {
+        const p = shelve(minutes.map((m) => m * 60), room, gap, 116);
+        const used = p.reduce((a, x) => a + x.width + gap, -gap);
+        if (p.length > 1) expect(used + (p.length < minutes.length ? gap + 116 : 0), `${minutes} in ${room}`).toBeLessThanOrEqual(room + 1);
+        expect(p.length).toBeGreaterThan(0);
+        for (const x of p) expect(x.width).toBeGreaterThanOrEqual(PARCELS[0]);
+      }
+    // with room to spare nothing shrinks
+    expect(shelve([50 * 60, 90 * 60], 1100, gap, 116)).toEqual([parcel(50 * 60), parcel(90 * 60)]);
+  });
+
   it("has a parcel for each of the newest twelve, and counts the rest", () => {
     const props = { ticked: new Set(["s1"]), onTick: () => {} };
-    const html = renderToStaticMarkup(createElement(Parcels, { ...props, sessions: Array.from({ length: 15 }, (_, i) => session(`s${i}`, 25)) }));
+    const html = renderToStaticMarkup(createElement(Parcels, { ...props, sessions: Array.from({ length: 15 }, (_, i) => session(`s${i}`, 10)) }));
     expect(html.match(/class="parcel"/g)).toHaveLength(12);
     expect(html.match(/data-ticked="true"/g)).toHaveLength(1);
     expect(html).toContain("3 more in the list");

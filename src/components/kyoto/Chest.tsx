@@ -17,6 +17,8 @@ export const Chest = memo(function Chest({ wings, to, here, onOpen }: { wings: W
   const more = wings.length - shown.length;
   /** seven and more stand three abreast, so that the chest leaves the list its height */
   const cols = shown.length > 6 ? 3 : 2;
+  /** a deadline can sit on the project itself, and then no drawer is the next one */
+  const open = shown.some((w) => w.rooms.some((r) => r.id === to));
   return (
     <div className="chest" aria-hidden>
       {/* the top step may be a short one, and what stands on the step below it is beside it */}
@@ -26,7 +28,8 @@ export const Chest = memo(function Chest({ wings, to, here, onOpen }: { wings: W
             箪笥
           </span>
           <p className="text-xs">
-            Each drawer is one task. The open drawer is {here ? "the open task" : "your next task"}.{more > 0 && ` ${more} more in the list.`}
+            {open ? `Each drawer is one task. The open drawer is ${here ? "the open task" : "your next task"}.` : "Each drawer is one task, coloured as far as it is done."}
+            {more > 0 && ` ${more} more in the list.`}
           </p>
           <i className="chest-bonsai" />
           <i className="chest-cat" />
@@ -42,11 +45,10 @@ export const Chest = memo(function Chest({ wings, to, here, onOpen }: { wings: W
             <div className="chest-row">
               {w.rooms.map((r) => (
                 <div key={r.id} className="chest-drawer" data-open={r.id === to} style={{ flexGrow: r.share, "--done": r.done } as React.CSSProperties} onClick={() => onOpen(r.id)} title={`${r.name}, ${Math.round(r.done * 100)}%`}>
-                  {r.id !== w.id && (
-                    <span className="chest-label text-xs">
-                      <span className="block truncate">{r.name}</span>
-                    </span>
-                  )}
+                  {/* a project without tasks is one drawer, and its name stands above it already */}
+                  <span className="chest-label text-xs" data-empty={r.id === w.id}>
+                    <span className="block truncate">{r.id === w.id ? "no tasks yet" : r.name}</span>
+                  </span>
                 </div>
               ))}
             </div>

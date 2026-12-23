@@ -11,7 +11,7 @@ export const City = memo(function City({ overall, label }: { overall: number; la
       <i className="city-pine" />
       <i className="city-near" />
       <Slip view="屏風" />
-      <Pagoda share={overall} line />
+      <Pagoda share={overall} line={label !== undefined} />
       {label && (
         <p className="city-share">
           <Cloud shape="share" />
