@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { Measure } from "../../lib/measure";
 import { Tower, towerReach } from "./Tower";
 
@@ -33,6 +34,9 @@ const TREES = (() => {
   }
   return out;
 })();
+
+/** The street lamps, evenly spaced on both sides of the tower and clear of the number that stands beside it. */
+const LAMPS = Array.from({ length: 11 }, (_, i) => 206 + i * 148).flatMap((off) => [BANK / 2 - off, BANK / 2 + off]);
 
 /** Mansard roofs far behind them. */
 const ROOFS = (() => {
@@ -97,6 +101,7 @@ function Boat() {
 export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: string })[]; overall: number; active: string | null }) {
   const ways = lanes.map((m) => ({ ...m, now: m.parts.find((p) => !p.soft)?.to ?? 0, lands: m.parts.at(-1)?.to ?? 0 }));
   const high = overall > 0.82;
+  const id = useId();
   return (
     <div className="seine" data-high={high} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
       <svg className="seine-clouds" viewBox={`0 0 ${BANK} 240`} aria-hidden>
@@ -115,6 +120,21 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
           <path key={part} className={`tree-${part}`} d={TREES[part]} />
         ))}
       </svg>
+      <svg className="seine-lamps" viewBox={`0 0 ${BANK} ${FOOT}`} aria-hidden>
+        <radialGradient id={id}>
+          <stop className="lamp-glow" stopOpacity={0.6} />
+          <stop className="lamp-glow" offset={0.35} stopOpacity={0.2} />
+          <stop className="lamp-glow" offset={1} stopOpacity={0} />
+        </radialGradient>
+        {LAMPS.map((x) => (
+          <g key={x} transform={`translate(${x} ${FOOT})`}>
+            <circle className="lamp-halo" cy={-31} r={22} fill={`url(#${id})`} />
+            <path className="lamp-post" d="M-2.5 0L-0.9-3V-27H0.9V-3L2.5 0Z" />
+            <path className="lamp-light" d="M-2.2-27.5L-3.2-34H3.2L2.2-27.5Z" />
+            <path className="lamp-post" d="M-3.8-34L0-37.5L3.8-34Z" />
+          </g>
+        ))}
+      </svg>
       <div className="seine-tower">
         <Tower share={overall} className="tower" />
         {lanes.length > 0 && (
@@ -126,6 +146,16 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
       </div>
       <div className="river">
         <Tower share={overall} className="tower tower-mirror" mirror />
+        <svg className="river-lamps" viewBox={`0 0 ${BANK} 34`} preserveAspectRatio="none" aria-hidden>
+          <radialGradient id={`${id}water`}>
+            <stop className="lamp-glow" stopOpacity={1} />
+            <stop className="lamp-glow" offset={0.5} stopOpacity={0.6} />
+            <stop className="lamp-glow" offset={1} stopOpacity={0} />
+          </radialGradient>
+          {LAMPS.map((x) => (
+            <ellipse key={x} cx={x} rx={6.5} ry={34} fill={`url(#${id}water)`} />
+          ))}
+        </svg>
         {ways.map((w) => (
           <figure key={w.key} className="lane" data-dim={active !== null && active !== w.key} style={{ "--way": w.color, "--now": w.now, "--lands": w.lands } as React.CSSProperties}>
             <figcaption className="lane-name truncate text-sm">{w.title}</figcaption>
@@ -140,6 +170,13 @@ export function Seine({ lanes, overall, active }: { lanes: (Measure & { color: s
               <span className="lane-now stat">{Math.round(w.now * 100)}%</span>
               <Boat />
             </div>
+            {/* a lantern on the pier, so in the evening every boat sails towards a light */}
+            <svg className="lane-light" viewBox="-6 -20 12 20" aria-hidden>
+              <circle className="lamp-halo" cy={-11} r={26} fill={`url(#${id})`} />
+              <path className="lamp-post" d="M-3.5 0V-3H-0.9V-7.5H0.9V-3H3.5V0Z" />
+              <path className="lamp-light" d="M-2.7-7.5L-3.9-15H3.9L2.7-7.5Z" />
+              <path className="lamp-post" d="M-4.8-15L0-19L4.8-15Z" />
+            </svg>
           </figure>
         ))}
       </div>

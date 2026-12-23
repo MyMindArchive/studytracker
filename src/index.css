@@ -777,6 +777,7 @@ html[data-skin="paris"] {
   /* deep enough for white text all the way down */
   --river-far: #19718e; --river-near: #155d82; --river-edge: #8fd0dc;
   --stone: #f0e2c6; --stone-edge: #fdf5e4; --stone-fg: #4a3a22; --wood: #dcb888; --wood-line: #a9824f;
+  --lamp-post: #4a6478; --lamp-glass: #eef6fa;
   --level: #a55d16;
   --basin-sky-1: #165a82; --basin-sky-2: #1f7095; --basin-water: #0d3f66;
   --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
@@ -814,6 +815,7 @@ html[data-skin="paris"].dark {
   --tree-trunk: #1b2c33; --tree-leaf: #1f4d4c; --tree-light: #2e6660; --tree-blossom: #7d5068; --tree-petal: #996a7f;
   --river-far: #17527a; --river-near: #0c3358; --river-edge: #7fa3bd;
   --stone: #3b4552; --stone-edge: #5d6a78; --stone-fg: #e4eaf0; --wood: #6b5a4c; --wood-line: #453a33;
+  --lamp-post: #0b1f33; --lamp-glass: #ffd998;
   --level: var(--lamp);
   --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
   --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
@@ -918,6 +920,13 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .tree-light { fill: var(--tree-light); }
   .tree-blossom { fill: var(--tree-blossom); }
   .tree-petal { fill: var(--tree-petal); }
+  /* the same lamps by day and in the evening, when they are lit: small and few, because the tower's gold is the one that counts */
+  html[data-skin="paris"]:not(.dark) :is(.lamp-halo, .river-lamps) { display: none; }
+  .lamp-post { fill: var(--lamp-post); }
+  .lamp-light { fill: var(--lamp-glass); }
+  .lamp-glow { stop-color: var(--lamp); }
+  /* their light on the water, cut by the ripples; it ends above the first number, however low the lanes are */
+  .river-lamps { position: absolute; top: 0; left: calc(var(--at) - 112.5rem); width: 225rem; height: calc(var(--lane) - 1.375rem); mask: repeating-linear-gradient(#000 0 4px, transparent 4px 6px); }
   .seine-tower { grid-area: 1 / 1; position: relative; isolation: isolate; }
   .seine .tower { position: absolute; left: calc(var(--at) - var(--tower) * 0.2182); bottom: 0; height: var(--tower); }
   .tower-level {
@@ -952,6 +961,8 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .lane-flag { left: calc(var(--lands) * 100% - 1px); width: 1rem; height: 1.375rem; background: linear-gradient(#ffffff, #ffffff) no-repeat 0 0 / 2px 100%; }
   .lane-flag::before { content: ""; position: absolute; inset: 0 0 45% 2px; background: var(--way, currentColor); clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .river .lane-flag { filter: drop-shadow(0 0 0.5px #fffaf0) drop-shadow(0 0 0.5px #fffaf0); }
+  /* it stands on the planks behind the flag of a project that gets there in time */
+  .lane-light { position: absolute; right: calc(var(--pier) - 2.375rem); bottom: 0.625rem; height: calc(var(--lane) * 0.52); overflow: visible; }
   .lane-now { right: calc((1 - var(--now)) * 100% + var(--boat) + 0.375rem); bottom: 1.125rem; font-size: var(--text-lg); line-height: 1; }
   .boat { left: calc(var(--now) * 100% - var(--boat)); bottom: calc(0.875rem - var(--lane) * 0.1); width: var(--boat); overflow: visible; }
   .boat-hull { fill: #fffaf0; }

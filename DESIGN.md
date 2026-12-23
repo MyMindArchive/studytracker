@@ -118,7 +118,9 @@ that says nothing about the work.
     `src/test/design.test.ts` checks that every tone shows on its ground. The stored colour is
     never changed. (Albers, Itten)
   * *One warm light.* The gold of the towers, with the glow of the horizon behind them, and the water marks
-    in the timer. The blossom of the cherries is paler than either. (Müller-Brockmann)
+    in the timer. The blossom of the cherries is paler than either. In the evening
+    the lamps on the bank and a lantern at the end of each line on the pier are lit in the same gold, but small
+    and always the same, so the tower stays the brightest thing and the only one that changes. By day the same lamps stand there unlit. Their light on the water ends above the first number. (Müller-Brockmann)
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
