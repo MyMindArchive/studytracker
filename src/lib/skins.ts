@@ -24,7 +24,7 @@ export const SKINS: SkinDef[] = [
     id: "paris",
     label: "Paris",
     blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
-    swatch: ["#123a6b", "#9fd5f3", "#19718e", "#ffc672"],
+    swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
   },
   {
     id: "mont",
