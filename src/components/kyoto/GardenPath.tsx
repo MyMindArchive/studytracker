@@ -45,7 +45,7 @@ export const GardenPath = memo(function GardenPath({ climbing, onOpen }: { climb
         ))}
         <i className="path-pine" />
         <div className="path-foot text-xs">
-          <Cloud shape="foot" />
+          <Cloud />
           <span>0%, the gate</span>
           <span>20 stones, 5% each.{climbing.length > 0 && " The lit lantern is what to do next."}</span>
           <span>100%, the tea house</span>
