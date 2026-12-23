@@ -311,7 +311,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   project is an avenue: clear with its shops and people as far as it is done, misty as far as the pace gets it by the
   deadline, under a cloud where something is still missing then. The festival float stands where the work is. The pagoda is all work
   together, printed in colour up to the share that is done. The menu leads through one house, a place for every screen:
-  * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Click a drawer to go to its task.
+  * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
   * *Timer, the stone garden*: the gravel is raked as far as the session is.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.

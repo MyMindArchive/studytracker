@@ -31,6 +31,7 @@ export function TreeRow({
   manual,
   showWeight,
   next,
+  pointed,
   onDelete,
 }: {
   row: FlatRow;
@@ -47,6 +48,8 @@ export function TreeRow({
   showWeight: boolean;
   /** the task to do next, as the details pane and the dashboard name it */
   next: boolean;
+  /** its drawer in the picture above the list is under the pointer */
+  pointed: boolean;
   onDelete: (n: DbNode) => void;
 }) {
   const { node, hasChildren, expanded } = row;
@@ -168,6 +171,7 @@ export function TreeRow({
           className="tree-row group tree-grid px-5 py-1 text-sm"
           data-node={node.id}
           data-selected={selected}
+          data-pointed={pointed}
           data-done={done}
           data-depth={node.depth}
           data-open={hasChildren && expanded}

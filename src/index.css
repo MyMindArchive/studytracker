@@ -436,7 +436,10 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .tree-row[data-selected="true"] { background: var(--sel); }
   /* A full bar is the longest on the screen, and finished work the last thing to look at. Blocked
      work steps back the same way. Only the bar fades: its date and its reason still have to be read. */
-  .tree-row:is([data-done="true"], [data-blocked="true"]):not(:hover, [data-selected="true"]) :is(.range, .progress-fill) { opacity: 0.35; }
+  .tree-row:is([data-done="true"], [data-blocked="true"]):not(:hover, [data-selected="true"], [data-pointed="true"]) :is(.range, .progress-fill) { opacity: 0.35; }
+  /* its drawer is under the pointer: the row, and above all its bar, stand out */
+  .tree-row[data-pointed="true"] { background: var(--sel); box-shadow: inset 4px 0 0 var(--accent); }
+  .tree-row[data-pointed="true"] :is(.range, .progress) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .tree-row[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent); }
   .tree-row[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent); }
   .tree-row[data-drop="inside"] { background: color-mix(in srgb, var(--accent) 15%, transparent); }
@@ -1941,27 +1944,22 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest-bonsai, .chest-cat { align-self: flex-end; flex-shrink: 0; background: 0 0 / 100% 100%; }
   .chest-bonsai { width: 92px; height: 74px; margin: -1.25rem 0 -3px auto; background-image: var(--k-bonsai); }
   .chest-cat { width: 54px; height: 50px; margin-bottom: -2px; background-image: var(--k-cat); }
-  .chest-block { position: relative; display: flex; flex-direction: column; gap: 1px; height: 4.25rem; padding: 0.3125rem 0.75rem 0.4375rem; background: var(--k-corner) no-repeat 0 0, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
+  .chest-block { position: relative; display: flex; flex-direction: column; gap: 2px; height: 3.25rem; padding: 0.3125rem 0.75rem 0.5rem; background: var(--k-corner) no-repeat 0 0, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
   html[data-skin="kyoto"].dark .chest-block { border-color: #10161f; }
   .chest-block::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 15px; background: var(--k-corner); scale: -1 1; }
   .chest-name { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 0.375rem; font-weight: 700; }
   .chest-row { display: flex; flex: 1; gap: 3px; min-height: 0; }
-  .chest-drawer { container: drawer / inline-size; position: relative; flex: 1 1 0; min-width: 0; background: var(--k-drawer) 0 0 / 100% 100%; box-shadow: 0 0 0 1.25px #2a1a10; cursor: pointer; }
+  .chest-drawer { position: relative; flex: 1 1 0; min-width: 0; background: var(--k-drawer) 0 0 / 100% 100%; box-shadow: 0 0 0 1.25px #2a1a10; cursor: pointer; }
   /* dyed as far as the task is done */
   .chest-drawer::before { content: ""; position: absolute; inset: 0 calc(100% - var(--done) * 100%) 0 0; background: var(--way); opacity: 0.92; }
-  .chest-drawer::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 24px; height: 13px; translate: -50% 0; background: var(--k-pull); }
-  .chest-drawer:hover { filter: brightness(1.08); }
+  .chest-drawer::after { content: ""; position: absolute; top: 50%; left: 50%; width: 24px; height: 13px; translate: -50% -50%; background: var(--k-pull); }
+  .chest-drawer:hover { z-index: 2; filter: brightness(1.1); box-shadow: 0 0 0 2px #fff3da; }
   .chest-drawer[data-open="true"] { z-index: 1; translate: 0 5px; box-shadow: 0 0 0 1.75px #14100c, 0 -6px 0 0 #120b07, 0 5px 6px rgba(20, 10, 4, 0.55); }
-  /* a slip of paper as long as its words, with the pull free below it */
-  .chest-label { position: absolute; top: 3px; left: 4px; max-width: calc(100% - 8px); padding: 0 0.3125rem; background: #fdf8ea; color: #171c26; line-height: 1.125rem; }
-  .chest-label[data-empty="true"] { color: var(--muted); }
-  html[data-skin="kyoto"].dark .chest-label { background: #1f2c40; color: #f0e7d2; }
-  @container drawer (width < 2.75rem) { .chest-label { display: none; } }
   @container chest (width < 50rem) { .chest-bonsai { display: none; } }
   @container chest (width < 40rem) { .chest-cat { display: none; } }
   @container chest (width < 34rem) { .chest-steps, .chest { display: none !important; } }
   html[data-skin="kyoto"] .tree-row.tree-grid[data-depth="0"] { border-top: 1px solid var(--border); font-weight: 600; }
-  html[data-skin="kyoto"] .tree-row[data-selected="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  html[data-skin="kyoto"] .tree-row[data-selected="true"]:not([data-pointed="true"]) { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
   /* ------------------------------------------------ the Focus list: a garden path under it */
   @media (height >= 44rem) {
