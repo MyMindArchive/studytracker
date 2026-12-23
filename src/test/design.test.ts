@@ -58,6 +58,27 @@ describe("the menu of the Mont-Saint-Michel skin", () => {
   });
 });
 
+describe("the wall of the Louvre skin", () => {
+  const light = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const skin = css.slice(css.indexOf("Skin: Louvre"), css.indexOf("Skin: Paris"));
+
+  it("carries every tone of its words at 4.5:1 where its light is strongest, by day and by night", () => {
+    const words = skin.match(/\.card\.outlook \{([^}]*)\}/)![1];
+    const inks = ["fg", "muted", "danger", "warn", "ok"].map((name) => [name, words.match(new RegExp(`--${name}: (#[0-9a-f]{6})`))![1]]);
+    const walls = [...skin.matchAll(/--wall: radial-gradient\([^r]*rgba\((\d+), (\d+), (\d+), ([\d.]+)\), transparent\), linear-gradient\(([^)]*)\)/g)];
+    expect(walls).toHaveLength(2);
+    for (const [, r, g, b, a, ground] of walls) {
+      // the words stand beside the middle, where at most three quarters of the light arrive
+      const lit = rgb(ground.match(/#[0-9a-f]{6}/)![0]).map((c, i) => c + ([r, g, b].map(Number)[i] - c) * Number(a) * 0.75);
+      for (const [name, ink] of inks) expect((light(rgb(ink)) + 0.05) / (light(lit) + 0.05), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe("the project colours of the Paris skin", () => {
   const light = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

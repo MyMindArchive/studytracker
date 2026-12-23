@@ -1,0 +1,130 @@
+import type { ReactNode } from "react";
+
+/** Oak laid in herringbone, running to a point behind the wall. Drawn from the middle outwards. */
+const FLOOR = { w: 3600, h: 90 };
+const JOINTS = (() => {
+  // rows of blocks get shorter towards the wall, and every row is a zigzag that widens towards you
+  const rows = [0, 7, 16, 28, 44, 64, 90];
+  let zig = "";
+  let rows_ = "";
+  rows.slice(0, -1).forEach((top, r) => {
+    const foot = rows[r + 1];
+    const wide = (y: number) => 26 + y * 0.62;
+    for (let k = -90; k <= 90; k++) {
+      const [a, b] = [FLOOR.w / 2 + k * wide(top), FLOOR.w / 2 + (k + (k % 2 ? 0.5 : -0.5)) * wide(foot)];
+      if (a > -60 && a < FLOOR.w + 60) zig += `M${Math.round(a)} ${top}L${Math.round(b)} ${foot}`;
+    }
+    rows_ += `M0 ${foot}H${FLOOR.w}`;
+  });
+  return zig + rows_;
+})();
+
+export const Parquet = () => (
+  <svg className="parquet" viewBox={`0 0 ${FLOOR.w} ${FLOOR.h}`} preserveAspectRatio="none" aria-hidden>
+    <path d={JOINTS} />
+  </svg>
+);
+
+const ink = (name: string) => ({ fill: `var(--${name})` });
+const limb = (name: string, width: number) => ({ fill: "none", stroke: `var(--${name})`, strokeWidth: width, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
+
+/** A student with a bag on the back, weight on one leg. */
+const Student = () => (
+  <>
+    <path style={limb("denim", 7)} d="M-3.500-42L-4.500-3M4-42Q7-22 5.500-3" />
+    <path style={limb("shoe", 5)} d="M-6-1.500H-3M4.500-1.500H8" />
+    <path style={ink("coat")} d="M-11-72Q-8-77 0-77T11-72Q13-56 10-38H-10Q-13-56-11-72Z" />
+    <path style={limb("coat", 5)} d="M-10-70Q-15-58-9-49M10-70Q14-58 12-44" />
+    <path style={ink("bag")} d="M-7.500-70Q0-74 7.500-70L8.500-49Q0-45-8.500-49Z" />
+    <path style={{ fill: "none", stroke: "var(--coat)", strokeWidth: 1 }} d="M-6-58Q0-55 6-58" />
+    <path style={ink("skin-1")} d="M-2.500-81H2.500V-75H-2.500Z" />
+    <path style={ink("hair-1")} d="M-6-85Q-6.500-92 0-92T6-85Q6-79 0-78.500T-6-85Z" />
+  </>
+);
+
+/** Two who know each other: the one's head rests on the other's shoulder. */
+const Pair = () => (
+  <>
+    <path style={limb("shade", 6.5)} d="M-9-42V-3M-3-42V-3" />
+    <path style={ink("moss")} d="M-16-73Q-12-79-6-79T4-73Q6-54 4-34H-16Q-18-54-16-73Z" />
+    <path style={ink("skin-2")} d="M-8.500-83H-3.500V-77H-8.500Z" />
+    <path style={ink("hair-1")} d="M-12-88Q-12-95-6-95T0-88Q0-81-6-81T-12-88Z" />
+    <path style={limb("skin-1", 3.6)} d="M10-22V-3M15-22V-3" />
+    <path style={ink("linen")} d="M5-68Q9-73 14-72Q20-70 21-64Q22-42 25-18H3Q7-42 5-68Z" />
+    <path style={limb("moss", 5)} d="M3-70Q12-64 17-54" />
+    <path style={ink("hair-2")} d="M3-80Q5-86 11-84Q17-81 15-72Q15-60 11-56Q4-60 4-70Q2-75 3-80Z" />
+  </>
+);
+
+/** Hands behind the back, as people stand who have been here often. */
+const Regular = () => (
+  <>
+    <path style={limb("shade", 6.5)} d="M-4-30L-5-3M4-30L5-3" />
+    <path style={ink("loden")} d="M-10-71Q-7-76 0-76T10-71Q13-46 13-22H-13Q-13-46-10-71Z" />
+    <path style={limb("shade", 0.9)} d="M0-46V-22" />
+    <path style={limb("loden", 5)} d="M-10-69Q-17-56-4-48M10-69Q17-56 4-48" />
+    <path style={ink("skin-1")} d="M-4.500-50H4.500V-45.500H-4.500ZM-2.500-80H2.500V-74H-2.500Z" />
+    <path style={ink("hair-3")} d="M-6-85Q-6-91 0-91T6-85Q6-78.500 0-78.500T-6-85Z" />
+  </>
+);
+
+/** A parent, and a child who points. */
+const Family = () => (
+  <>
+    <path style={limb("skin-2", 3.8)} d="M-3-22V-3M3-22V-3" />
+    <path style={ink("ochre")} d="M-9-70Q-6-75 0-75T9-70Q9-54 12-20H-12Q-9-54-9-70Z" />
+    <path style={limb("ochre", 4.6)} d="M8-69Q15-56 17-44" />
+    <path style={ink("hair-1")} d="M-6-84Q-6-91 0-91T6-84Q7-72 4-64H-4Q-7-72-6-84Z" />
+    <g transform="translate(24 0)">
+      <path style={limb("denim", 4.6)} d="M-2.500-22V-3M2.500-22V-3" />
+      <path style={ink("rose")} d="M-6.500-41Q0-45 6.500-41L7-19H-7Z" />
+      <path style={limb("rose", 3.6)} d="M-5.500-39L-7-42M5.500-39Q11-46 14-54" />
+      <path style={ink("hair-2")} d="M-5-50Q-5-55.500 0-55.500T5-50Q5-44.500 0-44.500T-5-50Z" />
+    </g>
+  </>
+);
+
+/** One of the copyists who are let in with an easel, at work on a chalk drawing. */
+const Copyist = () => (
+  <>
+    <path style={limb("wood", 2.2)} d="M16-3L27-74M50-3L38-74M33-70V-10M19-28H47" />
+    <path style={ink("paper")} d="M16-66H50V-30H16Z" />
+    <path style={{ fill: "none", stroke: "var(--chalk)", strokeWidth: 0.9 }} d="M22-37L33-56L44-37ZM27.500-46.500H38.500M33-56V-37M19-37H47M27.500-46.500L33-37L38.500-46.500" />
+    <path style={limb("wood", 2)} d="M-10-3L-7-24M9-3L6-24M-9-26H8" />
+    <path style={limb("denim", 6)} d="M4-29L13-26L11-4" />
+    <path style={ink("linen")} d="M-9-54Q-5-59 1-59T9-53Q11-40 9-25H-10Q-12-40-9-54Z" />
+    <path style={limb("linen", 4.4)} d="M7-53Q15-46 23-50" />
+    <path style={limb("shade", 1.2)} d="M23-50L29-53" />
+    <path style={ink("skin-2")} d="M-1.500-63H3V-57H-1.500Z" />
+    <path style={ink("hair-2")} d="M-5-67Q-5-73.500 1-73.500T7-67Q7-61 1-61T-5-67ZM-5-74a3.600 3.600 0 1 1 7 0z" />
+  </>
+);
+
+/**
+ * How far from the middle each one stands, how near to you (0 at the wall, 1 at the edge of the floor, more is
+ * cut off by it), and the way they face. In two groups with room between them, as people stand in a museum.
+ */
+const PLACES: [number, number, 1 | -1, () => ReactNode][] = [
+  [-398, 0.1, 1, Regular],
+  [-296, 0.75, 1, Copyist],
+  [64, 0.4, 1, Pair],
+  [404, 0.15, -1, Family],
+  [508, 1.5, 1, Student],
+];
+
+/**
+ * A few people in the gallery, all with their backs to you, because they look at what you look at. None of
+ * them stands for a number and none moves.
+ */
+export const Visitors = () => (
+  <svg className="visitors" viewBox="0 0 3600 120" aria-hidden>
+    {PLACES.map(([x, near, way, Who]) => (
+      <g key={x} transform={`translate(${FLOOR.w / 2 + x} ${70 + near * 42})`}>
+        <ellipse className="visitor-shade" cx={6} cy={-0.5} rx={20} ry={3} />
+        <g transform={`scale(${way * (0.8 + near * 0.3)} ${0.8 + near * 0.3})`}>
+          <Who />
+        </g>
+      </g>
+    ))}
+  </svg>
+);

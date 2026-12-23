@@ -169,6 +169,9 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             (how far the timer is: goal, minutes or rounds); sector()
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
+paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which, and the
+            rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
 montDrawing.ts  the shapes of Mont-Saint-Michel in four inks and gold, measured off a photograph
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
@@ -249,7 +252,7 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
-dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, the Seine or the Mont (one
+dashboard/Outlook.tsx      top of the dashboard: disc, the red gallery, the Seine or the Mont (one
                            shown per skin), deadline table with a Crossing in each row (.crossing,
                            Mont skin only), do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
@@ -264,8 +267,11 @@ settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Foc
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
 ui/Disc.tsx, ui/Pyramid.tsx, ui/Seine.tsx  the figures that draw a Measure. All are always in
-                           the page and CSS shows the one the skin asks for (.disc / .pyramid /
+                           the page and CSS shows the one the skin asks for (.disc / .gallery /
                            .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
+ui/Gallery.tsx             the wall of the Louvre skin: frames, canvases in three states, their cards.
+                           The filters that make a line unsteady and paint streaky are in Studio
+ui/Visitors.tsx            the people in that gallery and its floor; they stand for nothing
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)

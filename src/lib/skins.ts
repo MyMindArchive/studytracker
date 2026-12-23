@@ -24,8 +24,8 @@ export const SKINS: SkinDef[] = [
   {
     id: "louvre",
     label: "Louvre",
-    blurb: "Gallery red, stone and glass. Progress lights the panes of the pyramid. Light or dark.",
-    swatch: ["#74201f", "#d9d8d3", "#1c252c", "#e3b655"],
+    blurb: "A red gallery. Every project is a canvas on its way from a chalk drawing to a finished painting. By day or by lamplight.",
+    swatch: ["#822a24", "#fdf9f0", "#74201f", "#e3b655"],
   },
   {
     id: "mont",

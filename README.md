@@ -296,9 +296,12 @@ Four skins restyle the whole app without touching layout or data, each in light 
   all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
   finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
-* **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
-  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
-  is all work together, the small ones are the projects. Priority runs from light to dark slate.
+* **Louvre**: a wall in the red picture galleries (by lamplight in the dark theme), courtyard stone and slate, headings in
+  Garamond. Each project is a canvas in a gilt frame on its way from a chalk drawing to a painting: painted from the foot up is
+  what is done, laid in with brown is where the pace gets it by the deadline, bare chalk is what is still missing then. The large
+  one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. A few visitors
+  keep it company; they stand for nothing and never move. In the menu and on the timer progress is a glass pyramid of 100
+  panes, one lit pane for each percent. Priority runs from light to dark slate.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from
@@ -309,7 +312,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
 the tower, the Mont, or a half ring in Clean.
 
-The rings, the pyramid, the boats and the crossings are charts of the same numbers. All are drawn and the skin
+The rings, the canvases, the boats and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,

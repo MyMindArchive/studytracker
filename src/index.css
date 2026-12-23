@@ -302,9 +302,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .today-text { position: absolute; inset: auto 0 0.25rem; display: grid; justify-items: center; }
   .empty-figure { width: 9.5rem; }
 
-  /* The pyramid and the boats tell the same numbers as the disc. All are in the page and
+  /* The canvases and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
-  .pyramid, .outlook-court, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key { display: none; }
+  .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -610,7 +610,6 @@ html[data-skin="louvre"] {
   --list: var(--panel);
   /* Red is the house here and trouble in a result, so priority runs through the slate of the roofs. */
   --prio-low: #65757f; --prio-medium: #526370; --prio-high: #3d4e5a; --prio-urgent: #27343e; --prio-emergency: #0f161b;
-  --pane-all: var(--gilt);
 
   --font-body: "Jost Variable", "Futura", "Century Gothic", var(--font-sans);
   --font-heading: "EB Garamond Variable", "Garamond", "Hoefler Text", Georgia, serif;
@@ -630,6 +629,14 @@ html[data-skin="louvre"] {
   --pane-glass-2: #33424d;
   --pane-glass-3: #3b4c58;
   --pane-lead: #8fa5b2;
+
+  /* the red rooms by day, under a glass roof */
+  --wall: radial-gradient(56% 70% at 50% 0, rgba(255, 170, 120, 0.2), transparent), linear-gradient(#8f332b, #822a24 60%, #762320);
+  --wall-foot: #762320; --skirting: #4b1613;
+  --oak-far: #a87443; --oak-near: #c8935a; --oak-joint: rgba(84, 46, 18, 0.42);
+  --skin-1: #e2b494; --skin-2: #9a6a4c; --hair-1: #2b2220; --hair-2: #7a4b2c; --hair-3: #c9c3b8;
+  --coat: #2f4258; --denim: #46607c; --bag: #c08a3e; --moss: #5d6b4a; --loden: #46505a; --shade: #2b2626; --shoe: #f0e8da; --linen: #efe5d2; --ochre: #c79a4e; --rose: #c98478; --wood: #7b5230; --paper: #f4ead2; --chalk: #8f3a22;
+  --sheet: #fdf9f0; --mount: #d8b878; --hatching: rgba(143, 58, 34, 0.42);
 }
 html[data-skin="louvre"].dark {
   --bg: #151617;
@@ -652,6 +659,11 @@ html[data-skin="louvre"].dark {
   --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.8);
   --disc-stage: linear-gradient(#10161a 70%, #0b1013 70%);
   --disc-hole: #10161a;
+  /* and on a late evening, by lamplight */
+  --wall: radial-gradient(46% 70% at 50% 22%, rgba(255, 176, 106, 0.3), transparent), linear-gradient(#3c1310, #4a1814 55%, #3a1210);
+  --wall-foot: #3a1210; --skirting: #240a08;
+  --oak-far: #4b2f1a; --oak-near: #6b4527; --oak-joint: rgba(20, 8, 2, 0.5);
+  --sheet: #232323; --mount: #6b5632; --hatching: rgba(232, 178, 140, 0.4);
 }
 @layer components {
   html[data-skin="louvre"] body { font-size-adjust: 0.49; }
@@ -664,23 +676,86 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .goal-stage .pane-lit { fill: var(--gilt); }
   html[data-skin="louvre"] .goal[data-large="true"] .goal-stage { width: 100%; padding: 1.5rem 3rem 1.25rem; }
   html[data-skin="louvre"] .today-text { position: static; display: block; padding: 0 1rem 0.5rem; }
-  /* The words set the height of the opening and the court fills what they leave: taken out of the
-     flow it cannot push the card taller than its text. */
-  html[data-skin="louvre"] .outlook-stage { position: relative; min-height: 22rem; padding: 0; }
-  /* as in the courtyard: the large one for all the work, then a small one in front for each project */
-  html[data-skin="louvre"] .outlook-court {
-    position: absolute; inset: 1.5rem 1.75rem; display: grid; gap: 1.25rem 1rem; color: #e9edf0;
-    grid-template-columns: repeat(var(--court), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto;
+  /* The opening is a wall of the red rooms: what the words say stands on it as wall text, the large canvas
+     hangs in the middle, the projects under it on one line, and in front the oak floor with a few visitors.
+     One grid holds all of it, and the pictures lie behind the words in the same rows and columns. */
+  html[data-skin="louvre"] .card.outlook {
+    --fg: #fff6e6; --muted: #fadfd2; --border: rgba(255, 226, 190, 0.32); --panel: #6f211c; --panel-2: #7d2a23;
+    --accent: var(--gilt); --accent-fg: #2a1a10; --accent-hover: #f2cd7f; --danger: #ffd98c; --warn: #ffd98c; --overdue: #8a1410; --ok: #fff6e6;
+    --floor: 5rem; --large: 27rem; --gap: 1.75rem;
+    position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.75rem; padding: 0; border: 0; color: var(--fg); background: var(--wall-foot);
+    grid-template: "head large next" auto "projects large next" 1fr "row row row" auto "floor floor floor" var(--floor) / minmax(0, 1fr) var(--large) minmax(0, 1fr); column-gap: var(--gap);
   }
-  html[data-skin="louvre"] .court-all { position: relative; min-height: 0; }
-  html[data-skin="louvre"] .court-all .pyramid { width: 100%; height: 100%; }
-  /* in the empty sky beside the tip */
-  html[data-skin="louvre"] .court-share { position: absolute; inset: 0 auto auto 0; display: grid; line-height: 1.1; }
-  /* a wide window has room for the next steps beside the projects, as on the Paris poster */
+  html[data-skin="louvre"] .outlook-head { padding: 2rem 0 0 1.25rem; }
+  html[data-skin="louvre"] .outlook-title { font-weight: 600; } /* it has to hold its own beside gilt frames */
+  html[data-skin="louvre"] .outlook-projects { padding: 1rem 0 0 1.25rem; }
+  html[data-skin="louvre"] .outlook-next { padding: 2rem 1.25rem 0 0; }
+  html[data-skin="louvre"] .outlook-table th { white-space: nowrap; }
+  html[data-skin="louvre"] .outlook-stage { z-index: -1; grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; place-items: stretch; padding: 0; background: var(--wall); }
+  html[data-skin="louvre"] .gallery { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
+  .studio { position: absolute; }
+  .gallery-large { grid-area: large; position: relative; align-self: start; padding: 1.75rem 0 1.5rem; }
+  .canvas { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(30, 6, 4, 0.45)) drop-shadow(3px 10px 10px rgba(30, 6, 4, 0.4)); }
+  .gallery-row { grid-area: row; display: grid; grid-template-columns: repeat(var(--works), minmax(0, 12rem)); justify-content: center; gap: 1rem 1.5rem; padding: 1.25rem 1.25rem 3.25rem; }
+  .gallery[data-alone="true"] .gallery-large { padding-bottom: 4rem; } /* room for the heads of the visitors */
+  .work { container: work / inline-size; min-width: 0; transition: opacity 150ms; }
+  .work[data-dim="true"] { opacity: 0.4; }
+  .chalk-paper, .chalk-shape { fill: #efe2c6; }
+  .chalk-shape, .chalk-line { stroke: #8f3a22; stroke-width: 0.8; stroke-linejoin: round; stroke-linecap: round; }
+  .chalk-line { fill: none; }
+  .wash-shape { stroke: rgba(122, 62, 34, 0.6); stroke-width: 0.6; stroke-linejoin: round; }
+  .chalk-hatch { stroke: #a4543a; }
+  .gilt-1 { stop-color: #f8e0a0; }
+  .gilt-2 { stop-color: #c8963e; }
+  .gilt-3 { stop-color: #7d5320; }
+  .frame-beads { fill: none; stroke: #f3d68e; stroke-linecap: round; }
+  .frame-shade { fill: rgba(70, 30, 10, 0.28); }
+  .frame-edge { fill: none; stroke: #55350f; }
+  .frame-shell { fill: #e9c26c; stroke: #6d4615; stroke-width: 0.7; stroke-linejoin: round; }
+  .frame-ribs { fill: none; stroke: #8d611f; stroke-width: 0.7; stroke-linecap: round; }
+  /* the brass plate on the large frame, and a card beside every canvas */
+  .plaque { position: absolute; left: 50%; bottom: 0.75rem; translate: -50% 0; padding: 0.125rem 0.75rem; border-radius: 2px; background: linear-gradient(#f0d28c, #cf9f48); color: #2a1a10; box-shadow: 0 1px 3px rgba(30, 6, 4, 0.5); white-space: nowrap; }
+  .cartel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; margin: 0.625rem 0.375rem 0; padding: 0.25rem 0.5rem; background: #fbf5e8; color: #2a1c17; box-shadow: 0 1px 2px rgba(30, 6, 4, 0.4); }
+  .cartel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+  .cartel .stat { line-height: 1.2; }
+  /* many projects, small canvases: the number goes under the name, which needs the width */
+  @container work (width < 10rem) {
+    .cartel { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0 0.5rem; }
+    .cartel .dot { margin-top: 0.125rem; }
+    .cartel-name { min-height: 2rem; }
+    .cartel .stat { grid-column: 2; }
+  }
+  /* a pin on the red wall needs a rim, or the red and violet ones sink into it */
+  html[data-skin="louvre"] .outlook :is(.outlook-table, .outlook-next) .dot { box-shadow: 0 0 0 1.5px #fbf5e8; }
+  html[data-skin="louvre"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; background: #fbf5e8; font-weight: 600; white-space: nowrap; }
+  /* a wide window hangs larger canvases; in a narrow one the next steps go under the words, and in half a screen everything does */
   @container dash (width >= 88rem) {
-    html[data-skin="louvre"] .card.outlook { grid-template: "head head stage" auto "projects next stage" 1fr / minmax(0, 1fr) minmax(0, 1fr) 31rem; }
-    html[data-skin="louvre"] .outlook-projects { padding-block: 1.5rem; }
+    html[data-skin="louvre"] .card.outlook { --large: 33rem; --gap: 2.5rem; }
+    .gallery-row { grid-template-columns: repeat(var(--works), minmax(0, 14rem)); }
   }
+  @container dash (width < 72rem) { html[data-skin="louvre"] .card.outlook { --large: 23rem; --gap: 1.5rem; } }
+  @container dash (width < 62rem) {
+    html[data-skin="louvre"] .card.outlook { grid-template: "head large" auto "projects large" 1fr "next next" auto "row row" auto "floor floor" var(--floor) / minmax(0, 1fr) min(var(--large), 46cqw); }
+    html[data-skin="louvre"] .outlook-next { padding: 0.75rem 1.25rem 0.5rem; }
+    .gallery-large { margin-right: 1.25rem; }
+    .gallery-row { grid-template-columns: repeat(min(var(--works), var(--court)), minmax(0, 12rem)); gap: 1rem; }
+  }
+  @container dash (width < 42rem) {
+    html[data-skin="louvre"] .card.outlook { grid-template: "head" auto "projects" auto "large" auto "next" auto "row" auto "floor" var(--floor) / minmax(0, 1fr); }
+    html[data-skin="louvre"] :is(.outlook-head, .outlook-projects) { padding-right: 1.25rem; }
+    .gallery-large { margin: 0 1.25rem; }
+  }
+  /* the floor, with the foot of the wall behind it */
+  .gallery-floor { grid-area: floor; position: relative; border-top: 0.875rem solid var(--skirting); background: linear-gradient(var(--oak-far), var(--oak-near)); box-shadow: inset 0 0.375rem 0.5rem -0.25rem rgba(30, 10, 4, 0.55); }
+  .parquet { position: absolute; left: calc(50% - 112.5rem); top: 0; width: 225rem; height: 100%; fill: none; stroke: var(--oak-joint); stroke-width: 1; }
+  .visitors { position: absolute; left: calc(50% - 112.5rem); bottom: 0; width: 225rem; overflow: visible; }
+  .visitor-shade { fill: rgba(40, 18, 6, 0.32); }
+  /* three samples say what the three states mean */
+  .gallery-key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; color: var(--muted); }
+  .gallery-key > span::before { content: ""; display: inline-block; width: 1.25rem; height: 0.75rem; margin-right: 0.5rem; vertical-align: -0.0625rem; border: 1px solid var(--gilt); background: var(--sample); }
+  .key-paint { --sample: linear-gradient(#5d86b0 45%, #3f6a4e 45% 70%, #e2a24a 70%); }
+  .key-wash { --sample: linear-gradient(#d9bd90 45%, #a07a50 45% 70%, #c19a68 70%); }
+  .key-chalk { --sample: repeating-linear-gradient(128deg, #a4543a 0 1px, #efe2c6 1px 3.5px); }
 
   html[data-skin="louvre"] .sidebar {
     --fg: #ffffff; --muted: #f2d5cf; --panel: transparent; --panel-2: rgba(255, 255, 255, 0.12); --border: rgba(255, 255, 255, 0.3);
@@ -696,8 +771,14 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .nav-item { font-weight: 500; }
   html[data-skin="louvre"] .nav-item[data-active="true"] { --accent: #74201f; --accent-fg: #ffffff; --muted: #74201f; background: #ffffff; color: #74201f; font-weight: 600; }
 
+  /* after dark the canvases are lit by lamps, not by the sky */
+  html[data-skin="louvre"].dark .canvas { filter: brightness(0.88) drop-shadow(0 0 18px rgba(255, 190, 120, 0.16)) drop-shadow(3px 10px 10px rgba(10, 2, 1, 0.6)); }
+
   html[data-skin="louvre"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
-  html[data-skin="louvre"] .card.outlook { --edge: calc(1.375rem + 1px); padding: 0; border: 0; }
+  /* the cards are sheets from the drawing cabinet: cream paper in a mount with one gilt line */
+  html[data-skin="louvre"] .dash .card:not(.outlook) { --panel: var(--sheet); background: var(--sheet); box-shadow: inset 0 0 0 6px var(--sheet), inset 0 0 0 7px var(--mount); padding: 1.625rem 1.75rem; }
+  /* what is planned is hatched in chalk, what is done is painted over it, as on the canvases */
+  html[data-skin="louvre"] .hour-track { background: repeating-linear-gradient(128deg, var(--hatching) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px var(--hatching); }
   html[data-skin="louvre"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-color: var(--border); }
   html[data-skin="louvre"] .section-title { font-size: var(--text-2xl); line-height: 1.25; }
   /* beside a list the title is the name of the task, so its sections step back one size */
@@ -1082,9 +1163,6 @@ html[data-skin="paris"] .outlook-table th { white-space: nowrap; }
 html[data-skin="paris"] .dial-state { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; }
 /* no frames, so the space between two cards has to be clearly wider than the space inside one */
 html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }
-
-/* a name under a small pyramid may take a second line before it is cut */
-.outlook-court figcaption .truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; line-height: 1.2; }
 
 /* =====================================================================
    Skin: Mont-Saint-Michel. A relief print of the bay in a few flat inks:

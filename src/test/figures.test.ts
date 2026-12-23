@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Gallery } from "../components/ui/Gallery";
 import { Seine } from "../components/ui/Seine";
 import { Tower } from "../components/ui/Tower";
 import type { DbNode, Session } from "../types";
@@ -8,6 +9,7 @@ import { dayMeasures, projectMeasures, ringRadii, sector, sessionShare } from ".
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
+import { brushEdge, CANVAS, COURT, hang, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
 import { circleLevel, montLevel } from "../lib/water";
 import { nodeWeeks } from "../lib/stats";
@@ -242,6 +244,53 @@ describe("measures", () => {
   });
 });
 
+describe("the red gallery of the Louvre skin", () => {
+  const { w, h } = CANVAS;
+
+  it("ends the paint on average exactly at the share that is done", () => {
+    for (const [wide, high] of [[w, h], [LARGE.w, LARGE.h]])
+      for (const share of [0.02, 0.35, 0.5, 0.81, 0.99]) {
+        // the height of the edge at every unit, read off the strokes
+        const points = [...brushEdge(share, wide, high, 13).matchAll(/L([\d.-]+) ([\d.-]+)Q[\d.-]+ [\d.-]+ ([\d.-]+) ([\d.-]+)/g)].map((m) => m.slice(1).map(Number));
+        const area = points.reduce((a, [x1, y1, x2, y2]) => a + ((y1 + y2) / 2) * (x2 - x1), 0) / points.reduce((a, [x1, , x2]) => a + x2 - x1, 0);
+        expect(Math.abs(area - high * (1 - share)) / high, `${share}`).toBeLessThan(0.01);
+      }
+  });
+
+  it("paints nothing at 0% and the whole canvas at 100%", () => {
+    expect(brushEdge(0, w, h, 3)).toBe("M0 0Z");
+    expect(brushEdge(1, w, h, 3)).toBe("M-9 -9h178v138h-178z");
+  });
+
+  it("gives every project a painting of its own, whatever the order of the wall", () => {
+    const ids = Array.from({ length: PAINTINGS.length }, (_, i) => `project-${i * 37}`);
+    const wall = hang(ids);
+    expect(new Set(wall.values()).size).toBe(PAINTINGS.length);
+    expect(hang([...ids].reverse())).toEqual(wall);
+  });
+
+  it("has whole paths and plain inks, because every state of a canvas is worked out from them", () => {
+    for (const touches of [COURT, ...PAINTINGS.map((p) => p.touches)]) {
+      expect(touches.length).toBeGreaterThan(10);
+      for (const t of touches) {
+        expect(t.d).toMatch(/^M/);
+        expect(t.d).not.toMatch(/NaN|undefined/);
+        for (const ink of [t.ink, t.to ?? t.ink]) expect(ink).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
+  });
+
+  it("hangs one canvas per project and says how much is done, and an empty wall still has its drawing", () => {
+    const works = ["a", "b"].map((key) => ({ key, title: key, color: "#123456", parts: [{ from: 0, to: 0.4, color: "#123456" }] }));
+    const full = renderToStaticMarkup(createElement(Gallery, { works, overall: 0.4, active: null }));
+    expect(full.match(/class="canvas"/g)).toHaveLength(3);
+    expect(full.match(/40%/g)).toHaveLength(3);
+    const bare = renderToStaticMarkup(createElement(Gallery, { works: [], overall: 0, active: null }));
+    expect(bare.match(/class="canvas"/g)).toHaveLength(1);
+    expect(bare).not.toContain("0%");
+  });
+});
+
 describe("figures", () => {
   it("gives every ring of the disc the same area, so a percent weighs the same on each", () => {
     for (const n of [1, 4, 8]) {
@@ -259,7 +308,7 @@ describe("figures", () => {
     expect(PANES.slice(0, 19).every((p) => p.d.includes(" 124"))).toBe(true);
   });
 
-  it("the small pyramids never leave one alone in a second row", () => {
+  it("the canvases never leave one alone in a second row", () => {
     for (let n = 1; n <= 8; n++) {
       const last = n % courtColumns(n);
       expect(n <= courtColumns(n) || last !== 1, `${n} projects`).toBe(true);

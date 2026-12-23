@@ -16,7 +16,7 @@ cover, so where the book itself says otherwise, the book wins.
 3. **Same scale, same meaning.** Bars in one card share one scale, so twice as long is
    twice as much. Charts of the same thing share their axes and stand side by side instead
    of on top of each other. (Tufte)
-4. **The ink matches the number.** One lit pane of the pyramid is one percent. All rings
+4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. All rings
    of the disc have the same area, because rings of equal width make the outer one look
    further along than it is. The water in the timer's basin covers its share
    of the circle, not of its height, because a circle narrows towards the top, and so does the Mont. The Eiffel
@@ -71,9 +71,27 @@ cover, so where the book itself says otherwise, the book wins.
 France enters through type, colour and figures that carry data, never through a picture
 that says nothing about the work.
 
-* **Louvre**: Garamond, the red of the galleries, the pyramid.
-  * *One size for what is compared.* The small pyramids are the projects and all have one size.
-    The large one is all work together, lit in the gilt that no project uses. (Tufte)
+* **Louvre**: Garamond, and a wall in the red rooms, by day under the glass roof and in the dark theme by lamplight.
+  * *A canvas on its way.* In Paris a project sails to the pier. Here it goes the way of a painting: a drawing in chalk, laid in
+    with brown, then painted. That is how pictures were made, and it is the same three things the app knows about a
+    project: what is still missing at the deadline, where the pace gets it by then, and what is done. Nothing had
+    to be invented to tell them apart, and they differ in texture as well as in colour. (Baxandall, Norman)
+  * *The picture is the chart.* A canvas is painted from the foot up, so its level is its percentage. All canvases have one size
+    and hang on one line, so they compare by height. The edge is rough like a brush leaves it, but on average it lies exactly on
+    the number; `src/test/figures.test.ts` measures it. The shells in the middle of the frame mark the half. (Tufte, Cleveland and
+    McGill, Jones)
+  * *The large one is all work together.* It shows the court with the pyramid. Before anything is done it is a bare chalk drawing, which
+    is also what an empty dashboard shows.
+  * *Eight pictures that hang there.* A project keeps its painting when the order of the wall changes. The canvases are simplified
+    after works in the Louvre, and pointing at one names it. The Vermeer and the Hubert Robert were redrawn beside a photograph
+    of the original, and both had been quite wrong before that. The other six are from general knowledge and still have to be compared. (Edwards)
+  * *Words on the wall.* The finding stands left of the pictures like the text at the entrance of a room, and each project has a card
+    under its canvas. The words are cream or gold, never red or green on the red. Past its deadline a project gets a filled
+    cream label, the only one on the wall. (Bertin, Pastoureau)
+  * *Everybody has their back to you.* Six visitors and a copyist with an easel, one of them so near that the edge cuts them off. They look at
+    what you look at, stand for nothing, and never move. (Poore)
+  * *Sheets from the drawing cabinet.* The cards below are cream paper in a mount with one gilt line. What is planned for the week is
+    hatched in chalk and what is studied is painted over it, so the page keeps one language from top to bottom. (Alexander, Williams)
   * *Priority in slate.* The house is red already, so an order drawn in reds would hide a missed
     deadline. It runs from light to dark in the grey of the roofs. (Bertin, Pastoureau)
 * **Paris**: zinc grey, with a fair day on the Seine painted on it like a printed poster. In the

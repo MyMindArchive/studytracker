@@ -2,13 +2,12 @@ import { useMemo, useState } from "react";
 import { useApp } from "../../store/app";
 import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
-import { courtColumns } from "../../lib/pyramid";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
 import { Disc } from "../ui/Disc";
 import { DoNext } from "../ui/DoNext";
+import { Gallery } from "../ui/Gallery";
 import { Mont } from "../ui/Mont";
-import { Pyramid } from "../ui/Pyramid";
 import { Seine } from "../ui/Seine";
 
 /** More rings than this would be too thin to read as rings. */
@@ -21,10 +20,11 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
   const measures = useMemo(() => projectMeasures(shown), [shown]);
+  const works = useMemo(() => measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) })), [measures, shown]);
 
   return (
     <section className="card outlook col-span-12" style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
-      {/* The same numbers as the table, as a disc, a court of pyramids, boats on the Seine, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
+      {/* The same numbers as the table, as a disc, canvases in the red gallery, boats on the Seine, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <div className="outlook-disc">
           <Disc rings={measures.length > 0 ? measures : undefined} active={active} />
@@ -35,28 +35,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </p>
           )}
         </div>
-        <div className="outlook-court" style={{ "--court": courtColumns(measures.length) } as React.CSSProperties}>
-          {/* the large one is all projects together, so the ones that are compared have the same size */}
-          <figure className="court-all col-span-full min-w-0">
-            <Pyramid parts={overall > 0 ? [{ from: 0, to: overall / 100, color: "var(--pane-all, var(--accent))" }] : []} />
-            {measures.length > 0 && (
-              <figcaption className="court-share">
-                <span className="stat text-4xl">{Math.round(overall)}%</span>
-                <span className="text-xs">of all work done</span>
-              </figcaption>
-            )}
-          </figure>
-          {measures.map((m, i) => (
-            <figure key={m.key} className="outlook-row min-w-0" data-dim={active !== null && active !== m.key}>
-              <Pyramid parts={m.parts} className="w-full" />
-              <figcaption className="mt-1.5 text-xs">
-                <span className="block truncate">{m.title}</span>
-                <span className="font-medium tabular-nums">{Math.round(shown[i].currentPct)}%</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <Seine lanes={measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) }))} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
+        <Gallery works={works} overall={overall / 100} active={active} />
+        <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
         <div className="outlook-mont">
           <Mont share={overall / 100} />
           {measures.length > 0 && (

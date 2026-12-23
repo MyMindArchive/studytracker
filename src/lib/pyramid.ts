@@ -19,8 +19,8 @@ export const PANES: { d: string; tone: number }[] = Array.from({ length: ROWS },
 });
 
 /**
- * How many small pyramids stand side by side. Never one alone in a second row, never wider than a
- * third of the court, so that the large one stays the large one; up to eight are shown.
+ * How many canvases hang side by side in the Louvre skin when a narrow window needs a second row. Never one
+ * alone in it, never wider than a third of the wall, so that the large one stays the large one; up to eight are shown.
  */
 export const courtColumns = (projects: number): number => (projects <= 3 || projects === 6 ? 3 : projects === 5 ? 5 : 4);
 

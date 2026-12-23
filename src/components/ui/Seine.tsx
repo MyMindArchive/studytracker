@@ -1,13 +1,9 @@
 import { memo, useId } from "react";
+import { dice } from "../../lib/dice";
 import type { Measure } from "../../lib/measure";
 import { Birds, Onlooker, Strollers } from "./Strollers";
 import { Tower, towerReach } from "./Tower";
 
-/** The same numbers every time, so the trees do not move between two visits. */
-const dice = (seed: number) => (from: number, to: number) => {
-  seed = (seed * 16807) % 2147483647;
-  return from + ((to - from) * seed) / 2147483647;
-};
 const disc = (x: number, y: number, r: number) => {
   const [d, left] = [Math.round(2 * r), Math.round(x - r)];
   return `M${left} ${Math.round(y)}a${d / 2} ${d / 2} 0 1 0 ${d} 0a${d / 2} ${d / 2} 0 1 0 ${-d} 0`;
