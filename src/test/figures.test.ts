@@ -11,7 +11,11 @@ import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
 import { brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
-import { circleLevel, montLevel } from "../lib/water";
+import { circleLevel } from "../lib/water";
+import { ADRIFT, BOAT, CUTS, LARGE as JUNK, QUEUE, daySail, moor } from "../lib/halong";
+import { Bay } from "../components/halong/Bay";
+import { Boat } from "../components/halong/Boat";
+import { Convoy } from "../components/halong/Convoy";
 import { nodeWeeks } from "../lib/stats";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
@@ -375,18 +379,70 @@ describe("the boats on the Seine", () => {
   });
 });
 
-describe("the Mont", () => {
-  it("is inked from the foot of the walls to the archangel, without a step back", () => {
-    expect(montLevel(0)).toBe(0);
-    expect(montLevel(1)).toBe(1);
-    const climb = Array.from({ length: 101 }, (_, i) => montLevel(i / 100));
-    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]);
+describe("the bay", () => {
+  /** the heights in percent where the colour ends, at the front and at the back of the picture */
+  const ends = (clip: string) => [...clip.matchAll(/(-?[\d.]+)% ?(-?[\d.]+)?%?/g)].map((m) => Number(m[2] ?? m[1])).slice(0, 2);
+
+  it("leaves a sail bare at nothing, dyes all of it at the end, and never steps back between", () => {
+    for (const dye of [...CUTS.flatMap((c) => [c.main, c.fore]), JUNK.main, JUNK.fore, daySail].filter((d) => d !== null)) {
+      expect(dye(0)).toBe("inset(100% 0 0)");
+      expect(dye(1)).toBe("none");
+      const back = Array.from({ length: 99 }, (_, i) => ends(dye((i + 1) / 100))[1]);
+      for (let i = 1; i < 99; i++) expect(back[i]).toBeLessThan(back[i - 1]);
+    }
   });
 
-  it("goes by the area that is inked and not by the height, because the spire holds next to none", () => {
-    expect(montLevel(0.5)).toBeGreaterThan(0.2);
-    expect(montLevel(0.5)).toBeLessThan(0.33);
-    expect(montLevel(0.95)).toBeLessThan(0.7);
+  it("dyes by the cloth and not by the height, because a sail narrows to the top", () => {
+    // half way up the back edge of the main sail, in percent of the picture
+    const [, back] = ends(JUNK.main(0.5));
+    const foot = ((-5 - 14 - BOAT.y) / BOAT.h) * 100;
+    const top = ((-5 - 208 - BOAT.y) / BOAT.h) * 100;
+    expect(back).toBeGreaterThan((foot + top) / 2);
+  });
+
+  it("has a boat for every project over its name, and keeps them in the picture", () => {
+    for (const n of [1, 2, 6, 10]) {
+      const boats = moor(n);
+      expect(boats).toHaveLength(n);
+      boats.forEach((b, i) => {
+        expect(b.x).toBeGreaterThan(i / n);
+        expect(b.x).toBeLessThan((i + 1) / n);
+      });
+    }
+    // near is large, and in a line each one is farther than the one before
+    for (let i = 1; i < QUEUE.length; i++) for (const side of ["y", "k"] as const) expect(QUEUE[i][side]).toBeLessThan(QUEUE[i - 1][side]);
+    expect(ADRIFT[0].k).toBe(Math.max(...ADRIFT.map((b) => b.k)));
+  });
+
+  const v = (id: string, currentPct: number) => ({ subjectId: id, name: `Project ${id}`, color: "#0ea5e9", currentPct }) as unknown as VelocityRow;
+  const count = (html: string, what: string) => html.split(what).length - 1;
+
+  it("shows the name and the percent of every boat, and a pennant on what is finished", () => {
+    const html = renderToStaticMarkup(createElement(Bay, { fleet: [v("a", 0), v("b", 43.6), v("c", 100)], active: null }));
+    expect(count(html, 'class="h-boat"')).toBe(3);
+    expect(count(html, "h-boat-dyed")).toBe(2);
+    expect(count(html, "h-boat-pennant")).toBe(1);
+    for (const words of ["Project a", "0%", "Project b", "44%", "Project c", "100%"]) expect(html).toContain(words);
+  });
+
+  it("is an empty bay without projects", () => {
+    const html = renderToStaticMarkup(createElement(Bay, { fleet: [], active: null }));
+    expect(html).not.toContain('class="h-boat"');
+    expect(html).toContain("h-coast");
+  });
+
+  it("dyes a sail faintly as far as the round will get, and only while that is further", () => {
+    const boat = (share: number, round: number) => renderToStaticMarkup(createElement(Boat, { share, round, large: true }));
+    expect(boat(0.1, 0.25)).toContain("h-boat-round");
+    expect(boat(0.25, 0.25)).not.toContain("h-boat-round");
+  });
+
+  it("lines up no more boats in Focus than there are places", () => {
+    const climbing = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, name: `Task ${i}`, pct: 10, color: "#000000" }));
+    const html = renderToStaticMarkup(createElement(Convoy, { climbing, onOpen: () => {} }));
+    expect(count(html, "convoy-boat")).toBe(QUEUE.length);
+    // the first task is painted last, so it lies over the others
+    expect(html.lastIndexOf("Task 0")).toBeGreaterThan(html.lastIndexOf("Task 1"));
   });
 });
 

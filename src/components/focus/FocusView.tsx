@@ -18,6 +18,7 @@ import { PANE, paneFit, useWidth } from "../../lib/resize";
 import { projectColor } from "../../lib/projectColor";
 import { Stairs } from "../walk/Stairs";
 import { GardenPath } from "../kyoto/GardenPath";
+import { Convoy } from "../halong/Convoy";
 
 const SORT_KEY = "studytracker.focus_sort";
 /** The list keeps this much beside the details pane, which opens on demand and otherwise lies over it. */
@@ -171,9 +172,10 @@ export function FocusView() {
             </div>
           )}
         </section>
-        {/* the stairs stand beside the list, where the details need the room when they are open; the garden lies under it */}
+        {/* the stairs stand beside the list, where the details need the room when they are open; the garden and the bay lie under it */}
         {!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}
         <GardenPath climbing={climbing} onOpen={select} />
+        <Convoy climbing={climbing} onOpen={select} />
         {detail}
       </div>
 

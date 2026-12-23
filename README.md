@@ -248,8 +248,8 @@ inherited by everything beneath it.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
-* **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine,
-  or crossing of the bay, depending on the skin) per project with what is done and, lighter, where the pace lands
+* **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine
+  or on Ha Long Bay, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -331,16 +331,18 @@ Four skins restyle the whole app without touching layout or data, each in light 
   The tree is a map of the Métro: a project is a line, a task a station, a group a branch. A tick is a finished station, the wide ring
   is the task to do next. Above the list all projects set out from the Arc de Triomphe as lines of one length, in strong
   colour as far as they are done. Click a station or a name to go there. A low window keeps only the list.
-* **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
-  crossing of the bay inside its own table row: a solid line for what is done, steps for where the
-  pace leads by the deadline, water for what is still missing then. The island is inked from
-  the water up by the share of all work that is done. The menu never holds red.
+* **Ha Long Bay**: the bay in Vietnamese lacquer, gold leaf by day, black lacquer and a gold moon at night, headings in
+  Phudu. Every project is a boat, and its sail takes the project's colour from the foot up as the work gets done; a
+  finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one
+  large sail in four panels that fills up to the goal. In the inbox a session without a task is a boat whose sail has no
+  colour yet. The rocks are the Trong Mai pair, laid in eggshell as lacquer painters do for white.
 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
-the window, the tower or the Mont.
+the window, the tower or the sail.
 
-The canvases, the avenues, the boats and the crossings are charts of the same numbers. All are drawn and the skin
-shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
+The canvases, the avenues and the boats are charts of the same numbers. All are drawn and the skin
+shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default,
+or its successor: Ha Long Bay took the place of Mont-Saint-Michel.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows) on `:root`, a set of semantic component classes

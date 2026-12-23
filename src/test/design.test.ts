@@ -31,34 +31,6 @@ describe("type scale", () => {
   });
 });
 
-describe("the menu of the Mont-Saint-Michel skin", () => {
-  /** Hue in degrees and how colourful it is, both from the hex. */
-  const hue = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const max = Math.max(r, g, b);
-    const chroma = max - Math.min(r, g, b);
-    if (chroma === 0) return { deg: 0, chroma };
-    const deg = max === r ? ((g - b) / chroma) * 60 : max === g ? 120 + ((b - r) / chroma) * 60 : 240 + ((r - g) / chroma) * 60;
-    return { deg: (deg + 360) % 360, chroma };
-  };
-  const skin = css.slice(css.indexOf("Skin: Mont-Saint-Michel"), css.indexOf("Skin: Kyoto"));
-
-  it("holds no red and nothing near it, in either theme", () => {
-    // every rule that paints the menu, and the tokens those rules read
-    const rules = skin.split("\n").filter((l) => /\.(sidebar|nav-|brand|today-)|--(sea|sea-2|gilt|lime|lime-ink|tab|tab-fg):/.test(l));
-    const block = skin.match(/:is\(\.sidebar, \.outlook-next\) \{([^}]*)\}/)![1];
-    const colours = [...(rules.join("\n") + block).matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0]);
-    expect(colours.length).toBeGreaterThan(12);
-    const red = colours.filter((c) => {
-      const { deg, chroma } = hue(c);
-      return chroma > 0.08 && (deg < 35 || deg > 300);
-    });
-    expect(red).toEqual([]);
-    // what is red elsewhere has another colour in the menu
-    for (const token of ["--danger", "--warn"]) expect(block).toContain(`${token}: var(--gilt)`);
-  });
-});
-
 describe("the wall of the Louvre skin", () => {
   const light = (rgb: number[]) => {
     const [r, g, b] = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -87,7 +59,7 @@ const light = (hex: string) => {
 const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
 
 describe("the project colours of the Paris skin", () => {
-  const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Mont-Saint-Michel"));
+  const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Ha Long Bay"));
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
   const [bg, bgDark] = token("bg");
@@ -117,6 +89,51 @@ describe("the project colours of the Paris skin", () => {
     expect(projectColor(null)).toBe("var(--accent)");
     expect(projectColor(projectColor("#84cc16"))).toBe(projectColor("#84cc16"));
     expect(css.slice(0, css.indexOf("Skin: Paris"))).not.toContain("--project-");
+  });
+});
+
+describe("the inks of the Ha Long Bay skin", () => {
+  const skin = css.slice(css.indexOf("Skin: Ha Long Bay"), css.indexOf("Skin: Kyoto"));
+  /** a token's value, in the order the themes are written: light, then dark */
+  const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
+
+  it("can be read on gold leaf, on lacquer and in every field, by day and by night", () => {
+    for (const theme of [0, 1]) {
+      for (const ground of ["panel", "bg", "h-field", "h-head", "sel"])
+        for (const ink of ["fg", "muted", "danger", "ok", "warn"]) {
+          // the head of a screen writes its finding in the full ink
+          if (ground === "h-head" && ink === "ok") continue;
+          expect(contrast(token(ink)[theme], token(ground)[theme]), `${ink} on ${ground}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
+        }
+      expect(contrast(token("accent")[theme], token("accent-fg")[theme])).toBeGreaterThanOrEqual(4.5);
+      for (const ink of ["h-cream", "h-tan", "h-gold"]) for (const wood of ["h-black", "h-box"]) expect(contrast(token(ink)[theme] ?? token(ink)[0], token(wood)[theme]), `${ink} on ${wood}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // on the dashboard a missed deadline is a filled label at night
+    expect(contrast(token("overdue")[0], token("danger")[1])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("has two mixes of every project colour, for the day and for the night", () => {
+    const [bg, bgDark] = token("bg");
+    const [bar, barDark] = token("h-bar");
+    for (const c of SUBJECT_COLORS) {
+      const [day, night, ...more] = token(`project-${c.slice(1)}`);
+      expect(more).toEqual([]);
+      for (const [ink, ground] of [[day, bg], [day, bar], [night, bgDark], [night, barDark]]) expect(contrast(ink, ground), `${c} on ${ground}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("has every picture it asks for, and asks for every picture it has", () => {
+    const asked = [...new Set([...skin.matchAll(/\.\/assets\/halong\/([\w-]+\.\w+)/g)].map((m) => m[1]))].sort();
+    expect(asked.length).toBeGreaterThan(60);
+    expect(asked).toEqual(readdirSync(new URL("../assets/halong", import.meta.url)).sort());
+  });
+
+  it("has all layers of every boat", () => {
+    for (const no of [0, 1, 2, 3, 4, 5, "large"])
+      for (const layer of ["plain", "dye", "main", "shine", ...(no === 3 ? [] : ["fore"])]) {
+        expect(skin).toMatch(new RegExp(`\\.h-boat\\[data-cut="${no}"\\] \\{[^}]*--${layer}: var\\(--h-${layer}-${no}\\)`));
+        expect(skin).toContain(`--h-${layer}-${no}: url(`);
+      }
   });
 });
 

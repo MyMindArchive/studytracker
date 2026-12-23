@@ -26,20 +26,3 @@ function levels(width: Profile): (share: number) => number {
 }
 
 export const circleLevel = levels((h) => 2 * Math.sqrt(h * (1 - h)));
-
-/**
- * Width of the drawing of Mont-Saint-Michel at evenly spaced heights, from the foot of the
- * walls to the archangel. Measured off lib/montDrawing.ts: redraw one and the other has to follow.
- */
-const MONT = [
-  0, 38, 95, 234, 405, 593, 680, 714, 720, 733, 760, 779, 831, 857, 865, 871, 874, 853, 836, 802,
-  744, 705, 682, 662, 624, 601, 585, 539, 495, 447, 429, 408, 368, 362, 359, 355, 346, 314, 301, 287,
-  197, 180, 172, 126, 89, 73, 50, 46, 34, 24, 14, 14, 12, 8, 6, 5, 4, 4, 4, 7,
-  1,
-];
-/** How far up the Mont is inked when `share` of it is. */
-export const montLevel = levels((h) => {
-  const x = h * (MONT.length - 1);
-  const i = Math.min(MONT.length - 2, Math.floor(x));
-  return MONT[i] + (MONT[i + 1] - MONT[i]) * (x - i);
-});

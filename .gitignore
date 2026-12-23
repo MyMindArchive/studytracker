@@ -13,3 +13,4 @@ release
 .claude/skills
 skills-lock.json
 art/kyoto/work
+__pycache__

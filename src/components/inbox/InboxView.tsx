@@ -10,6 +10,7 @@ import { EmptyFigure } from "../ui/EmptyFigure";
 import { ViewHeader } from "../layout/ViewHeader";
 import { Store } from "../walk/Store";
 import { Parcels } from "../kyoto/Parcels";
+import { Adrift } from "../halong/Adrift";
 
 const when = (iso: string) => fromIso(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -61,6 +62,7 @@ export function InboxView() {
           <EmptyFigure />
           <Store sessions={unassigned} ticked={selected} onTick={toggle} />
           <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
+          <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
           <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
         </div>
@@ -68,6 +70,7 @@ export function InboxView() {
         <div className="list-pane flex-1 overflow-y-auto">
           <Store sessions={unassigned} ticked={selected} onTick={toggle} />
           <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
+          <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
           {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
           <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
             <colgroup>

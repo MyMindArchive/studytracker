@@ -34,12 +34,15 @@ export const SKINS: SkinDef[] = [
     swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
   },
   {
-    id: "mont",
-    label: "Mont-Saint-Michel",
-    blurb: "A print of the bay in limestone, slate and tide grey. Projects cross before the tide, and the abbey is inked as the work gets done. Light or dark.",
-    swatch: ["#22343b", "#dcdedb", "#57626a", "#e6dfd0"],
+    id: "halong",
+    label: "Ha Long Bay",
+    blurb: "The bay in lacquer: gold leaf by day, black lacquer and a gold moon at night. Every project is a boat, and its sail takes colour as the work gets done.",
+    swatch: ["#241713", "#f0dfb2", "#2b7f77", "#c23a1c"],
   },
 ];
 
 /** Every id the registry defines — the single source of truth for validation. */
 export const SKIN_IDS: readonly SkinId[] = SKINS.map((s) => s.id);
+
+/** Skins that made way for another one. Settings and backups that still name them move on to the successor. */
+export const RETIRED_SKINS: Readonly<Record<string, SkinId>> = { mont: "halong" };

@@ -7,7 +7,7 @@ import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
 import { DoNext } from "../ui/DoNext";
 import { Gallery } from "../ui/Gallery";
-import { Mont } from "../ui/Mont";
+import { Bay } from "../halong/Bay";
 import { Avenue } from "../kyoto/Avenue";
 import { City } from "../kyoto/City";
 import { AVENUES } from "../../lib/kyoto";
@@ -15,6 +15,8 @@ import { Seine } from "../ui/Seine";
 
 /** More canvases than this would be too small to be pictures, and more rows would push the page away. */
 const MAX_SHOWN = 10;
+/** Finished projects join the open ones on the bay up to this many boats. */
+const FLEET = 7;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
@@ -24,29 +26,26 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const [active, setActive] = useState<string | null>(null);
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
+  /** The bay has room for finished work too, behind what is still open. */
+  const fleet = useMemo(() => [...shown, ...velocity.filter((v) => v.status === "done").slice(0, Math.max(0, FLEET - shown.length))], [shown, velocity]);
   const measures = useMemo(() => projectMeasures(shown), [shown]);
   const works = useMemo(() => measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) })), [measures, shown]);
 
   return (
     <section className="card outlook col-span-12" data-many={shown.length > 8} style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
-      {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine, the Mont with a way across the bay in every row of the table, or the pagoda with an avenue in every row; the skin shows one. */}
+      {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine or on Ha Long Bay, or the pagoda with an avenue in every row; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
         <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
-        <div className="outlook-mont">
-          <Mont share={overall / 100} />
-          {measures.length > 0 && (
-            <p className="mont-share">
-              <span className="stat text-4xl">{Math.round(overall)}%</span>
-              <span className="text-xs">of all work done</span>
-            </p>
-          )}
-        </div>
+        <Bay fleet={fleet} active={active} />
         <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
       </div>
       <header className="outlook-head">
         <h1 className="outlook-title">{title}</h1>
-        <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">{detail}</p>
+        <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">
+          {detail}
+          {velocity.length > 0 && <span className="outlook-overall"> All work together is {Math.round(overall)}% done.</span>}
+        </p>
       </header>
       <div className="outlook-projects">
         {shown.length > 0 && (
@@ -83,19 +82,14 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   );
 }
 
-/**
- * A project's way across the bay, from the shore to the Mont: what is done, the steps its
- * pace still takes by the deadline, and the water where the tide is faster. Every row has
- * the same length, so they compare. For the skin that shows it; the row says the same in numbers.
- */
-function Crossing({ parts, tide, color }: { parts: Part[]; tide: boolean; color: string }) {
+/** What is done and, paler, where the pace gets by the deadline, on a track of one length for every row. For the skin that shows it; the row says the same in numbers. */
+function PaceBar({ parts, color }: { parts: Part[]; color: string }) {
   const now = parts.find((p) => !p.soft)?.to ?? 0;
   const lands = parts.at(-1)?.to ?? 0;
   return (
-    <span className="crossing" data-tide={tide} style={{ "--now": now, "--lands": lands, "--way": color } as React.CSSProperties} aria-hidden>
-      <i className="crossing-done" />
-      <i className="crossing-steps" />
-      <i className="crossing-sea" />
+    <span className="pace-bar" style={{ "--now": now, "--lands": lands, "--way": color } as React.CSSProperties} aria-hidden>
+      <i className="pace-bar-soft" />
+      <i className="pace-bar-done" />
     </span>
   );
 }
@@ -117,7 +111,7 @@ function OutlookRow({ v, parts, no, dim, onHover }: { v: VelocityRow; parts: Par
             <span className="avenue-name text-xs text-muted">{AVENUES[no].name} avenue</span>
           </span>
         </span>
-        <Crossing parts={parts} tide={o !== null} color={projectColor(v.color)} />
+        <PaceBar parts={parts} color={projectColor(v.color)} />
         <Avenue parts={parts} no={no} color={projectColor(v.color)} />
       </td>
       <td className="py-1.5 pl-3 text-right">{Math.round(v.currentPct)}%</td>

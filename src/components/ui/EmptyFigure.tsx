@@ -1,4 +1,4 @@
-import { Mont } from "./Mont";
+import { Boat } from "../halong/Boat";
 import { Pagoda } from "../kyoto/Pagoda";
 import { Pyramid } from "./Pyramid";
 import { Tower } from "./Tower";
@@ -9,7 +9,7 @@ export function EmptyFigure() {
     <>
       <Pyramid parts={[]} className="empty-figure" />
       <Tower share={0} className="tower empty-figure" />
-      <Mont share={0} className="empty-figure" />
+      <Boat share={0} className="empty-figure" />
       <Pagoda share={0} className="empty-figure" />
     </>
   );

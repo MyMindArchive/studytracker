@@ -293,7 +293,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 
   /* The canvases and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
-  .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key,
+  .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .crossing-key, .pace-bar, .outlook-overall,
+  .bay, .convoy, .junk, .adrift, .day-sail, .h-boat,
   .plan, .metro, .stairs, .studio, .store, .green-room, .workbench, .nav-room,
   .k-cloud, .k-slip, .city, .pagoda, .avenue, .avenue-sign, .avenue-name, .chest, .path, .garden, .entrance, .shelves, .stamp-book, .lamp, .nav-place, .nav-sign, .season-field { display: none; }
   .pane-lit { fill: var(--pane); }
@@ -486,11 +487,6 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .dial-alarm { margin-top: 0.75rem; }
   .dial-bell { font-size: var(--text-sm); line-height: 1.25rem; }
   .timer-scene { display: none; }
-  /* A count-up has a goal, and the skin's figure fills up to it: small beside the buttons that
-     set the goal, and large above them once the clock runs and the other choices are gone. */
-  .goal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1.25rem; align-items: center; }
-  .goal-stage { position: relative; display: grid; place-items: center; width: 6.5rem; }
-  .goal[data-large="true"] { grid-template-columns: minmax(0, 1fr); }
   .timer-stage { container: stage / inline-size; }
   /* Focus screen backdrop: image + translucent wash under the timer. With a dark
      wash the tokens are re-pointed to light values so every control stays readable. */
@@ -950,7 +946,7 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-color: var(--border); }
   html[data-skin="louvre"] .section-title { font-size: var(--text-2xl); line-height: 1.25; }
   /* beside a list the title is the name of the task, so its sections step back one size */
-  html:is([data-skin="louvre"], [data-skin="kyoto"], [data-skin="paris"], [data-skin="mont"]) aside .section-title { font-size: var(--text-lg); line-height: 1.5rem; }
+  html:is([data-skin="louvre"], [data-skin="kyoto"], [data-skin="paris"], [data-skin="halong"]) aside .section-title { font-size: var(--text-lg); line-height: 1.5rem; }
   html[data-skin="louvre"] .outlook-title { font-size: var(--text-4xl); line-height: 1.04; letter-spacing: -0.01em; }
   html[data-skin="louvre"] .table-head { font-size: var(--text-xs); text-transform: none; letter-spacing: 0; }
   html[data-skin="louvre"] .table-head :is(th, span) { font-weight: 500; }
@@ -1286,7 +1282,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
   /* The timer is a large window on the same day, and a small clock beside it: nobody watches a clock, but the
      tower that turns gold can be seen from across the room. It lights up to the goal, or through the countdown. */
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-layout {
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .timer-layout {
     --view: max(22rem, 100vh - 7.25rem); /* all the height there is */
     --column: clamp(23.75rem, 100cqw - 3rem - var(--view) * 0.74 - var(--between), 27rem); --between: clamp(1.5rem, 4cqw, 4rem);
     grid-template: 1fr auto auto 1fr / minmax(0, calc(var(--view) * 0.78)) var(--column); gap: 0 var(--between); align-items: stretch;
@@ -1303,20 +1299,18 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .timer-scene .river::before { inset: 1.5rem 0 0; }
   .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .goal-stage { display: none; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .goal { grid-template-columns: minmax(0, 1fr); }
 
   /* the small clock, with its buttons at its side */
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-wrap { grid-area: clock; width: var(--clock); }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-controls .round-btn { width: 4rem; height: 4rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-note { grid-area: note; margin-top: 0.75rem; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-alarm { grid-area: alarm; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
-  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"]) .timer-side { grid-area: 3 / 2; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-wrap { grid-area: clock; width: var(--clock); }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-controls .round-btn { width: 4rem; height: 4rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .timer-note { grid-area: note; margin-top: 0.75rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-alarm { grid-area: alarm; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"]) .timer-side { grid-area: 3 / 2; }
   html[data-skin="paris"] .timer-side .card:not(.outlook) { padding-block: 0.75rem 0; }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }
@@ -1400,198 +1394,345 @@ html[data-skin="paris"] .dial-state { display: -webkit-box; -webkit-box-orient: 
 html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }
 
 /* =====================================================================
-   Skin: Mont-Saint-Michel. A relief print of the bay in a few flat inks:
-   paper, limestone, slate, and the grey of the tide. No gradients and no
-   glow. The menu is the sea, and it runs on under the dashboard's opening,
-   where the walls of the Mont stand in it. The print is pulled from the
-   water up as the work gets done. Each project crosses the bay on foot and
-   has to be over before the tide. Headings are cut like the letters of its
-   scriptorium. Gold is for the archangel and for trouble. The menu is never red.
+   Skin: Ha Long Bay. The bay in Vietnamese lacquer: gold leaf by day, and
+   by night black lacquer, a gold moon and leaf torn over it. The rocks are
+   inlaid with eggshell. The words of the dashboard stand on the sky. Every
+   project is a boat, and its sail is dyed from the foot up as the work gets
+   done. The menu is a black lacquer panel with today's sail in it. The pictures
+   are drawn beforehand (art/halong) and only put together here.
    ===================================================================== */
-html[data-skin="mont"] {
-  --sea: #22343b;
-  --sea-2: #324951;
-  --gilt: #e2b04a;
-  --lime: #ece3cf;
-  --lime-ink: #1b292e;
+html[data-skin="halong"] {
+  --bg: #f0dfb2;
+  --panel: #fbf4e0;
+  --panel-2: #efdfb8;
+  --border: #d6bb82;
+  --h-rim: #7a5434;
+  --h-field: #fffaf0;
+  --h-head: #e6c680;
+  --h-track: #d8bf87;
+  --fg: #22130f;
+  --muted: #5a3d2a;
+  --accent: #22130f;
+  --accent-fg: #fbeecb;
+  --accent-hover: #45291f;
+  --accent-2: #7a5434;
+  --accent-on-dark: #e2b85f;
+  --accent-on-dark-fg: #1c1210;
+  --danger: #941b10;
+  --ok: #1d4d2c;
+  --warn: #7a4307;
+  --sel: #f2d58f;
+  --note: #f2d58f;
+  --list: transparent;
+  /* an order, so it runs from light to dark in one colour, the brown of raw lacquer */
+  --prio-low: #8a6847; --prio-medium: #755236; --prio-high: #5c3b27; --prio-urgent: #432619; --prio-emergency: #22130f;
 
-  --bg: #dcdedb;
-  --panel: #f3f3ee;
-  --panel-2: #cbd0ce;
-  --border: #b6bdbc;
-  --fg: #1b2629;
-  --muted: #4b585c;
-  --accent: #274d5b;
-  --accent-fg: #ffffff;
-  --accent-hover: #1b3a46;
-  --accent-2: #274d5b;
-  --accent-on-dark: var(--lime);
-  --accent-on-dark-fg: var(--lime-ink);
-  --danger: #a3301f;
-  --warn: #765000;
-  --ok: #2b6148;
-  --sel: #cbd9dc;
-  --note: #eee2bf;
-  --list: var(--panel);
-  /* an order, so it runs from light to dark in one colour, the slate of the roofs */
-  --prio-low: #66737b; --prio-medium: #566570; --prio-high: #42525d; --prio-urgent: #2f3e49; --prio-emergency: #1b2830;
-
-  --font-body: "Ysabeau Variable", "Gill Sans", var(--font-sans);
-  --font-heading: "Grenze", "Alegreya", Georgia, serif;
-  --r-sm: 2px; --r-md: 2px; --r-lg: 2px;
-  --shadow-pop: 0 20px 48px -16px rgba(20, 34, 40, 0.55);
+  --font-body: "Be Vietnam Pro", var(--font-sans);
+  --font-heading: "Phudu Variable", "Be Vietnam Pro", var(--font-sans);
+  --r-sm: 3px; --r-md: 3px; --r-lg: 3px;
+  --shadow-pop: 0 18px 40px -14px rgba(34, 19, 15, 0.6);
   --dial-glow: 0px;
   --dial-fade: 1;
+  --disc-stage: transparent;
+  --disc-tint-1: #d8bf87; --disc-tint-2: #d8bf87; --disc-tint-3: #d8bf87; --disc-tint-4: #d8bf87;
+  --disc-soft: #b28a4c; --disc-hole: #fbf4e0;
 
-  --paper: #d3d8d5;
-  --water: #457584;
-  --ripple: #6d868d;
-  /* the print, and the same print before it is inked */
-  --stone-lit: #e6dfd0; --stone-shade: #a49c8e; --stone-slate: #57626a; --stone-dark: #222b2d; --stone-gold: #c58d17;
-  --mist-lit: #c9cfcd; --mist-shade: #bdc5c4; --mist-slate: #b0babb; --mist-dark: #a6b1b3; --mist-gold: #b7b7a6;
+  /* what is lacquered black by day and by night */
+  --h-black: #241713; --h-box: #3a231b; --h-gold: #e2b85f; --h-cream: #fff3d6; --h-tan: #ecd9b4;
+  --h-son: #c23a1c; --h-bare: #f3dfae;
+  --h-pale: 40%;
+  --h-ground: url("./assets/halong/ground-day.webp"); --h-haze: url("./assets/halong/haze-day.webp"); --h-sea: url("./assets/halong/sea-day.webp"); --h-shore: url("./assets/halong/shore-day.webp");
+  --h-coast: url("./assets/halong/coast-day.webp"); --h-coast-sky: url("./assets/halong/coast-sky-day.webp"); --h-focus-coast: url("./assets/halong/focus-coast-day.webp");
+  --h-inbox-coast: url("./assets/halong/inbox-coast-day.webp"); --h-inbox-sky: url("./assets/halong/inbox-sky-day.webp");
+  --h-timer-coast: url("./assets/halong/timer-coast-day.webp"); --h-timer-sky: url("./assets/halong/timer-sky-day.webp"); --h-heading: url("./assets/halong/heading-day.webp");
+  --h-today-plain: url("./assets/halong/today-plain.webp"); --h-today-dyed: url("./assets/halong/today-dyed.webp"); --h-pennant: url("./assets/halong/pennant.webp");
+  --h-plain-0: url("./assets/halong/boat-0-plain-day.webp"); --h-plain-1: url("./assets/halong/boat-1-plain-day.webp"); --h-plain-2: url("./assets/halong/boat-2-plain-day.webp"); --h-plain-3: url("./assets/halong/boat-3-plain-day.webp");
+  --h-plain-4: url("./assets/halong/boat-4-plain-day.webp"); --h-plain-5: url("./assets/halong/boat-5-plain-day.webp"); --h-plain-large: url("./assets/halong/boat-large-plain-day.webp");
+  --h-dye-0: url("./assets/halong/boat-0-dye.webp"); --h-main-0: url("./assets/halong/boat-0-main.webp"); --h-fore-0: url("./assets/halong/boat-0-fore.webp"); --h-shine-0: url("./assets/halong/boat-0-water.webp");
+  --h-dye-1: url("./assets/halong/boat-1-dye.webp"); --h-main-1: url("./assets/halong/boat-1-main.webp"); --h-fore-1: url("./assets/halong/boat-1-fore.webp"); --h-shine-1: url("./assets/halong/boat-1-water.webp");
+  --h-dye-2: url("./assets/halong/boat-2-dye.webp"); --h-main-2: url("./assets/halong/boat-2-main.webp"); --h-fore-2: url("./assets/halong/boat-2-fore.webp"); --h-shine-2: url("./assets/halong/boat-2-water.webp");
+  --h-dye-3: url("./assets/halong/boat-3-dye.webp"); --h-main-3: url("./assets/halong/boat-3-main.webp"); --h-shine-3: url("./assets/halong/boat-3-water.webp");
+  --h-dye-4: url("./assets/halong/boat-4-dye.webp"); --h-main-4: url("./assets/halong/boat-4-main.webp"); --h-fore-4: url("./assets/halong/boat-4-fore.webp"); --h-shine-4: url("./assets/halong/boat-4-water.webp");
+  --h-dye-5: url("./assets/halong/boat-5-dye.webp"); --h-main-5: url("./assets/halong/boat-5-main.webp"); --h-fore-5: url("./assets/halong/boat-5-fore.webp"); --h-shine-5: url("./assets/halong/boat-5-water.webp");
+  --h-dye-large: url("./assets/halong/boat-large-dye.webp"); --h-main-large: url("./assets/halong/boat-large-main.webp"); --h-fore-large: url("./assets/halong/boat-large-fore.webp"); --h-shine-large: url("./assets/halong/boat-large-water.webp");
+}
+html[data-skin="halong"].dark {
+  --bg: #1f1310;
+  --panel: #2d1c16;
+  --panel-2: #46301f;
+  --border: #5a3a2b;
+  --h-rim: #b58d56;
+  --h-field: #1a0f0c;
+  --h-head: #38201a;
+  --h-track: #46301f;
+  --fg: #faeed2;
+  --muted: #d6b98f;
+  --accent: #e2b85f;
+  --accent-fg: #1c1210;
+  --accent-hover: #f0cd80;
+  --accent-2: #e2b85f;
+  --danger: #ff9c82;
+  --ok: #b9da8c;
+  --warn: #f0bd62;
+  --sel: #4d2d1a;
+  --note: #573a1e;
+  --prio-low: #6b4c35; --prio-medium: #7d5b40; --prio-high: #b08f66; --prio-urgent: #d9bf93; --prio-emergency: #faeed2;
+  --prio-high-fg: #1c1210; --prio-urgent-fg: #1c1210; --prio-emergency-fg: #1c1210;
+  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.85);
+  --disc-tint-1: #46301f; --disc-tint-2: #46301f; --disc-tint-3: #46301f; --disc-tint-4: #46301f;
+  --disc-soft: #8a6238; --disc-hole: #2d1c16;
+  --h-black: #120b09; --h-box: #26150f; --h-cream: #fbeecb; --h-tan: #e3cba0;
+  --h-son: #e04f31; --h-bare: #dfc48e;
+  --h-pale: 52%;
+  --h-ground: url("./assets/halong/ground-night.webp"); --h-haze: url("./assets/halong/haze-night.webp"); --h-sea: url("./assets/halong/sea-night.webp"); --h-shore: url("./assets/halong/shore-night.webp");
+  --h-coast: url("./assets/halong/coast-night.webp"); --h-coast-sky: url("./assets/halong/coast-sky-night.webp"); --h-focus-coast: url("./assets/halong/focus-coast-night.webp");
+  --h-inbox-coast: url("./assets/halong/inbox-coast-night.webp"); --h-inbox-sky: url("./assets/halong/inbox-sky-night.webp");
+  --h-timer-coast: url("./assets/halong/timer-coast-night.webp"); --h-timer-sky: url("./assets/halong/timer-sky-night.webp"); --h-heading: url("./assets/halong/heading-night.webp");
+  --h-plain-0: url("./assets/halong/boat-0-plain-night.webp"); --h-plain-1: url("./assets/halong/boat-1-plain-night.webp"); --h-plain-2: url("./assets/halong/boat-2-plain-night.webp"); --h-plain-3: url("./assets/halong/boat-3-plain-night.webp");
+  --h-plain-4: url("./assets/halong/boat-4-plain-night.webp"); --h-plain-5: url("./assets/halong/boat-5-plain-night.webp"); --h-plain-large: url("./assets/halong/boat-large-plain-night.webp");
+}
+/* The projects' colours, as the dyer of the sails mixes them: deep ones for the day, clear ones for the night. */
+html[data-skin="halong"], html[data-skin="halong"].dark .timer-stage[data-tone="light"] {
+  --project-6366f1: #4a4a96; --project-0ea5e9: #235a8c; --project-10b981: #2b7350; --project-f59e0b: #a4660e; --project-ef4444: #a3271a;
+  --project-ec4899: #a3356a; --project-8b5cf6: #7b3f78; --project-14b8a6: #12756c; --project-f97316: #bb3f1b; --project-84cc16: #557a2c; --project-a16207: #6e5424;
+}
+html[data-skin="halong"].dark, html[data-skin="halong"] .timer-stage[data-tone="dark"] {
+  --project-6366f1: #8385d8; --project-0ea5e9: #4a8bca; --project-10b981: #45a874; --project-f59e0b: #e6a836; --project-ef4444: #f0705a;
+  --project-ec4899: #d9719f; --project-8b5cf6: #a86cb3; --project-14b8a6: #30a390; --project-f97316: #e4603c; --project-84cc16: #8fb843; --project-a16207: #b8975a;
+}
+html[data-skin="halong"] .timer-stage[data-tone] { --h-field: var(--panel); --h-rim: var(--border); --h-track: var(--panel-2); }
 
-  --basin-sky-1: #d3d8d5; --basin-sky-2: #d3d8d5; --basin-water: #a3bcc2; --basin-ink: #17252a; --basin-ink-2: #37474d;
-  --lamp: #8e6410;
-}
-/* the same print at night, the walls lit */
-html[data-skin="mont"].dark {
-  --sea: #17262c;
-  --sea-2: #263a42;
-  --bg: #131718;
-  --panel: #1c2224;
-  --panel-2: #2a3235;
-  --border: #3b4548;
-  --fg: #ecebe5;
-  --muted: #a9b3b3;
-  --accent: #e6dcc6;
-  --accent-fg: var(--lime-ink);
-  --accent-hover: #f6efde;
-  --accent-2: #e6dcc6;
-  --danger: #ff9385;
-  --warn: #e8bc68;
-  --ok: #8fcaa9;
-  --sel: #2b3f46;
-  --note: #433a20;
-  --prio-low: #4d585f; --prio-medium: #5d6b74; --prio-high: #72828c; --prio-high-fg: #0f1619; --prio-urgent: #a5b6c0; --prio-urgent-fg: #0f1619; --prio-emergency: #dde8ee; --prio-emergency-fg: #0f1619;
-  --shadow-pop: 0 20px 48px -16px rgba(0, 0, 0, 0.85);
-  --paper: #20282b;
-  --water: #6aa0b0;
-  --ripple: #46606a;
-  --stone-lit: #d5c19a; --stone-shade: #857a68; --stone-slate: #46525a; --stone-dark: #101618; --stone-gold: #f0c14f;
-  --mist-lit: #364145; --mist-shade: #2f393d; --mist-slate: #2a3337; --mist-dark: #252e31; --mist-gold: #4c4b3c;
-  --basin-sky-1: #20282b; --basin-sky-2: #20282b; --basin-water: #2b4a55; --basin-ink: #f4f3ed; --basin-ink-2: #c6cfcf;
-  --lamp: #e2b04a;
-}
 @layer components {
-  html[data-skin="mont"] body { font-size-adjust: 0.46; font-weight: 450; font-feature-settings: "lnum"; }
-  html[data-skin="mont"] :is(.brand, .h1, .stat, .section-title, .outlook-title) { font-size-adjust: none; font-weight: 600; letter-spacing: 0; }
-  html[data-skin="mont"] .stat { font-size-adjust: 0.46; }
-  html[data-skin="mont"] .section-title { font-size: var(--text-2xl); line-height: 1.75rem; }
-  html[data-skin="mont"] .finding { font-weight: 500; }
-  html[data-skin="mont"] .outlook-title { font-size: var(--text-4xl); line-height: 1.05; }
-  html[data-skin="mont"] .table-head { text-transform: none; letter-spacing: 0; }
+  html[data-skin="halong"] body { background: var(--h-ground) 0 0 / cover var(--bg); font-feature-settings: "lnum"; }
+  html[data-skin="halong"] :is(.brand, .h1, .stat, .section-title, .outlook-title, .timer-digits) { font-weight: 700; letter-spacing: 0; }
+  html[data-skin="halong"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html[data-skin="halong"] .section-title { font-size: var(--text-lg); line-height: 1.5rem; }
+  html[data-skin="halong"] .section-title .finding { font: 400 var(--text-sm) / 1.25rem var(--font-body); }
+  html[data-skin="halong"] .outlook-title { font-size: var(--text-4xl); line-height: 2.5rem; }
+  html[data-skin="halong"] .table-head { text-transform: none; letter-spacing: 0; }
+  html[data-skin="halong"] .table-head :is(th, span) { font-weight: 500; }
 
-  /* its figures */
-  html[data-skin="mont"] :is(.disc, .disc-note) { display: none; }
-  html[data-skin="mont"] :is(.mont, .basin, .outlook-mont) { display: block; }
-  html[data-skin="mont"] .basin-note { display: inline; }
-  html[data-skin="mont"] .empty-figure.mont { width: 14rem; }
-  .mont-mist { --mont-lit: var(--mist-lit); --mont-shade: var(--mist-shade); --mont-slate: var(--mist-slate); --mont-dark: var(--mist-dark); --mont-gold: var(--mist-gold); }
-  .mont-stone { --mont-lit: var(--stone-lit); --mont-shade: var(--stone-shade); --mont-slate: var(--stone-slate); --mont-dark: var(--stone-dark); --mont-gold: var(--stone-gold); }
-  .mont-ripples { fill: var(--ripple); }
+  /* ------------------------------------------------ panels, fields and buttons */
+  html[data-skin="halong"] .view-head { border-bottom: 2px solid var(--h-gold); background: var(--h-head); }
+  html[data-skin="halong"] .view-head .finding { color: var(--fg); }
+  html[data-skin="halong"] aside .panel-head { background: var(--panel); }
+  html[data-skin="halong"] .card { padding: 1.25rem 1.375rem; }
+  html[data-skin="halong"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-radius: 0; background: none; }
+  html[data-skin="halong"] :is(.btn, .input, .start-btn, .choice, .seg):not(.btn-ghost, .btn-primary) { border-color: var(--h-rim); background: var(--h-field); }
+  html[data-skin="halong"] .input-quiet:not(:hover, :focus) { border-color: transparent; background: transparent; }
+  html[data-skin="halong"] :is(.btn, .start-btn, .choice):not(.btn-ghost, .btn-primary):hover { background: var(--panel-2); }
+  html[data-skin="halong"] .start-btn:is(:hover, :focus-visible) { background: var(--accent); }
+  html[data-skin="halong"] :is(.btn, .seg-item) { font-weight: 600; }
+  html[data-skin="halong"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
+  html[data-skin="halong"] .choice[data-active="true"] { border-color: var(--accent); background: var(--sel); }
+  html[data-skin="halong"] .switch:not([aria-checked="true"]) { border-color: var(--h-rim); background: var(--h-track); }
+  html[data-skin="halong"] .progress { border-radius: 2px; background: var(--h-track); }
+  html[data-skin="halong"] .range::-webkit-slider-runnable-track { border-radius: 2px; background: linear-gradient(to right, var(--range-color) var(--range-fill), var(--h-track) var(--range-fill)); }
+  html[data-skin="halong"] .range::-moz-range-track { border-radius: 2px; background: var(--h-track); }
+  html[data-skin="halong"] .hour-track { background: var(--h-track); }
+  html[data-skin="halong"] .chip { border-color: var(--h-rim); }
 
-  /* what lies in the sea carries light text, whatever the theme; nothing here is red, trouble is gold */
-  html[data-skin="mont"] :is(.sidebar, .outlook-next) {
-    --panel: var(--sea); --panel-2: var(--sea-2); --border: #4a636c; --fg: #f3f4ef; --muted: #b9c8cc;
-    --accent: var(--lime); --accent-fg: var(--lime-ink); --accent-hover: #ffffff; --accent-2: var(--lime);
-    --danger: var(--gilt); --warn: var(--gilt); --ok: var(--fg);
-    --mist-lit: #435860; --mist-shade: #3b4f57; --mist-slate: #33464e; --mist-dark: #2c3e46; --mist-gold: #5d6150;
-    color: var(--fg); background: var(--sea);
+  /* a project in the tree: a lacquered row, and its colour runs down the edge of everything under it */
+  html[data-skin="halong"] .tree-row.tree-grid { position: relative; }
+  html[data-skin="halong"] .tree-row.tree-grid[data-depth="0"]:not(:hover, [data-selected="true"], [data-pointed="true"]) { background: color-mix(in srgb, var(--h-head) 55%, transparent); }
+  html[data-skin="halong"] .tree-row.tree-grid[data-depth="0"] .row-label { font-family: var(--font-heading); font-size: var(--text-lg); line-height: 1.5rem; font-weight: 700; }
+  html[data-skin="halong"] .rail { display: block; position: absolute; inset: 0 auto 0 0; width: 6px; height: 100%; background: var(--way); }
+  html[data-skin="halong"] .rail > * { display: none; }
+  html[data-skin="halong"] .row-dot { display: none; }
+
+  /* ------------------------------------------------ the menu: a panel of black lacquer */
+  html[data-skin="halong"] .sidebar {
+    --fg: var(--h-cream); --muted: var(--h-tan); --panel: var(--h-black); --panel-2: rgba(255, 236, 200, 0.1); --border: rgba(255, 236, 200, 0.3);
+    --accent: var(--h-gold); --accent-fg: #1c1210; --accent-2: var(--h-gold);
+    border-right: 0; background: var(--h-black); color: var(--fg);
   }
+  html[data-skin="halong"] .nav-item { font-weight: 500; }
+  html[data-skin="halong"] .nav-list li:is(:nth-child(3), :nth-child(5), :nth-child(6)) { margin-top: 0.75rem; }
+  html[data-skin="halong"] .nav-item[data-active="true"] { --accent: #1c1210; --accent-fg: var(--h-gold); --muted: #1c1210; background: var(--h-gold); color: #1c1210; font-weight: 700; }
+  html[data-skin="halong"] .today-figure { display: flex; flex-direction: column-reverse; }
+  @container nav (width < 9rem) { html[data-skin="halong"] .today-figure { display: none; } }
+  html[data-skin="halong"] .today-text { position: static; display: block; padding: 0.75rem 1rem; background: var(--h-box); }
+  @media (height >= 38rem) { html[data-skin="halong"] .day-sail { display: block; } }
+  .day-sail { position: relative; width: 7.5rem; aspect-ratio: 188 / 232; margin: 0 auto 1rem; background: var(--h-today-plain) 0 0 / 100% 100%; }
+  .day-sail > i { position: absolute; inset: 0; background: var(--h-today-dyed) 0 0 / 100% 100%; }
 
-  /* the menu: pages that belong together stand together, and the open one is part of the page */
-  html[data-skin="mont"] .sidebar { border: 0; }
-  html[data-skin="mont"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
-  html[data-skin="mont"] .nav-list { padding-right: 0; }
-  html[data-skin="mont"] .nav-list li:is(:nth-child(3), :nth-child(5), :nth-child(6)) { margin-top: 0.75rem; }
-  html[data-skin="mont"] .nav-item { border: 0; border-radius: 2px 0 0 2px; }
-  @container nav (width < 9rem) { html[data-skin="mont"] .nav-item { padding-inline: 0 0.5rem; } }
-  html[data-skin="mont"] .nav-item[data-active="true"] { --accent: var(--tab-fg); --accent-fg: var(--tab); --muted: var(--tab-fg); background: var(--tab); color: var(--tab-fg); font-weight: 700; }
-  html[data-skin="mont"] { --tab: #dcdedb; --tab-fg: #22343b; }
-  html[data-skin="mont"].dark { --tab: #131718; --tab-fg: #ffffff; }
+  /* ------------------------------------------------ the bay. Everything lies by the horizon, which stands --water above
+     the foot of the picture, and is measured in --u, one pixel of the drawings. */
+  .h-scene { position: relative; isolation: isolate; overflow: clip; }
+  .h-scene > i { position: absolute; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
+  .h-scene > .h-haze { left: 0; bottom: var(--water); width: max(100%, var(--u) * 1440); height: calc(var(--u) * 244); background-image: var(--h-haze); }
+  .h-scene > .h-shore { left: calc(var(--u) * -8); bottom: calc(var(--water) - var(--u) * 56); width: calc(var(--u) * 650); height: calc(var(--u) * 110); background-image: var(--h-shore); z-index: 1; }
+  .h-scene > .h-sea { inset: calc(100% - var(--water)) 0 0; background: var(--h-sea) 0 0 / max(100%, var(--u) * 1440) auto; }
+  .h-scene > .h-coast { right: 0; z-index: 1; }
+  .h-boat, .h-boat > *, .h-boat > span > i { position: absolute; inset: 0; }
+  html[data-skin="halong"] :is(.bay, .convoy, .junk, .adrift) { display: block; }
+  html[data-skin="halong"] .h-boat { display: block; }
+  .h-boat { transition: filter 150ms; inset: auto; top: calc(100% - var(--water) + var(--y) * var(--u)); z-index: 1; width: calc(var(--b, var(--u)) * 210 * var(--k)); aspect-ratio: 210 / 340; translate: -49.524% -72.059%; pointer-events: none; }
+  .h-boat > * { background: no-repeat 0 0 / 100% 100%; }
+  .h-boat > .h-boat-plain { background-image: var(--plain); }
+  .h-boat > .h-boat-water { background: var(--way); mask: var(--shine) 0 0 / 100% 100%; }
+  .h-boat > .h-boat-water[data-bare="true"] { background: var(--h-bare); }
+  .h-boat > span > i { background: var(--dye) 0 0 / 100% 100%, var(--way); }
+  .h-boat-fore { mask: var(--fore) 0 0 / 100% 100%; }
+  .h-boat-main { mask: var(--main) 0 0 / 100% 100%; }
+  .h-boat > .h-boat-round { opacity: 0.4; }
+  .h-boat > .h-boat-pennant { inset: 1% auto auto 58%; width: 20%; height: 5.3%; background-image: var(--h-pennant); }
+  .empty-figure.h-boat { --b: 1px; --k: 0.9; position: relative; translate: none; }
+  .h-boat[data-cut="0"] { --plain: var(--h-plain-0); --dye: var(--h-dye-0); --main: var(--h-main-0); --fore: var(--h-fore-0); --shine: var(--h-shine-0); }
+  .h-boat[data-cut="1"] { --plain: var(--h-plain-1); --dye: var(--h-dye-1); --main: var(--h-main-1); --fore: var(--h-fore-1); --shine: var(--h-shine-1); }
+  .h-boat[data-cut="2"] { --plain: var(--h-plain-2); --dye: var(--h-dye-2); --main: var(--h-main-2); --fore: var(--h-fore-2); --shine: var(--h-shine-2); }
+  .h-boat[data-cut="3"] { --plain: var(--h-plain-3); --dye: var(--h-dye-3); --main: var(--h-main-3); --shine: var(--h-shine-3); }
+  .h-boat[data-cut="4"] { --plain: var(--h-plain-4); --dye: var(--h-dye-4); --main: var(--h-main-4); --fore: var(--h-fore-4); --shine: var(--h-shine-4); }
+  .h-boat[data-cut="5"] { --plain: var(--h-plain-5); --dye: var(--h-dye-5); --main: var(--h-main-5); --fore: var(--h-fore-5); --shine: var(--h-shine-5); }
+  .h-boat[data-cut="large"] { --plain: var(--h-plain-large); --dye: var(--h-dye-large); --main: var(--h-main-large); --fore: var(--h-fore-large); --shine: var(--h-shine-large); }
+  /* the row under the pointer picks out its boat: the others lose their colour, but no boat is see-through */
+  .h-boat.h-dim { filter: saturate(0.2) brightness(0.62); }
 
-  /* today: the print is pulled as far as the target */
-  html[data-skin="mont"] .today-text { position: static; display: block; padding: 0 1rem; }
-
-  /* the opening: finding and crossings on the sand, the Mont where they lead, next steps in the sea */
-  html[data-skin="mont"] .card.outlook {
-    --mont: 32rem;
-    position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; border: 0; border-radius: 0;
-    grid-template: "head stage" auto "projects stage" 1fr "next next" auto / minmax(0, 1fr) var(--mont);
-    background: var(--paper);
+  /* ------------------------------------------------ the dashboard */
+  html[data-skin="halong"] .card.outlook {
+    --edge: 2.25rem; --u: clamp(0.68px, min(100cqw / 1232, (100vh - 2rem) / 850), 1.3px); --names: 2rem; --water: calc(var(--u) * 258 + var(--names));
+    --words: min(52rem, 100cqw - var(--u) * 496);
+    margin: -1.25rem -1.25rem 0.5rem; padding: 0; border: 0; border-radius: 0; background: none;
+    grid-template: "head ." auto "projects ." auto "next ." 1fr ". ." var(--water) / minmax(0, var(--words)) minmax(0, 1fr);
+    min-height: calc(var(--u) * 560 + var(--water));
   }
-  html[data-skin="mont"] .outlook-head { padding: 1.75rem 0 0 var(--edge); }
-  html[data-skin="mont"] .outlook-projects { display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem 0 1.25rem var(--edge); }
-  html[data-skin="mont"] [data-many="true"] .outlook-projects { padding-right: 0.75rem; }
-  html[data-skin="mont"] .outlook-stage { position: relative; z-index: 1; place-items: end center; padding: 1.5rem 1rem 0 0; background: none; pointer-events: none; }
-  html[data-skin="mont"] .outlook-mont { position: relative; width: 100%; margin-bottom: calc(var(--mont) * -0.095); }
-  html[data-skin="mont"] .outlook-mont .mont { width: 100%; }
-  /* in the empty sky beside the spire */
-  html[data-skin="mont"] .mont-share { position: absolute; right: 0.5rem; top: 12%; display: grid; justify-items: end; line-height: 1.1; }
+  html[data-skin="halong"] .outlook-stage { grid-area: 1 / 1 / -1 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
+  html[data-skin="halong"] :is(.outlook-head, .outlook-projects, .outlook-next) { position: relative; z-index: 1; }
+  html[data-skin="halong"] .outlook-head { padding: 1.75rem 0 0 var(--edge); }
+  html[data-skin="halong"] .outlook-head p { margin-top: 0.25rem; color: var(--fg); }
+  html[data-skin="halong"] .outlook-overall { display: inline; }
+  html[data-skin="halong"] .outlook-projects { padding: 1rem 0 0 var(--edge); }
+  html[data-skin="halong"] .outlook-next { align-self: start; padding: 1.25rem 0 calc(var(--u) * 48) var(--edge); }
+  .bay > .h-coast { bottom: calc(var(--water) - var(--u) * 176); width: calc(var(--u) * 600); height: calc(var(--u) * 480); background-image: var(--h-coast); }
+  .bay > .h-sky { right: 0; bottom: calc(var(--water) + var(--u) * 114); width: calc(var(--u) * 540); height: calc(var(--u) * 510); background-image: var(--h-coast-sky); }
+  .bay { container-type: inline-size; }
+  .bay .h-boat { --b: min(var(--u), 100cqw / var(--n) / 170); }
+  /* the names of the boats: a strip of black lacquer at the foot of the picture */
+  .bay-names { position: absolute; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: center; height: var(--names); border-top: 2px solid var(--h-gold); background: var(--h-black); color: var(--h-cream); }
+  .bay-names > span { display: flex; align-items: center; justify-content: center; gap: 0.375rem; min-width: 0; padding: 0 0.375rem; font-weight: 500; }
+  .bay-names i { flex-shrink: 0; width: 0.75rem; height: 0.75rem; border: 1px solid var(--h-tan); }
+  .bay-names .h-dim { opacity: 0.5; }
+  .bay-names:empty { display: none; }
 
-  html[data-skin="mont"] .outlook-table tr { position: relative; }
-  html[data-skin="mont"] .crossing { display: block; position: absolute; inset: auto 0 0.625rem; height: 0.5rem; background: linear-gradient(var(--border), var(--border)) no-repeat 0 100% / 100% 1px; }
-  html[data-skin="mont"] .crossing > i { position: absolute; top: 0; bottom: 0; }
-  html[data-skin="mont"] .crossing-done { left: 0; width: calc(var(--now) * 100%); background: var(--way); }
-  html[data-skin="mont"] .crossing-steps { left: calc(var(--now) * 100%); width: calc((var(--lands) - var(--now)) * 100%); background: radial-gradient(circle at 5px 50%, var(--way) 2.5px, transparent 3px) 0 0 / 10px 100% repeat-x; }
-  html[data-skin="mont"] .crossing-sea { left: calc(var(--lands) * 100%); right: 0; background: var(--water); }
-  html[data-skin="mont"] .crossing[data-tide="false"] .crossing-sea { display: none; }
-  html[data-skin="mont"] .crossing-sea, html[data-skin="mont"] .crossing-key-sea::before { background: var(--water); mask: var(--waves) 0 50% / 16px 8px repeat-x; }
-  html[data-skin="mont"] { --waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 3Q4 -1 8 3T16 3M0 7Q4 3 8 7T16 7' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E"); }
-  html[data-skin="mont"] .crossing-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-  html[data-skin="mont"] .crossing-key > span { display: inline-flex; align-items: center; gap: 0.375rem; }
-  html[data-skin="mont"] .crossing-key > span::before { content: ""; width: 1.25rem; height: 0.5rem; }
-  html[data-skin="mont"] .crossing-key-done::before { background: var(--fg); }
-  html[data-skin="mont"] .crossing-key-steps::before { background: radial-gradient(circle at 5px 50%, var(--fg) 2.5px, transparent 3px) 0 0 / 10px 100% repeat-x; }
+  /* the table: a row for every boat, and a bar in it that says how far the sail is dyed and how far it will be */
+  html[data-skin="halong"] .outlook-table, html[data-skin="halong"] .outlook-table :is(thead, tbody) { display: block; }
+  html[data-skin="halong"] .outlook-table tr { display: grid; grid-template: "name now way by date" auto / minmax(0, 11rem) 2.75rem minmax(0, 1fr) 5.25rem 4rem; align-items: center; column-gap: 0.875rem; border-bottom: 1px solid color-mix(in srgb, var(--h-rim) 55%, transparent); }
+  html[data-skin="halong"] .outlook-table tbody tr { min-height: 2.625rem; }
+  html[data-skin="halong"] .outlook-table tbody tr:last-child { border-bottom: 0; }
+  html[data-skin="halong"] .outlook-table td:first-child { display: contents; }
+  html[data-skin="halong"] .outlook-table tr > :nth-child(2) { grid-area: now; font-weight: 600; }
+  html[data-skin="halong"] .outlook-table tr > :nth-child(3) { grid-area: by; font-weight: 700; }
+  html[data-skin="halong"] .outlook-table tr > :nth-child(4) { grid-area: date; color: var(--fg); }
+  html[data-skin="halong"] .outlook-table th:nth-child(n) { font-weight: 500; color: var(--muted); }
+  html[data-skin="halong"] .outlook-table td:first-child > :first-child { grid-area: name; min-width: 0; }
+  html[data-skin="halong"] .outlook-table td:first-child .font-medium { font-weight: 600; }
+  html[data-skin="halong"] .outlook-table .dot { display: none; }
+  html[data-skin="halong"] .pace-bar { display: block; }
+  .pace-bar { grid-area: way; position: relative; height: 0.75rem; border-radius: 2px; overflow: hidden; background: var(--h-bar); }
+  .pace-bar > i { position: absolute; inset: 0 auto 0 0; }
+  .pace-bar-done { width: calc(var(--now) * 100%); background: var(--way); }
+  .pace-bar-soft { width: calc(var(--lands) * 100%); background: color-mix(in srgb, var(--way) var(--h-pale), var(--h-bar)); box-shadow: inset -2px 0 0 var(--way); }
+  html[data-skin="halong"] { --h-bar: #fbf3dc; }
+  html[data-skin="halong"].dark { --h-bar: #3f281e; }
+  html[data-skin="halong"] .crossing-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.25rem; }
+  html[data-skin="halong"] .crossing-key > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+  html[data-skin="halong"] .crossing-key > span::before { content: ""; width: 1.25rem; height: 0.625rem; border-radius: 2px; background: var(--fg); }
+  html[data-skin="halong"] .crossing-key > .crossing-key-steps::before { background: color-mix(in srgb, var(--fg) var(--h-pale), var(--h-bar)); box-shadow: inset -2px 0 0 var(--fg); }
+  html[data-skin="halong"] .crossing-key > .crossing-key-sea::before { background: var(--h-bar); }
+  html[data-skin="halong"].dark .outlook { --overdue: #1c1210; }
+  html[data-skin="halong"].dark .outlook .text-overdue { margin-right: -0.3125rem; padding: 0.125rem 0.3125rem; border-radius: 2px; background: var(--danger); white-space: nowrap; }
+  html[data-skin="halong"] .outlook[data-many="true"] tbody tr { min-height: 2.375rem; }
 
-  html[data-skin="mont"] .outlook-next { position: relative; padding: 1.25rem var(--edge) 1rem; }
-
-  /* cards */
-  html[data-skin="mont"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
-  /* 1.25rem of page beside the cards, which this one runs through, and then their own edge */
-  html[data-skin="mont"] .card.outlook { --edge: calc(2.625rem + 1px); padding: 0; }
-  html[data-skin="mont"] aside .card { padding: 1rem 0 0; background: none; border-width: 1px 0 0; border-color: var(--border); border-radius: 0; }
-  html[data-skin="mont"] :is(.btn-primary, .nav-item, .seg-item[data-active="true"]) { font-weight: 650; }
-  html[data-skin="mont"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
-  html[data-skin="mont"] .due[data-inherited="true"] { opacity: 1; }
-
-  /* the timer: the bay through a round window, and the tide is today */
-  html[data-skin="mont"] .timer-digits { font-family: var(--font-heading); font-weight: 500; font-size: 21cqw; letter-spacing: -0.01em; font-size-adjust: none; }
-  html[data-skin="mont"] .timer-digits[data-long="true"] { font-size: 15cqw; }
-  html[data-skin="mont"] .basin { inset: 9%; width: 82%; height: 82%; }
-  html[data-skin="mont"] .dial-readout { --fg: var(--basin-ink); --muted: var(--basin-ink-2); color: var(--fg); }
-  /* over a photo the window stays the bay, so the digits need no shadow */
-  html[data-skin="mont"] .timer-stage .timer-digits { text-shadow: none; }
-  html[data-skin="mont"] .goal-stage { width: 9rem; padding: 0.5rem 0.5rem 0; border-bottom: 0.5rem solid var(--sea); background: var(--paper); }
-  html[data-skin="mont"] .goal[data-large="true"] .goal-stage { width: 100%; padding: 1.25rem 2rem 0; border-bottom-width: 1.75rem; }
-  html[data-skin="mont"] .goal[data-large="true"] .mont { margin-bottom: -1.25rem; }
-
-  /* room comes from the window and from how wide the menu is: the Mont steps back first */
-  @container dash (width >= 84rem) {
-    html[data-skin="mont"] .card.outlook { --mont: 38rem; }
-  }
   @container dash (width < 62rem) {
-    html[data-skin="mont"] .card.outlook { --mont: 22rem; }
+    html[data-skin="halong"] .card.outlook { --edge: 1.25rem; --words: calc(100cqw - var(--u) * 500); grid-template: "head head" auto "projects projects" auto "next ." minmax(calc(var(--u) * 316), 1fr) ". ." var(--water) / minmax(0, var(--words)) minmax(0, 1fr); }
+    html[data-skin="halong"] :is(.outlook-head, .outlook-projects) { padding-right: var(--edge); }
+    .bay > .h-sky { display: none; } /* there the table stands */
+    .bay-names .truncate { flex-shrink: 1; }
+  }
+  @container dash (width < 48rem) {
+    html[data-skin="halong"] .outlook-table tr { grid-template-columns: minmax(0, 9rem) 2.75rem minmax(0, 1fr) 5.25rem 3.5rem; column-gap: 0.625rem; }
+    .card.outlook { --names: 3rem; }
+    .bay-names > span { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 0 0.375rem; }
+    .bay-names .truncate { grid-area: 1 / 1 / 2 / 3; }
+    .bay-names i { justify-self: end; }
+  }
+
+  /* ------------------------------------------------ Focus: the first tasks in a line, the next one in front */
+  @media (height >= 44rem) {
+    html[data-skin="halong"] .focus-body { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+    html[data-skin="halong"] .focus-body > .convoy { grid-area: 2 / 1; }
+    html[data-skin="halong"] .focus-body > aside:not(.drawer) { grid-area: 1 / 2 / -1 / 3; }
+    html[data-skin="halong"] .focus-body .empty-figure { display: none; }
+  }
+  @media (height < 44rem) { html[data-skin="halong"] .convoy { display: none; } }
+  .convoy { container-type: size; height: clamp(15.5rem, 36vh, 24rem); }
+  .convoy > .h-scene { --u: min(100cqh / 366, 100cqw / 860); --water: calc(var(--u) * 232); height: 100%; }
+  .convoy .h-coast { bottom: calc(var(--water) - var(--u) * 72); width: calc(var(--u) * 450); height: calc(var(--u) * 190); background-image: var(--h-focus-coast); }
+  .convoy .h-sky { display: none; }
+  .convoy > .h-scene > .h-haze { height: calc(var(--u) * 132); }
+  .convoy-boat .h-boat { pointer-events: auto; clip-path: inset(0 0 20%); }
+  .convoy-boat:hover .h-boat { filter: brightness(1.12); }
+
+  /* ------------------------------------------------ the timer: a sail in four panels, seen from across the room */
+  html[data-skin="halong"] .timer-scene { container-type: size; grid-area: 1 / 1 / -1 / 2; position: sticky; top: 0; display: block; height: var(--view); overflow: hidden; border-right: 2px solid var(--h-gold); }
+  html[data-skin="halong"] .timer-stage .timer-layout { --view: max(26rem, 100vh - 4rem); grid-template-columns: minmax(0, 1fr) var(--column); }
+  html[data-skin="halong"] .timer-dial { --clock: clamp(9.5rem, var(--column) - 11.5rem, 14.5rem); padding-top: 1.5rem; }
+  html[data-skin="halong"] .timer-side { padding-bottom: 1.5rem; }
+  html[data-skin="halong"] .timer-digits { font-family: var(--font-heading); font-size: 23cqw; }
+  html[data-skin="halong"] .timer-digits[data-long="true"] { font-size: 16cqw; }
+  html[data-skin="halong"] .dial-readout { --muted: var(--fg); }
+  html[data-skin="halong"] .round-btn:not(:focus-visible) { border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--h-rim); background: var(--h-field); color: var(--fg); }
+  html[data-skin="halong"] .round-btn:hover { background: var(--panel-2); }
+  html[data-skin="halong"] .round-btn { border-radius: var(--r-md); }
+  html[data-skin="halong"] .round-btn[data-primary] { box-shadow: none; background: var(--accent); color: var(--accent-fg); }
+  html[data-skin="halong"] .round-btn[data-primary]:hover { background: var(--accent-hover); }
+  .junk { --u: min(100cqh / 920, 100cqw / 580); --water: calc(var(--u) * 308); height: 100%; background: var(--h-ground) 0 0 / cover; }
+  .junk > .h-shore { display: none; }
+  .junk > .h-coast { bottom: calc(var(--water) - var(--u) * 154); width: calc(var(--u) * 224); height: calc(var(--u) * 570); background-image: var(--h-timer-coast); }
+  .junk > .h-sky { left: 0; bottom: calc(var(--water) - var(--u) * 204); width: calc(var(--u) * 312); height: calc(var(--u) * 720); background-image: var(--h-timer-sky); }
+  .junk-words { position: absolute; top: 1.25rem; left: 1.5rem; color: var(--h-ink); }
+  html[data-skin="halong"] { --h-ink: #22130f; }
+  html[data-skin="halong"].dark { --h-ink: #faeed2; }
+
+  /* ------------------------------------------------ the inbox: boats without a colour */
+  html[data-skin="halong"] :is(.list-pane, .inbox-empty):has(> .adrift) { display: flex; flex-direction: column; }
+  .adrift { container-type: size; position: sticky; left: 0; order: 1; flex: 1 0 25rem; width: 100%; overflow: clip; }
+  .adrift > .h-scene { --u: min(100cqw / 1080, 100cqh / 690, 1.3px); --water: calc(var(--u) * 290); height: 100%; }
+  .adrift .h-coast { bottom: calc(var(--water) - var(--u) * 206); width: calc(var(--u) * 604); height: calc(var(--u) * 550); background-image: var(--h-inbox-coast); }
+  .adrift .h-sky { right: calc(var(--u) * 350); bottom: calc(var(--water) - var(--u) * 246); width: calc(var(--u) * 590); height: calc(var(--u) * 620); background-image: var(--h-inbox-sky); }
+  .adrift-note { position: absolute; top: 0.75rem; left: 1.25rem; right: 1.25rem; z-index: 2; color: var(--h-ink); text-align: left; }
+  .adrift-boat .h-boat { pointer-events: auto; clip-path: inset(0 0 20%); }
+  .adrift-boat:hover .h-boat { filter: brightness(1.08); }
+  .adrift-tag { position: absolute; top: calc(100% - var(--water) + (var(--y) + 20 * var(--k)) * var(--u)); z-index: 1; translate: -50% 0; padding: 0 0.375rem; border: 1px solid var(--h-gold); border-radius: 2px; background: var(--h-black); color: var(--h-cream); white-space: nowrap; }
+  .adrift-boat[data-ticked="true"] .adrift-tag { background: var(--h-gold); color: #1c1210; }
+  html[data-skin="halong"] .inbox-empty .empty-figure { display: none; }
+
+  /* the bay in small beside the title, on the screens that have no picture of their own */
+  @media (width >= 76rem) {
+    html[data-skin="halong"] .view-head:not(:has(+ :is(.focus-body, .timer-stage, .inbox-empty, .list-pane)))::before { content: ""; order: 1; width: 14.5rem; height: 2.3rem; margin: 0 0.5rem -0.625rem; align-self: end; background: var(--h-heading) 0 0 / 100% 100%; }
+    html[data-skin="halong"] .view-head > .ml-auto { order: 2; }
   }
 }
 /* outside the layers, because these answer utilities in the markup */
-html[data-skin="mont"] .outlook-table td { padding-bottom: 1.375rem; }
+html[data-skin="halong"] .timer-stage-content { padding: 0 1.5rem 0 0; }
+html[data-skin="halong"] .inbox-empty { justify-content: flex-start; gap: 0.375rem; padding: 2rem 0 0; }
+html[data-skin="halong"] .tree-row.tree-grid:not([data-depth="0"]) .row-label { font-weight: 500; }
+html[data-skin="halong"] .outlook-table :is(th, td) { padding: 0; }
+html[data-skin="halong"] .outlook-table th { padding-bottom: 0.375rem; white-space: nowrap; }
+html[data-skin="halong"] .outlook-next .text-muted { color: var(--fg); }
 /* the letters hang lower than the line is tall */
-html[data-skin="mont"] .truncate { padding-bottom: 0.2em; margin-bottom: -0.2em; }
+html[data-skin="halong"] .truncate { padding-block: 0.1em; margin-block: -0.1em; }
+/* what to do next: three side by side, each with its button under it, and the first one is the one */
 @container dash (width >= 62rem) {
-  html[data-skin="mont"] .outlook-next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
-  html[data-skin="mont"] .outlook-next li { border-top: 0; }
+  html[data-skin="halong"] .outlook-next ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.25rem; margin-top: 0.5rem; }
+  html[data-skin="halong"] .outlook-next li { display: grid; grid-template: "task task" 1fr "start due" auto / auto minmax(0, 1fr); gap: 0.5rem 0.75rem; padding: 0.625rem 0 0; border-top: 1px solid var(--h-rim); }
+  html[data-skin="halong"] .outlook-next li > .dot { display: none; }
+  html[data-skin="halong"] .outlook-next li > .flex-1 { grid-area: task; }
+  html[data-skin="halong"] .outlook-next li > .due { grid-area: due; font-size: var(--text-xs); }
+  html[data-skin="halong"] .outlook-next li > .btn { grid-area: start; justify-self: start; padding: 0.375rem 0.875rem; }
 }
+html[data-skin="halong"] .outlook-next li:nth-child(n + 2) .btn { border-color: var(--h-rim); background: transparent; color: var(--fg); }
+html[data-skin="halong"] .outlook-next li:nth-child(n + 2) .btn:hover { background: var(--panel); }
 
 /* =====================================================================
    Skin: Kyoto. The city as a woodblock print: Prussian blue, straw and a
@@ -2046,8 +2187,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .garden .k-slip { top: 11%; right: calc(max(0px, (100% - 100cqw) / 2) + 4.5%); }
   .garden-label { position: absolute; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5rem); bottom: max(2rem, 100% - 100cqh + 2rem); margin: 0; padding: 0.125rem 0.625rem; border: 1.5px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); }
   html[data-skin="kyoto"] .dial-wrap { background: radial-gradient(circle, var(--k-dim) 48.4%, transparent 48.6%), var(--k-dial) 0 0 / 100% 100%; }
-  html[data-skin="kyoto"] :is(.dial-tick, .goal-stage) { display: none; }
-  html[data-skin="kyoto"] .goal { grid-template-columns: minmax(0, 1fr); }
+  html[data-skin="kyoto"] .dial-tick { display: none; }
   html[data-skin="kyoto"] .dial-track { stroke: transparent; }
   html[data-skin="kyoto"] .dial-wrap .disc { --muted: #a9b4c2; }
   html[data-skin="kyoto"] .dial-readout { --fg: #ffffff; --muted: #d8e0ea; --accent: #e3b35a; --border: #56697f; color: #ffffff; }

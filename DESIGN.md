@@ -18,7 +18,7 @@ cover, so where the book itself says otherwise, the book wins.
    of on top of each other. (Tufte)
 4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. On its plan
    the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent, as is one stone on the garden path in Kyoto. The water in the timer's basin covers its share
-   of the circle, not of its height, because a circle narrows towards the top, and so does the Mont. The Eiffel
+   of the circle, not of its height, because a circle narrows towards the top, and so does a sail on Ha Long Bay. The Eiffel
    Tower and the pagoda are read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
@@ -268,39 +268,37 @@ data to show: they are the table of contents of that page.
     scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
-* **Mont-Saint-Michel**: a relief print of the bay in limestone, slate and tide grey.
-  * *Drawn from the real one.* The outline, the abbey, the ramparts and the village only on its
-    sheltered side were measured off
-    [a photograph from the south](https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg).
-    The first version was drawn from memory: far too steep, symmetrical, one house stamped forty
-    times. Drawing what is there and not the idea of it is the whole difference. (Edwards)
-  * *A print, not an illustration.* Four flat inks and gold, light from the left, shapes without
-    outlines and with the uneven edge of a cut block. No gradient, no glow, no reflection. (Jones)
-  * *No red in the menu.* The menu holds no red and nothing near it, in either theme, and what is
-    red elsewhere is gold there. `src/test/design.test.ts` checks the colours. On the page red
-    still means trouble. (Pastoureau)
-  * *The picture is the table.* The other skins show a percentage in the table and again in a
-    figure. Here every row of the table carries its own crossing of the bay: a solid line for
-    what is done, steps for where the pace leads by the deadline, water for what is still missing
-    then. All crossings have one length, so they compare by position. (Few, Bertin, Tufte)
-  * *A picture that explains itself.* The bay has to be crossed before the tide is back, as work
-    has to be done before its deadline. The three marks are named right under the rows, so
-    nobody has to know the bay to read them. (Norman, Krug)
-  * *The Mont is all work together.* It is inked from the water up; the rest is the same print in
-    tones so close to the sky that it reads as one shape. Like the water in the basin it goes by
-    area: the walls and the village hold most of it and the spire almost none, so half the work
-    is less than a third of the height. The number beside the spire says it exactly. The
-    archangel is the last to be inked. (Tufte, Wilkinson, Gombrich)
-  * *The sea is one shape.* The menu and the band under the opening are the same water, and the
-    walls stand in it. That band holds the next tasks, so the strongest contrast on the screen
-    is where the hand should go. (Arnheim)
-  * *Gold is for two things.* The archangel, and trouble in the menu. Buttons on the water are
-    the colour of the lit stone. (Itten, Albers)
-  * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working
-    (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
-  * *Cut letters.* Headings are set in Grenze, half roman and half blackletter, for the
-    manuscripts the abbey was known for. Text is set in Ysabeau, a Garamond without its serifs.
-    Both have the Vietnamese letters. (Lupton)
+* **Ha Long Bay**: the bay in lacquer, by day on gold leaf and by night on black. It took the place of Mont-Saint-Michel.
+  * *A material, not a vector drawing.* The same bay was drawn in flat shapes first and looked made by a machine: smooth edges, even
+    gaps, one rock stamped twice. Lacquer has reasons to be uneven. Gold leaf is laid by hand and its sheets slip, eggshell breaks in
+    chips that lie close in the light and apart in the shade, and rings come out where the layers are sanded down. There is no
+    gradient and no grain laid over the picture. (Jones, Alexander)
+  * *Few inks, and each has a material.* Black, brown, vermilion, gold and the white of eggshell, and one cool colour, the sea. The strongest
+    contrast is the pale rock against the dark foot the tide has cut, so it stands at the far side of the words and balances them. (Itten, Poore)
+  * *The sail is the bar.* A project's sail is dyed from the foot up as far as it is done, along the battens and by area, because a sail narrows
+    to the top. A sail is good to see and hard to compare, so the exact comparison is the row of bars in the table, all on one scale:
+    full colour for done, pale to where the pace gets by the deadline. `src/test/figures.test.ts` checks the sails. (Tufte, Cleveland and McGill)
+  * *The words stand on the sky.* The picture keeps the left two thirds of the sky empty for them. The rocks lie by the horizon
+    and to the right, whatever the size of the window, and where it is too narrow for both the table comes first. (Few)
+  * *Six boats, drawn one by one.* They differ in lean, hull and sails, near and far take turns, and no two gaps are the same. A row of copies is what
+    gives a drawn fleet away. The name of each boat stands in the strip under it. (Edwards, Gombrich)
+  * *Night is another print, not a dimmed one.* The ground is black lacquer, the clouds are red, the sun becomes a gold moon, and only
+    then is leaf torn over the sky, never behind words. The dyes are mixed again so that each still shows. (Albers)
+  * *One bay, one meaning for each screen.*
+    * *Focus, a line of boats.* The first six tasks in the order of the list, the nearest and largest is what to do next. (Bertin)
+    * *Timer, one large sail.* Four panels, each a quarter of the way to the goal. In a cycle a faint dye runs ahead as far as the running round
+      will get. It can be read from across the room, so nobody has to watch the clock. (Edwards)
+    * *Inbox, sails without a colour.* A session without a task belongs to no project yet, so its sail is bare cloth. An empty bay is the goal. (Norman)
+    * *The menu, today.* The same four panels, up to the daily target.
+    * *Tree and Settings* are for working in a list, so they get plain ground and only a small view beside the title. In the tree a project's colour runs
+      down the edge of everything that belongs to it. (Few, Williams)
+  * *Red is for trouble, and for a pennant.* A missed deadline is red words by day and a filled label at night. The only other red
+    in the bay is the pennant of what is finished and the hills, which are brown enough to stay behind. (Pastoureau)
+  * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
+  * *Letters.* Headings in Phudu, text in Be Vietnam Pro, both by Vietnamese designers, so the marks on the letters belong to the drawing and are not
+    added to it. (Lupton)
+  * *What it was drawn from.* The two rocks were traced from photographs of the bay on Wikimedia Commons. The boats and how a lacquer panel is built up
+    are from general knowledge.
 
 ## Books and what was read about them
 
@@ -314,7 +312,7 @@ data to show: they are the table of contents of that page.
 | Michel Pastoureau, *Blue: The History of a Color* | [publisher's page](https://press.princeton.edu/isbn/9780691251356), [review excerpt](https://muse.jhu.edu/article/46397) |
 | John Berger, *Ways of Seeing* | [study notes](https://pzwiki.wdka.nl/mediadesign/John_Berger_-_Ways_of_Seeing), [overview](https://www.ebsco.com/research-starters/literature-and-writing/ways-seeing-john-berger) |
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
-| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
+| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Ha Long Bay skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 | John Thomas Smith, *Remarks on Rural Scenery* (1797) | [scan](https://ia800206.us.archive.org/13/items/remarksonruralsc00smit/remarksonruralsc00smit.pdf), [what he wrote on thirds](https://www.bhphotovideo.com/explora/photography/tips-and-solutions/who-wrote-the-rule-of-thirds). Read as passages in search results, not as a whole |
 | Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapters on balance and on the figure in landscape](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |

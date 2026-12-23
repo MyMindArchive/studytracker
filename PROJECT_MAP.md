@@ -40,6 +40,7 @@ DATABASE.md                the database rules, the book behind each, what is kep
 DESIGN.md                  the design rules, the book behind each, and where the app follows it
 art/kyoto/                 the code that draws the pictures of the Kyoto skin into src/assets/kyoto; the app never runs it.
                            Its README.md says how
+art/halong/                the same for the Ha Long Bay skin, into src/assets/halong. Its README says how to draw one again.
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -183,8 +184,10 @@ kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), p
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
-water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
-montDrawing.ts  the shapes of Mont-Saint-Michel in four inks and gold, measured off a photograph
+water.ts    how high water stands in a circle when it covers a share of the area
+halong.ts   what the Ha Long Bay skin shows: sail (a clip-path that dyes a sail up to a share of its cloth), CUTS and LARGE
+            (the drawn boats), moor / QUEUE / ADRIFT (where boats lie on the dashboard, in Focus and in the inbox).
+            The curves of the sails are those of art/halong/layers.py: redraw both together
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -216,9 +219,10 @@ xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts
             Only writes; nothing in the app reads .xlsx files
 track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-skins.ts    SKINS registry: louvre | kyoto | paris | mont (label, blurb, swatch); the first is the default
+skins.ts    SKINS registry: louvre | kyoto | paris | halong (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
-            re-list the ids anywhere else
+            re-list the ids anywhere else.
+            RETIRED_SKINS maps a removed skin to its successor
 ids.ts      uid(), nowIso()
 media.ts    pickMedia(image|audio) (native dialog in Tauri, <input type=file> in browser),
             shrinkImage (canvas, longest side 1920 for 1080p / 2560 for 2K, JPEG), data: URL helpers, size limits
@@ -236,7 +240,7 @@ layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list
 layout/ViewHeader.tsx      the strip every screen but the dashboard opens with: name, finding
                            (lib/findings), actions on the right; its left edge is 1.25rem, as in rows
 layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar, as the
-                           skin's symbol: pyramid, paper window, tower or Mont
+                           skin's symbol: pyramid, paper window, tower or sail
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -253,13 +257,12 @@ tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fie
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris, Kyoto and
-                           the Louvre the picture on the left, all of these on the right);
-                           single/cycle controls, presets, the count-up's goal (Goal:
-                           .goal-stage shows the Mont, small, beside GoalPicker);
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right, and
+                           in every skin of today a large picture to the left of both;
+                           single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel) and of Kyoto (kyoto/StoneGarden), all up to sessionShare,
-                           and hidden in the Mont skin,
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden) and of Ha Long Bay (halong/Junk),
+                           all up to sessionShare; the skin shows one,
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
@@ -267,9 +270,9 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
-dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine or the Mont (one
-                           shown per skin), deadline table with a Crossing (.crossing, Mont
-                           skin only) and an Avenue (.avenue, Kyoto only) in each row, do next
+dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine or the bay (one
+                           shown per skin), deadline table with a PaceBar (.pace-bar, Ha Long
+                           Bay only) and an Avenue (.avenue, Kyoto only) in each row, do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
@@ -303,12 +306,12 @@ kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboa
                            (Focus), StoneGarden (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
                            a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud is what the
                            foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
+halong/                    the same for the Ha Long Bay skin: Bay (dashboard), Convoy (Focus), Junk (Timer), Adrift (Inbox), DaySail (menu).
+                           Boat puts one boat together from its layers and dyes its sails, Scenery is sky, sea and rocks
 ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
-ui/Mont.tsx                Mont-Saint-Michel, inked up to a share of its area (.mont). The shapes are in
-                           lib/montDrawing.ts, its widths in lib/water.ts: redraw both together
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
@@ -336,8 +339,8 @@ figures.test.ts            the dashboard headline, the measures, the rings, the 
                            and the pace charts
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file
-design.test.ts             the five text sizes of DESIGN.md are the only ones in use; no red in the
-                           menu of the Mont skin; every picture and every season of the Kyoto skin is there
+design.test.ts             the five text sizes of DESIGN.md are the only ones in use; contrast of
+                           every skin's inks and project colours; every picture of the Kyoto and Ha Long Bay skins is there
 ```
 
 ## src-tauri/ — desktop shell (Rust)

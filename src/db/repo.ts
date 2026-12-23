@@ -3,7 +3,7 @@ import type { ImportedNodeRow } from "../lib/csv";
 import type { ChecklistItem, DbNode, MediaAsset, NodeStatus, PctHistory, RollupMode, Session, SessionSource, Settings, StatusHistory } from "../types";
 import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SEASON_CHOICES, SESSION_SOURCES, nextSubjectColor } from "../types";
 import { cleanAmount, cleanDay, cleanInstant, cleanWhole, momentAfter } from "../lib/clean";
-import { SKIN_IDS } from "../lib/skins";
+import { RETIRED_SKINS, SKIN_IDS } from "../lib/skins";
 import { uid, nowIso } from "../lib/ids";
 import type { BackupData } from "../lib/backup";
 import { orderNodesForInsert } from "../lib/backup";
@@ -581,7 +581,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     theme: oneOf(raw.theme, ["system", "light", "dark"] as const, d.theme),
     // Read from the registry rather than a second copy of the list: a skin added
     // to SKINS but missed here was silently reverted to the default on save.
-    skin: oneOf(raw.skin, SKIN_IDS, d.skin),
+    skin: oneOf(RETIRED_SKINS[String(raw.skin)] ?? raw.skin, SKIN_IDS, d.skin),
     season: oneOf(raw.season, SEASON_CHOICES, d.season),
     sound: typeof raw.sound === "boolean" ? raw.sound : d.sound,
     unassigned_badge_threshold_hours: finiteOr(raw.unassigned_badge_threshold_hours, d.unassigned_badge_threshold_hours),

@@ -16,9 +16,9 @@ import { PriorityChip } from "../tree/TreeRow";
 import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
 import { StoneGarden } from "../kyoto/StoneGarden";
+import { Junk } from "../halong/Junk";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
-import { Mont } from "../ui/Mont";
 import { Seine } from "../ui/Seine";
 import { useToday } from "./useToday";
 import { ViewHeader } from "../layout/ViewHeader";
@@ -127,6 +127,7 @@ export function TimerView() {
               {/* in steps of half a percent: there is a lot of paint to dry */}
               <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
               <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
             </div>
             <div className="timer-dial">
               <div className="dial-wrap">
@@ -267,7 +268,7 @@ export function TimerView() {
                 </div>
               )}
 
-              {countUp && <Goal seconds={elapsed} goal={goal} large={!idle} />}
+              {countUp && <Goal seconds={elapsed} goal={goal} running={!idle} />}
 
               {/* tag */}
               <div>
@@ -311,27 +312,16 @@ export function TimerView() {
   );
 }
 
-/**
- * The count-up against its goal: the skin's own figure, filling as the clock runs, with the
- * buttons that set how far. While the clock runs the choices beside it are gone and the
- * figure takes their room. Only the Mont stands here: the other skins have their figure in the
- * large picture, .timer-scene.
- */
-function Goal({ seconds, goal, large }: { seconds: number; goal: number; large: boolean }) {
-  const share = Math.min(1, seconds / (goal * 3600));
+/** The count-up against its goal, with the buttons that set how far. The large picture beside it, .timer-scene, shows the same. */
+function Goal({ seconds, goal, running }: { seconds: number; goal: number; running: boolean }) {
   const left = goal * 3600 - seconds;
   return (
-    <div className="goal" data-large={large}>
-      <div className="goal-stage" style={{ "--share": share } as React.CSSProperties}>
-        <Mont share={share} />
-      </div>
-      <div className="grid gap-2">
-        <p>
-          <span className="stat text-2xl">{!large ? `${goal}h` : fmtSpan(left > 0 ? Math.ceil(left / 60) * 60 : Math.floor(-left / 60) * 60)}</span>{" "}
-          <span className="text-sm text-muted">{!large ? "goal" : left > 0 ? `to your ${goal}h goal` : `past your ${goal}h goal`}</span>
-        </p>
-        <GoalPicker goal={goal} />
-      </div>
+    <div className="grid gap-2">
+      <p>
+        <span className="stat text-2xl">{!running ? `${goal}h` : fmtSpan(left > 0 ? Math.ceil(left / 60) * 60 : Math.floor(-left / 60) * 60)}</span>{" "}
+        <span className="text-sm text-muted">{!running ? "goal" : left > 0 ? `to your ${goal}h goal` : `past your ${goal}h goal`}</span>
+      </p>
+      <GoalPicker goal={goal} />
     </div>
   );
 }
