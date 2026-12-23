@@ -48,6 +48,19 @@ export function floorPlan(nodes: DbNode[], rollup: Map<string, NodeRollup>): Win
     });
 }
 
+/** With more tasks than this a project wants the whole width, or its parts get too thin to point at. */
+const MANY_TASKS = 7;
+
+/**
+ * Which projects get the whole width, from the number of tasks in each, when the others share it. As many as `fits`
+ * allows for the number of narrow and of wide ones: those with the most tasks first, and those with as many alike.
+ */
+export function fullWidth(tasks: number[], fits: (narrow: number, wide: number) => boolean): boolean[] {
+  const least = [...new Set(tasks.filter((n) => n > MANY_TASKS))].sort((a, b) => a - b);
+  const from = least.find((n) => fits(tasks.filter((t) => t < n).length, tasks.filter((t) => t >= n).length)) ?? Infinity;
+  return tasks.map((n) => n >= from);
+}
+
 /** The room a task is in: the task itself or the one above it right under its project. */
 export function roomOf(id: string | null, nodes: DbNode[]): string | null {
   const byId = new Map(nodes.map((n) => [n.id, n]));

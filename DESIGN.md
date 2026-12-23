@@ -105,7 +105,10 @@ data to show: they are the table of contents of that page.
     a word is read: paper, limestone, grey green, blue grey, red, oak. (Tidwell, Norman, Alexander)
     * *Tree, the plan.* What a visitor gets at the entrance. Every open project is a wing, every task under it a room as wide as it
       counts in the project, coloured as far as it is done, so the colour in a wing covers the percent of the project whichever
-      way it adds up. A dotted line leads from the pyramid to the task that is open, or else to the next one. It scrolls away
+      way it adds up. A dotted line leads from the pyramid to the task that is open, or else to the next one, and a wall has a
+      door only where the line goes through it. A colour is the same in the plan and in the list. The rooms carry no names, which were cut
+      short in most of them: pointing at one names it beside its project and lights up its row. A project with more than seven tasks
+      has a wing as wide as the plan, under the others. The plan scrolls away
       with the list and stays out of a low window. (Tufte, Bertin)
     * *Focus, the stairs.* The Daru staircase has twenty steps here, five percent each, and the Winged Victory stands where the work is
       done. The first six tasks of the list climb it in the colour of their project. This is the one place where people stand for something, so each has
@@ -180,6 +183,8 @@ data to show: they are the table of contents of that page.
     the blue in it, because plain grey next to blue looks dead. The strong colours are kept for what
     is painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
+  * *A hen and a fox beside the tower.* They are friends, sit on the bank of the dashboard's river and look up. They stand for nothing, like everybody on
+    the bank, and are a little larger than life, or nobody would know them. On the timer you are alone with the tower.
   * *Calm, but not grey.* A clear sky with a few clouds, still water, no movement. In
     [an experiment on colour and emotion](https://pubmed.ncbi.nlm.nih.gov/7996122/) lighter colours were
     both more pleasant and less arousing, and blue, blue-green and green were among the

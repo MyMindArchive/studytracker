@@ -257,7 +257,7 @@ export function TreeView() {
             </div>
           ) : (
             <>
-            <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
+            <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
             <Metro lines={wings} next={nextRoom} onOpen={goTo} />
             <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
             <div className="py-2" style={gridStyle}>

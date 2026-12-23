@@ -1,4 +1,5 @@
 import type { Season } from "../types";
+import { fullWidth } from "./walk";
 
 /** What the rooms of the Kyoto skin show, worked out from the same data as the lists beside them. */
 
@@ -81,25 +82,18 @@ export const cloth = (id: string): number => [...id].reduce((a, c) => (a * 31 + 
 /** The pages of the stamp book: whole rows of eight, with at least one page free. */
 export const pages = (stamped: number): number => Math.ceil((stamped + 1) / 8) * 8;
 
-/** With more drawers than this a step wants the whole width, or the drawers get too thin to point at. */
-const MANY_DRAWERS = 7;
 /** More rows than this, the words on top included, and the chest would push the list down. */
 const CHEST_ROWS = 4;
 
 /**
  * How a step chest is put together, from the number of drawers in every project. Who has many drawers gets a step as
- * wide as the chest, as long as the rows last: those with the most first, and those with as many as each other alike.
- * The others stand two abreast, or three when that saves the rows. The top row is short, for the words beside it.
+ * wide as the chest. The others stand two abreast, or three when that saves the rows. The top row is short, for the
+ * words beside it.
  */
 export function chestSteps(drawers: number[]): { cols: number; wide: boolean[]; top: number } {
-  const least = [...new Set(drawers.filter((n) => n > MANY_DRAWERS))].sort((a, b) => a - b);
-  for (const from of [...least, Infinity]) {
-    const wide = drawers.map((n) => n >= from);
-    const narrow = wide.filter((w) => !w).length;
-    for (const cols of narrow > 6 ? [3] : [2, 3]) {
-      const rows = Math.floor(narrow / cols) + 1 + drawers.length - narrow;
-      if (rows <= CHEST_ROWS || from === Infinity) return { cols, wide, top: (narrow % cols) + 1 };
-    }
-  }
-  return { cols: 2, wide: [], top: 1 };
+  const abreast = (narrow: number, wide: number) => (narrow > 6 ? [3] : [2, 3]).find((cols) => Math.floor(narrow / cols) + 1 + wide <= CHEST_ROWS);
+  const wide = fullWidth(drawers, (n, w) => abreast(n, w) !== undefined);
+  const narrow = wide.filter((w) => !w).length;
+  const cols = abreast(narrow, drawers.length - narrow) ?? 3;
+  return { cols, wide, top: (narrow % cols) + 1 };
 }

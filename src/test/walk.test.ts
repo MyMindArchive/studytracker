@@ -12,8 +12,8 @@ import { sectionId, Workbench } from "../components/walk/Workbench";
 import { hang, PAINTINGS, wallOf } from "../lib/paintings";
 import { computeRollup } from "../lib/rollup";
 import { VICTORY } from "../lib/victory";
-import { finishedWorks, floorPlan, roomOf, spread } from "../lib/walk";
-import { SUBJECT_COLORS, type DbNode, type PctHistory, type RollupMode, type Session } from "../types";
+import { finishedWorks, floorPlan, fullWidth, roomOf, spread } from "../lib/walk";
+import type { DbNode, PctHistory, RollupMode, Session } from "../types";
 
 // the plan draws itself once it knows its width, which a page made of text does not have
 vi.mock("../lib/resize", async (real) => ({ ...(await real<typeof import("../lib/resize")>()), useWidth: () => [{ current: null }, 900] }));
@@ -61,22 +61,43 @@ describe("the plan at the entrance", () => {
 
   it("has room for ten wings, and says how many more are in the list", () => {
     const wings = (n: number) => floorPlan(...(() => { const nodes = Array.from({ length: n }, (_, i) => node({ id: `wing-${i}.`, sort_order: i })); return [nodes, computeRollup(nodes)] as const; })());
-    const html = (n: number) => renderToStaticMarkup(createElement(Plan, { wings: wings(n), to: null, here: false, onOpen: vi.fn() }));
+    const html = (n: number) => renderToStaticMarkup(createElement(Plan, { wings: wings(n), to: null, here: false, onOpen: vi.fn(), onPoint: vi.fn() }));
     for (let i = 0; i < 10; i++) expect(html(10)).toContain(`wing-${i}.`);
     expect(html(10)).not.toContain("more in the list");
     expect(html(12)).toContain("2 more in the list");
   });
 
-  it("draws one way, and names every room", () => {
+  it("draws one way, and leaves the names of the rooms to the list and to the one pointed at", () => {
     const wings = floorPlan(TREE, computeRollup(TREE));
-    const html = renderToStaticMarkup(createElement(Plan, { wings, to: "write", here: true, onOpen: vi.fn() }));
+    const html = renderToStaticMarkup(createElement(Plan, { wings, to: "write", here: true, onOpen: vi.fn(), onPoint: vi.fn() }));
     expect(html.match(/class="plan-way"/g)).toHaveLength(1);
-    for (const name of ["thesis", "read", "write", "idea"]) expect(html).toContain(name);
+    for (const name of ["thesis", "idea"]) expect(html).toContain(`>${name}<`);
+    for (const name of ["read", "write"]) expect(html).not.toContain(name);
     // both ends of the way: the door of the pyramid, and the pin in the middle of the room
     const pin = html.match(/class="plan-pin" cx="([\d.]+)" cy="([\d.]+)"/)!;
     expect(html.match(/class="plan-way" d="([^"]+)"/)![1].endsWith(`H${pin[1]}`)).toBe(true);
     expect(html).not.toMatch(/NaN|undefined/);
-    expect(renderToStaticMarkup(createElement(Plan, { wings, to: null, here: false, onOpen: vi.fn() }))).not.toContain('class="plan-way"');
+    expect(renderToStaticMarkup(createElement(Plan, { wings, to: null, here: false, onOpen: vi.fn(), onPoint: vi.fn() }))).not.toContain('class="plan-way"');
+  });
+
+  it("gives a project with many tasks a wing as wide as the plan, under the others, and the way finds into it", () => {
+    const nodes = [2, 9, 12, 3].flatMap((n, i) => [node({ id: `p${i}`, sort_order: i }), ...Array.from({ length: n }, (_, k) => node({ id: `p${i}t${k}`, parent_id: `p${i}`, depth: 1, sort_order: k }))]);
+    const wings = floorPlan(nodes, computeRollup(nodes));
+    const html = (to: string) => renderToStaticMarkup(createElement(Plan, { wings, to, here: false, onOpen: vi.fn(), onPoint: vi.fn() }));
+    const wide = html("p2t1");
+    expect([...wide.matchAll(/class="plan-floor"[^>]* width="([\d.]+)"/g)].map((m) => +m[1] === 860)).toEqual([false, false, true, true]);
+    expect(wide.indexOf(">p3<")).toBeLessThan(wide.indexOf(">p1<"));
+    for (const to of nodes.filter((n) => n.parent_id).map((n) => n.id)) {
+      const pin = html(to).match(/class="plan-pin" cx="([\d.]+)" cy="([\d.]+)"/)!;
+      expect(html(to).match(/class="plan-way" d="([^"]+)"/)![1]).toMatch(new RegExp(` ${pin[2]}H${pin[1]}$`));
+      expect(html(to)).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  it("gives the whole width to those with the most tasks when there is no room for all", () => {
+    expect(fullWidth([8, 7, 12], () => true)).toEqual([true, false, true]);
+    expect(fullWidth([8, 7, 12, 8], (_, wide) => wide <= 2)).toEqual([false, false, true, false]);
+    expect(fullWidth([20, 20], (_, wide) => wide === 0)).toEqual([false, false]);
   });
 });
 
@@ -210,15 +231,8 @@ describe("the words in the rooms", () => {
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6}|\\d+%)`, "g"))].map((m) => m[1]);
 
-  it("read at 4.5:1 on the plan, over the wash of every project colour, by day and by night", () => {
-    const [ink, floor, wash] = ["plan-ink", "plan-floor", "plan-wash"].map(token);
-    expect([ink.length, floor.length, wash.length]).toEqual([2, 2, 2]);
-    for (const theme of [0, 1])
-      for (const c of SUBJECT_COLORS) {
-        const part = parseInt(wash[theme]) / 100;
-        const painted = rgb(c).map((v, i) => v * part + rgb(floor[theme])[i] * (1 - part));
-        expect(contrast(rgb(ink[theme]), painted), `${c} in theme ${theme}`).toBeGreaterThanOrEqual(4.5);
-      }
+  it("read at 4.5:1 on the plan, by day and by night", () => {
+    for (const theme of [0, 1]) for (const under of ["plan", "plan-floor"]) expect(contrast(rgb(token("plan-ink")[theme]), rgb(token(under)[theme])), under).toBeGreaterThanOrEqual(4.5);
   });
 
   it("read at 4.5:1 on the wall and the stone of the stairs", () => {

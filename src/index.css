@@ -626,7 +626,7 @@ html[data-skin="louvre"] {
 
   /* the other rooms of the walk: the plan, the stairs, the studio, the store, the green room and the workshop */
   --menu: var(--gallery);
-  --plan: #f6ecd2; --plan-floor: #fffaf0; --plan-line: #8f3a22; --plan-ink: #2a1c17; --plan-wash: 46%;
+  --plan: #f6ecd2; --plan-floor: #fffaf0; --plan-line: #8f3a22; --plan-ink: #2a1c17;
   --hall: #e4d5b1; --hall-far: #d3c199; --hall-arch: #c4b085; --hall-joint: rgba(122, 92, 52, 0.2); --hall-stairs: #f4ebd6; --hall-tread: #fffdf6; --hall-riser: rgba(122, 92, 52, 0.55); --hall-light: #f6ebca; --hall-ink: #2a1c17;
   --marble-1: #fbf3e0; --marble-2: #dcc69e; --marble-3: #b2956a; --marble-ship: #aeaba0; --marble-ship-2: #8b897f; --marble-line: #6b5236;
   --studio: #5f6e67; --studio-far: #6d7c75; --studio-sky-1: #a9c9dc; --studio-sky-2: #f1ead2; --studio-roofs: #75838a; --studio-lit: #8d9aa0; --studio-bars: #3b4540; --studio-light: rgba(255, 246, 214, 0.1);
@@ -661,7 +661,7 @@ html[data-skin="louvre"].dark {
   --oak-far: #4b2f1a; --oak-near: #6b4527; --oak-joint: rgba(20, 8, 2, 0.5);
   --sheet: #232323; --mount: #6b5632; --hatching: rgba(232, 178, 140, 0.4);
   --menu: #4d1413; --hair-1: #4d3d37;
-  --plan: #26211d; --plan-floor: #352d26; --plan-line: #d39a76; --plan-ink: #f6eedd; --plan-wash: 40%;
+  --plan: #26211d; --plan-floor: #352d26; --plan-line: #d39a76; --plan-ink: #f6eedd;
   --hall: #3a3126; --hall-far: #251f18; --hall-arch: #574731; --hall-joint: rgba(255, 226, 170, 0.08); --hall-stairs: #594b38; --hall-tread: #9a8562; --hall-riser: rgba(20, 12, 4, 0.5); --hall-light: #a5834a; --hall-ink: #f8efdc;
   --marble-1: #f2dfb8; --marble-2: #c9aa76; --marble-3: #8a6b43; --marble-ship: #7c776a; --marble-ship-2: #5c584e; --marble-line: #3b2a18;
   --studio: #2a3330; --studio-far: #35403c; --studio-sky-1: #0f1c33; --studio-sky-2: #2c3d5c; --studio-roofs: #141b26; --studio-lit: #ffcf7a; --studio-bars: #0f1412; --studio-light: rgba(150, 180, 230, 0.05);
@@ -785,15 +785,16 @@ html[data-skin="louvre"].dark {
   .plan { position: sticky; left: 0; width: 100cqw; overflow: hidden; background: var(--plan); color: var(--plan-ink); border-bottom: 1px solid var(--border); }
   .plan > svg { position: absolute; inset: 0; }
   .plan-floor { fill: var(--plan-floor); }
-  .plan-done { fill: color-mix(in srgb, var(--way) var(--plan-wash), var(--plan-floor)); }
+  .plan-done { fill: var(--way); } /* the colour of its bar in the list */
   .plan-wall { fill: none; stroke: var(--plan-line); stroke-width: 2; }
   .plan-pyramid { fill: #f0cb74; stroke: var(--plan-line); stroke-width: 2; }
   .plan-glass { fill: none; stroke: var(--plan-line); stroke-width: 1; }
   .plan-way { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+  .plan-way-edge { fill: none; stroke: var(--plan-floor); stroke-width: 5; }
   .plan-pin { fill: var(--accent); stroke: var(--plan-floor); stroke-width: 2; }
   .plan-name { position: absolute; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; }
-  .plan-room { position: absolute; padding: 0.3125rem 0.4375rem; cursor: pointer; }
-  .plan-room:hover { box-shadow: inset 0 0 0 2px var(--plan-line); }
+  .plan-room { position: absolute; cursor: pointer; }
+  .plan-room:hover { z-index: 1; box-shadow: inset 0 0 0 1.5px var(--plan-floor), 0 0 0 2px var(--plan-ink); }
   .plan-room[data-open="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
   .plan-note { position: absolute; text-align: center; text-wrap: balance; }
   .plan-more { position: absolute; right: 1.25rem; bottom: 0.25rem; }
@@ -1032,7 +1033,7 @@ html[data-skin="paris"] {
   --lamp-post: #4a6478; --lamp-glass: #eef6fa;
   /* the few people and animals: tones that are in the picture already, and no red */
   --coat: #2c4a69; --denim: #5f87a8; --linen: #ffffff; --sage: #4f8a78; --rose: #d98a9d;
-  --face-1: #edc3a5; --face-2: #a56f50; --hair-1: #2f2a2a; --hair-2: #8a5a3a; --fur: #a9764a; --bird: #4e7391;
+  --face-1: #edc3a5; --face-2: #a56f50; --hair-1: #2f2a2a; --hair-2: #8a5a3a; --fur: #a9764a; --bird: #4e7391; --fox: #d9702e; --hen-wing: #dcd6cc; --comb: #cf5a4e; --beak: #e2a13a;
   --level: #a55d16; --sky-fg: #12293f; /* on this sky, whatever the tone of the page around it */
   --arc: #e3d3b4; --arc-side: #cdb992; --arc-shade: #a98f66; /* the stone of the Arc de Triomphe */
   --basin-sky-1: #135c88; --basin-sky-2: #156a92; --basin-water: #0b4a5c;
@@ -1073,7 +1074,7 @@ html[data-skin="paris"].dark {
   --stone: #3b4552; --stone-edge: #5d6a78; --stone-fg: #e4eaf0; --wood: #6b5a4c; --wood-line: #453a33;
   --lamp-post: #0b1f33; --lamp-glass: #ffd998;
   --coat: #0d1f35; --denim: #4d6c8c; --linen: #a9bdd2; --sage: #4b7a74; --rose: #a77a90;
-  --face-1: #b98f78; --face-2: #7a5848; --hair-1: #0e1a28; --hair-2: #4a3a34; --fur: #8a7565; --bird: #7f9cbd;
+  --face-1: #b98f78; --face-2: #7a5848; --hair-1: #0e1a28; --hair-2: #4a3a34; --fur: #8a7565; --bird: #7f9cbd; --fox: #b4683d; --hen-wing: #8298b0; --comb: #a4575a; --beak: #b98d4c;
   --level: var(--lamp); --sky-fg: #ffffff;
   --arc: #8a8272; --arc-side: #6f685b; --arc-shade: #4c473f;
   --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
