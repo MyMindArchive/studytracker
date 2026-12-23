@@ -386,19 +386,28 @@ export const PAINTINGS: Painting[] = [seaport(), crows(), stillLife(), lake(), r
 export const COURT: Touch[] = court();
 
 /**
- * Which project hangs where: a project starts from the painting its id picks and moves on when that one is
- * taken, so no two projects share a picture, and yours stays the same when the order of the wall changes.
+ * Which project gets which painting, from the ids in the order the projects were made. Any eight that follow each
+ * other have eight different ones. A project keeps its painting for as long as it lives: on the easel, on the red
+ * wall and at last in the green room, whatever is added or finished after it.
  */
 export function hang(ids: string[]): Map<string, number> {
-  const taken = new Set<number>();
+  const first: number[] = [];
   const wall = new Map<string, number>();
-  for (const id of [...ids].sort()) {
-    let at = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % PAINTINGS.length;
-    while (taken.has(at) && taken.size < PAINTINGS.length) at = (at + 1) % PAINTINGS.length;
-    taken.add(at);
-    wall.set(id, at);
+  for (const id of ids) {
+    if (first.length < PAINTINGS.length) {
+      let at = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % PAINTINGS.length;
+      while (first.includes(at)) at = (at + 1) % PAINTINGS.length;
+      first.push(at);
+    }
+    wall.set(id, first[wall.size % first.length]);
   }
   return wall;
+}
+
+/** The same for all projects there are. */
+export function wallOf(nodes: { id: string; parent_id: string | null; created_at: string }[]): Map<string, number> {
+  const made = nodes.filter((n) => n.parent_id === null).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+  return hang(made.map((n) => n.id));
 }
 
 /** How light an ink is to the eye, 0 to 1. */

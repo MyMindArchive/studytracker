@@ -16,14 +16,17 @@ import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
 import { isNumber, NAV, navStep, navWidth, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
 
-/** `keys` goes in the tooltip: a menu of icons alone has no room for the list of shortcuts. */
-const VIEWS: { id: View; label: string; icon: typeof ListTree; keys?: string }[] = [
-  { id: "tree", label: "Tree", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
-  { id: "focus", label: "Focus", icon: Target },
-  { id: "timer", label: "Timer", icon: TimerIcon, keys: "Space start / pause" },
-  { id: "inbox", label: "Inbox", icon: Inbox },
-  { id: "dashboard", label: "Dashboard", icon: BarChart3 },
-  { id: "settings", label: "Settings", icon: SettingsIcon },
+/**
+ * `keys` goes in the tooltip: a menu of icons alone has no room for the list of shortcuts. `room` is the stop the
+ * screen is on the walk through the Louvre; the skin that is one shows it.
+ */
+const VIEWS: { id: View; label: string; room: string; icon: typeof ListTree; keys?: string }[] = [
+  { id: "tree", label: "Tree", room: "the plan", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
+  { id: "focus", label: "Focus", room: "the stairs", icon: Target },
+  { id: "timer", label: "Timer", room: "the studio", icon: TimerIcon, keys: "Space start / pause" },
+  { id: "inbox", label: "Inbox", room: "the store", icon: Inbox },
+  { id: "dashboard", label: "Dashboard", room: "the red room", icon: BarChart3 },
+  { id: "settings", label: "Settings", room: "the workshop", icon: SettingsIcon },
 ];
 
 const NAV_KEY = "studytracker.nav_w";
@@ -147,7 +150,7 @@ export function AppShell() {
           <div className="brand-note text-xs text-muted @max-[9rem]/nav:hidden">local-first</div>
         </div>
         <ul className="nav-list">
-          {VIEWS.map(({ id, label, icon: Icon, keys }) => (
+          {VIEWS.map(({ id, label, room, icon: Icon, keys }) => (
             <li key={id}>
               <button
                 onClick={() => setView(id)}
@@ -157,8 +160,11 @@ export function AppShell() {
                 aria-label={label}
                 title={keys ? `${label}\n${keys}` : label}
               >
-                <Icon size={16} className="shrink-0" />
-                <span className="nav-label flex-1 text-left @max-[9rem]/nav:hidden">{label}</span>
+                <Icon size={16} className="nav-icon shrink-0" />
+                <span className="nav-label flex-1 text-left @max-[9rem]/nav:hidden">
+                  {label}
+                  <span className="nav-room text-xs">{room}</span>
+                </span>
                 {id === "inbox" && showBadge && (
                   <>
                     <span className="badge @max-[9rem]/nav:hidden">{unassigned.toFixed(1)}h</span>

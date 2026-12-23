@@ -13,6 +13,8 @@ import { dataUrlToObjectUrl } from "../../lib/media";
 import { upNext } from "../../lib/focus";
 import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
+import { wallOf } from "../../lib/paintings";
+import { Easel } from "../walk/Easel";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Mont } from "../ui/Mont";
@@ -77,6 +79,9 @@ export function TimerView() {
 
   /** what the large picture beside the clock shows, in the skin that has one */
   const lit = idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
+  /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
+  const wall = useMemo(() => wallOf(nodes), [nodes]);
+  const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : lit;
   const litOf = countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
@@ -117,8 +122,10 @@ export function TimerView() {
         {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
         <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
           <div className="timer-layout">
-            <div className="timer-scene" role="img" aria-label={idle ? "The Eiffel Tower, not lit yet" : `${Math.round(lit * 100)}% ${litOf}`}>
+            <div className="timer-scene" role="img" aria-label={idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
               <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
+              {/* in steps of half a percent: there is a lot of paint to dry */}
+              <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
             </div>
             <div className="timer-dial">
               <div className="dial-wrap">

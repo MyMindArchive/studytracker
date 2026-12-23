@@ -16,10 +16,13 @@ import { EmptyFigure } from "../ui/EmptyFigure";
 import { cn } from "../../lib/cn";
 import { PANE, paneFit, useWidth } from "../../lib/resize";
 import { projectColor } from "../../lib/projectColor";
+import { Stairs } from "../walk/Stairs";
 
 const SORT_KEY = "studytracker.focus_sort";
 /** The list keeps this much beside the details pane, which opens on demand and otherwise lies over it. */
 const LIST_MIN = 820;
+/** The stairs beside the list get crowded with more. */
+const CLIMBERS = 6;
 
 function loadSort(): FocusSort {
   try {
@@ -67,6 +70,11 @@ export function FocusView() {
     [nodes, rollup, dailyTarget, todayMs, sort],
   );
   const kids = useMemo(() => childrenOf(nodes), [nodes]);
+  /** blocked work waits at the bottom of the list and is not on its way */
+  const climbing = useMemo(
+    () => items.filter((i) => !i.blocked).slice(0, CLIMBERS).map((i) => ({ id: i.node.id, name: i.node.name, pct: i.pct, color: projectColor(i.subject.color) })),
+    [items],
+  );
 
   // Keep selection valid
   useEffect(() => {
@@ -122,7 +130,7 @@ export function FocusView() {
         </div>
       </ViewHeader>
 
-      <div ref={bodyRef} className="relative flex min-h-0 flex-1">
+      <div ref={bodyRef} className="focus-body relative flex min-h-0 flex-1">
         <section className="list-pane @container min-w-0 flex-1 overflow-auto" onClick={(e) => e.target === e.currentTarget && select(null)}>
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted">
@@ -162,6 +170,8 @@ export function FocusView() {
             </div>
           )}
         </section>
+        {/* the details need the room when they are open beside the list */}
+        {!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}
         {detail}
       </div>
 

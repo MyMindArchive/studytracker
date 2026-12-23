@@ -1,0 +1,213 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { Easel } from "../components/walk/Easel";
+import { GreenRoom } from "../components/walk/GreenRoom";
+import { Plan } from "../components/walk/Plan";
+import { Stairs } from "../components/walk/Stairs";
+import { Store } from "../components/walk/Store";
+import { sectionId, Workbench } from "../components/walk/Workbench";
+import { hang, PAINTINGS, wallOf } from "../lib/paintings";
+import { computeRollup } from "../lib/rollup";
+import { VICTORY } from "../lib/victory";
+import { finishedWorks, floorPlan, roomOf, spread } from "../lib/walk";
+import { SUBJECT_COLORS, type DbNode, type PctHistory, type RollupMode, type Session } from "../types";
+
+// the plan draws itself once it knows its width, which a page made of text does not have
+vi.mock("../lib/resize", async (real) => ({ ...(await real<typeof import("../lib/resize")>()), useWidth: () => [{ current: null }, 900] }));
+
+function node(p: Partial<DbNode> & { id: string }): DbNode {
+  return {
+    parent_id: null, name: p.id, depth: 0, sort_order: 0, est_effort: null, pct_complete: 0, deadline: null, planned_start: null, status: null, priority: null, note: null,
+    created_at: "2026-10-01T08:00:00.000Z", updated_at: "2026-10-01T08:00:00.000Z", weight: 1, rollup_mode: null, unit: null, hours_per_unit: null, weekly_target_hours: null, color: "#6366f1", ...p,
+  };
+}
+const session = (id: string, node_id: string | null, minutes: number) =>
+  ({ id, node_id, cycle_id: null, mode: "single", planned_seconds: minutes * 60, actual_seconds: minutes * 60, started_at: "2026-10-05T08:00:00.000Z", ended_at: "2026-10-05T09:00:00.000Z", ended_reason: "completed", note: null, source: "timer" }) as Session;
+
+const TREE = [
+  node({ id: "thesis" }),
+  node({ id: "read", parent_id: "thesis", depth: 1, sort_order: 0, est_effort: 5, pct_complete: 80, weight: 3 }),
+  node({ id: "write", parent_id: "thesis", depth: 1, sort_order: 1, est_effort: 15, weight: 1 }),
+  node({ id: "intro", parent_id: "write", depth: 2, sort_order: 0, est_effort: 5, pct_complete: 50 }),
+  node({ id: "rest", parent_id: "write", depth: 2, sort_order: 1, est_effort: 10, pct_complete: 10 }),
+  node({ id: "idea", sort_order: 1 }),
+  node({ id: "licence", sort_order: 2 }),
+  node({ id: "theory", parent_id: "licence", depth: 1, pct_complete: 100 }),
+];
+
+describe("the plan at the entrance", () => {
+  it("colours as much of a wing as its project is done, by every way of adding up", () => {
+    for (const mode of ["even", "weight", "effort"] as RollupMode[]) {
+      const rollup = computeRollup(TREE, mode);
+      const wings = floorPlan(TREE, rollup);
+      expect(wings.map((w) => w.id), mode).toEqual(["thesis", "idea"]);
+      for (const w of wings) {
+        expect(w.rooms.reduce((a, r) => a + r.share, 0), mode).toBeCloseTo(1);
+        expect(w.rooms.reduce((a, r) => a + r.share * r.done, 0) * 100, `${w.id} by ${mode}`).toBeCloseTo(rollup.get(w.id)!.pct);
+      }
+    }
+  });
+
+  it("gives a project without tasks one room of its own", () => {
+    expect(floorPlan(TREE, computeRollup(TREE))[1].rooms).toEqual([{ id: "idea", name: "idea", share: 1, done: 0 }]);
+  });
+
+  it("finds the room of a task however deep it sits", () => {
+    expect(["rest", "write", "thesis", null, "gone"].map((id) => roomOf(id, TREE))).toEqual(["write", "write", "thesis", null, null]);
+  });
+
+  it("draws one way, and names every room", () => {
+    const wings = floorPlan(TREE, computeRollup(TREE));
+    const html = renderToStaticMarkup(createElement(Plan, { wings, to: "write", here: true, onOpen: vi.fn() }));
+    expect(html.match(/class="plan-way"/g)).toHaveLength(1);
+    for (const name of ["thesis", "read", "write", "idea"]) expect(html).toContain(name);
+    // both ends of the way: the door of the pyramid, and the pin in the middle of the room
+    const pin = html.match(/class="plan-pin" cx="([\d.]+)" cy="([\d.]+)"/)!;
+    expect(html.match(/class="plan-way" d="([^"]+)"/)![1].endsWith(`H${pin[1]}`)).toBe(true);
+    expect(html).not.toMatch(/NaN|undefined/);
+    expect(renderToStaticMarkup(createElement(Plan, { wings, to: null, here: false, onOpen: vi.fn() }))).not.toContain('class="plan-way"');
+  });
+});
+
+describe("marks on a line", () => {
+  it("move apart no further than they have to, in their own order", () => {
+    expect(spread([10, 50, 90], 20)).toEqual([10, 50, 90]);
+    expect(spread([50, 50], 20)).toEqual([40, 60]);
+    const crowd = spread([80, 10, 78, 82], 20);
+    expect(crowd[1]).toBe(10);
+    const sorted = [...crowd].sort((a, b) => a - b);
+    for (let i = 1; i < sorted.length; i++) expect(sorted[i] - sorted[i - 1]).toBeGreaterThanOrEqual(20 - 1e-9);
+    expect(crowd[2]).toBeLessThan(crowd[0]);
+  });
+
+  it("stay between the ends", () => {
+    const at = spread([99, 99, 99], 20, 0, 100);
+    expect(Math.max(...at)).toBeLessThanOrEqual(100);
+    expect(Math.min(...spread([1, 1, 1], 20, 0, 100))).toBeGreaterThanOrEqual(0);
+    expect(spread([], 20, 0, 100)).toEqual([]);
+  });
+});
+
+describe("the stairs", () => {
+  const climbing = [0, 34, 62, 88, 88, 99.6].map((pct, i) => ({ id: `t${i}`, name: `Task ${i}`, pct, color: "#123456" }));
+  const html = renderToStaticMarkup(createElement(Stairs, { climbing, onOpen: vi.fn() }));
+
+  it("stand one task on every step it has earned, and nobody on the landing before it is done", () => {
+    const feet = [...html.matchAll(/class="climber" transform="translate\(([\d.-]+) ([\d.-]+)\)/g)].map((m) => Number(m[2])).sort((a, b) => b - a);
+    // the picture is 680 high, the foot of the stairs at 664, a step 14 high
+    expect(feet.map((y) => (664 - y) / 14)).toEqual([0, 6, 12, 17, 17, 19]);
+  });
+
+  it("mark the first of the list and only that one", () => {
+    expect(html.match(/data-first="true"/g)).toHaveLength(1);
+    expect(html).not.toMatch(/NaN|undefined/);
+  });
+
+  it("lead to a statue of whole shapes", () => {
+    expect(VICTORY.length).toBeGreaterThan(10);
+    for (const s of VICTORY) expect(s.d).toMatch(/^M(?!.*(NaN|undefined))/);
+  });
+});
+
+describe("the wall", () => {
+  const ids = Array.from({ length: PAINTINGS.length + 1 }, (_, i) => `project-${i * 37}`);
+
+  it("shows every painting once before one comes back", () => {
+    const wall = hang(ids);
+    expect(new Set(ids.slice(0, PAINTINGS.length).map((id) => wall.get(id))).size).toBe(PAINTINGS.length);
+    expect(wall.get(ids[PAINTINGS.length])).toBe(wall.get(ids[0]));
+  });
+
+  it("keeps a project's painting when another is added or the list is sorted anew", () => {
+    const nodes = ids.map((id, i) => node({ id, created_at: `2026-0${i + 1}-01T08:00:00.000Z` }));
+    const all = wallOf(nodes);
+    expect(wallOf([...nodes].reverse())).toEqual(all);
+    const before = wallOf(nodes.slice(0, 4));
+    for (const [id, at] of before) expect(all.get(id)).toBe(at);
+    // a task is not a project
+    expect(wallOf([...nodes, node({ id: "task", parent_id: ids[0], created_at: "2026-01-01T00:00:00.000Z" })])).toEqual(all);
+  });
+});
+
+describe("the studio", () => {
+  it("says how far the session is only once there is one", () => {
+    const at = (share: number, label?: string) => renderToStaticMarkup(createElement(Easel, { painting: 2, share, round: share, label }));
+    expect(at(0)).not.toContain("0%");
+    expect(at(0.62, "of 25 min")).toContain("62%");
+    expect(at(0.62, "of 25 min")).toContain(PAINTINGS[2].after.replace("'", "&#x27;"));
+    expect(renderToStaticMarkup(createElement(Easel, { painting: null, share: 0.2, round: 0.25 }))).toContain("The court of the Louvre");
+  });
+});
+
+describe("the store", () => {
+  it("keeps the newest twelve and says how many more there are", () => {
+    const sessions = Array.from({ length: 15 }, (_, i) => session(`s${i}`, null, 10 + i));
+    const html = renderToStaticMarkup(createElement(Store, { sessions, ticked: new Set(["s1"]), onTick: vi.fn() }));
+    expect(html.match(/class="store-work"/g)).toHaveLength(12);
+    expect(html.match(/data-ticked="true"/g)).toHaveLength(1);
+    expect(html).toContain("3 more in the list");
+    expect(html).toContain("--min:12");
+  });
+});
+
+describe("the green room", () => {
+  const nodes = [...TREE, node({ id: "excel", sort_order: 3, pct_complete: 100, updated_at: "2026-09-01T08:00:00.000Z" })];
+  const history = [
+    { id: "h1", node_id: "theory", pct: 100, changed_at: "2026-11-02T08:00:00.000Z" },
+    { id: "h2", node_id: "read", pct: 100, changed_at: "2026-11-09T08:00:00.000Z" },
+  ] as PctHistory[];
+
+  it("holds every project at 100%, the last one first, with its hours", () => {
+    const works = finishedWorks(nodes, computeRollup(nodes), history, [session("a", "theory", 90), session("b", "read", 60)]);
+    expect(works.map((w) => [w.id, w.on.toISOString().slice(0, 10), w.hours])).toEqual([["licence", "2026-11-02", 1.5], ["excel", "2026-09-01", 0]]);
+    const html = renderToStaticMarkup(createElement(GreenRoom, { works, wall: wallOf(nodes) }));
+    expect(html.match(/class="canvas"/g)).toHaveLength(2);
+    expect(html).toContain("2 projects");
+  });
+
+  it("is a free wall as long as nothing is finished", () => {
+    const html = renderToStaticMarkup(createElement(GreenRoom, { works: [], wall: new Map() }));
+    expect(html).toContain("This wall is free");
+    expect(html).not.toContain('class="canvas"');
+  });
+});
+
+describe("the workshop", () => {
+  it("has a tool for every section of the settings, and no tool without one", () => {
+    const view = readFileSync(new URL("../components/settings/SettingsView.tsx", import.meta.url), "utf8");
+    const sections = [...view.matchAll(/<Section\s+title="([^"]+)"/g)].map((m) => sectionId(m[1])).sort();
+    const tools = [...renderToStaticMarkup(createElement(Workbench)).matchAll(/<span>([^<]+)<\/span>/g)].map((m) => sectionId(m[1].replace("&amp;", "&"))).sort();
+    expect(tools.length).toBeGreaterThan(5);
+    expect(tools).toEqual(sections);
+  });
+});
+
+describe("the words in the rooms", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const skin = css.slice(css.indexOf("Skin: Louvre"), css.indexOf("Skin: Paris"));
+  const light = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const contrast = (a: number[], b: number[]) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  /** a token's value, in the order the themes are written: light, then dark */
+  const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6}|\\d+%)`, "g"))].map((m) => m[1]);
+
+  it("read at 4.5:1 on the plan, over the wash of every project colour, by day and by night", () => {
+    const [ink, floor, wash] = ["plan-ink", "plan-floor", "plan-wash"].map(token);
+    expect([ink.length, floor.length, wash.length]).toEqual([2, 2, 2]);
+    for (const theme of [0, 1])
+      for (const c of SUBJECT_COLORS) {
+        const part = parseInt(wash[theme]) / 100;
+        const painted = rgb(c).map((v, i) => v * part + rgb(floor[theme])[i] * (1 - part));
+        expect(contrast(rgb(ink[theme]), painted), `${c} in theme ${theme}`).toBeGreaterThanOrEqual(4.5);
+      }
+  });
+
+  it("read at 4.5:1 on the wall and the stone of the stairs", () => {
+    for (const theme of [0, 1]) for (const under of ["hall", "hall-far", "hall-stairs"]) expect(contrast(rgb(token("hall-ink")[theme]), rgb(token(under)[theme])), under).toBeGreaterThanOrEqual(4.5);
+  });
+});

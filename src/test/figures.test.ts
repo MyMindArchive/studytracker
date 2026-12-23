@@ -9,7 +9,7 @@ import { dayMeasures, projectMeasures, ringRadii, sector, sessionShare } from ".
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
-import { brushEdge, CANVAS, COURT, hang, LARGE, PAINTINGS } from "../lib/paintings";
+import { brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
 import { circleLevel, montLevel } from "../lib/water";
 import { nodeWeeks } from "../lib/stats";
@@ -260,13 +260,6 @@ describe("the red gallery of the Louvre skin", () => {
   it("paints nothing at 0% and the whole canvas at 100%", () => {
     expect(brushEdge(0, w, h, 3)).toBe("M0 0Z");
     expect(brushEdge(1, w, h, 3)).toBe("M-9 -9h178v138h-178z");
-  });
-
-  it("gives every project a painting of its own, whatever the order of the wall", () => {
-    const ids = Array.from({ length: PAINTINGS.length }, (_, i) => `project-${i * 37}`);
-    const wall = hang(ids);
-    expect(new Set(wall.values()).size).toBe(PAINTINGS.length);
-    expect(hang([...ids].reverse())).toEqual(wall);
   });
 
   it("has whole paths and plain inks, because every state of a canvas is worked out from them", () => {

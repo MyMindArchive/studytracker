@@ -304,7 +304,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 
   /* The canvases and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
-  .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key { display: none; }
+  .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key,
+  .plan, .stairs, .studio, .store, .green-room, .workbench, .nav-room { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -581,8 +582,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
    Skin: Louvre. Old palace, new glass. The sidebar is the red of the
    rooms that hang the large French paintings, the page is the stone of
    the courtyard, headings are set in Garamond, cut in Paris like the
-   museum's own lettering. Projects stand as in the courtyard, one large
-   pyramid and the small ones, and each lit pane is one percent.
+   museum's own lettering. The menu is a walk with one room for every
+   screen, and a project is a canvas that is painted as it gets done.
    ===================================================================== */
 html[data-skin="louvre"] {
   --gallery: #74201f;
@@ -637,6 +638,16 @@ html[data-skin="louvre"] {
   --skin-1: #e2b494; --skin-2: #9a6a4c; --hair-1: #2b2220; --hair-2: #7a4b2c; --hair-3: #c9c3b8;
   --coat: #2f4258; --denim: #46607c; --bag: #c08a3e; --moss: #5d6b4a; --loden: #46505a; --shade: #2b2626; --shoe: #f0e8da; --linen: #efe5d2; --ochre: #c79a4e; --rose: #c98478; --wood: #7b5230; --paper: #f4ead2; --chalk: #8f3a22;
   --sheet: #fdf9f0; --mount: #d8b878; --hatching: rgba(143, 58, 34, 0.42);
+
+  /* the other rooms of the walk: the plan, the stairs, the studio, the store, the green room and the workshop */
+  --menu: var(--gallery);
+  --plan: #f6ecd2; --plan-floor: #fffaf0; --plan-line: #8f3a22; --plan-ink: #2a1c17; --plan-wash: 46%;
+  --hall: #e4d5b1; --hall-far: #d3c199; --hall-arch: #c4b085; --hall-joint: rgba(122, 92, 52, 0.2); --hall-stairs: #f4ebd6; --hall-tread: #fffdf6; --hall-riser: rgba(122, 92, 52, 0.55); --hall-light: #f6ebca; --hall-ink: #2a1c17;
+  --marble-1: #fbf3e0; --marble-2: #dcc69e; --marble-3: #b2956a; --marble-ship: #aeaba0; --marble-ship-2: #8b897f; --marble-line: #6b5236;
+  --studio: #5f6e67; --studio-far: #6d7c75; --studio-sky-1: #a9c9dc; --studio-sky-2: #f1ead2; --studio-roofs: #75838a; --studio-lit: #8d9aa0; --studio-bars: #3b4540; --studio-light: rgba(255, 246, 214, 0.1);
+  --store: #46525a; --store-far: #55626b; --store-foot: #2f393f; --cloth: #e9dcc0; --stretcher: #a57f4c; --stretcher-line: #5b4327;
+  --verdure: #255243; --verdure-foot: #1b4034; --brass: linear-gradient(#f0d28c, #cf9f48);
+  --workshop: #e0d3b6; --workshop-far: #d2c29e; --bench: #7a5230; --bench-foot: #5d3c21; --tool-line: #4d3520; --tool-wood: #c08f55; --tool-paper: #fffaf0;
 }
 html[data-skin="louvre"].dark {
   --bg: #151617;
@@ -664,6 +675,14 @@ html[data-skin="louvre"].dark {
   --wall-foot: #3a1210; --skirting: #240a08;
   --oak-far: #4b2f1a; --oak-near: #6b4527; --oak-joint: rgba(20, 8, 2, 0.5);
   --sheet: #232323; --mount: #6b5632; --hatching: rgba(232, 178, 140, 0.4);
+  --menu: #4d1413; --hair-1: #4d3d37;
+  --plan: #26211d; --plan-floor: #352d26; --plan-line: #d39a76; --plan-ink: #f6eedd; --plan-wash: 40%;
+  --hall: #3a3126; --hall-far: #251f18; --hall-arch: #574731; --hall-joint: rgba(255, 226, 170, 0.08); --hall-stairs: #594b38; --hall-tread: #9a8562; --hall-riser: rgba(20, 12, 4, 0.5); --hall-light: #a5834a; --hall-ink: #f8efdc;
+  --marble-1: #f2dfb8; --marble-2: #c9aa76; --marble-3: #8a6b43; --marble-ship: #7c776a; --marble-ship-2: #5c584e; --marble-line: #3b2a18;
+  --studio: #2a3330; --studio-far: #35403c; --studio-sky-1: #0f1c33; --studio-sky-2: #2c3d5c; --studio-roofs: #141b26; --studio-lit: #ffcf7a; --studio-bars: #0f1412; --studio-light: rgba(150, 180, 230, 0.05);
+  --store: #1f272c; --store-far: #2b353b; --store-foot: #13191d; --cloth: #a89a7e; --stretcher: #6f5432; --stretcher-line: #2c2013;
+  --verdure: #15312a; --verdure-foot: #0f2620; --brass: linear-gradient(#d7b468, #a97f38);
+  --workshop: #2f2821; --workshop-far: #3b3228; --bench: #54371f; --bench-foot: #3a2614; --tool-line: #f0dcb4; --tool-wood: #7d5a34; --tool-paper: #4b4136;
 }
 @layer components {
   html[data-skin="louvre"] body { font-size-adjust: 0.49; }
@@ -671,10 +690,6 @@ html[data-skin="louvre"].dark {
 
   html[data-skin="louvre"] .pyramid { display: block; }
   html[data-skin="louvre"] :is(.outlook-disc, .sidebar .disc, .empty-figure.disc) { display: none; }
-  html[data-skin="louvre"] .goal-stage .disc { display: none; }
-  html[data-skin="louvre"] .goal-stage { width: 8.5rem; padding: 0.625rem 0.625rem 0.5rem; background: var(--disc-stage); }
-  html[data-skin="louvre"] .goal-stage .pane-lit { fill: var(--gilt); }
-  html[data-skin="louvre"] .goal[data-large="true"] .goal-stage { width: 100%; padding: 1.5rem 3rem 1.25rem; }
   html[data-skin="louvre"] .today-text { position: static; display: block; padding: 0 1rem 0.5rem; }
   /* The opening is a wall of the red rooms: what the words say stands on it as wall text, the large canvas
      hangs in the middle, the projects under it on one line, and in front the oak floor with a few visitors.
@@ -693,7 +708,7 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .outlook-table th { white-space: nowrap; }
   html[data-skin="louvre"] .outlook-stage { z-index: -1; grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; place-items: stretch; padding: 0; background: var(--wall); }
   html[data-skin="louvre"] .gallery { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
-  .studio { position: absolute; }
+  .paints { position: absolute; }
   .gallery-large { grid-area: large; position: relative; align-self: start; padding: 1.75rem 0 1.5rem; }
   .canvas { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(30, 6, 4, 0.45)) drop-shadow(3px 10px 10px rgba(30, 6, 4, 0.4)); }
   .gallery-row { grid-area: row; display: grid; grid-template-columns: repeat(var(--works), minmax(0, 12rem)); justify-content: center; gap: 1rem 1.5rem; padding: 1.25rem 1.25rem 3.25rem; }
@@ -757,13 +772,168 @@ html[data-skin="louvre"].dark {
   .key-wash { --sample: linear-gradient(#d9bd90 45%, #a07a50 45% 70%, #c19a68 70%); }
   .key-chalk { --sample: repeating-linear-gradient(128deg, #a4543a 0 1px, #efe2c6 1px 3.5px); }
 
+  /* ------------------------------------------------ the walk
+     Every item of the menu is a stop on one way through the museum: the plan at the entrance, the stairs, the
+     studio, the store, the red room with the green one behind it, and the workshop. */
+  html[data-skin="louvre"] .nav-list { position: relative; }
+  /* the way itself, from the first stop to the last, a wave as long as two of them */
+  html[data-skin="louvre"] .nav-list::before { content: ""; position: absolute; top: 1.5rem; bottom: 1.5rem; left: 1.375rem; width: 1.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='100'%3E%3Cpath d='M10 0C1 14 1 36 10 50S19 86 10 100' fill='none' stroke='%23e3b655' stroke-width='1.6' stroke-dasharray='4 3.700'/%3E%3C/svg%3E") repeat-y; }
+  html[data-skin="louvre"] .nav-item { height: 3rem; line-height: 1.125rem; }
+  .nav-label { min-width: 0; }
+  html[data-skin="louvre"] .nav-room { display: block; line-height: 1rem; font-weight: 400; color: var(--muted); }
+  html[data-skin="louvre"] .nav-icon { box-sizing: content-box; padding: 0.3125rem; border: 1.5px solid var(--gilt); border-radius: 999px; background: var(--menu); color: #ffffff; }
+  html[data-skin="louvre"] .nav-item[data-active="true"] .nav-icon { background: var(--gallery); border-color: #ffffff; box-shadow: 0 0 0 1.5px var(--gallery); }
+  @container nav (width < 9rem) { html[data-skin="louvre"] .nav-list::before { left: calc(50% - 0.625rem); } }
+  @media (height < 44rem) { html[data-skin="louvre"] .nav-keys { visibility: hidden; height: 0; padding: 0; } }
+
+  /* the plan. It lies above the list and scrolls away with it; a low window keeps its height for the list */
+  @media (height >= 42rem) { html[data-skin="louvre"] .plan { display: block; } }
+  .plan { position: sticky; left: 0; width: 100cqw; overflow: hidden; background: var(--plan); color: var(--plan-ink); border-bottom: 1px solid var(--border); }
+  .plan > svg { position: absolute; inset: 0; }
+  .plan-floor { fill: var(--plan-floor); }
+  .plan-done { fill: color-mix(in srgb, var(--way) var(--plan-wash), var(--plan-floor)); }
+  .plan-wall { fill: none; stroke: var(--plan-line); stroke-width: 2; }
+  .plan-pyramid { fill: #f0cb74; stroke: var(--plan-line); stroke-width: 2; }
+  .plan-glass { fill: none; stroke: var(--plan-line); stroke-width: 1; }
+  .plan-way { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+  .plan-pin { fill: var(--accent); stroke: var(--plan-floor); stroke-width: 2; }
+  .plan-name { position: absolute; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; }
+  .plan-room { position: absolute; padding: 0.3125rem 0.4375rem; cursor: pointer; }
+  .plan-room:hover { box-shadow: inset 0 0 0 2px var(--plan-line); }
+  .plan-room[data-open="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .plan-note { position: absolute; text-align: center; text-wrap: balance; }
+  .plan-more { position: absolute; right: 1.25rem; bottom: 0.25rem; }
+
+  /* the stairs, beside the list where there is room for both */
+  .focus-body { container: focus / inline-size; }
+  @container focus (width >= 64rem) {
+    html[data-skin="louvre"] .stairs { display: block; }
+    html[data-skin="louvre"] .focus-body .empty-figure { display: none; }
+  }
+  .stairs { position: relative; flex: 0 0 clamp(20rem, 100cqw - 46rem, 27rem); overflow: hidden; background: linear-gradient(var(--hall-far), var(--hall) 45%); color: var(--hall-ink); }
+  .stairs-picture { position: absolute; bottom: 0; left: 50%; width: min(100%, (100vh - 4rem) * 0.588); aspect-ratio: 400 / 680; translate: -50% 0; }
+  .stairs-picture > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .hall-joint { fill: none; stroke: var(--hall-joint); stroke-width: 1.2; }
+  .hall-arch { fill: var(--hall-arch); }
+  .hall-arch-edge { fill: none; stroke: var(--hall-riser); stroke-width: 1.2; }
+  .hall-light { stop-color: var(--hall-light); }
+  .hall-stairs { fill: var(--hall-stairs); }
+  .hall-stairs-joint { fill: none; stroke: var(--hall-joint); stroke-width: 1.2; }
+  .hall-tread { fill: none; stroke: var(--hall-tread); stroke-width: 2.4; }
+  .hall-riser { fill: none; stroke: var(--hall-riser); stroke-width: 1; }
+  .hall-rail { fill: none; stroke: #a9803a; stroke-width: 2; stroke-linecap: round; }
+  .hall-bracket { fill: none; stroke: #7d5c25; stroke-width: 1.6; }
+  .hall-shade { fill: rgba(60, 36, 12, 0.3); }
+  .marble { stroke: var(--marble-line); stroke-width: 0.6; stroke-linejoin: round; }
+  .marble-light { fill: var(--marble-1); } .marble-mid { fill: var(--marble-2); } .marble-dark { fill: var(--marble-3); }
+  .marble-ship { fill: var(--marble-ship); } .marble-ship-dark { fill: var(--marble-ship-2); }
+  .marble-fold, .marble-seam { fill: none; stroke-width: 0.55; stroke-linecap: round; }
+  .climber { cursor: pointer; }
+  .stairs-lead { fill: none; stroke: var(--hall-ink); stroke-width: 1; opacity: 0.55; }
+  .stairs-label { position: absolute; display: flex; align-items: center; gap: 0.375rem; height: 1.5rem; padding: 0 0.4375rem; translate: 0 -50%; background: var(--sheet); color: var(--fg); border: 1px solid var(--hall-riser); cursor: pointer; white-space: nowrap; }
+  .stairs-label[data-first="true"] { background: var(--gallery); color: #ffffff; border-color: var(--gallery); font-weight: 500; }
+  .stairs-label[data-first="true"] .dot { box-shadow: 0 0 0 1.5px #ffffff; }
+  .stairs-done { position: absolute; translate: 0 -50%; font-weight: 600; }
+  .stairs-note { position: absolute; top: 1rem; left: 1.25rem; max-width: 11rem; }
+
+  /* the studio: as in Paris a large picture and a small clock, but the session paints it */
+  html[data-skin="louvre"] .timer-scene { grid-area: 1 / 1 / -1 / 2; position: sticky; top: 0; display: block; height: var(--view); overflow: hidden; }
+  html[data-skin="louvre"] .timer-stage .timer-layout { --view: max(26rem, 100vh - 4rem); grid-template-columns: minmax(0, 1fr) var(--column); }
+  html[data-skin="louvre"] .timer-dial { padding-top: 1.5rem; }
+  html[data-skin="louvre"] .timer-side { padding-bottom: 1.5rem; }
+  /* taken at the root, so that a photo behind the timer does not turn it */
+  html[data-skin="louvre"] { --studio-ink: var(--fg); }
+  html[data-skin="louvre"] .studio { display: block; }
+  .studio { position: absolute; inset: 0; container-type: size; background: radial-gradient(70% 60% at 50% 20%, var(--studio-far), var(--studio)); color: #ffffff; }
+  .studio-picture { position: absolute; bottom: 0; left: max(50%, 7.5rem); width: max(min(100cqw, 78cqh), min(15.5rem, 78cqh)); aspect-ratio: 600 / 770; translate: -50% 0; }
+  .studio-picture > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .studio-canvas { position: absolute; }
+  .studio-sky-1 { stop-color: var(--studio-sky-1); }
+  .studio-sky-2 { stop-color: var(--studio-sky-2); }
+  .studio-roofs { fill: var(--studio-roofs); }
+  .studio-lit { fill: var(--studio-lit); }
+  .studio-bars { fill: none; stroke: var(--studio-bars); stroke-width: 5; }
+  .studio-sill { fill: var(--studio-bars); }
+  .studio-light { fill: var(--studio-light); }
+  .studio-floor { fill: var(--oak-far); }
+  .studio-boards { fill: none; stroke: var(--oak-joint); stroke-width: 1.4; }
+  .studio-skirting { fill: var(--studio-bars); }
+  .studio-shade { fill: rgba(30, 16, 6, 0.32); }
+  .easel, .easel-back { fill: none; stroke: var(--wood); stroke-width: 11; stroke-linecap: round; }
+  .easel[stroke-width] { stroke-width: 5; }
+  .easel-back { stroke: #55371d; stroke-width: 9; }
+  .easel-tray { fill: #8d6138; stroke: #4c3018; stroke-width: 1; }
+  .easel-level { fill: none; stroke: var(--gilt); stroke-width: 2; }
+  .easel-label { position: absolute; display: grid; min-width: 16%; max-width: 21%; margin-top: 0.375rem; padding: 0.25rem 0.5rem; background: var(--sheet); color: var(--studio-ink); box-shadow: 0 1px 2px rgba(30, 16, 6, 0.4); }
+  .easel-label[data-low="true"] { translate: 0 calc(-100% - 0.75rem); }
+  .easel-title { position: absolute; width: max-content; max-width: 62%; padding: 0.125rem 0.625rem; translate: -50% 0; background: var(--sheet); color: var(--studio-ink); text-align: center; text-wrap: balance; box-shadow: 0 1px 2px rgba(30, 16, 6, 0.4); }
+  /* a narrow window keeps the picture and leaves its words to the dial */
+  @container (width < 24rem) { .easel-label .text-xs, .easel-title { display: none; } }
+  @container (width < 15rem) { .easel-label { display: none; } }
+
+  /* the store: one shelf, and canvases with their face to the wall */
+  html[data-skin="louvre"] .store { display: block; }
+  .store { container: store / inline-size; position: relative; height: 12.5rem; overflow: hidden; background: linear-gradient(var(--store), var(--store-far) 74%, var(--store-foot) 74%); color: #ffffff; }
+  .store::before { content: ""; position: absolute; inset: auto 0 2.625rem; height: 0.875rem; background: linear-gradient(var(--oak-near) 28%, var(--wood) 28%); box-shadow: 0 5px 8px rgba(8, 12, 16, 0.4); }
+  .store-shelf { position: absolute; inset: 1.25rem 1.25rem 3.375rem; display: flex; align-items: flex-end; gap: 0.75rem; }
+  .store-work { container: canvas / inline-size; position: relative; flex: 0 1 calc(var(--min) * 0.17rem); min-width: 0; height: 7rem; cursor: pointer; transition: translate 150ms; }
+  .store-work > svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(3px 2px 3px rgba(8, 12, 16, 0.45)); }
+  .store-work:hover { translate: 0 -0.25rem; }
+  .store-work[data-ticked="true"] { translate: 0 -0.75rem; }
+  .back-edge { fill: #d3c4a2; }
+  .back-cloth { fill: var(--cloth); }
+  .store-work :is(.back-wood, .back-cross, .back-line) { fill: none; vector-effect: non-scaling-stroke; }
+  .back-wood, .back-cross { stroke: var(--stretcher); stroke-width: 9; }
+  .back-line { stroke: var(--stretcher-line); stroke-width: 1; }
+  .store-tag { position: absolute; top: calc(100% - 1.125rem); left: 50%; display: grid; justify-items: center; padding: 0.125rem 0.4375rem; translate: -50% 0; background: var(--sheet); color: var(--fg); border: 1px solid var(--stretcher-line); white-space: nowrap; }
+  .store-tag b { font-weight: 600; }
+  .store-work[data-ticked="true"] .store-tag { background: var(--gilt); color: #2a1a10; }
+  @container canvas (width < 3.75rem) { .store-tag { padding-inline: 0.1875rem; } .store-tag > span { display: none; } }
+  /* a few minutes are a sliver, too narrow for a cross and a tag */
+  @container canvas (width < 2.25rem) { .store-tag, .back-cross { display: none; } .back-wood { stroke-width: 5; } }
+  .store-more { align-self: center; white-space: nowrap; }
+  .store-keeper { position: absolute; right: 1.25rem; bottom: 0.5rem; height: 10.5rem; overflow: visible; }
+  .crate { fill: #a9793f; stroke: #4c3018; stroke-width: 1.2; }
+  .crate-line { fill: none; stroke: #4c3018; stroke-width: 1.2; }
+  @container store (width >= 48rem) { .store-shelf { right: 16rem; } }
+  @container store (width < 48rem) { .store-keeper { display: none; } }
+  html[data-skin="louvre"] .inbox-empty .empty-figure { display: none; }
+  .inbox-empty .store { align-self: stretch; margin-bottom: 3rem; }
+
+  /* the green room, where finished work hangs */
+  html[data-skin="louvre"] .card.green-room { --fg: #f6f1e2; --muted: #cfe0d6; display: block; margin: 0.75rem -1.25rem -1.25rem; padding: 1.5rem 1.25rem 0; border: 0; color: var(--fg); background: radial-gradient(60% 80% at 50% 0, rgba(255, 240, 190, 0.12), transparent), linear-gradient(var(--verdure), var(--verdure-foot)); }
+  .green-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 12rem)); justify-content: center; gap: 1.5rem 1.75rem; padding: 1.25rem 0 4.5rem; }
+  .brass { width: fit-content; max-width: 100%; margin: 0.75rem auto 0; padding: 0.1875rem 0.75rem 0.25rem; border-radius: 2px; background: var(--brass); color: #2a1a10; text-align: center; box-shadow: 0 1px 3px rgba(4, 16, 12, 0.5); }
+  .brass b { font-weight: 600; }
+  .brass .dot { box-shadow: 0 0 0 1.5px #fff6e0; }
+  .green-bare { display: flex; align-items: center; gap: 1.25rem; padding: 1rem 0 4.75rem; }
+  /* the outline of a frame that is still to come */
+  .green-bare > i { flex-shrink: 0; width: 8rem; height: 6.25rem; border: 1.5px dashed rgba(246, 241, 226, 0.6); }
+  .green-floor { position: relative; height: 4rem; margin: 0 -1.25rem; overflow-x: clip; border-top: 0.75rem solid #0d2019; background: linear-gradient(var(--oak-far), var(--oak-near)); }
+  .green-people { position: absolute; bottom: 0.25rem; left: 50%; width: 27rem; translate: -50% 0; overflow: visible; }
+  .settee { fill: #7d2320; stroke: #3d0f0d; stroke-width: 1; }
+  .settee-wood { fill: #5b3b20; }
+
+  /* the workshop: the tools on the bench are the index of the page */
+  html[data-skin="louvre"] .workbench { display: grid; }
+  .workbench { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 1.25rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 2.75rem), var(--bench) calc(100% - 2.75rem) calc(100% - 2.25rem), var(--bench-foot) calc(100% - 2.25rem)), linear-gradient(var(--workshop-far), var(--workshop)); }
+  .tool { display: grid; justify-items: center; gap: 0.625rem; min-width: 0; padding: 0 0.125rem 0.625rem; color: #fff6e6; font-weight: 500; outline: none; cursor: pointer; }
+  .tool > svg { height: 5.25rem; max-width: 100%; margin-bottom: 0.0625rem; overflow: visible; transition: translate 150ms; }
+  .tool:hover > svg { translate: 0 -0.25rem; }
+  .tool:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: 3px; }
+  .tool:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .tool > svg > * { stroke: var(--tool-line); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+  .tool-line { fill: none; }
+  .tool-wood { fill: var(--tool-wood); } .tool-paper { fill: var(--tool-paper); } .tool-dark { fill: #4a3a2e; } .tool-gold { fill: #e3b655; }
+  .tool-red { fill: #a3362e; } .tool-green { fill: #5a7d5c; } .tool-slate { fill: #4d6d86; } .tool-glass { fill: #dfe9e8; fill-opacity: 0.75; }
+
   html[data-skin="louvre"] .sidebar {
     --fg: #ffffff; --muted: #f2d5cf; --panel: transparent; --panel-2: rgba(255, 255, 255, 0.12); --border: rgba(255, 255, 255, 0.3);
     --accent: var(--gilt); --accent-fg: #2a1a10; --accent-2: var(--gilt);
     --pane-glass-1: #812b29; --pane-glass-2: #8a3431; --pane-glass-3: #944039; --pane-lead: #d9958c;
-    color: var(--fg); background: var(--gallery); border-right: 0;
+    color: var(--fg); background: var(--menu); border-right: 0;
   }
-  html[data-skin="louvre"].dark .sidebar { --pane-glass-1: #5c1c1b; --pane-glass-2: #652422; --pane-glass-3: #6f2d2a; --pane-lead: #a8655e; background: #4d1413; }
+  html[data-skin="louvre"].dark .sidebar { --pane-glass-1: #5c1c1b; --pane-glass-2: #652422; --pane-glass-3: #6f2d2a; --pane-lead: #a8655e; }
   /* the day is lit in one colour, like the pyramid after dark; the dashboard has the split */
   html[data-skin="louvre"] .sidebar .pane-lit { fill: var(--gilt); }
   html[data-skin="louvre"] .stat { font-size-adjust: 0.45; }
@@ -776,7 +946,7 @@ html[data-skin="louvre"].dark {
 
   html[data-skin="louvre"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
   /* the cards are sheets from the drawing cabinet: cream paper in a mount with one gilt line */
-  html[data-skin="louvre"] .dash .card:not(.outlook) { --panel: var(--sheet); background: var(--sheet); box-shadow: inset 0 0 0 6px var(--sheet), inset 0 0 0 7px var(--mount); padding: 1.625rem 1.75rem; }
+  html[data-skin="louvre"] .dash .card:not(.outlook, .green-room) { --panel: var(--sheet); background: var(--sheet); box-shadow: inset 0 0 0 6px var(--sheet), inset 0 0 0 7px var(--mount); padding: 1.625rem 1.75rem; }
   /* what is planned is hatched in chalk, what is done is painted over it, as on the canvases */
   html[data-skin="louvre"] .hour-track { background: repeating-linear-gradient(128deg, var(--hatching) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px var(--hatching); }
   html[data-skin="louvre"] aside .card { padding: 1rem 0 0; border-width: 1px 0 0; border-color: var(--border); }
@@ -1116,7 +1286,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
   /* The timer is a large window on the same day, and a small clock beside it: nobody watches a clock, but the
      tower that turns gold can be seen from across the room. It lights up to the goal, or through the countdown. */
-  html[data-skin="paris"] .timer-layout {
+  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-layout {
     --view: max(22rem, 100vh - 7.25rem); /* all the height there is */
     --column: clamp(23.75rem, 100cqw - 3rem - var(--view) * 0.74 - var(--between), 27rem); --between: clamp(1.5rem, 4cqw, 4rem);
     grid-template: 1fr auto auto 1fr / minmax(0, calc(var(--view) * 0.78)) var(--column); gap: 0 var(--between); align-items: stretch;
@@ -1133,24 +1303,27 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .timer-scene .river::before { inset: 1.5rem 0 0; }
   .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }
-  html[data-skin="paris"] .goal-stage { display: none; }
-  html[data-skin="paris"] .goal { grid-template-columns: minmax(0, 1fr); }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .goal-stage { display: none; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .goal { grid-template-columns: minmax(0, 1fr); }
 
   /* the small clock, with its buttons at its side */
-  html[data-skin="paris"] .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
-  html[data-skin="paris"] .dial-wrap { grid-area: clock; width: var(--clock); }
-  html[data-skin="paris"] .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
-  html[data-skin="paris"] .dial-controls .round-btn { width: 4rem; height: 4rem; }
-  html[data-skin="paris"] .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
-  html[data-skin="paris"] .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
-  html[data-skin="paris"] .timer-note { grid-area: note; margin-top: 0.75rem; }
-  html[data-skin="paris"] .dial-alarm { grid-area: alarm; }
-  html[data-skin="paris"] .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
-  html[data-skin="paris"] .timer-side { grid-area: 3 / 2; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-wrap { grid-area: clock; width: var(--clock); }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-controls { grid-area: controls; flex-wrap: wrap; justify-content: center; gap: 0.625rem; margin: 0; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-controls .round-btn { width: 4rem; height: 4rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-extend { order: 1; flex-basis: 100%; justify-content: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-bell { font-size: var(--text-xs); line-height: 1rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-note { grid-area: note; margin-top: 0.75rem; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-alarm { grid-area: alarm; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .dial-state { max-width: 62cqw; font-size: var(--text-xs); line-height: 1rem; text-align: center; }
+  html:is([data-skin="paris"], [data-skin="louvre"]) .timer-side { grid-area: 3 / 2; }
   html[data-skin="paris"] .timer-side .card:not(.outlook) { padding-block: 0.75rem 0; }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }
-/* Outside the layers, because it answers utilities in the markup: a card's own side padding only makes sense in a box. */
+/* Outside the layers, because these answer utilities in the markup. The studio goes to the edges of its half, the empty
+   store to the edges of the page, and a card's own side padding only makes sense in a box. */
+html[data-skin="louvre"] .timer-stage-content { padding: 0 1.5rem 0 0; }
+html[data-skin="louvre"] .inbox-empty { justify-content: flex-start; padding: 0; }
 html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }
 /* Late and nearly late are both amber here, so late is the one that is filled in. Hollow when it
    comes from a task below, the way the priority chips do it. */

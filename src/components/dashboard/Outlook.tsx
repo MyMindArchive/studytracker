@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../../store/app";
+import { wallOf } from "../../lib/paintings";
 import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
@@ -16,6 +17,8 @@ const MAX_SHOWN = 8;
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const overall = useApp((s) => s.root.pct);
+  const nodes = useApp((s) => s.nodes);
+  const wall = useMemo(() => wallOf(nodes), [nodes]);
   const [active, setActive] = useState<string | null>(null);
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
@@ -35,7 +38,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </p>
           )}
         </div>
-        <Gallery works={works} overall={overall / 100} active={active} />
+        <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
         <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
         <div className="outlook-mont">
           <Mont share={overall / 100} />

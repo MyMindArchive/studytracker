@@ -25,8 +25,8 @@ export const Parquet = () => (
   </svg>
 );
 
-const ink = (name: string) => ({ fill: `var(--${name})` });
-const limb = (name: string, width: number) => ({ fill: "none", stroke: `var(--${name})`, strokeWidth: width, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
+export const ink = (name: string) => ({ fill: `var(--${name})` });
+export const limb = (name: string, width: number) => ({ fill: "none", stroke: `var(--${name})`, strokeWidth: width, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
 
 /** A student with a bag on the back, weight on one leg. */
 const Student = () => (
@@ -43,7 +43,7 @@ const Student = () => (
 );
 
 /** Two who know each other: the one's head rests on the other's shoulder. */
-const Pair = () => (
+export const Pair = () => (
   <>
     <path style={limb("shade", 6.5)} d="M-9-42V-3M-3-42V-3" />
     <path style={ink("moss")} d="M-16-73Q-12-79-6-79T4-73Q6-54 4-34H-16Q-18-54-16-73Z" />
@@ -57,7 +57,7 @@ const Pair = () => (
 );
 
 /** Hands behind the back, as people stand who have been here often. */
-const Regular = () => (
+export const Regular = () => (
   <>
     <path style={limb("shade", 6.5)} d="M-4-30L-5-3M4-30L5-3" />
     <path style={ink("loden")} d="M-10-71Q-7-76 0-76T10-71Q13-46 13-22H-13Q-13-46-10-71Z" />
@@ -69,7 +69,7 @@ const Regular = () => (
 );
 
 /** A parent, and a child who points. */
-const Family = () => (
+export const Family = () => (
   <>
     <path style={limb("skin-2", 3.8)} d="M-3-22V-3M3-22V-3" />
     <path style={ink("ochre")} d="M-9-70Q-6-75 0-75T9-70Q9-54 12-20H-12Q-9-54-9-70Z" />

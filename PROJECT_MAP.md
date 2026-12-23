@@ -169,8 +169,11 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             (how far the timer is: goal, minutes or rounds); sector()
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
-paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which, and the
-            rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+walk.ts     what the rooms of the Louvre skin show: floorPlan (wings and rooms, wide as they count), roomOf,
+            spread (keeps labels apart), finishedWorks (projects at 100%, with date and hours)
+paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which (wallOf: by the
+            order they were made in, for good), and the rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
 montDrawing.ts  the shapes of Mont-Saint-Michel in four inks and gold, measured off a photograph
@@ -239,12 +242,12 @@ tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fie
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris
-                           the picture on the left, all of these on the right);
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris and
+                           the Louvre the picture on the left, all of these on the right);
                            single/cycle controls, presets, the count-up's goal (Goal:
                            .goal-stage shows the skin's figure, small, beside GoalPicker);
-                           .timer-scene is Paris' large picture (Seine without boats, lit to
-                           sessionShare) and shows in that skin only,
+                           .timer-scene is the large picture of Paris (Seine without boats) and of the
+                           Louvre (walk/Easel), both up to sessionShare, and hidden in the other two,
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
@@ -269,9 +272,19 @@ settings/StoragePicker.tsx first-run folder choice
 ui/Disc.tsx, ui/Pyramid.tsx, ui/Seine.tsx  the figures that draw a Measure. All are always in
                            the page and CSS shows the one the skin asks for (.disc / .gallery /
                            .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
-ui/Gallery.tsx             the wall of the Louvre skin: frames, canvases in three states, their cards.
-                           The filters that make a line unsteady and paint streaky are in Studio
-ui/Visitors.tsx            the people in that gallery and its floor; they stand for nothing
+ui/Gallery.tsx             the red wall of the Louvre skin: its canvases and their cards
+ui/Canvas.tsx              one canvas in its frame, in three states (chalk, brown, paint), for wall, easel and green
+                           room; Paints holds the filters that make a line unsteady and paint streaky
+walk/                      the other rooms of the Louvre skin, one for each item of the menu. Like the figures they are
+                           always in the page and hidden in the other skins. All show what the list beside them says
+walk/Plan.tsx              Tree: the floor plan, with the way to the open or next task (.plan)
+walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step (.stairs)
+walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio)
+walk/Store.tsx             Inbox: untagged sessions seen from the back, as wide as they were long (.store)
+walk/GreenRoom.tsx         Dashboard: finished projects at the end of the page (.green-room)
+walk/Workbench.tsx         Settings: a tool for every section, a click goes there (.workbench). A new section needs a
+                           tool of the same title; walk.test.ts fails without
+ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
@@ -295,6 +308,8 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            database untouched)
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
 timer.test.ts              the count-up's goal: rings once, keeps running, is remembered
+walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs, which painting a
+                           project gets, the green room, a tool for every section, contrast in both themes
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
                            the water levels
                            and the pace charts

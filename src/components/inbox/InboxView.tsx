@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CalendarPlus, Trash2 } from "lucide-react";
 import { useApp } from "../../store/app";
 import { NodePicker } from "../ui/NodePicker";
@@ -8,6 +8,7 @@ import { unassignedHours } from "../../lib/stats";
 import { cn } from "../../lib/cn";
 import { EmptyFigure } from "../ui/EmptyFigure";
 import { ViewHeader } from "../layout/ViewHeader";
+import { Store } from "../walk/Store";
 
 export function InboxView() {
   const sessions = useApp((s) => s.sessions);
@@ -25,13 +26,16 @@ export function InboxView() {
   const picked = unassigned.filter((s) => selected.has(s.id)).map((s) => s.id);
   const allSelected = picked.length > 0 && picked.length === unassigned.length;
 
-  const toggle = (id: string) =>
-    setSelected((prev) => {
-      const n = new Set(prev);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  const toggle = useCallback(
+    (id: string) =>
+      setSelected((prev) => {
+        const n = new Set(prev);
+        if (n.has(id)) n.delete(id);
+        else n.add(id);
+        return n;
+      }),
+    [],
+  );
 
   return (
     <div className="flex h-full flex-col">
@@ -50,13 +54,15 @@ export function InboxView() {
       </ViewHeader>
 
       {unassigned.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
+        <div className="inbox-empty flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
           <EmptyFigure />
+          <Store sessions={unassigned} ticked={selected} onTick={toggle} />
           <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
         </div>
       ) : (
         <div className="list-pane flex-1 overflow-y-auto">
+          <Store sessions={unassigned} ticked={selected} onTick={toggle} />
           {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
           <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
             <colgroup>

@@ -300,8 +300,17 @@ Four skins restyle the whole app without touching layout or data, each in light 
   Garamond. Each project is a canvas in a gilt frame on its way from a chalk drawing to a painting: painted from the foot up is
   what is done, laid in with brown is where the pace gets it by the deadline, bare chalk is what is still missing then. The large
   one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. A few visitors
-  keep it company; they stand for nothing and never move. In the menu and on the timer progress is a glass pyramid of 100
-  panes, one lit pane for each percent. Priority runs from light to dark slate.
+  keep it company; they stand for nothing and never move. The menu is one walk through the museum, a room for every screen:
+  * *Tree, the plan*: a wing for every open project, a room for every task, coloured as far as it is done, and a dotted line to
+    the open task or the next one. Click a room to go to its task.
+  * *Focus, the stairs*: the first six tasks climb to the Winged Victory, one step for every five percent. The red label is what to do next.
+  * *Timer, the studio*: the project's canvas on an easel, painted as far as the session is.
+  * *Inbox, the store*: every session without a task is a canvas with its face to the wall, as wide as it was long. Click one to tick it.
+  * *Dashboard, the red room*, and at the end of the page a green room for finished projects, with the date and the hours on a brass plate.
+  * *Settings, the workshop*: a tool for every section. Click one to go there.
+
+  A project keeps the same painting in all rooms. In a narrow or low window the plan and the stairs give way to the lists.
+  Today's hours are a glass pyramid of 100 panes at the foot of the menu, one lit pane for each percent. Priority runs from light to dark slate.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from

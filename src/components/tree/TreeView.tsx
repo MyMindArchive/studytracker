@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Plus, ChevronsDownUp, ChevronsUpDown, ArrowUpDown, X } from "lucide-react";
 import { startOfDay } from "date-fns";
 import { useApp } from "../../store/app";
@@ -13,6 +13,9 @@ import { ViewHeader } from "../layout/ViewHeader";
 import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
 import { effectiveDeadlines, effectivePriorities, sortSiblings, TREE_SORT_OPTIONS, type EffectiveDeadline, type EffectivePriority } from "../../lib/treeSort";
+import { upNext } from "../../lib/focus";
+import { floorPlan, roomOf } from "../../lib/walk";
+import { Plan } from "../walk/Plan";
 import { cn } from "../../lib/cn";
 import { clamp, isNumber, PANE, paneFit, readJson, useHorizontalDrag, useWidth, writeJson } from "../../lib/resize";
 
@@ -96,6 +99,19 @@ export function TreeView() {
     () => nodes.some((n) => n.parent_id !== null && rollup.get(n.parent_id)?.mode === "weight"),
     [nodes, rollup],
   );
+
+  // the plan above the list: the way leads to the open task, or else to the next one
+  const dailyTarget = useApp((s) => s.settings.daily_target_hours);
+  const wings = useMemo(() => floorPlan(nodes, rollup).filter((w) => !subjectFilter || w.id === subjectFilter), [nodes, rollup, subjectFilter]);
+  const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs) }, 1)[0]?.node.id ?? null, [nodes, rollup, dailyTarget, todayMs]);
+  const openRoom = useMemo(() => roomOf(selectedNodeId, nodes), [selectedNodeId, nodes]);
+  const nextRoom = useMemo(() => roomOf(next, nodes), [next, nodes]);
+  const goTo = useCallback((id: string) => {
+    const parent = useApp.getState().nodes.find((n) => n.id === id)?.parent_id;
+    if (parent) useApp.setState((s) => ({ expanded: new Set(s.expanded).add(parent) }));
+    useApp.getState().select(id);
+    requestAnimationFrame(() => document.querySelector(`[data-node="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" }));
+  }, []);
 
   const totalHours = useMemo(() => creditedSessions(sessions).reduce((a, s) => a + s.actual_seconds, 0) / 3600, [sessions]);
 
@@ -227,6 +243,8 @@ export function TreeView() {
               </p>
             </div>
           ) : (
+            <>
+            <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
@@ -268,6 +286,7 @@ export function TreeView() {
                 />
               ))}
             </div>
+            </>
           )}
         </section>
         {paneW === null ? (

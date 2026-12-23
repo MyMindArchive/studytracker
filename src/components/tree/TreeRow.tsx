@@ -152,6 +152,7 @@ export function TreeRow({
       <ContextMenu.Trigger asChild>
         <div
           className="tree-row group tree-grid px-5 py-1 text-sm"
+          data-node={node.id}
           data-selected={selected}
           data-done={done}
           data-drop={drop ?? undefined}

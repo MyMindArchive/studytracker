@@ -18,6 +18,7 @@ import { SKINS } from "../../lib/skins";
 import { cn } from "../../lib/cn";
 import { SqlJsDriver } from "../../db/sqljs";
 import { ViewHeader } from "../layout/ViewHeader";
+import { sectionId, Workbench } from "../walk/Workbench";
 
 const PACE_PERIOD_LABEL: Record<PacePeriodDays, string> = { 2: "2 days", 3: "3 days", 7: "Week" };
 const PACE_PERIOD_HELP: Record<PacePeriodDays, string> = {
@@ -166,6 +167,7 @@ export function SettingsView() {
     <div className="flex h-full flex-col">
       <ViewHeader title="Settings" finding="every change is saved at once" />
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <Workbench />
         <div className="settings-cards">
           {/* what is changed most comes first; what is counted, and the data itself, after it */}
           <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
@@ -626,7 +628,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 function Section({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
   return (
-    <section className="card">
+    <section className="card scroll-mt-5 outline-none" id={sectionId(title)} tabIndex={-1}>
       <h2 className="section-title">{title}</h2>
       {desc && <p className="mt-0.5 text-xs text-muted">{desc}</p>}
       <div className="mt-3">{children}</div>

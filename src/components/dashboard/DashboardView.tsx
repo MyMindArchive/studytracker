@@ -41,6 +41,9 @@ import { readJson, writeJson } from "../../lib/resize";
 import { projectColor } from "../../lib/projectColor";
 import { InfoTip } from "../ui/Field";
 import { HourBar } from "./HourBar";
+import { finishedWorks } from "../../lib/walk";
+import { wallOf } from "../../lib/paintings";
+import { GreenRoom } from "../walk/GreenRoom";
 import { Outlook } from "./Outlook";
 import { PacePanels } from "./PacePanels";
 
@@ -78,6 +81,9 @@ export function DashboardView() {
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
   const bias = useMemo(() => estimateBias(nodes, sessions), [nodes, sessions]);
   const rework = useMemo(() => reworkRate(nodes, history), [nodes, history]);
+
+  const finished = useMemo(() => finishedWorks(nodes, rollup, history, sessions), [nodes, rollup, history, sessions]);
+  const wall = useMemo(() => wallOf(nodes), [nodes]);
 
   const reworkTotal = rework[0];
   const behind = week.filter((w) => w.behindTwoWeeks);
@@ -331,6 +337,7 @@ export function DashboardView() {
             </section>
           </>
         )}
+        {nodes.length > 0 && <GreenRoom works={finished} wall={wall} />}
       </div>
     </div>
   );

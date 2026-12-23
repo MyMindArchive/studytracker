@@ -16,7 +16,8 @@ cover, so where the book itself says otherwise, the book wins.
 3. **Same scale, same meaning.** Bars in one card share one scale, so twice as long is
    twice as much. Charts of the same thing share their axes and stand side by side instead
    of on top of each other. (Tufte)
-4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. All rings
+4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. On its plan
+   the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent. All rings
    of the disc have the same area, because rings of equal width make the outer one look
    further along than it is. The water in the timer's basin covers its share
    of the circle, not of its height, because a circle narrows towards the top, and so does the Mont. The Eiffel
@@ -69,7 +70,8 @@ cover, so where the book itself says otherwise, the book wins.
     picture. (Gombrich)
 
 France enters through type, colour and figures that carry data, never through a picture
-that says nothing about the work.
+that says nothing about the work. The one exception is the bench in the Louvre's settings, where there is no
+data to show: it is the table of contents of that page.
 
 * **Louvre**: Garamond, and a wall in the red rooms, by day under the glass roof and in the dark theme by lamplight.
   * *A canvas on its way.* In Paris a project sails to the pier. Here it goes the way of a painting: a drawing in chalk, laid in
@@ -92,6 +94,30 @@ that says nothing about the work.
     what you look at, stand for nothing, and never move. (Poore)
   * *Sheets from the drawing cabinet.* The cards below are cream paper in a mount with one gilt line. What is planned for the week is
     hatched in chalk and what is studied is painted over it, so the page keeps one language from top to bottom. (Alexander, Williams)
+  * *One walk through the house.* The menu is the route: a gilt dotted line from room to room, and every item says which room
+    it is. Each room shows the data of its own screen, beside or above the list that says the same in words, so nobody
+    has to read a picture to use the app. The way is the same for every visit, and a room is known by its colour before
+    a word is read: paper, limestone, grey green, blue grey, red, oak. (Tidwell, Norman, Alexander)
+    * *Tree, the plan.* What a visitor gets at the entrance. Every open project is a wing, every task under it a room as wide as it
+      counts in the project, coloured as far as it is done, so the colour in a wing covers the percent of the project whichever
+      way it adds up. A dotted line leads from the pyramid to the task that is open, or else to the next one. It scrolls away
+      with the list and stays out of a low window. (Tufte, Bertin)
+    * *Focus, the stairs.* The Daru staircase has twenty steps here, five percent each, and the Winged Victory stands where the work is
+      done. The first six tasks of the list climb it in the colour of their project. This is the one place where people stand for something, so each has
+      a label, and the label of the task to do next is the only one in the house red. A narrow window keeps the list alone. (Bertin, Simon)
+    * *Timer, the studio.* The project's own canvas on the easel, painted as far as this session is. A new session starts from bare chalk again. In
+      a cycle the brown reaches as far as the running round. The picture is larger than the clock on purpose: whoever is studying should not
+      watch a clock. (Edwards)
+    * *Inbox, the store.* A session without a task is a canvas with its face to the wall: nobody knows yet what it shows. It is as wide as it was
+      long in time. The newest twelve stand there, the table under them has all. A click pulls one forward and ticks its row. An
+      empty store is the goal. (Norman)
+    * *Dashboard, the red room and the green room.* Finished projects leave the red wall and hang whole in a green room at the end of the page, with
+      a brass plate that has the date and the hours. They come last because they are over (rule 15), but they are not thrown away.
+    * *Settings, the workshop.* A tool for every section, and a click goes there. The page is three screens long and had no way to jump.
+    * *One painting for life.* A project gets its picture when it is made and keeps it on the easel, on the red wall and in the green room.
+      New projects never change the pictures of the others.
+    * *What it was drawn from.* The statue was traced from two photographs on Wikimedia Commons. The staircase, the plan, the store, the studio
+      and the workshop are from general knowledge and simplified; they are not a survey of the building. (Edwards)
   * *Priority in slate.* The house is red already, so an order drawn in reds would hide a missed
     deadline. It runs from light to dark in the grey of the roofs. (Bertin, Pastoureau)
 * **Paris**: zinc grey, with a fair day on the Seine painted on it like a printed poster. In the
