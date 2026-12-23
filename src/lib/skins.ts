@@ -13,18 +13,19 @@ export interface SkinDef {
   swatch: [string, string, string, string];
 }
 
+/** The first is the default: DEFAULT_SETTINGS and index.html name it too. */
 export const SKINS: SkinDef[] = [
-  {
-    id: "louvre",
-    label: "Louvre",
-    blurb: "Gallery red, stone and glass. Progress lights the panes of the pyramid. Light or dark.",
-    swatch: ["#74201f", "#d9d8d3", "#1c252c", "#e3b655"],
-  },
   {
     id: "paris",
     label: "Paris",
     blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
     swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
+  },
+  {
+    id: "louvre",
+    label: "Louvre",
+    blurb: "Gallery red, stone and glass. Progress lights the panes of the pyramid. Light or dark.",
+    swatch: ["#74201f", "#d9d8d3", "#1c252c", "#e3b655"],
   },
   {
     id: "mont",

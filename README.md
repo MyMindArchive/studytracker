@@ -291,14 +291,14 @@ The rules behind the look, and the books they come from, are in [DESIGN.md](DESI
 
 Four skins restyle the whole app without touching layout or data, each in light and dark:
 
-* **Louvre** (the default): the red of the picture galleries, courtyard stone and slate, headings in
-  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
-  is all work together, the small ones are the projects. Priority runs from light to dark slate.
-* **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
+* **Paris** (the default): a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
   all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
   finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
-  filled amber, one due soon is plain amber.
+  filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
+* **Louvre**: the red of the picture galleries, courtyard stone and slate, headings in
+  Garamond. Progress is a glass pyramid of 100 panes: one lit pane is one percent. The large one
+  is all work together, the small ones are the projects. Priority runs from light to dark slate.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from
