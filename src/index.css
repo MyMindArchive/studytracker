@@ -302,9 +302,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .today-text { position: absolute; inset: auto 0 0.25rem; display: grid; justify-items: center; }
   .empty-figure { width: 9.5rem; }
 
-  /* The pyramid and the bridge tell the same numbers as the disc. All are in the page and
+  /* The pyramid and the boats tell the same numbers as the disc. All are in the page and
      a skin shows one of them, so components never branch on the skin. */
-  .pyramid, .outlook-court, .bridge, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key { display: none; }
+  .pyramid, .outlook-court, .seine, .tower, .basin, .basin-note, .mont, .outlook-mont, .crossing, .crossing-key { display: none; }
   .pane-lit { fill: var(--pane); }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
   .pane-shine { fill: #ffffff; }
@@ -711,12 +711,11 @@ html[data-skin="louvre"].dark {
 }
 
 /* =====================================================================
-   Skin: Paris. The blue hour, painted like a poster of the twenties: one
-   blue run from night to light as if sprayed, a last trace of rose along the
-   horizon, iron with a sheen, and one warm thing, the lights of the Eiffel Tower. They climb as the work gets
-   done. The menu is the pier the bridge on the dashboard springs from, and
-   the open screen an arch cut through it to the page. Headings are narrow and tall like the tower. The
-   light theme is dusk, the dark one night.
+   Skin: Paris. A fair day on the Seine, painted like a poster of the twenties: a clear sky
+   with a few clouds, warm along the horizon, a row of trees, and boats on the river on
+   their way to the Eiffel Tower. Its gold climbs as the work gets done. The menu is blue like
+   the river. Headings are narrow and tall like the tower. The light theme is a sunny
+   morning, the dark one the evening of the same day.
    ===================================================================== */
 html[data-skin="paris"] {
   --night: #032852;
@@ -761,21 +760,27 @@ html[data-skin="paris"] {
   /* the grain of a printed poster */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .92 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
 
+  /* light on the water: two lanes high, and only in the strip under each wake, where no number stands */
+  --glints: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1040 200' preserveAspectRatio='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' opacity='.24'%3E%3Cpath d='M30 74h46M150 84h30M236 173h58M330 80h40M402 186h34M470 72h64M560 178h26M610 86h38M700 182h60M742 76h30M820 172h28M870 82h52M950 187h44M90 180h36M1000 74h24'/%3E%3C/svg%3E");
+
   --dial-glow: 0px;
   --dial-fade: 1;
 
-  --deck: #03203f;
+  --deck: #123a6b;
   --metal: linear-gradient(90deg, #0b3b69, #187acd 22%, #8cc4ee 48%, #187acd 74%, #0b3b69);
-  /* the sky, the light still left along the horizon, and the last dusty rose under it */
-  --sky: linear-gradient(#0e2350, #12407a 50%, #1f6ba3);
-  --horizon: #6fa9cf, #3a80b5 11%, #2a6ba4 24%, rgba(38, 104, 160, 0.55) 52%, transparent;
-  --dusk: rgba(232, 152, 132, 0.62), rgba(186, 108, 124, 0.42) 20%, rgba(150, 100, 140, 0.28) 50%, transparent;
-  --opening: #0c4176;
-  --stone-line: #6fa9d6;
-  --stream: linear-gradient(#14558c, #0c2f5e);
-  --basin-sky-1: #112a5c; --basin-sky-2: #2a78b0; --basin-water: #07204a;
-  --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
-  --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
+  /* clear above, warm along the horizon; the glow lies behind the tower */
+  --sky: linear-gradient(#6cbaec, #9fd5f3 36%, #cfeaf4 64%, #fdebcd 88%, #ffdcae);
+  --glow: rgba(255, 206, 132, 0.85), rgba(255, 220, 164, 0.5) 38%, transparent;
+  --cloud: #ffffff; --cloud-shade: #dcecf7;
+  --roof: #c9cfd3;
+  --tree-trunk: #7a6a55; --tree-leaf: #6fae7f; --tree-light: #97cb98; --tree-blossom: #ec9fae; --tree-petal: #f8c6cd;
+  /* deep enough for white text all the way down */
+  --river-far: #19718e; --river-near: #155d82; --river-edge: #8fd0dc;
+  --stone: #f0e2c6; --stone-edge: #fdf5e4; --stone-fg: #4a3a22; --wood: #dcb888; --wood-line: #a9824f;
+  --level: #a55d16;
+  --basin-sky-1: #165a82; --basin-sky-2: #1f7095; --basin-water: #0d3f66;
+  --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
+  --iron-lit-1: #b06a22; --iron-lit-2: #dd9440; --iron-lit-3: #ffc672; --iron-lit-line: #fff0d2; --iron-lit-floor: #c97f2e;
   color-scheme: light;
 }
 html[data-skin="paris"].dark {
@@ -800,26 +805,29 @@ html[data-skin="paris"].dark {
   --note: #2b3d4d;
   --prio-low: #46505a; --prio-medium: #3c5a76; --prio-high: #2c74b3;
   --prio-urgent: #8cc4ee; --prio-urgent-fg: var(--night); --prio-emergency: #dff3ff; --prio-emergency-fg: var(--night);
-  --deck: #021225;
+  --deck: #0a2747;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
-  --sky: linear-gradient(#070f2b, #0b2a52 50%, #124a78);
-  --horizon: #3d7ba6, #245f8f 26%, rgba(22, 72, 115, 0.55) 55%, transparent;
-  --dusk: rgba(190, 122, 122, 0.5), rgba(130, 92, 130, 0.34) 45%, transparent;
-  --opening: #0a3158;
-  --stone-line: #447cab;
-  --stream: linear-gradient(#0d3c66, #061a38);
-  --basin-sky-1: #091632; --basin-sky-2: #195682; --basin-water: #030f28;
-  --iron-dark-1: #0a2b4d; --iron-dark-2: #15497a; --iron-dark-3: #2c74ae; --iron-dark-line: #5b9bcb; --iron-dark-floor: #6aa6d2;
+  --sky: linear-gradient(#0d2148, #143a69 48%, #1c4a75 78%, #4f5a80 92%, #8a6676);
+  --glow: rgba(240, 160, 104, 0.3), rgba(222, 140, 110, 0.1) 42%, transparent 76%;
+  --cloud: #4c6c9b; --cloud-shade: #3d5c8a;
+  --roof: #28486a;
+  --tree-trunk: #1b2c33; --tree-leaf: #1f4d4c; --tree-light: #2e6660; --tree-blossom: #7d5068; --tree-petal: #996a7f;
+  --river-far: #17527a; --river-near: #0c3358; --river-edge: #7fa3bd;
+  --stone: #3b4552; --stone-edge: #5d6a78; --stone-fg: #e4eaf0; --wood: #6b5a4c; --wood-line: #453a33;
+  --level: var(--lamp);
+  --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
+  --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
+  --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
   color-scheme: dark;
 }
 /* The projects' colours, mixed like printer's inks: the hue stays, so a project is still known by it,
-   and the strength goes, so that nothing outshines the lamps. Two mixes, because a tone that shows
-   on zinc is lost on the blue. Checked for neighbours that a colour-blind reader would confuse. */
+   and the strength goes, so that nothing outshines the tower. Two mixes, because a tone that shows
+   on zinc or in the morning sky is lost on the river and at night. Checked for neighbours that a colour-blind reader would confuse. */
 html[data-skin="paris"], html[data-skin="paris"].dark .timer-stage[data-tone="light"] {
   --project-6366f1: #5d57a6; --project-0ea5e9: #008eb9; --project-10b981: #00734d; --project-f59e0b: #b56f19; --project-ef4444: #b8433f;
   --project-ec4899: #9a3569; --project-8b5cf6: #8f66c4; --project-14b8a6: #008d79; --project-f97316: #91472a; --project-84cc16: #598b20;
 }
-html[data-skin="paris"].dark, html[data-skin="paris"] :is(.card.outlook, .timer-stage[data-tone="dark"]) {
+html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[data-tone="dark"]) {
   --project-6366f1: #8a86dc; --project-0ea5e9: #52caf9; --project-10b981: #58a876; --project-f59e0b: #eaae5b; --project-ef4444: #f0857c;
   --project-ec4899: #cd7192; --project-8b5cf6: #b6a5fd; --project-14b8a6: #49d4c1; --project-f97316: #c78451; --project-84cc16: #92c977;
 }
@@ -831,26 +839,29 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.card.outlook, .timer-
   html[data-skin="paris"] .outlook-title { font-size: var(--text-4xl); line-height: 1.05; }
   html[data-skin="paris"] .table-head { text-transform: none; letter-spacing: 0; }
 
-  /* what is painted blue carries light text, whatever the theme */
-  html[data-skin="paris"] :is(.sidebar, .card.outlook) {
-    --panel: #0f4576; --panel-2: #072a4e; --border: #37699a; --fg: #f3f9fd; --muted: #c8dff0;
+  /* what is painted blue carries light text: the menu always, the sky in the evening */
+  html[data-skin="paris"] .sidebar, html[data-skin="paris"].dark .card.outlook {
+    --panel: #0f4576; --panel-2: #072a4e; --border: #4a7aa8; --fg: #f3f9fd; --muted: #c8dff0;
     --accent: #b5dcf6; --accent-fg: var(--night); --accent-hover: #ffffff; --accent-2: var(--light);
     --primary: var(--glass); --primary-hover: var(--glass-hover); --primary-fg: var(--night);
     --danger: #ffd08c; --danger-fg: var(--night); --warn: #ffd08c; --overdue: #ffffff; --ok: #96e0bd;
     color: var(--fg); color-scheme: dark;
   }
+  /* and dark text on the morning sky, a step deeper than on the page */
+  html[data-skin="paris"] .card.outlook { --fg: #0c2947; --muted: #21405f; --border: rgba(12, 41, 71, 0.3); --danger: #6e3c00; --warn: #6e3c00; --overdue: #ffffff; --ok: #0a5234; color: var(--fg); }
   html[data-skin="paris"] .dial-readout { --muted: #d5e8f5; --border: #6fa9d6; --accent: var(--light); color: #ffffff; }
 
   /* its figures */
   html[data-skin="paris"] :is(.disc, .outlook-disc, .disc-note) { display: none; }
-  html[data-skin="paris"] :is(.bridge, .tower, .basin) { display: block; }
+  html[data-skin="paris"] :is(.seine, .tower, .basin) { display: block; }
   html[data-skin="paris"] .basin-note { display: inline; }
   html[data-skin="paris"] .empty-figure.tower { width: auto; height: 11rem; }
 
-  /* the pier: same iron blue as the deck of the bridge, so on the dashboard the two are one piece */
+  /* the menu: the blue of the river, a step deeper, and the tower in blue iron on it */
   html[data-skin="paris"] .sidebar {
-    --panel-2: rgba(205, 237, 254, 0.1); --opening: #0d416f; --stone-line: transparent;
-    background: var(--deck); border: 0;
+    --panel-2: rgba(205, 237, 254, 0.1); background: var(--deck); border: 0;
+    --iron-dark-1: #1d5288; --iron-dark-2: #2b6ea8; --iron-dark-3: #5a9fd2; --iron-dark-line: #a5d2f0; --iron-dark-floor: #a5d2f0;
+    --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
   }
   html[data-skin="paris"] .brand { font-size: var(--text-2xl); line-height: 1.75rem; }
   html[data-skin="paris"] .nav-list { padding-right: 0; }
@@ -860,85 +871,110 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.card.outlook, .timer-
   html[data-skin="paris"] .nav-item[data-active="true"] { --muted: var(--tab-fg); --accent: var(--tab-fg); --accent-fg: var(--tab); background: var(--tab); color: var(--tab-fg); font-weight: 600; }
   html[data-skin="paris"] { --tab: #e6e9ec; --tab-fg: #12293f; }
   html[data-skin="paris"].dark { --tab: #16191c; --tab-fg: #ffffff; }
-  html[data-skin="paris"]:has(.card.outlook) { --tab: #153e75; --tab-fg: #ffffff; }
-  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #0e284e; }
+  html[data-skin="paris"]:has(.card.outlook) { --tab: #bfe3f4; --tab-fg: #0c2947; }
+  html[data-skin="paris"].dark:has(.card.outlook) { --tab: #194474; --tab-fg: #ffffff; }
 
   /* at its foot, today: the tower on the quay, lit up to the target */
   html[data-skin="paris"] .today-text { position: static; display: block; padding: 0 1rem 0.625rem; }
   html[data-skin="paris"] .today-figure { background: linear-gradient(var(--glint), var(--glint)) no-repeat 50% 100% / 100% 2px; }
   html[data-skin="paris"] .today-figure .tower { height: 11rem; margin: 0 auto; }
 
-  /* arches and water */
-  .arch { display: block; width: 100%; }
-  .arch-open { fill: var(--opening); }
-  .arch-ring { fill: none; stroke: var(--stone-line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .water { fill: var(--water); }
-  .water-soft { fill: color-mix(in srgb, var(--water) 14%, var(--opening)); }
-  .water-ripple { fill: var(--water); opacity: 0.7; }
-  .water-depth { stop-color: #04102a; }
   /* upside down, so the foot of the box is the water line; ripples cut the picture as it sinks */
-  :is(.arch-mirror, .tower-mirror) {
+  .tower-mirror {
     transform: scaleY(-1);
     mask: linear-gradient(to top, #000 10%, transparent 92%), repeating-linear-gradient(to top, #000 0 5px, transparent 5px 7px);
     mask-composite: intersect;
   }
-  .arch-mirror { opacity: 0.6; }
   .tower { overflow: visible; } /* its glow reaches past the drawing */
   .tower-lit { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lamp) 60%, transparent)) drop-shadow(0 0 26px color-mix(in srgb, var(--lamp) 45%, transparent)); }
 
-  /* the poster: finding and next steps in the sky, the bridge, the tower on the quay, the river */
+  /* the poster: finding and next steps in the sky, the trees and the tower on the bank, the boats on the river */
   html[data-skin="paris"] .card.outlook {
-    --foot: 9.5rem; --side: 24rem; --tower: 29rem;
-    /* bright only right behind the iron: the figure beside it has to stay readable */
-    --halo-x: calc(100% - 8.5rem); --halo-y: calc(100% - 15rem);
-    --halo: radial-gradient(calc(var(--tower) * 1.05) calc(var(--tower) * 0.3) at var(--halo-x) calc(100% - 7.5rem), var(--dusk)),
-      radial-gradient(calc(var(--tower) * 1.35) calc(var(--tower) * 0.66) at var(--halo-x) var(--halo-y), var(--horizon));
+    --bank: 4rem; --quay: 2rem; --lane: min(2.625rem, 16rem / var(--lanes)); --pier: 3.75rem;
+    --river: calc(var(--lane) * var(--lanes) + 1.875rem);
+    --land: calc(var(--river) + var(--quay));
+    /* two parts sky to one part water, the old rule for a landscape, as long as that fits a screen; the tower fills the sky */
+    --sky-min: clamp(23rem, var(--land) * 2, 29rem); --tower: calc(var(--sky-min) - 2rem);
+    --side: 20.5rem; --at: 50%; /* where the middle of the tower stands */
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.75rem; border: 0; border-radius: 0;
-    /* the sky is never lower than the tower */
-    grid-template: "head head ." auto "projects next ." minmax(calc(var(--tower) - var(--foot) - 3.5rem), 1fr) "stage stage stage" auto / minmax(0, 6fr) minmax(0, 5fr) var(--side);
-    background: var(--grain), var(--halo), var(--sky);
+    min-height: calc(var(--sky-min) + var(--land));
+    grid-template: "head . ." auto "projects . next" 1fr "stage stage stage" auto / minmax(0, 1fr) var(--side) minmax(0, 1fr);
+    background: radial-gradient(calc(var(--tower) * 1.3) calc(var(--tower) * 0.62) at var(--at) calc(100% - var(--land) - 2rem), var(--glow)), var(--sky) no-repeat 0 0 / 100% calc(100% - var(--land)), var(--river-far);
   }
-  html[data-skin="paris"] .outlook-head { padding: 1.75rem 0 0 1.25rem; }
-  html[data-skin="paris"] .outlook-projects { padding: 1.5rem 0 2.75rem 1.25rem; }
-  html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 2.75rem 3rem; }
-  html[data-skin="paris"] .outlook-stage { z-index: -1; grid-template-columns: minmax(0, 1fr); place-items: stretch; padding: 0; background: none; }
-  html[data-skin="paris"] .outlook-bridge { display: flex; background: radial-gradient(calc(var(--tower) * 0.8) 5.5rem at var(--halo-x) 0, var(--dusk)) no-repeat 0 var(--foot), var(--stream) no-repeat 0 var(--foot); }
+  html[data-skin="paris"] .outlook-head { margin-right: -7rem; padding: 1.75rem 0 0 1.25rem; } /* as far as the mast leaves room */
+  html[data-skin="paris"] .outlook-projects { padding: 1.5rem 0 calc(var(--bank) + 1.25rem) 1.25rem; }
+  html[data-skin="paris"] .outlook-next { padding: 1.5rem 1.25rem calc(var(--bank) + 1.25rem) 0; }
+  html[data-skin="paris"] .outlook-stage { z-index: -1; display: block; padding: 0; background: none; }
 
-  html[data-skin="paris"] .span { position: relative; flex: 1 1 0; min-width: 0; max-width: 26rem; padding: 0.875rem 0.4375rem 0; background: linear-gradient(var(--deck) var(--foot), transparent 0); }
-  html[data-skin="paris"] .span:first-child { padding-left: 1.25rem; }
-  html[data-skin="paris"] .span .arch { height: calc(var(--foot) - 0.875rem); }
-  html[data-skin="paris"] .span .arch-mirror { height: 2.75rem; }
-  html[data-skin="paris"] .span figcaption { padding: 0 0 1rem; color: var(--fg); }
-  html[data-skin="paris"] .span[data-dim="true"] :is(.water, .water-soft, figcaption) { opacity: 0.3; }
-  /* the railing */
-  html[data-skin="paris"] .span::before {
-    content: ""; position: absolute; inset: -0.5rem 0 auto; height: 0.5rem; border-top: 1.5px solid var(--deck);
-    background: repeating-linear-gradient(90deg, var(--deck) 0 1px, transparent 1px 7px);
-  }
-
-  /* where the bridge lands: steps down to the quay, and the tower on it */
-  html[data-skin="paris"] .quay { position: relative; flex: 1 0 var(--side); background: linear-gradient(transparent calc(var(--foot) - 1.25rem), var(--deck) 0 var(--foot), transparent 0); }
-  html[data-skin="paris"] .quay::before { content: ""; position: absolute; inset: 0 auto auto -1px; width: 7rem; height: var(--foot); background: var(--deck); clip-path: polygon(0 0, 100% calc(100% - 1.25rem), 100% 100%, 0 100%); }
-  html[data-skin="paris"] .quay .tower { position: absolute; right: 2.25rem; bottom: calc(100% - var(--foot) + 1.25rem); height: var(--tower); }
-  html[data-skin="paris"] .quay .tower-mirror { top: var(--foot); bottom: auto; height: 11rem; width: calc(var(--tower) * 0.4364); opacity: 0.5; }
-  html[data-skin="paris"] .tower-level {
+  html[data-skin="paris"] .seine { display: grid; grid-template: var(--bank) var(--river) var(--quay) / minmax(0, 1fr); margin-top: calc(var(--bank) * -1); }
+  /* drawn from the tower outwards, so it stands in the same gap in every window */
+  .seine > svg { grid-area: 1 / 1; display: block; position: relative; left: calc(var(--at) - 112.5rem); width: 225rem; height: 100%; }
+  html[data-skin="paris"] .seine-clouds { position: absolute; top: 0; height: 15rem; fill: var(--cloud); }
+  .cloud-shade { fill: var(--cloud-shade); }
+  .seine[data-high="true"] .cloud-left { visibility: hidden; } /* the number of a tower lit to the top hangs there */
+  .seine-roofs { fill: var(--roof); }
+  .tree-trunk { fill: var(--tree-trunk); }
+  .tree-leaf { fill: var(--tree-leaf); }
+  .tree-light { fill: var(--tree-light); }
+  .tree-blossom { fill: var(--tree-blossom); }
+  .tree-petal { fill: var(--tree-petal); }
+  .seine-tower { grid-area: 1 / 1; position: relative; isolation: isolate; }
+  .seine .tower { position: absolute; left: calc(var(--at) - var(--tower) * 0.2182); bottom: 0; height: var(--tower); }
+  .tower-level {
     /* the line runs behind the iron to the middle of the tower */
-    position: absolute; z-index: -1; right: calc(2.25rem + var(--tower) * 0.218); bottom: calc(100% - var(--foot) + 1.25rem + var(--tower) * var(--share));
-    display: grid; justify-items: end; padding: 0 calc(var(--tower) * 0.24) 0.25rem 0; border-bottom: 1.5px solid var(--lamp); color: #ffffff; line-height: 1.1; white-space: nowrap;
+    position: absolute; z-index: -1; right: calc(100% - var(--at)); bottom: calc(var(--tower) * var(--share));
+    display: grid; justify-items: end; padding: 0 calc(var(--tower) * var(--reach) + 0.875rem) 0.25rem 0; border-bottom: 1.5px solid var(--level); color: var(--fg); line-height: 1.1; white-space: nowrap;
   }
+  /* near the top there is no sky left above the line, so the number hangs under it */
+  .seine[data-high="true"] .tower-level { bottom: auto; top: calc(var(--bank) - var(--tower) * var(--share)); padding-block: 0.25rem 0; border-width: 1.5px 0 0; }
 
-  /* less room, from a narrow window or a wide menu: first the tower steps back, then the next steps go under the projects */
+  .river {
+    position: relative; overflow: hidden; padding-top: 0.875rem; color: #ffffff;
+    border-top: 0.375rem solid var(--stone);
+    background: linear-gradient(var(--river-edge), transparent 0.5rem), linear-gradient(var(--river-far), var(--river-near));
+  }
+  .river::before { content: ""; position: absolute; inset: 0.875rem var(--pier) 0 12.5rem; background: var(--glints) 0 0 / 65rem calc(var(--lane) * 2); }
+  .river .tower-mirror { top: 0; bottom: auto; height: calc(var(--river) * 1.1); width: calc(var(--tower) * 0.4364); opacity: 0.11; }
+  /* where every boat is going: a wooden pier. The one that touches it is finished. */
+  .river::after {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: var(--pier); border-left: 3px solid var(--wood-line);
+    background: repeating-linear-gradient(var(--wood) 0 0.625rem, var(--wood-line) 0.625rem calc(0.625rem + 1px)); box-shadow: -4px 0 0 rgba(4, 28, 48, 0.25);
+  }
+  /* a boat is measured by its bow, and its wake is as long as its way so far */
+  .lane { --boat: calc(var(--lane) * 0.88); position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); height: var(--lane); padding: 0 var(--pier) 0 1.25rem; transition: opacity 150ms; }
+  .lane[data-dim="true"] { opacity: 0.35; }
+  .lane-name { align-self: end; padding-bottom: 0.4375rem; font-weight: 500; }
+  /* the number of a boat that has not left yet needs room behind it */
+  .lane-way { position: relative; margin-left: calc(var(--boat) + 3.25rem); }
+  .lane-way > * { position: absolute; bottom: 0.875rem; }
+  .lane-wake { left: calc(var(--boat) * -0.9); width: calc(var(--now) * 100%); height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), #ffffff); }
+  .lane-ahead { left: calc(var(--now) * 100% + 0.375rem); right: calc((1 - var(--lands)) * 100%); height: 3px; background: radial-gradient(circle, #ffffff 1.25px, transparent 1.75px) 0 50% / 9px 3px; opacity: 0.9; }
+  .lane-flag { left: calc(var(--lands) * 100% - 1px); width: 1rem; height: 1.375rem; background: linear-gradient(#ffffff, #ffffff) no-repeat 0 0 / 2px 100%; }
+  .lane-flag::before { content: ""; position: absolute; inset: 0 0 45% 2px; background: var(--way, currentColor); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .river .lane-flag { filter: drop-shadow(0 0 0.5px #fffaf0) drop-shadow(0 0 0.5px #fffaf0); }
+  .lane-now { right: calc((1 - var(--now)) * 100% + var(--boat) + 0.375rem); bottom: 1.125rem; font-size: var(--text-lg); line-height: 1; }
+  .boat { left: calc(var(--now) * 100% - var(--boat)); bottom: calc(0.875rem - var(--lane) * 0.1); width: var(--boat); overflow: visible; }
+  .boat-hull { fill: #fffaf0; }
+  .boat-sail { fill: var(--way); stroke: #fffaf0; stroke-width: 1; stroke-linejoin: round; }
+  .boat-jib { fill: color-mix(in srgb, var(--way) 62%, #fffaf0); stroke: #fffaf0; stroke-width: 1; stroke-linejoin: round; }
+  .boat-mast { stroke: #fffaf0; stroke-width: 1.6; }
+
+  .quay { position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0 1.25rem; border-top: 3px solid var(--stone-edge); background: var(--stone); color: var(--stone-fg); }
+  .quay .lane-flag { position: relative; left: 0; height: 1rem; background-image: linear-gradient(currentColor, currentColor); }
+  .river-finish { position: absolute; right: 0; width: var(--pier); text-align: center; }
+
+  /* less room, from a narrow window or a wide menu: first the tower steps back, then it makes way to the right */
   @container dash (width < 72rem) {
-    html[data-skin="paris"] .card.outlook { --side: 18.5rem; --tower: 24rem; --halo-x: calc(100% - 6.25rem); --halo-y: calc(100% - 13.5rem); }
-    html[data-skin="paris"] .outlook-next { padding-left: 2rem; }
-    html[data-skin="paris"] .quay::before { width: 4rem; }
-    html[data-skin="paris"] .quay .tower { right: 1rem; }
-    html[data-skin="paris"] .tower-level { right: calc(1rem + var(--tower) * 0.218); }
+    html[data-skin="paris"] .card.outlook { --side: 19.5rem; }
+    .seine .cloud-left { visibility: hidden; } /* the headline needs its place */
+    .lane { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
   }
   @container dash (width < 62rem) {
-    html[data-skin="paris"] .card.outlook { --side: 16.75rem; --tower: 21rem; --halo-x: calc(100% - 5.6rem); --halo-y: calc(100% - 12.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
+    html[data-skin="paris"] .card.outlook { --side: 17rem; --at: calc(100% - 6.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
+    html[data-skin="paris"] .outlook-head { margin-right: 0; }
+    .seine[data-high="false"] .cloud-left { visibility: visible; }
     html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
-    html[data-skin="paris"] .outlook-next { padding-left: 1.25rem; }
+    html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 calc(var(--bank) + 1.25rem) 1.25rem; }
   }
 
   /* cards: a strip of metal on top, no box */
@@ -963,17 +999,17 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.card.outlook, .timer-
   html[data-skin="paris"] .seg-item[data-active="true"] { background: var(--accent); color: var(--accent-fg); }
   html[data-skin="paris"] .timer-digits { font-size: 22cqw; font-weight: 500; }
   html[data-skin="paris"] .timer-digits[data-long="true"] { font-size: 16cqw; }
-  /* a window on the blue hour: the tower lights up to the goal, and a line runs across at the height reached */
+  /* a window on the same day: the tower lights up to the goal, and a line runs across at the height reached */
   html[data-skin="paris"] .goal-stage .tower { height: var(--tall); }
   html[data-skin="paris"] .goal-stage {
     --tall: 8rem; width: 5.5rem; padding: 1.25rem 0 0.375rem; overflow: hidden; border-radius: 2.75rem 2.75rem 0 0;
-    background: linear-gradient(transparent calc(100% - 0.375rem), var(--deck) 0), var(--grain), radial-gradient(calc(var(--tall) * 0.62) calc(var(--tall) * 0.26) at 50% calc(100% - 0.375rem), var(--dusk)), radial-gradient(calc(var(--tall) * 0.75) calc(var(--tall) * 0.6) at 50% 74%, var(--horizon)), var(--sky);
+    background: linear-gradient(transparent calc(100% - 0.375rem), var(--stone) 0), radial-gradient(calc(var(--tall) * 0.62) calc(var(--tall) * 0.5) at 50% 86%, var(--glow)), var(--sky);
   }
   html[data-skin="paris"] .goal[data-large="true"] .goal-stage {
     /* as large as the height allows with the goal and the task still under it, and lighter than the dial: the clock comes first */
     --tall: clamp(12rem, 100vh - 26rem, 23rem); width: calc(var(--tall) * 0.76); padding-top: calc(var(--tall) * 0.12); border-radius: 50rem 50rem 0 0;
   }
-  html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.375rem + var(--tall) * var(--share)); height: 1.5px; background: var(--lamp); }
+  html[data-skin="paris"] .goal-line { display: block; position: absolute; left: 0; width: 50%; bottom: calc(0.375rem + var(--tall) * var(--share)); height: 1.5px; background: var(--level); }
   html[data-skin="paris"] .basin { overflow: visible; inset: 9%; width: 82%; height: 82%; }
 }
 /* Outside the layers, because it answers utilities in the markup: a card's own side padding only makes sense in a box. */
@@ -982,13 +1018,14 @@ html[data-skin="paris"] .card:not(.outlook) { padding-inline: 0; }
    comes from a task below, the way the priority chips do it. */
 html[data-skin="paris"] :is(.due[data-tone="overdue"], .tag.text-danger) { padding: 0.0625rem 0.375rem; border-color: transparent; border-radius: 2px; background: var(--danger); color: var(--danger-fg); font-weight: 600; }
 html[data-skin="paris"] .due[data-tone="overdue"][data-inherited="true"] { background: none; box-shadow: inset 0 0 0 1px currentColor; color: var(--danger); }
-/* the names need more of the table than half: they are what gets cut first */
-html[data-skin="paris"] .outlook-table td:first-child { width: 58% !important; }
+/* the names get all the room the numbers leave: they are what gets cut first */
+html[data-skin="paris"] .outlook-table td:first-child { width: 100% !important; }
+html[data-skin="paris"] .outlook-table th { white-space: nowrap; }
 /* no frames, so the space between two cards has to be clearly wider than the space inside one */
 html[data-skin="paris"] .dash-grid { column-gap: 2.5rem; }
 
-/* a name under an arch or a small pyramid may take a second line before it is cut */
-:is(.outlook-bridge, .outlook-court) figcaption .truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; line-height: 1.2; }
+/* a name under a small pyramid may take a second line before it is cut */
+.outlook-court figcaption .truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: break-word; line-height: 1.2; }
 
 /* =====================================================================
    Skin: Mont-Saint-Michel. A relief print of the bay in a few flat inks:

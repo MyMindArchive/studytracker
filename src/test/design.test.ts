@@ -68,15 +68,23 @@ describe("the project colours of the Paris skin", () => {
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
   const [bg, bgDark] = token("bg");
-  const [opening, openingDark] = token("opening");
+  const river = [...token("river-far"), ...token("river-near")];
+
+  it("sails on water that carries white words and the cream edge of a sail, in either theme", () => {
+    expect(river).toHaveLength(4);
+    for (const water of river) for (const ink of ["#ffffff", "#fffaf0"]) expect(contrast(ink, water), `${ink} on ${water}`).toBeGreaterThanOrEqual(4.5);
+    // the names and numbers are white whatever the theme makes of the card's own text
+    expect(skin).toMatch(/\.river \{[^}]*color: #ffffff/);
+    expect(skin).toMatch(/\.boat-sail \{[^}]*stroke: #fffaf0/);
+  });
 
   it("has two mixes of every swatch, and each shows on what it is painted on", () => {
     for (const c of SUBJECT_COLORS) {
       const mixes = token(`project-${c.slice(1)}`);
       expect(mixes, c).toHaveLength(2);
-      const [onPage, onBlue] = mixes;
+      const [onPage, onDark] = mixes;
       expect(contrast(onPage, bg), `${c} on the page`).toBeGreaterThanOrEqual(3);
-      for (const ground of [bgDark, opening, openingDark]) expect(contrast(onBlue, ground), `${c} on ${ground}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(onDark, bgDark), `${c} at night`).toBeGreaterThanOrEqual(3);
     }
   });
 

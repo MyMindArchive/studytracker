@@ -18,8 +18,8 @@ cover, so where the book itself says otherwise, the book wins.
    of on top of each other. (Tufte)
 4. **The ink matches the number.** One lit pane of the pyramid is one percent. All rings
    of the disc have the same area, because rings of equal width make the outer one look
-   further along than it is. The water in an arch or in the timer's basin covers its share
-   of the opening, not of its height, because an arch narrows towards the top, and so does the Mont. The Eiffel
+   further along than it is. The water in the timer's basin covers its share
+   of the circle, not of its height, because a circle narrows towards the top, and so does the Mont. The Eiffel
    Tower is read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
@@ -76,37 +76,57 @@ that says nothing about the work.
     The large one is all work together, lit in the gilt that no project uses. (Tufte)
   * *Priority in slate.* The house is red already, so an order drawn in reds would hide a missed
     deadline. It runs from light to dark in the grey of the roofs. (Bertin, Pastoureau)
-* **Paris**: zinc grey, with the blue hour painted on it like a printed poster.
+* **Paris**: zinc grey, with a fair day on the Seine painted on it like a printed poster. In the
+  dark theme it is the evening of the same day.
   * *A quiet ground, one painted picture.* The page is the grey of the roofs, with a little of
-    the blue in it, because plain grey next to blue looks dead. Blue is kept for what is
-    painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
+    the blue in it, because plain grey next to blue looks dead. The strong colours are kept for what
+    is painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
+  * *Calm, but not grey.* A clear sky with a few clouds, still water, no movement. In
+    [an experiment on colour and emotion](https://pubmed.ncbi.nlm.nih.gov/7996122/) lighter colours were
+    both more pleasant and less arousing, and blue, blue-green and green were among the
+    most pleasant hues. A grey version was tried first and rejected.
+  * *Two parts sky, one part water.* The oldest written rule for a landscape gives the sky about two
+    thirds of the picture, or about one third, but not half of it. With three or four projects the
+    split is exactly 2:1. More projects need more water, and then the sky keeps about 60 percent, because
+    the picture has to fit a screen. The golden section was not used: the studies on whether people
+    prefer it disagree. (Smith)
+  * *The tower in the middle.* Off-centre is the usual advice, but in experiments a single object
+    was liked best at the middle of its frame, and most clearly one that is symmetrical and
+    faces you. So the tower has the middle, and what belongs to it stands on both sides. In a window that
+    is too narrow for three columns it steps to the right. (Palmer, Arnheim)
+  * *A counterweight for the headline.* A thing weighs more the farther it is from the middle and
+    the more it stands alone. So the large cloud stands alone far out on the right, and so does the
+    pier. (Poore)
+  * *Large and small together.* The trees stand in clumps, and stay low by the tower so that the sky shows
+    through its arch. (Dow)
+  * *The picture is the chart.* The tower is all work together, gold from the ground up to the
+    share that is done. Each boat is one project. They all start from one line and the way
+    to the pier is equally long for each, so they compare by position. The wake is as long as what is done, and a
+    boat is read at its bow: the one that touches the pier is finished. The flag ahead is where the
+    pace gets it by the deadline. The bridge that was here before filled its arches with water, and
+    four areas are harder to compare than four positions. The tower at the foot of the menu is
+    today against the daily target. The timer's basin is today too, and a count-up lights a second
+    tower up to its goal. (Tufte, Bertin, Cleveland and McGill)
+  * *White words on the river.* The water is deep enough for white text in either theme, and the names
+    and numbers stand clear of the wakes. The light on the water lies only under the wakes, where no word stands.
+    Sails and flags have a cream edge, because no single tone of ten projects shows on every water.
+  * *Projects in ink.* A project keeps its hue but not its full strength, so that none outshines the
+    tower. There are two mixes, light ones on the river and at night and
+    dark ones on the zinc and in the morning sky, since one tone cannot show on both. New projects get their colours in
+    a fixed order, and any two that follow each other stay apart for a colour-blind reader too.
+    `src/test/design.test.ts` checks that every tone shows on its ground. The stored colour is
+    never changed. (Albers, Itten)
+  * *One warm light.* The gold of the towers, with the glow of the horizon behind them, and the water marks
+    in the timer. The blossom of the cherries is paler than either. (Müller-Brockmann)
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
     runs from light to dark in one blue, because it is an order. A project can still be given
     red by hand. (Pastoureau, Bertin)
-  * *One warm light.* The lamps: the lit part of the towers and the
-    water marks in the timer. The dusty rose along the horizon is what is left of the day. It
-    stays darker than the lamps, and dark enough for the white number that stands on it when
-    little is done yet. (Müller-Brockmann)
-  * *Projects in ink.* A project keeps its hue but not its full strength, because four arches in
-    neon outshone the tower they stand beside. There are two mixes, light ones on the blue and
-    dark ones on the zinc, since one tone cannot show on both. New projects get their colours in
-    a fixed order, and any two that follow each other stay apart for a colour-blind reader too.
-    `src/test/design.test.ts` checks that every tone shows on its ground. The stored colour is
-    never changed. (Albers, Itten)
-  * *The picture is the chart.* The tower is all work together, lit from the ground up to the
-    share that is done. Each arch of the bridge is one project and its water is what is done,
-    in ripples up to where the pace lands it. It used to be a paler fill, and orange thinned out
-    on blue turns to mud. The water is brightest at its surface, the line that is read. The tower at the foot of the menu is
-    today against the daily target. The timer's basin is today too, and a count-up lights a second tower up
-    to its goal. Parisians have read the Seine against a statue for a long time:
-    [the Zouave of the Pont de l'Alma](https://www.paris.fr/pages/une-vie-en-seine-le-zouave-barometre-de-la-montee-des-eaux-34985).
-    (Tufte, Berger)
-  * *One piece of iron.* The menu has the blue of the bridge's deck and touches it, so the
-    dashboard reads as one picture and not as a picture beside a menu. The open screen is an
-    arch cut through to the page. (Müller-Brockmann)
+  * *A way through the menu.* The menu is the deepest blue of the picture and keeps its place in both
+    themes. The open screen is an arch cut through to the page, on the dashboard to the sky.
+    (Müller-Brockmann)
   * *A French letter.* Headings are narrow and tall like poster lettering, set in
     [Bricolage Grotesque](https://ateliertriay.github.io/bricolage/), drawn in France with
     Roger Excoffon's Antique Olive in mind. It has the Vietnamese letters. (Bringhurst)
@@ -131,7 +151,7 @@ that says nothing about the work.
     has to be done before its deadline. The three marks are named right under the rows, so
     nobody has to know the bay to read them. (Norman, Krug)
   * *The Mont is all work together.* It is inked from the water up; the rest is the same print in
-    tones so close to the sky that it reads as one shape. Like the water in an arch it goes by
+    tones so close to the sky that it reads as one shape. Like the water in the basin it goes by
     area: the walls and the village hold most of it and the spire almost none, so half the work
     is less than a third of the height. The number beside the spire says it exactly. The
     archangel is the last to be inked. (Tufte, Wilkinson, Gombrich)
@@ -160,5 +180,10 @@ that says nothing about the work.
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
 | Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Mont-Saint-Michel skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
+| John Thomas Smith, *Remarks on Rural Scenery* (1797) | [scan](https://ia800206.us.archive.org/13/items/remarksonruralsc00smit/remarksonruralsc00smit.pdf), [what he wrote on thirds](https://www.bhphotovideo.com/explora/photography/tips-and-solutions/who-wrote-the-rule-of-thirds). Read as passages in search results, not as a whole |
+| Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapter on balance](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |
+| Arthur Wesley Dow, *Composition* | [the chapter on landscape](https://www.gutenberg.org/files/45410/45410-h/45410-h.html). Read as passages in search results |
 
+On a single object in a frame: [the Berkeley experiments on position](https://palmerlab.berkeley.edu/spatial.html) by Palmer and others, read as summaries. On the golden section: [a review of the studies](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485848), read as a summary.
+On position against area: Cleveland and McGill, *Graphical Perception* (1984), used from general knowledge.
 On rings of equal width: [why the outer bar misleads](https://www.domo.com/learn/charts/radial-bar-chart).

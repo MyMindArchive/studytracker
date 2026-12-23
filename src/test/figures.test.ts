@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Seine } from "../components/ui/Seine";
 import { Tower } from "../components/ui/Tower";
 import type { DbNode, Session } from "../types";
 import { dayMeasures, projectMeasures, ringRadii, sector } from "../lib/measure";
@@ -8,7 +9,7 @@ import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
 import { courtColumns, PANES } from "../lib/pyramid";
-import { archLevel, circleLevel, montLevel, SPRING } from "../lib/water";
+import { circleLevel, montLevel } from "../lib/water";
 import { nodeWeeks } from "../lib/stats";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
@@ -274,30 +275,53 @@ describe("figures", () => {
   });
 });
 
-describe("water in the arches and the basin", () => {
+describe("water in the basin", () => {
   it("is empty at nothing and full at everything, also past either end", () => {
-    for (const level of [archLevel, circleLevel]) {
-      expect([level(-0.2), level(0), level(1), level(1.4)]).toEqual([0, 0, 1, 1]);
-    }
+    expect([circleLevel(-0.2), circleLevel(0), circleLevel(1), circleLevel(1.4)]).toEqual([0, 0, 1, 1]);
   });
 
-  it("covers half of a circle at half its height", () => {
+  it("covers the asked share of the circle, not of its height", () => {
     expect(circleLevel(0.5)).toBeCloseTo(0.5, 3);
-  });
-
-  it("covers the asked share of the arch, not of its height", () => {
-    // straight sides up to the spring, then half an ellipse
-    const area = SPRING + (Math.PI / 4) * (1 - SPRING);
-    expect(archLevel(SPRING / area)).toBeCloseTo(SPRING, 2);
     // the narrow top takes more height for the same amount of colour
-    expect(archLevel(1) - archLevel(0.9)).toBeGreaterThan(archLevel(0.1) - archLevel(0));
+    expect(circleLevel(1) - circleLevel(0.9)).toBeGreaterThan(circleLevel(0.6) - circleLevel(0.5));
   });
 
   it("only ever rises", () => {
-    for (const level of [archLevel, circleLevel]) {
-      const heights = Array.from({ length: 101 }, (_, i) => level(i / 100));
-      expect(heights.every((h, i) => i === 0 || h > heights[i - 1])).toBe(true);
-    }
+    const heights = Array.from({ length: 101 }, (_, i) => circleLevel(i / 100));
+    expect(heights.every((h, i) => i === 0 || h > heights[i - 1])).toBe(true);
+  });
+});
+
+describe("the boats on the Seine", () => {
+  const part = (from: number, to: number, soft = false) => ({ from, to, color: "#123456", soft });
+  const draw = (parts: ReturnType<typeof part>[], overall = 0.5) =>
+    renderToStaticMarkup(createElement(Seine, { lanes: [{ key: "a", title: "Thesis", color: "#123456", parts }], overall, active: null }));
+
+  it("sails as far as the work is done, with the flag where the pace gets it", () => {
+    const html = draw([part(0, 0.4), part(0.4, 0.7, true)]);
+    expect(html).toContain("--way:#123456;--now:0.4;--lands:0.7");
+    expect(html).toContain(">40%<");
+    expect(html).toContain("where your pace gets you by the deadline");
+  });
+
+  it("plants no flag, and explains none, when nothing says where the pace leads", () => {
+    const html = draw([part(0, 0.4)]);
+    expect(html).not.toContain("lane-flag");
+    expect(html).not.toContain("by the deadline");
+  });
+
+  it("keeps its colour in the harbour, before any work is done", () => {
+    expect(draw([])).toContain("--way:#123456;--now:0;--lands:0");
+  });
+
+  it("hangs the number under the line once the tower is lit almost to the top", () => {
+    expect(draw([part(0, 0.4)], 0.6)).toContain('data-high="false"');
+    expect(draw([part(0, 1)], 0.97)).toContain('data-high="true"');
+  });
+
+  it("is an empty river without projects", () => {
+    const html = renderToStaticMarkup(createElement(Seine, { lanes: [], overall: 0, active: null }));
+    expect(html).not.toMatch(/finished|of all work done|class="boat"/);
   });
 });
 

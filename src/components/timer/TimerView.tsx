@@ -13,7 +13,7 @@ import { dataUrlToObjectUrl } from "../../lib/media";
 import { upNext } from "../../lib/focus";
 import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
-import { Basin } from "../ui/Arch";
+import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";

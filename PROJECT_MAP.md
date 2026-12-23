@@ -168,7 +168,7 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             the projection), dayMeasures (a day against the target, by project); sector()
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
-water.ts    how high water stands in an arch or a circle when it covers a share of the area
+water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
 montDrawing.ts  the shapes of Mont-Saint-Michel in four inks and gold, measured off a photograph
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
@@ -245,7 +245,7 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
-dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, bridge and tower or the Mont (one
+dashboard/Outlook.tsx      top of the dashboard: disc, pyramids, the Seine or the Mont (one
                            shown per skin), deadline table with a Crossing in each row (.crossing,
                            Mont skin only), do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
@@ -259,9 +259,10 @@ settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Foc
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
-ui/Disc.tsx, ui/Pyramid.tsx, ui/Arch.tsx  the figures that draw a Measure. All are always in
+ui/Disc.tsx, ui/Pyramid.tsx, ui/Seine.tsx  the figures that draw a Measure. All are always in
                            the page and CSS shows the one the skin asks for (.disc / .pyramid /
-                           .bridge); Arch.tsx also has Basin, the water inside the timer's dial
+                           .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
+ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
 ui/Mont.tsx                Mont-Saint-Michel, inked up to a share of its area (.mont). The shapes are in
                            lib/montDrawing.ts, its widths in lib/water.ts: redraw both together

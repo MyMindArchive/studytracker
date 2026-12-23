@@ -5,12 +5,11 @@ import { outlookSummary } from "../../lib/outlook";
 import { courtColumns } from "../../lib/pyramid";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
-import { Arch } from "../ui/Arch";
 import { Disc } from "../ui/Disc";
 import { DoNext } from "../ui/DoNext";
 import { Mont } from "../ui/Mont";
 import { Pyramid } from "../ui/Pyramid";
-import { Tower } from "../ui/Tower";
+import { Seine } from "../ui/Seine";
 
 /** More rings than this would be too thin to read as rings. */
 const MAX_SHOWN = 8;
@@ -24,8 +23,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const measures = useMemo(() => projectMeasures(shown), [shown]);
 
   return (
-    <section className="card outlook col-span-12">
-      {/* The same numbers as the table, as a disc, a court of pyramids, a bridge by the tower, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
+    <section className="card outlook col-span-12" style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
+      {/* The same numbers as the table, as a disc, a court of pyramids, boats on the Seine, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <div className="outlook-disc">
           <Disc rings={measures.length > 0 ? measures : undefined} active={active} />
@@ -57,30 +56,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </figure>
           ))}
         </div>
-        <div className="bridge outlook-bridge">
-          {(measures.length > 0 ? measures : [{ key: "none", title: "", parts: [] }]).map((m, i) => (
-            <figure key={m.key} className="span" data-dim={active !== null && active !== m.key}>
-              <Arch parts={m.parts} reflection />
-              {m.title && (
-                <figcaption>
-                  <span className="block truncate text-sm">{m.title}</span>
-                  <span className="stat text-2xl">{Math.round(shown[i].currentPct)}%</span>
-                </figcaption>
-              )}
-            </figure>
-          ))}
-          {/* the arches are the projects, the tower is all of them together */}
-          <div className="quay" style={{ "--share": overall / 100 } as React.CSSProperties}>
-            <Tower share={overall / 100} className="tower" />
-            <Tower share={overall / 100} className="tower tower-mirror" mirror />
-            {measures.length > 0 && (
-              <p className="tower-level">
-                <span className="stat text-4xl">{Math.round(overall)}%</span>
-                <span className="text-xs">of all work done</span>
-              </p>
-            )}
-          </div>
-        </div>
+        <Seine lanes={measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) }))} overall={overall / 100} active={active} />
         <div className="outlook-mont">
           <Mont share={overall / 100} />
           {measures.length > 0 && (

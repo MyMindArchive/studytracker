@@ -11,9 +11,9 @@ function areaBelow(width: Profile): number[] {
 }
 
 /**
- * How high water stands when it covers `share` of an opening. An arch narrows
+ * How high water stands when it covers `share` of an opening. A circle narrows
  * towards the top, so filling it by height would show less colour for the last
- * ten percent than for the first.
+ * ten percent than for the one before.
  */
 function levels(width: Profile): (share: number) => number {
   const below = areaBelow(width);
@@ -25,10 +25,6 @@ function levels(width: Profile): (share: number) => number {
   };
 }
 
-/** Straight sides up to here, then half an ellipse. */
-export const SPRING = 0.45;
-
-export const archLevel = levels((h) => (h <= SPRING ? 1 : Math.sqrt(1 - ((h - SPRING) / (1 - SPRING)) ** 2)));
 export const circleLevel = levels((h) => 2 * Math.sqrt(h * (1 - h)));
 
 /**
