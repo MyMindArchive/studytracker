@@ -213,7 +213,7 @@ export function TreeView() {
             ))}
           </select>
         </label>
-        <select className="input" value={subjectFilter ?? ""} onChange={(e) => setSubjectFilter(e.target.value || null)} aria-label="Filter by project">
+        <select className="input max-w-56 min-w-0 truncate" value={subjectFilter ?? ""} onChange={(e) => setSubjectFilter(e.target.value || null)} aria-label="Filter by project">
           <option value="">All projects</option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>

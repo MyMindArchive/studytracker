@@ -796,7 +796,7 @@ html[data-skin="louvre"].dark {
   .plan-more { position: absolute; right: 1.25rem; bottom: 0.25rem; }
 
   /* the stairs, beside the list where there is room for both */
-  .focus-body { container: focus / inline-size; }
+  .focus-body { container: focus / inline-size; display: flex; }
   @container focus (width >= 64rem) {
     html[data-skin="louvre"] .stairs { display: block; }
     html[data-skin="louvre"] .focus-body .empty-figure { display: none; }
@@ -1941,7 +1941,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest-bonsai, .chest-cat { align-self: flex-end; flex-shrink: 0; background: 0 0 / 100% 100%; }
   .chest-bonsai { width: 92px; height: 74px; margin: -1.25rem 0 -3px auto; background-image: var(--k-bonsai); }
   .chest-cat { width: 54px; height: 50px; margin-bottom: -2px; background-image: var(--k-cat); }
-  .chest-block { position: relative; display: flex; flex-direction: column; gap: 1px; height: 3.875rem; padding: 0.3125rem 0.75rem 0.4375rem; background: var(--k-corner) no-repeat 0 0, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
+  .chest-block { position: relative; display: flex; flex-direction: column; gap: 1px; height: 4.25rem; padding: 0.3125rem 0.75rem 0.4375rem; background: var(--k-corner) no-repeat 0 0, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
   html[data-skin="kyoto"].dark .chest-block { border-color: #10161f; }
   .chest-block::after { content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 15px; background: var(--k-corner); scale: -1 1; }
   .chest-name { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0 0.375rem; font-weight: 700; }
@@ -1952,10 +1952,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest-drawer::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 24px; height: 13px; translate: -50% 0; background: var(--k-pull); }
   .chest-drawer:hover { filter: brightness(1.08); }
   .chest-drawer[data-open="true"] { z-index: 1; translate: 0 5px; box-shadow: 0 0 0 1.75px #14100c, 0 -6px 0 0 #120b07, 0 5px 6px rgba(20, 10, 4, 0.55); }
-  .chest-label { position: absolute; inset: 3px 4px auto; padding: 0 0.3125rem; background: #fdf8ea; color: #171c26; line-height: 1.125rem; }
+  /* a slip of paper as long as its words, with the pull free below it */
+  .chest-label { position: absolute; top: 3px; left: 4px; max-width: calc(100% - 8px); padding: 0 0.3125rem; background: #fdf8ea; color: #171c26; line-height: 1.125rem; }
+  .chest-label[data-empty="true"] { color: var(--muted); }
   html[data-skin="kyoto"].dark .chest-label { background: #1f2c40; color: #f0e7d2; }
   @container drawer (width < 2.75rem) { .chest-label { display: none; } }
-  @container chest (width < 44rem) { .chest-bonsai { display: none; } }
+  @container chest (width < 50rem) { .chest-bonsai { display: none; } }
+  @container chest (width < 40rem) { .chest-cat { display: none; } }
   @container chest (width < 34rem) { .chest-steps, .chest { display: none !important; } }
   html[data-skin="kyoto"] .tree-row.tree-grid[data-depth="0"] { border-top: 1px solid var(--border); font-weight: 600; }
   html[data-skin="kyoto"] .tree-row[data-selected="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -1963,10 +1966,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   /* ------------------------------------------------ the Focus list: a garden path under it */
   @media (height >= 44rem) {
     html[data-skin="kyoto"] .path { display: block; }
-    html[data-skin="kyoto"] .focus-body:has(> .path) { flex-direction: column; }
-    html[data-skin="kyoto"] .focus-body:has(> .path) .empty-figure { display: none; }
+    /* the garden lies under the list, and the details keep their column beside both */
+    html[data-skin="kyoto"] .focus-body { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+    html[data-skin="kyoto"] .focus-body > .path { grid-area: 2 / 1; }
+    html[data-skin="kyoto"] .focus-body > aside:not(.drawer) { grid-area: 1 / 2 / -1 / 3; }
+    html[data-skin="kyoto"] .focus-body .empty-figure { display: none; }
   }
-  .path { container-type: size; position: relative; flex: 0 0 clamp(18.75rem, 46vh, 29.25rem); overflow: hidden; }
+  .path { container-type: size; position: relative; height: clamp(18.75rem, 46vh, 29.25rem); overflow: hidden; }
   .path-view { --u: calc(100cqh / 468); --w: 100cqw; position: absolute; inset: 0; }
   .path-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 8%), var(--k-garden) 50% 0 / max(100cqw, 512.8cqh) 100%; filter: var(--k-weather); }
   .path-land::after { content: ""; position: absolute; inset: 0; background: var(--k-garden-trees) no-repeat 50% 0 / max(100cqw, 512.8cqh) 45.3%; filter: var(--k-trees); }
@@ -2008,7 +2014,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .garden-gravel > .garden-round { clip-path: inset(0 calc(100% - var(--round) * 100%) 0 0); opacity: 0.35; }
   .garden-gravel > .garden-raked { clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0); }
   .garden-gravel > .garden-edge { left: calc(var(--share) * 100%); width: 0; background: none; border-left: 1.5px dashed var(--k-ink-2); }
-  .garden-man { position: absolute; top: 48.3%; left: clamp(0%, 3.576% + var(--share) * 92.85% - 5.78%, 85.1%); width: 14.3%; aspect-ratio: 104 / 182; background: var(--k-gardener) 0 0 / 100% 100%; }
+  .garden-man { position: absolute; top: 48.3%; left: clamp(3.8%, 3.576% + var(--share) * 92.85% - 5.78%, 85.1%); width: 14.3%; aspect-ratio: 104 / 182; background: var(--k-gardener) 0 0 / 100% 100%; }
   .garden .k-slip { top: 11%; right: calc(max(0px, (100% - 100cqw) / 2) + 4.5%); }
   .garden-label { position: absolute; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5rem); bottom: max(2rem, 100% - 100cqh + 2rem); margin: 0; padding: 0.125rem 0.625rem; border: 1.5px solid var(--k-key); background: var(--k-sheet); color: var(--k-ink); }
   html[data-skin="kyoto"] .dial-wrap { background: radial-gradient(circle, var(--k-dim) 48.4%, transparent 48.6%), var(--k-dial) 0 0 / 100% 100%; }
@@ -2026,7 +2032,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .entrance { display: block; }
   .entrance { container: entrance / inline-size; position: sticky; left: 0; height: 212px; overflow: hidden; background: var(--k-entrance) repeat-x 0 0 / 1400px 212px; color: var(--k-ink); }
   .entrance-shelf { position: absolute; left: 1.875rem; right: 1.875rem; bottom: 66px; display: flex; align-items: flex-end; gap: 1.875rem; }
-  .parcel { position: relative; flex: 0 1 var(--wide); min-width: 0; height: 106px; cursor: pointer; transition: translate 150ms; }
+  .parcel { position: relative; flex: 0 0 var(--wide); height: 106px; cursor: pointer; transition: translate 150ms; }
   .parcel > i { --sheet: var(--k-parcel-42); --drawn: 42; position: absolute; top: 0; left: calc(-14 / var(--drawn) * 100%); width: calc((1 + 28 / var(--drawn)) * 100%); height: 112px; background: var(--sheet) 0 calc(var(--cloth) * -112px) / 100% 448px; }
   .parcel[data-drawn="70"] > i { --sheet: var(--k-parcel-70); --drawn: 70; }
   .parcel[data-drawn="104"] > i { --sheet: var(--k-parcel-104); --drawn: 104; }
