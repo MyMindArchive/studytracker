@@ -170,6 +170,13 @@ data to show: they are the table of contents of that page.
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
+  * *The river lies on the ground.* It comes from behind a hill in two bends, thin and pale far away, wide and deep blue in front. Before, it started at a
+    flat cut in front of the hill, widened fast and had lines from top to bottom, so it stood up like a slide. Short broken waves
+    have replaced the lines. On the summer decks a walkway leads to the bank, and at night the poles and cords are pale, because in ink the lanterns hung on nothing.
+  * *A place has its own logic.* A shrub grows out of the ground, stands clear of the river, the houses and the trunks, and keeps its place all year: azaleas in
+    spring, hydrangeas in summer, colour in autumn, snow in winter. They were loose ovals that floated on the hills, moved with the season and were gone in
+    winter. What lies further back is drawn first, and every tree stands on its hill. At night the swallows and gulls sleep, the geese are pale, white moonflowers open where
+    the morning glories were, some people carry a lantern, and the maples no longer glow.
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.
