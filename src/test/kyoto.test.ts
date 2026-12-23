@@ -10,7 +10,7 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
+import { AVENUES, chestSteps, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -81,26 +81,46 @@ describe("the step chest", () => {
     ({ id, name: id, color: "#6366f1", done: shares.reduce((a, [s, d]) => a + s * d, 0), rooms: shares.map(([share, done], i) => ({ id: `${id}${i}`, name: `${id} ${i}`, share, done })) }) as Wing;
 
   it("has a drawer as wide as the task counts, dyed as far as it is done, and opens one", () => {
-    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.25, 1], [0.75, 0.2]])], to: "a1", onOpen: () => {}, onPoint: () => {} }));
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.25, 1], [0.75, 0.2]])], to: "a1", here: true, onOpen: () => {}, onPoint: () => {} }));
     expect(html).toContain("flex-grow:0.25;--done:1");
     expect(html).toContain("flex-grow:0.75;--done:0.2");
     expect(html.match(/data-open="true"/g)).toHaveLength(1);
     expect(html).toContain("40%");
+    expect(html).toContain("the framed one is open");
   });
 
-  it("leaves the names to the list, and says which drawer is under the pointer", () => {
-    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.5, 1], [0.5, 0]])], to: null, onOpen: () => {}, onPoint: () => {} }));
-    expect(html.replace(/title="[^"]*"/g, "")).not.toContain("a 0");
-    expect(html).toContain('title="a 0, 100%"');
+  it("leaves the names to the list and to the line above, and speaks of a frame only when there is one", () => {
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("a", [[0.5, 1], [0.5, 0]])], to: null, here: false, onOpen: () => {}, onPoint: () => {} }));
+    expect(html).not.toContain("a 0");
+    expect(html).not.toContain("framed");
     expect(html).toContain("Point at one to find it in the list");
     const view = readFileSync(new URL("../components/tree/TreeView.tsx", import.meta.url), "utf8");
     expect(view).toContain("pointed={r.node.id === pointedRow}");
+    // handles on the drawers looked like a row of eyes
+    expect(readFileSync(new URL("../index.css", import.meta.url), "utf8")).not.toContain("--k-pull");
+  });
+
+  it("gives a project with many drawers the whole width, at the foot of the chest, as long as it stays four rows", () => {
+    const rows = (d: number[]) => {
+      const { cols, wide } = chestSteps(d);
+      const w = wide.filter(Boolean).length;
+      return Math.floor((d.length - w) / cols) + 1 + w;
+    };
+    expect(chestSteps([5, 1, 7, 1])).toEqual({ cols: 2, wide: [false, false, false, false], top: 1 });
+    expect(chestSteps([5, 1, 8, 1])).toEqual({ cols: 2, wide: [false, false, true, false], top: 2 });
+    // no rows for all: the fullest first, and none before another that is as full
+    expect(chestSteps([12, 9, 9, 9, 3]).wide).toEqual([true, false, false, false, false]);
+    expect(chestSteps(Array(8).fill(20)).wide).not.toContain(true);
+    for (let n = 1; n <= 10; n++) for (const many of [0, 1, 2, 5, 10]) expect(rows(Array.from({ length: n }, (_, i) => (i < many ? 8 + i : 2)))).toBeLessThanOrEqual(4);
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("big", Array(9).fill([1 / 9, 0.5])), wing("small", [[1, 0.5]])], to: null, here: false, onOpen: () => {}, onPoint: () => {} }));
+    expect(html.indexOf(">small<")).toBeLessThan(html.indexOf(">big<"));
+    expect(html.match(/data-wide="true"/g)).toHaveLength(1);
   });
 
   it("says how many projects had no room, and is not there without any", () => {
     const many = Array.from({ length: 13 }, (_, i) => wing(`w${i}`, [[1, 0.5]]));
-    expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, onOpen: () => {}, onPoint: () => {} }))).toContain("3 more in the list");
-    expect(renderToStaticMarkup(createElement(Chest, { wings: [], to: null, onOpen: () => {}, onPoint: () => {} }))).toBe("");
+    expect(renderToStaticMarkup(createElement(Chest, { wings: many, to: null, here: false, onOpen: () => {}, onPoint: () => {} }))).toContain("3 more in the list");
+    expect(renderToStaticMarkup(createElement(Chest, { wings: [], to: null, here: false, onOpen: () => {}, onPoint: () => {} }))).toBe("");
   });
 });
 

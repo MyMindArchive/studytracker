@@ -126,7 +126,9 @@ export function clampPct(p: number): number {
 }
 
 /** Map every node id to its top-level subject. */
-export function subjectIndex(nodes: DbNode[]): Map<string, DbNode> {
+export function subjectIndex(nodes: DbNode[]): ReadonlyMap<string, DbNode> {
+  const known = subjectIndexes.get(nodes);
+  if (known) return known;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const out = new Map<string, DbNode>();
   for (const n of nodes) {
@@ -134,8 +136,11 @@ export function subjectIndex(nodes: DbNode[]): Map<string, DbNode> {
     while (cur && cur.parent_id) cur = byId.get(cur.parent_id);
     if (cur) out.set(n.id, cur);
   }
+  subjectIndexes.set(nodes, out);
   return out;
 }
+/** Every row of the tree asks for the same index. The store replaces the list of nodes on a change and never edits it. */
+const subjectIndexes = new WeakMap<DbNode[], ReadonlyMap<string, DbNode>>();
 
 export interface RootTotals {
   pct: number;

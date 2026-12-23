@@ -146,8 +146,10 @@ data to show: they are the table of contents of that page.
     with the tower of Paris the height counts, read against a line with its number. (Tufte)
   * *One town house, one room for each screen.* The menu is its wooden front, and every item says where it leads. (Tidwell, Norman)
     * *Tree, the chest.* Stairs and drawers in one. A step is a project, a drawer a task, as wide as it counts and dyed as far as
-      it is done. The open drawer is the open task, or else the next one. The drawers carry no names, which covered the colour and were
-      cut short in narrow ones: pointing at a drawer lights up its row and its bar in the list below. (Tufte)
+      it is done. The framed drawer is the open task, or else the next one. The drawers carry no names, which covered the colour and were
+      cut short in narrow ones: pointing at a drawer lights up its row and its bar in the list below, and names it above the chest. (Tufte)
+      They have no handles, and the corner plates no rings: a dark plate over a pale ring, repeated, was a row of eyes looking out.
+      A project with more than seven tasks is a step as wide as the chest, at its foot, so that its drawers can be pointed at, as long as the chest stays four rows high.
     * *Focus, the garden path.* Twenty stones from the gate to the tea house, five percent each. The first six tasks hang there as lanterns, and the
       lit one is what to do next. The labels open like a fan, so no post crosses one; `src/test/kyoto.test.ts` checks it. (Bertin)
     * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. It is
@@ -158,8 +160,11 @@ data to show: they are the table of contents of that page.
       leaves the city and gets a page, with its date and hours, and the next page is always free.
     * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
       the timer, because time was once sold by the stick.
-  * *The trees tell the time of year, and nothing else.* Cherry blossom, green, red maples or snow, by the date or as chosen in the settings. No
-    number depends on them, and the project colours stay the same all year.
+  * *The pictures tell the time of year, and nothing else does.* By the date or as chosen in the settings, every season is a print of its own, with its
+    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, decks over the river and the fire on the
+    hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
+    the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
+    small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.

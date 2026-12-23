@@ -41,6 +41,7 @@ export const Parcels = memo(function Parcels({ sessions, ticked, onTick }: { ses
       </div>
       <p className="entrance-note text-xs">{sessions.length > 0 ? "A parcel is a session without a task: nobody knows yet what is in it. Click one to tick its row. An empty shelf is the goal." : "The shelf is empty, and that is the goal."}</p>
       <Slip view="玄関" />
+      <i className="entrance-tray" />
       <i className="entrance-sandals" />
       <i className="entrance-umbrella" />
     </div>

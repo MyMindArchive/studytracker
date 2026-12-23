@@ -23,7 +23,15 @@ export function bucketKey(d: Date, period: "day" | "week" | "month"): string {
 export function iso(d: Date): string {
   return d.toISOString();
 }
+/** The form `iso` writes, which is nearly every date the app reads. */
+const OWN_FORM = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
 export function fromIso(s: string): Date {
+  // The charts read thousands of these, and the browser is many times faster at it. It lets the 30th of February
+  // pass as a day in March, so a date that comes out on another day goes to the strict reader after all.
+  if (OWN_FORM.test(s)) {
+    const d = new Date(s);
+    if (d.getUTCDate() === Number(s.slice(8, 10))) return d;
+  }
   return parseISO(s);
 }
 

@@ -62,7 +62,7 @@ types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings 
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
                            MediaAsset (name + data: URL), DEFAULT_SETTINGS, RollupMode,
                            SkinId, SeasonChoice, SUBJECT_COLORS
-assets/kyoto/              the pictures of the Kyoto skin, layer by layer (-day and -night, or one for each season), its paper,
+assets/kyoto/              the pictures of the Kyoto skin, layer by layer (-day and -night, the scenes for each season), its paper,
                            and the font for the characters on the signs. Loaded by the CSS of that skin only
 platform.ts                Tauri-vs-browser shim: homeDir, pickFolder/pickOpenFile/pickSaveFile,
                            ensureDir, writeText/writeBytes/readText, downloadBlob, saveBytes,
@@ -146,6 +146,8 @@ clockRecord.ts   the running clock, noted in localStorage (studytracker.clock) s
 
 ### src/lib/ — pure logic (all unit-testable, no React)
 ```
+same.ts                    keepSame: rows read again keep their old objects when nothing in them changed,
+                           so a write redraws only what it touched. The store uses it on every reload
 rollup.ts   computeRollup(nodes, defaultMode) -> Map<id, NodeRollup>; the three rules
             equal | weight | effort; rootTotals, statusFor, hoursPerUnit, subjectIndex
 stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
@@ -178,7 +180,7 @@ walk.ts     what the rooms of the Louvre skin show: floorPlan (wings and rooms, 
 paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which (wallOf: by the
             order they were made in, for good), and the rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
-            no post crosses), parcel and cloth (a session as a parcel), pages (of the stamp book)
+            no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
@@ -383,6 +385,8 @@ vite from a shell.
   directly on an existing node: add a history row and the trigger does the rest.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
 - New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
+- The timer ticks four times a second. Read it with a selector that gives a finished text or number, in the
+  smallest component that shows it; a tick read in `AppShell` or a screen draws all of it again.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.
 - Multi-statement desktop writes must use `sql_batch`, not a front-end BEGIN/COMMIT.
 - Only a tree row's name is draggable (sliders/inputs keep their pointer gestures); the

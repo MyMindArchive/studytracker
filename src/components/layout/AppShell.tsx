@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BarChart3, Inbox, ListTree, Settings as SettingsIcon, Target, Timer as TimerIcon } from "lucide-react";
 import { useApp, type View } from "../../store/app";
 import { useTimer } from "../../store/timer";
@@ -6,7 +6,6 @@ import { TreeView } from "../tree/TreeView";
 import { FocusView } from "../focus/FocusView";
 import { TimerView } from "../timer/TimerView";
 import { InboxView } from "../inbox/InboxView";
-import { DashboardView } from "../dashboard/DashboardView";
 import { SettingsView } from "../settings/SettingsView";
 import { TodayFigure } from "./TodayFigure";
 import { unassignedHours } from "../../lib/stats";
@@ -29,6 +28,10 @@ const VIEWS: { id: View; label: string; room: string; place: string; sign: strin
   { id: "settings", label: "Settings", room: "the workshop", place: "the shelves", sign: "棚", icon: SettingsIcon },
 ];
 
+/** Its chart library is a third of the program and no other screen needs it, so it comes just after the first screen. */
+const loadDashboard = () => import("../dashboard/DashboardView");
+const DashboardView = lazy(() => loadDashboard().then((m) => ({ default: m.DashboardView })));
+
 const NAV_KEY = "studytracker.nav_w";
 
 function isEditingTarget(el: EventTarget | null): boolean {
@@ -41,6 +44,33 @@ const CONTROL = "button, a[href], summary, [role='button'], [role='tab'], [role=
 const OVERLAY = "[role='dialog'], [role='alertdialog'], [role='menu']";
 const within = (el: EventTarget | null, selector: string): boolean => el instanceof Element && el.closest(selector) !== null;
 
+/**
+ * The running clock, as text. The timer ticks four times a second, and whoever listens is drawn again: only the small
+ * parts that show the time do, never the shell, which would draw the whole open screen along with it.
+ */
+const useClock = () => useTimer((s) => (s.phase === "idle" ? null : fmtClock(s.shown())));
+
+/** Window title mirrors the countdown */
+function TitleClock() {
+  const clock = useClock();
+  useEffect(() => {
+    document.title = clock === null ? "StudyTracker" : `${clock} · StudyTracker`;
+  }, [clock]);
+  return null;
+}
+
+function NavClock() {
+  const clock = useClock();
+  const paused = useTimer((s) => s.phase === "paused");
+  if (clock === null) return null;
+  return (
+    <>
+      <span className={cn("font-mono text-xs @max-[9rem]/nav:hidden", paused ? "text-muted" : "text-accent")}>{clock}</span>
+      <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 @min-[9rem]/nav:hidden", paused ? "bg-muted" : "bg-accent")} aria-hidden />
+    </>
+  );
+}
+
 export function AppShell() {
   const view = useApp((s) => s.view);
   const setView = useApp((s) => s.setView);
@@ -48,11 +78,6 @@ export function AppShell() {
   const threshold = useApp((s) => s.settings.unassigned_badge_threshold_hours);
   const unassigned = unassignedHours(sessions);
   const showBadge = unassigned > threshold;
-
-  const phase = useTimer((s) => s.phase);
-  const tick = useTimer((s) => s.tick);
-  const remaining = useTimer((s) => s.shown)();
-  void tick;
 
   const [navW, setNavW] = useState(() => navWidth(readJson(NAV_KEY, NAV.normal, isNumber)));
   const navRef = useRef(navW);
@@ -65,6 +90,11 @@ export function AppShell() {
     resizeNav(w);
     writeJson(NAV_KEY, w);
   };
+
+  useEffect(() => {
+    const t = setTimeout(() => loadDashboard().catch(() => {}), 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   // Global keyboard shortcuts
   useEffect(() => {
@@ -135,13 +165,9 @@ export function AppShell() {
     };
   }, []);
 
-  // Window title mirrors the countdown
-  useEffect(() => {
-    document.title = phase === "idle" ? "StudyTracker" : `${fmtClock(remaining)} · StudyTracker`;
-  }, [phase, remaining]);
-
   return (
     <div className="app-shell">
+      <TitleClock />
       {/* Dragged narrow, or below 1000px, the menu keeps only its icons. */}
       <nav className="sidebar" style={{ "--nav-w": `${navW}px` } as CSSProperties}>
         <div className="brand-block">
@@ -171,12 +197,7 @@ export function AppShell() {
                     <span className="dot absolute right-1.5 top-1.5 h-2 w-2 bg-accent @min-[9rem]/nav:hidden" aria-hidden />
                   </>
                 )}
-                {id === "timer" && phase !== "idle" && (
-                  <>
-                    <span className={cn("font-mono text-xs @max-[9rem]/nav:hidden", phase === "paused" ? "text-muted" : "text-accent")}>{fmtClock(remaining)}</span>
-                    <span className={cn("dot absolute right-1.5 top-1.5 h-2 w-2 @min-[9rem]/nav:hidden", phase === "paused" ? "bg-muted" : "bg-accent")} aria-hidden />
-                  </>
-                )}
+                {id === "timer" && <NavClock />}
                 <span className="nav-sign @max-[9rem]/nav:hidden" lang="ja" aria-hidden>
                   {sign}
                 </span>
@@ -211,7 +232,11 @@ export function AppShell() {
         {view === "focus" && <FocusView />}
         {view === "timer" && <TimerView />}
         {view === "inbox" && <InboxView />}
-        {view === "dashboard" && <DashboardView />}
+        {view === "dashboard" && (
+          <Suspense fallback={null}>
+            <DashboardView />
+          </Suspense>
+        )}
         {view === "settings" && <SettingsView />}
       </main>
     </div>

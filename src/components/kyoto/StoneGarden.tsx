@@ -10,7 +10,8 @@ export const StoneGarden = memo(function StoneGarden({ share, round, label }: { 
   return (
     <div className="garden" style={{ "--share": share, "--round": Math.max(share, round) } as React.CSSProperties}>
       <div className="garden-picture">
-        <i className="garden-trees" />
+        <i className="garden-view" />
+        <i className="garden-tray" />
         <div className="garden-gravel">
           {round > share && <i className="garden-round" />}
           <i className="garden-raked" />

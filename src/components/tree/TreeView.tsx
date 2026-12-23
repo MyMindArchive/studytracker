@@ -132,12 +132,13 @@ export function TreeView() {
     if (selectedNodeId && !nodes.some((n) => n.id === selectedNodeId)) useApp.getState().select(null);
   }, [nodes, selectedNodeId]);
 
-  const requestDelete = (n: DbNode) => {
-    const hasKids = (kids.get(n.id) ?? []).length > 0;
+  const requestDelete = useCallback((n: DbNode) => {
+    const { nodes, sessions } = useApp.getState();
+    const hasKids = nodes.some((c) => c.parent_id === n.id);
     const hasSessions = sessions.some((s) => s.node_id === n.id);
     if (hasKids || hasSessions) setPendingDelete(n);
     else deleteNode(n.id);
-  };
+  }, [deleteNode]);
 
   const allIds = nodes.filter((n) => (kids.get(n.id) ?? []).length > 0).map((n) => n.id);
   const anyExpanded = expanded.size > 0;
@@ -258,7 +259,7 @@ export function TreeView() {
             <>
             <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <Metro lines={wings} next={nextRoom} onOpen={goTo} />
-            <Chest wings={wings} to={openRoom ?? nextRoom} onOpen={goTo} onPoint={setPointed} />
+            <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
@@ -266,7 +267,7 @@ export function TreeView() {
                 <span className="relative text-right">
                   %{resizer("pct")}
                 </span>
-                <span className="relative text-right" title="Estimated effort">
+                <span className="relative pr-9 text-right" title="Estimated effort">
                   Est.
                   {resizer("est")}
                 </span>
@@ -290,7 +291,6 @@ export function TreeView() {
                 <TreeRow
                   key={r.node.id}
                   row={r}
-                  siblings={kids.get(r.node.parent_id) ?? []}
                   due={deadlines.get(r.node.id) as EffectiveDeadline | undefined}
                   priority={priorities.get(r.node.id) as EffectivePriority | undefined}
                   today={todayMs}
