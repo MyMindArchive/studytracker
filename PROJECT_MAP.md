@@ -146,6 +146,8 @@ clockRecord.ts   the running clock, noted in localStorage (studytracker.clock) s
 
 ### src/lib/ — pure logic (all unit-testable, no React)
 ```
+same.ts                    keepSame: rows read again keep their old objects when nothing in them changed,
+                           so a write redraws only what it touched. The store uses it on every reload
 rollup.ts   computeRollup(nodes, defaultMode) -> Map<id, NodeRollup>; the three rules
             equal | weight | effort; rootTotals, statusFor, hoursPerUnit, subjectIndex
 stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
@@ -383,6 +385,8 @@ vite from a shell.
   directly on an existing node: add a history row and the trigger does the rest.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
 - New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
+- The timer ticks four times a second. Read it with a selector that gives a finished text or number, in the
+  smallest component that shows it; a tick read in `AppShell` or a screen draws all of it again.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.
 - Multi-statement desktop writes must use `sql_batch`, not a front-end BEGIN/COMMIT.
 - Only a tree row's name is draggable (sliders/inputs keep their pointer gestures); the

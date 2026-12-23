@@ -7,6 +7,8 @@ import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, 
 import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
 import { seasonOf } from "../lib/kyoto";
+import { dayKey } from "../lib/time";
+import { keepEntries, keepSame } from "../lib/same";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
 import { writeMirror } from "../lib/mirror";
 import { backupDatabase, dirname, isTauri } from "../platform";
@@ -146,6 +148,8 @@ interface AppState {
 
 let mirrorTimer: ReturnType<typeof setTimeout> | null = null;
 let backupTimer: ReturnType<typeof setInterval> | null = null;
+/** the day of the last reload */
+let loadedOn = "";
 
 export const useApp = create<AppState>((set, get) => {
   const requireDb = (): SqlDriver => {
@@ -312,7 +316,7 @@ export const useApp = create<AppState>((set, get) => {
 
     async reload() {
       const db = requireDb();
-      const [nodes, sessions, history, settings, checklist, statusHistory] = await Promise.all([
+      const [readNodes, readSessions, readHistory, settings, readChecklist, readStatus] = await Promise.all([
         repo.listNodes(db),
         repo.listSessions(db),
         repo.listPctHistory(db),
@@ -320,7 +324,17 @@ export const useApp = create<AppState>((set, get) => {
         repo.listChecklist(db),
         repo.listStatusHistory(db),
       ]);
-      const rollup = computeRollup(nodes, settings.rollup_mode);
+      // What is the same as before stays the same object, but not over midnight: "today" and "this week" are worked out from it.
+      const today = dayKey(new Date());
+      const keep = <T extends { id: string }>(before: T[], after: T[]) => (loadedOn === today ? keepSame(before, after) : after);
+      const was = get();
+      const nodes = keep(was.nodes, readNodes);
+      const sessions = keep(was.sessions, readSessions);
+      const history = keep(was.history, readHistory);
+      const checklist = keep(was.checklist, readChecklist);
+      const statusHistory = keep(was.statusHistory, readStatus);
+      loadedOn = today;
+      const rollup = keepEntries(was.rollup, computeRollup(nodes, settings.rollup_mode));
       const checklistStats = new Map<string, { done: number; total: number }>();
       for (const it of checklist) {
         const s = checklistStats.get(it.node_id) ?? { done: 0, total: 0 };
@@ -328,7 +342,7 @@ export const useApp = create<AppState>((set, get) => {
         if (it.done) s.done++;
         checklistStats.set(it.node_id, s);
       }
-      set({ nodes, sessions, history, statusHistory, checklist, checklistStats, settings, rollup, root: rootTotals(nodes, rollup) });
+      set({ nodes, sessions, history, statusHistory, checklist, checklistStats: keepEntries(was.checklistStats, checklistStats), settings, rollup, root: rootTotals(nodes, rollup) });
       applyTheme(settings);
     },
 

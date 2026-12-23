@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import { CheckSquare, ChevronDown, ChevronRight, GripVertical, Play, StickyNote } from "lucide-react";
 import { useApp } from "../../store/app";
@@ -7,11 +7,12 @@ import { ProgressBar } from "../ui/ProgressBar";
 import { RangeSlider } from "../ui/RangeSlider";
 import { InlineNumber, type InlineNumberHandle } from "../ui/InlineNumber";
 import { cn } from "../../lib/cn";
+import { same } from "../../lib/same";
 import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, priorityOfRank, type PriorityLevel } from "../../types";
 import type { FlatRow } from "./TreeView";
 import { Rail } from "./Rail";
-import { subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
+import { childrenOf, subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
 import type { EffectiveDeadline, EffectivePriority } from "../../lib/treeSort";
 import { relativeDue } from "../../lib/time";
 import { projectColor } from "../../lib/projectColor";
@@ -22,9 +23,9 @@ type DropZone = "before" | "after" | "inside" | null;
  *  types during dragover, so the id is tracked here rather than read back. */
 let draggingId: string | null = null;
 
-export function TreeRow({
+/** Kept as it is while its own props are: pointing, selecting and resizing touch a row or two, not all of them. */
+export const TreeRow = memo(function TreeRow({
   row,
-  siblings,
   due,
   priority,
   today,
@@ -35,7 +36,6 @@ export function TreeRow({
   onDelete,
 }: {
   row: FlatRow;
-  siblings: DbNode[];
   /** own deadline, or the earliest one below (inherited) */
   due?: EffectiveDeadline;
   /** own priority, or the highest still open below (inherited) */
@@ -65,12 +65,11 @@ export function TreeRow({
   const moveNode = useApp((s) => s.moveNode);
   const editPctRequest = useApp((s) => s.editPctRequest);
   const askedForName = useApp((s) => s.nameRequest === node.id);
-  const nodes = useApp((s) => s.nodes);
   const parentMode = useApp((s) => (node.parent_id ? s.rollup.get(node.parent_id)?.mode : undefined));
   const checklist = useApp((s) => s.checklistStats.get(node.id));
   /** percent is set by the checklist, not typed */
   const fromChecklist = isLeafRow(hasChildren) && !!checklist && checklist.total > 0;
-  const subject = subjectIndex(nodes).get(node.id);
+  const subject = useApp((s) => subjectIndex(s.nodes).get(node.id));
   const color = subject?.color ?? null;
   const unit = subject?.unit ?? "hours";
 
@@ -153,10 +152,10 @@ export function TreeRow({
     draggingId = null;
     if (!dragged || dragged === node.id) return;
     if (zone === "inside") {
-      const count = nodes.filter((n) => n.parent_id === node.id && n.id !== dragged).length;
+      const count = useApp.getState().nodes.filter((n) => n.parent_id === node.id && n.id !== dragged).length;
       moveNode(dragged, node.id, count);
     } else {
-      const sibs = siblings.filter((s) => s.id !== dragged);
+      const sibs = (childrenOf(useApp.getState().nodes).get(node.parent_id) ?? []).filter((s) => s.id !== dragged);
       const idx = sibs.findIndex((s) => s.id === node.id);
       moveNode(dragged, node.parent_id, zone === "before" ? idx : idx + 1);
     }
@@ -415,7 +414,7 @@ export function TreeRow({
       </ContextMenu.Portal>
     </ContextMenu.Root>
   );
-}
+}, same);
 
 /** The level's own colour, unless the skin has another set for them. */
 const priorityColor = (lvl: PriorityLevel) => `var(--prio-${lvl.id}, ${lvl.color})`;
