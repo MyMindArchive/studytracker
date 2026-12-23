@@ -10,7 +10,7 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
+import { AVENUES, chestSteps, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -98,6 +98,23 @@ describe("the step chest", () => {
     expect(view).toContain("pointed={r.node.id === pointedRow}");
     // handles on the drawers looked like a row of eyes
     expect(readFileSync(new URL("../index.css", import.meta.url), "utf8")).not.toContain("--k-pull");
+  });
+
+  it("gives a project with many drawers the whole width, at the foot of the chest, as long as it stays four rows", () => {
+    const rows = (d: number[]) => {
+      const { cols, wide } = chestSteps(d);
+      const w = wide.filter(Boolean).length;
+      return Math.floor((d.length - w) / cols) + 1 + w;
+    };
+    expect(chestSteps([5, 1, 7, 1])).toEqual({ cols: 2, wide: [false, false, false, false], top: 1 });
+    expect(chestSteps([5, 1, 8, 1])).toEqual({ cols: 2, wide: [false, false, true, false], top: 2 });
+    // no rows for all: the fullest first, and none before another that is as full
+    expect(chestSteps([12, 9, 9, 9, 3]).wide).toEqual([true, false, false, false, false]);
+    expect(chestSteps(Array(8).fill(20)).wide).not.toContain(true);
+    for (let n = 1; n <= 10; n++) for (const many of [0, 1, 2, 5, 10]) expect(rows(Array.from({ length: n }, (_, i) => (i < many ? 8 + i : 2)))).toBeLessThanOrEqual(4);
+    const html = renderToStaticMarkup(createElement(Chest, { wings: [wing("big", Array(9).fill([1 / 9, 0.5])), wing("small", [[1, 0.5]])], to: null, here: false, onOpen: () => {}, onPoint: () => {} }));
+    expect(html.indexOf(">small<")).toBeLessThan(html.indexOf(">big<"));
+    expect(html.match(/data-wide="true"/g)).toHaveLength(1);
   });
 
   it("says how many projects had no room, and is not there without any", () => {

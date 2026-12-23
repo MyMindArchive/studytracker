@@ -62,7 +62,7 @@ types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings 
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
                            MediaAsset (name + data: URL), DEFAULT_SETTINGS, RollupMode,
                            SkinId, SeasonChoice, SUBJECT_COLORS
-assets/kyoto/              the pictures of the Kyoto skin, layer by layer (-day and -night, or one for each season), its paper,
+assets/kyoto/              the pictures of the Kyoto skin, layer by layer (-day and -night, the scenes for each season), its paper,
                            and the font for the characters on the signs. Loaded by the CSS of that skin only
 platform.ts                Tauri-vs-browser shim: homeDir, pickFolder/pickOpenFile/pickSaveFile,
                            ensureDir, writeText/writeBytes/readText, downloadBlob, saveBytes,
@@ -180,7 +180,7 @@ walk.ts     what the rooms of the Louvre skin show: floorPlan (wings and rooms, 
 paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which (wallOf: by the
             order they were made in, for good), and the rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
-            no post crosses), parcel and cloth (a session as a parcel), pages (of the stamp book)
+            no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area

@@ -153,11 +153,13 @@ describe("the inks of the Kyoto skin", () => {
     expect(asked).toEqual(readdirSync(new URL("../assets/kyoto", import.meta.url)).sort());
   });
 
-  it("has trees for every season", () => {
+  it("has a print of its own for every season, by day and by night", () => {
     for (const s of SEASON_CHOICES.filter((s) => s !== "auto")) {
-      const block = skin.match(new RegExp(`html\\[data-season="${s}"\\] \\{\\n([^}]*)\\}`))![1];
-      for (const at of ["city", "city-near", "garden", "veranda"]) expect(block).toContain(`--k-${at}-trees: url("./assets/kyoto/${at}-${s}.webp")`);
-      expect(block).toMatch(/--k-leaf: #[0-9a-f]{6}/);
+      const block = (dark: string) => skin.match(new RegExp(`html\\[data-season="${s}"\\]${dark} \\{\\n([^}]*)\\}`))![1];
+      for (const [dark, time] of [["", "day"], ["\\.dark", "night"]])
+        for (const [name, file] of [["city", "city"], ["city-near", "city-near"], ["garden", "garden"], ["view", "veranda"], ["tray", "tray"]])
+          expect(block(dark)).toContain(`--k-${name}: url("./assets/kyoto/${file}-${s}-${time}.webp")`);
+      expect(block("")).toMatch(/--k-leaf: #[0-9a-f]{6}/);
     }
   });
 });

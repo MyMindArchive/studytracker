@@ -1665,9 +1665,9 @@ html[data-skin="kyoto"] {
   --k-lamp-lit: url("./assets/kyoto/lamp-lit.webp"); --k-paper: url("./assets/kyoto/paper.webp"); --k-street-cloth: url("./assets/kyoto/street-cloth.webp");
   --k-street-leaf: url("./assets/kyoto/street-leaf.webp"); --k-wood: url("./assets/kyoto/wood.webp"); --k-boards: url("./assets/kyoto/boards-day.webp");
   --k-bonsai: url("./assets/kyoto/bonsai-day.webp"); --k-cat: url("./assets/kyoto/cat-day.webp"); --k-chest: url("./assets/kyoto/chest-day.webp");
-  --k-city: url("./assets/kyoto/city-day.webp"); --k-city-pine: url("./assets/kyoto/city-pine-day.webp"); --k-drawer: url("./assets/kyoto/drawer-day.webp");
+  --k-city-pine: url("./assets/kyoto/city-pine-day.webp"); --k-drawer: url("./assets/kyoto/drawer-day.webp");
   --k-entrance: url("./assets/kyoto/entrance-day.webp"); --k-float: url("./assets/kyoto/float-day.webp"); --k-frame: url("./assets/kyoto/frame-day.webp");
-  --k-garden: url("./assets/kyoto/garden-day.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-day.webp"); --k-gardener: url("./assets/kyoto/gardener-day.webp");
+  --k-garden-pine: url("./assets/kyoto/garden-pine-day.webp"); --k-gardener: url("./assets/kyoto/gardener-day.webp");
   --k-gate: url("./assets/kyoto/gate-day.webp"); --k-landmarks: url("./assets/kyoto/landmarks-day.webp"); --k-lanterns: url("./assets/kyoto/lanterns-day.webp");
   --k-noren: url("./assets/kyoto/noren-day.webp"); --k-pagoda: url("./assets/kyoto/pagoda-day.webp"); --k-pagoda-line: url("./assets/kyoto/pagoda-line-day.webp");
   --k-parcel-104: url("./assets/kyoto/parcel-104-day.webp"); --k-parcel-148: url("./assets/kyoto/parcel-148-day.webp"); --k-parcel-204: url("./assets/kyoto/parcel-204-day.webp");
@@ -1707,9 +1707,9 @@ html[data-skin="kyoto"].dark {
   --k-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-6 3a6 3 0 0 1 12 0a6 3 0 0 1 12 0M0 6a6 3 0 0 1 12 0' fill='none' stroke='%2350647d' stroke-width='.8'/%3E%3C/svg%3E");
   --k-cloud-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cpath d='M26 0H15q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8h10z' fill='%231f2c40'/%3E%3Cpath d='M15 0q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%236f8fb0' stroke-width='1.300'/%3E%3C/svg%3E");
   --k-boards: url("./assets/kyoto/boards-night.webp"); --k-bonsai: url("./assets/kyoto/bonsai-night.webp"); --k-cat: url("./assets/kyoto/cat-night.webp");
-  --k-chest: url("./assets/kyoto/chest-night.webp"); --k-city: url("./assets/kyoto/city-night.webp"); --k-city-pine: url("./assets/kyoto/city-pine-night.webp");
+  --k-chest: url("./assets/kyoto/chest-night.webp"); --k-city-pine: url("./assets/kyoto/city-pine-night.webp");
   --k-drawer: url("./assets/kyoto/drawer-night.webp"); --k-entrance: url("./assets/kyoto/entrance-night.webp"); --k-float: url("./assets/kyoto/float-night.webp");
-  --k-frame: url("./assets/kyoto/frame-night.webp"); --k-garden: url("./assets/kyoto/garden-night.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-night.webp");
+  --k-frame: url("./assets/kyoto/frame-night.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-night.webp");
   --k-gardener: url("./assets/kyoto/gardener-night.webp"); --k-gate: url("./assets/kyoto/gate-night.webp"); --k-landmarks: url("./assets/kyoto/landmarks-night.webp");
   --k-lanterns: url("./assets/kyoto/lanterns-night.webp"); --k-noren: url("./assets/kyoto/noren-night.webp"); --k-pagoda-line: url("./assets/kyoto/pagoda-line-night.webp");
   --k-pagoda: url("./assets/kyoto/pagoda-night.webp"); --k-parcel-104: url("./assets/kyoto/parcel-104-night.webp"); --k-parcel-148: url("./assets/kyoto/parcel-148-night.webp");
@@ -1720,29 +1720,48 @@ html[data-skin="kyoto"].dark {
   --k-street: url("./assets/kyoto/street-night.webp"); --k-teahouse: url("./assets/kyoto/teahouse-night.webp"); --k-tools: url("./assets/kyoto/tools-night.webp");
   --k-umbrella: url("./assets/kyoto/umbrella-night.webp"); --k-veranda: url("./assets/kyoto/veranda-night.webp");
 }
-/* What the trees wear, on <html data-season>. In winter the rest of the print loses its strength too. */
-html { --k-weather: saturate(1); }
-html[data-season="winter"] { --k-weather: saturate(0.45) brightness(1.08); }
-html[data-season="winter"].dark { --k-weather: saturate(0.6); }
+/* The time of year, on <html data-season>: every season is a print of its own, by day and by night. The leaf is for the trees in the streets. */
+html { --k-ground: none; --k-weather: saturate(1); --k-street-worn: var(--k-street-leaf); }
+html[data-season="winter"] { --k-weather: saturate(0.75); --k-street-worn: var(--k-street-roof), var(--k-street-leaf); --k-street-roof: url("./assets/kyoto/street-roof.webp"); }
 html[data-season="spring"] {
   --k-leaf: #eeb4c0;
-  --k-city-trees: url("./assets/kyoto/city-spring.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-spring.webp"); --k-garden-trees: url("./assets/kyoto/garden-spring.webp");
-  --k-veranda-trees: url("./assets/kyoto/veranda-spring.webp");
+  --k-city: url("./assets/kyoto/city-spring-day.webp"); --k-city-near: url("./assets/kyoto/city-near-spring-day.webp"); --k-garden: url("./assets/kyoto/garden-spring-day.webp");
+  --k-view: url("./assets/kyoto/veranda-spring-day.webp"); --k-tray: url("./assets/kyoto/tray-spring-day.webp"); --k-ground: url("./assets/kyoto/ground-spring-day.webp");
+}
+html[data-season="spring"].dark {
+  --k-city: url("./assets/kyoto/city-spring-night.webp"); --k-city-near: url("./assets/kyoto/city-near-spring-night.webp"); --k-garden: url("./assets/kyoto/garden-spring-night.webp");
+  --k-view: url("./assets/kyoto/veranda-spring-night.webp"); --k-tray: url("./assets/kyoto/tray-spring-night.webp"); --k-ground: url("./assets/kyoto/ground-spring-night.webp");
 }
 html[data-season="summer"] {
   --k-leaf: #7ba462;
-  --k-city-trees: url("./assets/kyoto/city-summer.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-summer.webp"); --k-garden-trees: url("./assets/kyoto/garden-summer.webp");
-  --k-veranda-trees: url("./assets/kyoto/veranda-summer.webp");
+  --k-city: url("./assets/kyoto/city-summer-day.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-day.webp"); --k-garden: url("./assets/kyoto/garden-summer-day.webp");
+  --k-view: url("./assets/kyoto/veranda-summer-day.webp"); --k-tray: url("./assets/kyoto/tray-summer-day.webp");
+}
+html[data-season="summer"].dark {
+  --k-city: url("./assets/kyoto/city-summer-night.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-night.webp"); --k-garden: url("./assets/kyoto/garden-summer-night.webp");
+  --k-view: url("./assets/kyoto/veranda-summer-night.webp"); --k-tray: url("./assets/kyoto/tray-summer-night.webp");
 }
 html[data-season="autumn"] {
   --k-leaf: #dd8a45;
-  --k-city-trees: url("./assets/kyoto/city-autumn.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-autumn.webp"); --k-garden-trees: url("./assets/kyoto/garden-autumn.webp");
-  --k-veranda-trees: url("./assets/kyoto/veranda-autumn.webp");
+  --k-city: url("./assets/kyoto/city-autumn-day.webp"); --k-city-near: url("./assets/kyoto/city-near-autumn-day.webp"); --k-garden: url("./assets/kyoto/garden-autumn-day.webp");
+  --k-view: url("./assets/kyoto/veranda-autumn-day.webp"); --k-tray: url("./assets/kyoto/tray-autumn-day.webp"); --k-ground: url("./assets/kyoto/ground-autumn-day.webp");
+}
+html[data-season="autumn"].dark {
+  --k-city: url("./assets/kyoto/city-autumn-night.webp"); --k-city-near: url("./assets/kyoto/city-near-autumn-night.webp"); --k-garden: url("./assets/kyoto/garden-autumn-night.webp");
+  --k-view: url("./assets/kyoto/veranda-autumn-night.webp"); --k-tray: url("./assets/kyoto/tray-autumn-night.webp"); --k-ground: url("./assets/kyoto/ground-autumn-night.webp");
 }
 html[data-season="winter"] {
   --k-leaf: #f6f7f4;
-  --k-city-trees: url("./assets/kyoto/city-winter.webp"); --k-city-near-trees: url("./assets/kyoto/city-near-winter.webp"); --k-garden-trees: url("./assets/kyoto/garden-winter.webp");
-  --k-veranda-trees: url("./assets/kyoto/veranda-winter.webp");
+  --k-city: url("./assets/kyoto/city-winter-day.webp"); --k-city-near: url("./assets/kyoto/city-near-winter-day.webp"); --k-garden: url("./assets/kyoto/garden-winter-day.webp");
+  --k-view: url("./assets/kyoto/veranda-winter-day.webp"); --k-tray: url("./assets/kyoto/tray-winter-day.webp"); --k-ground: url("./assets/kyoto/ground-winter-day.webp");
+  --k-city-pine: url("./assets/kyoto/city-pine-winter-day.webp"); --k-pagoda: url("./assets/kyoto/pagoda-winter-day.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-winter-day.webp");
+  --k-gate: url("./assets/kyoto/gate-winter-day.webp"); --k-teahouse: url("./assets/kyoto/teahouse-winter-day.webp"); --k-stones: url("./assets/kyoto/stones-winter-day.webp");
+}
+html[data-season="winter"].dark {
+  --k-city: url("./assets/kyoto/city-winter-night.webp"); --k-city-near: url("./assets/kyoto/city-near-winter-night.webp"); --k-garden: url("./assets/kyoto/garden-winter-night.webp");
+  --k-view: url("./assets/kyoto/veranda-winter-night.webp"); --k-tray: url("./assets/kyoto/tray-winter-night.webp"); --k-ground: url("./assets/kyoto/ground-winter-night.webp");
+  --k-city-pine: url("./assets/kyoto/city-pine-winter-night.webp"); --k-pagoda: url("./assets/kyoto/pagoda-winter-night.webp"); --k-garden-pine: url("./assets/kyoto/garden-pine-winter-night.webp");
+  --k-gate: url("./assets/kyoto/gate-winter-night.webp"); --k-teahouse: url("./assets/kyoto/teahouse-winter-night.webp"); --k-stones: url("./assets/kyoto/stones-winter-night.webp");
 }
 /* The projects' colours, mixed like dyes: indigo, madder, gardenia and what they make together. Dark ones for paper, light ones for the night. */
 html[data-skin="kyoto"], html[data-skin="kyoto"].dark .timer-stage[data-tone="light"] {
@@ -1848,10 +1867,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .outlook-stage { grid-area: 1 / 1 / 2 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
   html[data-skin="kyoto"] .city { display: block; }
   .city { container-type: inline-size; position: relative; overflow: hidden; }
-  .city-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 40px), var(--k-city) repeat-x calc(var(--x) - 1200px) 100% / 2400px 400px, var(--k-sky); filter: var(--k-weather); }
-  .city-land::after { content: ""; position: absolute; inset: auto 0 0; height: 170px; background: var(--k-city-trees) repeat-x calc(var(--x) - 1200px) 100% / 2400px 170px; filter: var(--k-trees); }
+  .city-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 40px), var(--k-city) repeat-x calc(var(--x) - 1200px) 100% / 2400px 400px, var(--k-sky); }
   .city-pine { position: absolute; left: -22px; bottom: 0; width: 220px; height: 210px; background: var(--k-city-pine) 0 0 / 100% 100%; }
-  .city-near { position: absolute; right: -10px; bottom: 0; width: 130px; height: 170px; background: var(--k-city-near-trees) 0 0 / 100% 100%; filter: var(--k-trees); }
+  .city-near { position: absolute; right: -10px; bottom: 0; width: 130px; height: 170px; background: var(--k-city-near) 0 0 / 100% 100%; }
   .city .k-slip { top: 10px; left: calc(var(--x) - 150px); }
   .city .pagoda { position: absolute; bottom: 4px; left: calc(var(--x) - 82px); width: 164px; }
   .city-share { position: absolute; top: 84px; left: calc(var(--x) + 82px); isolation: isolate; width: 184px; height: 66px; margin: 0; padding: 0.375rem 0 0; text-align: center; white-space: nowrap; color: var(--k-ink); }
@@ -1893,7 +1911,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .avenue-street > .avenue-mist { width: calc(var(--lands) * 100%); background-image: var(--k-street-mist); }
   .avenue-street > .avenue-clear { width: calc(var(--now) * 100%); background-image: var(--k-street); filter: var(--k-weather); }
   .avenue-clear > i { position: absolute; inset: 0; mask: repeat-x var(--from) 0 / 1800px 46px; }
-  .avenue-clear > .avenue-leaf { background: var(--k-leaf); mask-image: var(--k-street-leaf); filter: var(--k-trees); }
+  .avenue-clear > .avenue-leaf { background: var(--k-leaf); mask-image: var(--k-street-worn); filter: var(--k-trees); }
   .avenue-clear > .avenue-cloth { background: var(--way); mask-image: var(--k-street-cloth); }
   .avenue-street > .avenue-cloud { inset: 0 0 0 calc(var(--lands) * 100% - 8px); background: var(--k-cloud-end) no-repeat 0 0 / 26px 46px, linear-gradient(var(--btn), var(--btn)) no-repeat 25px 0 / 100% 100%; }
   .avenue-float { position: absolute; bottom: 0; left: calc(var(--now) * (100% - var(--end))); width: 38px; height: 50px; margin-left: -19px; background: var(--k-float) 0 0 / 100% 100%; }
@@ -1940,10 +1958,12 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest-top { container: chest-top / inline-size; grid-area: 1 / var(--top) / 2 / -1; display: flex; align-items: center; gap: 0.625rem; min-height: 3.375rem; padding: 0 1.25rem 0 0.75rem; color: var(--k-ink); }
   .chest-top > p { flex: 1 1 0; min-width: 0; max-width: 22rem; }
   .chest-top > .k-name { flex-shrink: 0; }
-  .chest-bonsai, .chest-cat { align-self: flex-end; flex-shrink: 0; background: 0 0 / 100% 100%; }
-  .chest-bonsai { width: 80px; height: 64px; margin: -0.625rem 0 -3px auto; background-image: var(--k-bonsai); }
+  .chest-bonsai, .chest-cat, .chest-tray { align-self: flex-end; flex-shrink: 0; background: 0 0 / 100% 100%; }
+  .chest-bonsai { width: 80px; height: 64px; margin: -0.625rem 0 -3px; background-image: var(--k-bonsai); }
+  .chest-tray { width: 78px; height: 54px; margin: 0 0.25rem -3px auto; background-image: var(--k-tray); }
   .chest-cat { width: 54px; height: 50px; margin-bottom: -2px; background-image: var(--k-cat); }
   .chest-block { position: relative; display: flex; flex-direction: column; gap: 5px; height: 3.5rem; padding: 0.3125rem 0.75rem 0.5rem; background: var(--k-corner) no-repeat 0 0 / 11px 10px, var(--k-chest) 0 0 / 100% 100%; border: 1.75px solid var(--k-key); margin: 0 -1px -1px 0; color: #fff3da; }
+  .chest-block[data-wide="true"] { grid-column: 1 / -1; }
   html[data-skin="kyoto"].dark .chest-block { border-color: #10161f; }
   .chest-block::after { content: ""; position: absolute; top: 0; right: 0; width: 11px; height: 10px; background: var(--k-corner) 0 0 / 100% 100%; scale: -1 1; }
   .chest-name { display: flex; justify-content: space-between; gap: 0.75rem; font-weight: 700; }
@@ -1956,8 +1976,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest-drawer:hover { z-index: 2; filter: brightness(1.1); box-shadow: 0 0 0 1.5px #fff3da; }
   .chest-drawer[data-open="true"] { z-index: 1; box-shadow: 0 0 0 2px #fff3da, 0 0 0 3.5px #14100c; }
   /* the top step can be a third of the chest: the words come first, so that they never push the steps down */
-  @container chest-top (width < 27rem) { .chest-bonsai { display: none; } .chest-cat { margin-left: auto; } }
-  @container chest-top (width < 20rem) { .chest-cat { display: none; } }
+  @container chest-top (width < 34rem) { .chest-bonsai { display: none; } }
+  @container chest-top (width < 27rem) { .chest-cat { display: none; } }
+  @container chest-top (width < 20rem) { .chest-tray { display: none; } }
   @container chest-top (width < 16rem) { .chest-hint { display: none; } }
   @container chest (width < 34rem) { .chest-steps, .chest { display: none !important; } }
   html[data-skin="kyoto"] .tree-row.tree-grid[data-depth="0"] { border-top: 1px solid var(--border); font-weight: 600; }
@@ -1976,8 +1997,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   }
   .path { container-type: size; position: relative; height: clamp(18.75rem, 46vh, 29.25rem); overflow: hidden; }
   .path-view { --u: calc(100cqh / 468); --w: 100cqw; position: absolute; inset: 0; }
-  .path-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 8%), var(--k-garden) 50% 0 / max(100cqw, 512.8cqh) 100%; filter: var(--k-weather); }
-  .path-land::after { content: ""; position: absolute; inset: 0; background: var(--k-garden-trees) no-repeat 50% 0 / max(100cqw, 512.8cqh) 45.3%; filter: var(--k-trees); }
+  .path-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 8%), var(--k-garden) 50% 0 / max(100cqw, 512.8cqh) 100%; }
   .path .k-slip { top: 0.5rem; right: 1rem; }
   .path-view > i { position: absolute; background: 0 0 / 100% 100%; }
   .path-view > .path-gate { left: calc(var(--u) * 38); top: calc(var(--u) * 284); width: calc(var(--u) * 122); height: calc(var(--u) * 122); background-image: var(--k-gate); }
@@ -2010,9 +2030,11 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .garden::before, .garden::after { content: ""; position: absolute; top: 0; width: calc(100cqh * 700 / 2722); height: 100%; background: var(--k-shoji) 100% 0 / auto 100%; }
   .garden::before { right: calc(50% + 43.4cqh); } .garden::after { left: calc(50% + 43.4cqh); }
   .garden-picture { position: absolute; top: 0; left: 50%; width: min(100cqh * 727 / 836, 107cqw); aspect-ratio: 727 / 836; translate: -50% 0; background: var(--k-veranda) 0 0 / 100% 100%; }
-  .garden-trees { position: absolute; left: 0; top: 9.57%; width: 100%; height: 19.14%; background: var(--k-veranda-trees) 0 0 / 100% 100%; filter: var(--k-trees); }
+  .garden-view { position: absolute; inset: 0 0 auto; height: 41.87%; background: var(--k-view) 0 0 / 100% 100%; }
+  .garden-tray { position: absolute; left: 9.6%; top: 84.2%; width: 20.6%; aspect-ratio: 150 / 104; background: var(--k-tray) 0 0 / 100% 100%; }
   .garden-gravel { position: absolute; left: 3.576%; top: 43.06%; width: 92.85%; height: 39.23%; }
   .garden-gravel > i { position: absolute; inset: 0; background: var(--k-raked) 0 0 / 100% 100%; }
+  .garden-gravel::after { content: ""; position: absolute; inset: 0; background: var(--k-ground) 0 0 / 100% 100%; }
   .garden-gravel > .garden-round { clip-path: inset(0 calc(100% - var(--round) * 100%) 0 0); opacity: 0.35; }
   .garden-gravel > .garden-raked { clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0); }
   .garden-gravel > .garden-edge { left: calc(var(--share) * 100%); width: 0; background: none; border-left: 1.5px dashed var(--k-ink-2); }
@@ -2050,6 +2072,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .entrance .k-slip { top: 14px; right: 8.5rem; }
   .entrance > i { position: absolute; background: 0 0 / 100% 100%; }
   .entrance-sandals { right: 200px; bottom: 2px; width: 92px; height: 44px; background-image: var(--k-sandals) !important; }
+  .entrance-tray { right: 312px; bottom: 3px; width: 84px; height: 58px; background-image: var(--k-tray) !important; }
   .entrance-umbrella { right: 28px; bottom: 2px; width: 70px; height: 196px; background-image: var(--k-umbrella) !important; }
   @container entrance (width >= 64rem) { .entrance-shelf { right: 35.5rem; } }
   @container entrance (width < 64rem) { .entrance:not([data-bare="true"]) :is(.entrance-note, .k-slip) { display: none; } .entrance-shelf { right: 7rem; } .entrance-sandals { right: 96px; } }
