@@ -12,7 +12,7 @@ import { sectionId, Workbench } from "../components/walk/Workbench";
 import { hang, PAINTINGS, wallOf } from "../lib/paintings";
 import { computeRollup } from "../lib/rollup";
 import { VICTORY } from "../lib/victory";
-import { finishedWorks, floorPlan, roomier, roomOf, spread, twoRows } from "../lib/walk";
+import { finishedWorks, floorPlan, halls, roomier, roomOf, spread } from "../lib/walk";
 import type { DbNode, PctHistory, RollupMode, Session } from "../types";
 
 // the plan draws itself once it knows its width, which a page made of text does not have
@@ -80,16 +80,14 @@ describe("the plan at the entrance", () => {
     expect(renderToStaticMarkup(createElement(Plan, { wings, to: null, here: false, onOpen: vi.fn(), onPoint: vi.fn() }))).not.toContain('class="plan-way"');
   });
 
-  it("gives a project with many tasks a wing twice as deep, and the way finds into every room", () => {
+  it("gathers the tasks of a large project, and the way finds into every room", () => {
     const nodes = [2, 9, 12, 3].flatMap((n, i) => [node({ id: `p${i}`, sort_order: i }), ...Array.from({ length: n }, (_, k) => node({ id: `p${i}t${k}`, parent_id: `p${i}`, depth: 1, sort_order: k, pct_complete: k % 2 ? 100 : 30 }))]);
     const wings = floorPlan(nodes, computeRollup(nodes));
     const html = (to: string) => renderToStaticMarkup(createElement(Plan, { wings, to, here: false, onOpen: vi.fn(), onPoint: vi.fn() }));
-    const sizes = (kind: string) => [...html("p2t1").matchAll(new RegExp(`class="${kind}"[^>]* width="([\\d.]+)" height="([\\d.]+)"`, "g"))].map((m) => [+m[1], +m[2]]);
-    const floors = sizes("plan-floor");
-    expect(floors.map(([, high]) => high)).toEqual([24, 48, 48, 24]);
-    expect(new Set(floors.map(([wide]) => wide)).size).toBe(1);
-    // the colour covers the percent, in two rows as in one
-    expect(sizes("plan-done").reduce((a, [wide, high]) => a + wide * high, 0)).toBeCloseTo(wings.reduce((a, l, i) => a + l.done * floors[i][0] * floors[i][1], 0), 3);
+    const wide = (kind: string) => [...html("p2t1").matchAll(new RegExp(`class="${kind}"[^>]* width="([\\d.]+)"`, "g"))].map((m) => +m[1]);
+    // the colour covers the percent, in a hall as in a room
+    expect(wide("plan-done").reduce((a, v) => a + v, 0)).toBeCloseTo(wings.reduce((a, l, i) => a + l.done * wide("plan-floor")[i], 0), 3);
+    expect(html("p2t0")).toContain("6 done");
     for (const to of nodes.filter((n) => n.parent_id).map((n) => n.id)) {
       const pin = html(to).match(/class="plan-pin" cx="([\d.]+)" cy="([\d.]+)"/)!;
       expect(html(to).match(/class="plan-way" d="([^"]+)"/)![1]).toMatch(new RegExp(` ${pin[2]}H${pin[1]}$`));
@@ -103,11 +101,18 @@ describe("the plan at the entrance", () => {
     expect(roomier([20, 20], (_, large) => large === 0)).toEqual([false, false]);
   });
 
-  it("fills the two rows of a large wing side by side, unless one task takes most of it", () => {
-    const rooms = (shares: number[]) => shares.map((share, i) => ({ id: `${i}`, name: "", share, done: 0 }));
-    expect(twoRows(rooms(Array(9).fill(1 / 9))).map((r) => r.map((q) => +q.id))).toEqual([[0, 2, 4, 6, 8], [1, 3, 5, 7]]);
-    expect(twoRows(rooms([0.4, 0.1, 0.1, 0.1, 0.1, 0.1, 0.05, 0.05])).map((r) => r.length)).toEqual([2, 6]);
-    expect(twoRows(rooms([0.03, 0.03, 0.03, 0.82, 0.03, 0.03, 0.03]))).toHaveLength(1);
+  it("keeps apart the tasks that matter now, what is done before them and the rest after them", () => {
+    const rooms = (done: number[]) => done.map((d, i) => ({ id: `${i}`, name: `n${i}`, share: 1 / done.length, done: d }));
+    const drawn = (done: number[], to: string | null) => halls(rooms(done), to).map((h) => h.tasks.map((t) => +t.id));
+    expect(drawn([1, 1, 0.5, 0, 0, 0, 0], "3")).toEqual([[0], [1], [2], [3], [4], [5], [6]]);
+    expect(drawn([1, 1, 0.5, 0, 0, 0, 0, 0, 0], "3")).toEqual([[0, 1], [2], [3], [4], [5, 6, 7, 8]]);
+    expect(drawn([1, 0, 0, 0, 0, 0, 0, 0.2, 1], "5")).toEqual([[0, 8], [1], [5], [7], [2, 3, 4, 6]]);
+    // the open task has a room even if it is done, and a hall of one is a room
+    expect(drawn([1, 1, 1, 1, 1, 1, 1, 1, 0], "2")).toEqual([[0, 1, 3, 4, 5, 6, 7], [2], [8]]);
+    expect(drawn([1, 0, 0, 0, 0, 0, 0, 0], null)[0]).toEqual([0]);
+    const all = halls(rooms([1, 1, 0.5, 0.4, 0.3, 0.2, 0.1, 0]), null);
+    expect(all.reduce((a, h) => a + h.share, 0)).toBeCloseTo(1);
+    expect(all.reduce((a, h) => a + h.share * h.done, 0)).toBeCloseTo(3.5 / 8);
   });
 });
 

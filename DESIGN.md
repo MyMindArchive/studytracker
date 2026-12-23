@@ -108,7 +108,8 @@ data to show: they are the table of contents of that page.
       way it adds up. A dotted line leads from the pyramid to the task that is open, or else to the next one, and a wall has a
       door only where the line goes through it. A colour is the same in the plan and in the list. The rooms carry no names, which were cut
       short in most of them: pointing at one names it beside its project and lights up its row. A project with more than seven tasks
-      has a wing twice as deep, with rooms in two rows. Its tasks take turns between the rows, so that the colour still grows from the left. The plan scrolls away
+      keeps rooms only for the three that matter now: the next or open one, what is begun, what comes after. What is done is one hall before them, the
+      rest one hall after them, with stubs where the walls would be. The plan scrolls away
       with the list and stays out of a low window. (Tufte, Bertin)
     * *Focus, the stairs.* The Daru staircase has twenty steps here, five percent each, and the Winged Victory stands where the work is
       done. The first six tasks of the list climb it in the colour of their project. This is the one place where people stand for something, so each has

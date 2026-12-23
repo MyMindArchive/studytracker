@@ -61,19 +61,31 @@ export function roomier(tasks: number[], fits: (small: number, large: number) =>
   return tasks.map((n) => n >= from);
 }
 
+/** One room as it is drawn: a task, or several without walls between them. */
+export interface Hall extends Room {
+  tasks: Room[];
+}
+
+/** So many tasks of a large project keep a room of their own. */
+const OWN_ROOMS = 3;
+
 /**
- * The rooms of a large wing in two rows. Every task goes to the row that is shorter by then, so that tasks done in
- * their order colour both rows from the left, and a large wing compares with a small one by length. One row, if a
- * single task is so large that the other row would be a slit.
+ * The rooms of a wing as they are drawn. A project with many tasks keeps apart only those that matter now: the one
+ * the way leads to, those that are begun, then the next ones. What is done is one hall before them, what is left one
+ * hall after them. A hall is as wide as its tasks together, so the colour still covers the percent of the project.
  */
-export function twoRows(rooms: Room[]): Room[][] {
-  const rows: { part: number; rooms: Room[] }[] = [{ part: 0, rooms: [] }, { part: 0, rooms: [] }];
-  for (const r of rooms) {
-    const row = rows[1].part < rows[0].part - 1e-9 ? rows[1] : rows[0];
-    row.rooms.push(r);
-    row.part += r.share;
-  }
-  return Math.min(rows[0].part, rows[1].part) < 0.3 ? [rooms] : rows.map((r) => r.rooms);
+export function halls(rooms: Room[], to: string | null): Hall[] {
+  const own = (r: Room): Hall => ({ ...r, tasks: [r] });
+  if (rooms.length <= MANY_TASKS) return rooms.map(own);
+  const open = rooms.filter((r) => r.done < 1 || r.id === to);
+  const first = (r: Room) => (r.id === to ? 0 : r.done > 0 ? 1 : 2);
+  const near = new Set([...open].sort((a, b) => first(a) - first(b)).slice(0, OWN_ROOMS));
+  const hall = (tasks: Room[]): Hall[] => {
+    if (tasks.length < 2) return tasks.map(own);
+    const share = tasks.reduce((a, r) => a + r.share, 0);
+    return [{ id: `${tasks[0].id}+`, name: tasks.map((r) => r.name).join(", "), share, done: tasks.reduce((a, r) => a + r.share * r.done, 0) / share, tasks }];
+  };
+  return [...hall(rooms.filter((r) => !open.includes(r))), ...rooms.filter((r) => near.has(r)).map(own), ...hall(open.filter((r) => !near.has(r)))];
 }
 
 /** The room a task is in: the task itself or the one above it right under its project. */
