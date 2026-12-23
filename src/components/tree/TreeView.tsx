@@ -118,6 +118,13 @@ export function TreeView() {
     requestAnimationFrame(() => document.querySelector(`[data-node="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" }));
   }, []);
 
+  /** the task whose drawer is under the pointer; when its project is folded up, the project lights up instead */
+  const [pointed, setPointed] = useState<string | null>(null);
+  const pointedRow = useMemo(() => {
+    if (pointed === null || rows.some((r) => r.node.id === pointed)) return pointed;
+    return nodes.find((n) => n.id === pointed)?.parent_id ?? null;
+  }, [pointed, rows, nodes]);
+
   const totalHours = useMemo(() => creditedSessions(sessions).reduce((a, s) => a + s.actual_seconds, 0) / 3600, [sessions]);
 
   // Keep selection valid
@@ -251,7 +258,7 @@ export function TreeView() {
             <>
             <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <Metro lines={wings} next={nextRoom} onOpen={goTo} />
-            <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
+            <Chest wings={wings} to={openRoom ?? nextRoom} onOpen={goTo} onPoint={setPointed} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>
@@ -290,6 +297,7 @@ export function TreeView() {
                   manual={manual}
                   showWeight={showWeight}
                   next={r.node.id === next}
+                  pointed={r.node.id === pointedRow}
                   onDelete={requestDelete}
                 />
               ))}
