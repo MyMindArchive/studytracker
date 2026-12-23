@@ -59,6 +59,21 @@ describe("adding a task (N) and undoing it", () => {
     expect(app().selectedNodeId).toBe(first);
   });
 
+  it("asks for the name of a new row, but only where it was not given and where there is a field for it", async () => {
+    useApp.setState({ view: "tree", nameRequest: null });
+    await app().addNear(first, "New");
+    expect(app().nameRequest).toBeNull();
+    for (const add of [() => app().addSubject(), () => app().addChild(project), () => app().addNear(first)]) {
+      const n = await add();
+      expect(app().nameRequest).toBe(n.id);
+      app().nameRequestDone();
+    }
+    useApp.setState({ view: "focus" });
+    await app().addChild(project);
+    expect(app().nameRequest).toBeNull();
+    useApp.setState({ view: "tree" });
+  });
+
   it("can put an undone task back with the edits made to it", async () => {
     const n = await app().addNear(first, "New");
     await app().renameNode(n.id, "Read chapter 4");

@@ -14,7 +14,7 @@ export function DoNext({ limit = 3 }: { limit?: number }) {
   const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours, today: new Date() }, limit), [nodes, rollup, dailyTargetHours, limit]);
   return (
     <>
-      <h3 className="section-title">Do next</h3>
+      <h2 className="section-title">Do next</h2>
       {next.length === 0 ? (
         <p className="mt-2 text-sm text-muted">Nothing is marked. Give a task a priority or a deadline and it shows up here.</p>
       ) : (

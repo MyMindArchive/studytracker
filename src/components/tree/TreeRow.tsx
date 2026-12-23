@@ -57,6 +57,7 @@ export function TreeRow({
   const duplicateNode = useApp((s) => s.duplicateNode);
   const moveNode = useApp((s) => s.moveNode);
   const editPctRequest = useApp((s) => s.editPctRequest);
+  const askedForName = useApp((s) => s.nameRequest === node.id);
   const nodes = useApp((s) => s.nodes);
   const parentMode = useApp((s) => (node.parent_id ? s.rollup.get(node.parent_id)?.mode : undefined));
   const checklist = useApp((s) => s.checklistStats.get(node.id));
@@ -70,6 +71,8 @@ export function TreeRow({
   const [nameDraft, setNameDraft] = useState(node.name);
   const [drop, setDrop] = useState<DropZone>(null);
   const pctRef = useRef<InlineNumberHandle>(null);
+  /** The open menu holds on to the focus, so the field for the name can only open once it has closed. */
+  const renameAfterMenu = useRef(false);
   const isLeaf = !hasChildren;
   const pct = roll?.pct ?? 0;
   const done = roll?.status === "Done";
@@ -80,6 +83,13 @@ export function TreeRow({
   useEffect(() => {
     if (selected && editPctRequest > 0 && isLeaf) pctRef.current?.edit();
   }, [editPctRequest, selected, isLeaf]);
+
+  // a new row opens with its name ready to type over
+  useEffect(() => {
+    if (!askedForName) return;
+    setEditingName(true);
+    useApp.getState().nameRequestDone();
+  }, [askedForName]);
 
   const commitName = () => {
     setEditingName(false);
@@ -190,6 +200,8 @@ export function TreeRow({
                 autoFocus
                 className="input w-full py-0.5"
                 value={nameDraft}
+                aria-label="Name"
+                onFocus={(e) => e.target.select()}
                 onChange={(e) => setNameDraft(e.target.value)}
                 onBlur={commitName}
                 onKeyDown={(e) => {
@@ -253,7 +265,7 @@ export function TreeRow({
                 ariaLabel="Percent complete"
               />
             ) : (
-              <ProgressBar pct={pct} color={color} />
+              <ProgressBar pct={pct} color={color} label={node.name} />
             )}
           </div>
 
@@ -345,10 +357,18 @@ export function TreeRow({
         </div>
       </ContextMenu.Trigger>
       <ContextMenu.Portal>
-        <ContextMenu.Content className="menu z-50">
+        <ContextMenu.Content
+          className="menu z-50"
+          onCloseAutoFocus={(e) => {
+            if (!renameAfterMenu.current) return;
+            e.preventDefault();
+            renameAfterMenu.current = false;
+            setEditingName(true);
+          }}
+        >
           <Item onSelect={() => addChild(node.id)}>Add child task</Item>
           <Item onSelect={startTimerHere}>Start timer here</Item>
-          <Item onSelect={() => setEditingName(true)}>Rename</Item>
+          <Item onSelect={() => { renameAfterMenu.current = true; }}>Rename</Item>
           <Item onSelect={() => duplicateNode(node.id)}>Duplicate</Item>
           <ContextMenu.Sub>
             <ContextMenu.SubTrigger className="menu-item flex items-center justify-between gap-4">

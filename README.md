@@ -185,7 +185,8 @@ inherited by everything beneath it.
   checklist in the detail panel (e.g. Theory / Exercise / Review) that drives the task's
   percent and shows as a 2/3 chip on the row, drag rows
   to reorder (drop on upper/lower quarter) or re-nest (drop on the middle), right-click
-  for add child / start timer / rename / duplicate / delete. A **Due** column shows each
+  for add child / start timer / rename / duplicate / delete. A new project or task opens with its
+  name ready to type over. A **Due** column shows each
   row's deadline relative to today (today / in 3d / 2d overdue; finished work is struck
   through); a parent without its own date shows, in italics, the earliest deadline among
   its open tasks. Each row can carry a **priority** — Low, Medium, High, Urgent or
@@ -291,12 +292,7 @@ The rules behind the look, and the books they come from, are in [DESIGN.md](DESI
 
 Four skins restyle the whole app without touching layout or data, each in light and dark:
 
-* **Paris** (the default): a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
-  in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
-  all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
-  finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
-  filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
-* **Louvre**: a wall in the red picture galleries (by lamplight in the dark theme), courtyard stone and slate, headings in
+* **Louvre** (the default): a wall in the red picture galleries (by lamplight in the dark theme), courtyard stone and slate, headings in
   Garamond. Each project is a canvas in a gilt frame on its way from a chalk drawing to a painting: painted from the foot up is
   what is done, laid in with brown is where the pace gets it by the deadline, bare chalk is what is still missing then. The large
   one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. Up to ten
@@ -311,6 +307,11 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
   A project keeps the same painting in all rooms. In a narrow or low window the plan and the stairs give way to the lists.
   Today's hours are a glass pyramid of 100 panes at the foot of the menu, one lit pane for each percent. Priority runs from light to dark slate.
+* **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
+  in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
+  all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
+  finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
+  filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
 * **Mont-Saint-Michel**: a print of the bay in limestone, slate and tide grey, headings in Grenze. Every project is a
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from

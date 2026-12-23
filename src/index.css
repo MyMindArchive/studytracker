@@ -776,7 +776,8 @@ html[data-skin="louvre"].dark {
   .visitors { position: absolute; left: calc(50% - 112.5rem); bottom: 0; width: 225rem; overflow: visible; }
   .visitor-shade { fill: rgba(40, 18, 6, 0.32); }
   /* three samples say what the three states mean */
-  .gallery-key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; color: var(--muted); }
+  /* one line in the middle, also under a single canvas that is narrower than the words */
+  .gallery-key { grid-column: 1 / -1; justify-self: center; width: max-content; max-width: calc(100cqw - 2.5rem); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; color: var(--muted); }
   .gallery-key > span::before { content: ""; display: inline-block; width: 1.25rem; height: 0.75rem; margin-right: 0.5rem; vertical-align: -0.0625rem; border: 1px solid var(--gilt); background: var(--sample); }
   .key-paint { --sample: linear-gradient(#5d86b0 45%, #3f6a4e 45% 70%, #e2a24a 70%); }
   .key-wash { --sample: linear-gradient(#d9bd90 45%, #a07a50 45% 70%, #c19a68 70%); }

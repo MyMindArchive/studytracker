@@ -207,7 +207,7 @@ mirror.ts   mirrorFiles() / writeMirror() — regenerates nodes.csv, sessions.cs
 xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts, zipped with fflate.
             Only writes; nothing in the app reads .xlsx files
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-skins.ts    SKINS registry: paris | louvre | mont | clean (label, blurb, swatch); the first is the default
+skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()

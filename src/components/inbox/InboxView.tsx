@@ -10,6 +10,8 @@ import { EmptyFigure } from "../ui/EmptyFigure";
 import { ViewHeader } from "../layout/ViewHeader";
 import { Store } from "../walk/Store";
 
+const when = (iso: string) => fromIso(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
 export function InboxView() {
   const sessions = useApp((s) => s.sessions);
   const threshold = useApp((s) => s.settings.unassigned_badge_threshold_hours);
@@ -92,7 +94,7 @@ export function InboxView() {
                     <th colSpan={5} className="px-2">
                       <span className="flex items-center gap-2">
                         <span className="mr-1 text-sm text-fg">{picked.length} selected</span>
-                        <NodePicker value={target} onChange={setTarget} emptyLabel="pick task…" className="input w-64 py-0.5 text-sm" />
+                        <NodePicker value={target} onChange={setTarget} ariaLabel="Assign the selected sessions to" emptyLabel="pick task…" className="input w-64 py-0.5 text-sm" />
                         <button
                           className="btn btn-primary btn-sm"
                           disabled={!target}
@@ -115,7 +117,7 @@ export function InboxView() {
                     <th className="hidden px-2 lg:table-cell">Mode</th>
                     <th className="px-2">Note</th>
                     <th className="px-2">Assign to</th>
-                    <th />
+                    <th><span className="sr-only">Delete</span></th>
                   </>
                 )}
               </tr>
@@ -124,9 +126,9 @@ export function InboxView() {
               {unassigned.map((s) => (
                 <tr key={s.id} className={cn("border-t border-app", selected.has(s.id) && "bg-panel-2")}>
                   <td className="py-1.5 pl-5 pr-4">
-                    <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} />
+                    <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Select the session of ${when(s.started_at)}`} />
                   </td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-muted">{fromIso(s.started_at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-muted">{when(s.started_at)}</td>
                   <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
                     {fmtDuration(s.actual_seconds)}
                     <span className="ml-1 text-xs text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
@@ -136,6 +138,7 @@ export function InboxView() {
                     <input
                       className="input w-full py-0.5"
                       placeholder="add a note"
+                      aria-label={`Note on the session of ${when(s.started_at)}`}
                       key={s.id + (s.note ?? "")}
                       defaultValue={s.note ?? ""}
                       onBlur={(e) => {
@@ -145,7 +148,7 @@ export function InboxView() {
                     />
                   </td>
                   <td className="px-2 py-1.5">
-                    <NodePicker value={null} onChange={(id) => id && assign([s.id], id)} emptyLabel="pick task…" className="input w-full py-0.5" />
+                    <NodePicker value={null} onChange={(id) => id && assign([s.id], id)} ariaLabel={`Assign the session of ${when(s.started_at)} to`} emptyLabel="pick task…" className="input w-full py-0.5" />
                   </td>
                   <td className="px-2 py-1.5">
                     <button className="btn btn-ghost btn-sm text-muted" title="Delete session" onClick={() => deleteSession(s.id)}>

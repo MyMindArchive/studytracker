@@ -378,7 +378,7 @@ function TagPrompt() {
         </>
       }
     >
-      <NodePicker value={choice} onChange={setChoice} className="input w-full" autoFocus />
+      <NodePicker value={choice} onChange={setChoice} ariaLabel="Task" className="input w-full" autoFocus />
     </Modal>
   );
 }

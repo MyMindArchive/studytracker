@@ -1117,16 +1117,16 @@ describe("skins", () => {
     }
     expect(sanitizeSettings({ skin: "not-a-skin" }).skin).toBe(DEFAULT_SETTINGS.skin);
     // removed skins, still saved in someone's settings or backup
-    for (const skin of ["rythme", "terminal", "soft", "press"]) expect(sanitizeSettings({ skin }).skin).toBe("paris");
+    for (const skin of ["rythme", "terminal", "soft", "press"]) expect(sanitizeSettings({ skin }).skin).toBe("louvre");
   });
 
-  it("starts in Paris everywhere, and a skin somebody chose stays", async () => {
+  it("starts in the Louvre everywhere, and a skin somebody chose stays", async () => {
     // the page before the settings are read, the settings, and the fallback for an unknown id
     expect(readFileSync(new URL("../../index.html", import.meta.url), "utf8")).toContain(`data-skin="${DEFAULT_SETTINGS.skin}"`);
-    expect([DEFAULT_SETTINGS.skin, SKINS[0].id]).toEqual(["paris", "paris"]);
-    expect((await loadSettings(db)).skin).toBe("paris");
-    await saveSetting(db, "skin", "louvre");
+    expect([DEFAULT_SETTINGS.skin, SKINS[0].id]).toEqual(["louvre", "louvre"]);
     expect((await loadSettings(db)).skin).toBe("louvre");
+    await saveSetting(db, "skin", "paris");
+    expect((await loadSettings(db)).skin).toBe("paris");
   });
 
   it("each skin defines the tokens the picker swatch needs", () => {

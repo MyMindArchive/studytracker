@@ -141,7 +141,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
           </span>
         </div>
         {/* A typed leaf's slider already draws the bar, so it replaces it rather than sitting under it. */}
-        {!(isLeaf && !fromChecklist) && <ProgressBar pct={roll.pct} color={color} className="mt-2" />}
+        {!(isLeaf && !fromChecklist) && <ProgressBar pct={roll.pct} color={color} label={node.name} className="mt-2" />}
         {isLeaf && !fromChecklist && (
           <div className="mt-2 flex items-center gap-3">
             <RangeSlider value={Math.round(node.pct_complete)} onCommit={(v) => setPct(node.id, v)} className="range-thumb flex-1" color={color} ariaLabel="Percent complete" />

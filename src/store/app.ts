@@ -77,6 +77,9 @@ interface AppState {
   undoStack: UndoEntry[];
   /** incremented to ask the tree to focus the percent editor of the selected row */
   editPctRequest: number;
+  /** the row that was just added and still needs a name: it opens with its name ready to type over */
+  nameRequest: string | null;
+  nameRequestDone(): void;
 
   // lifecycle
   boot(): Promise<void>;
@@ -185,6 +188,11 @@ export const useApp = create<AppState>((set, get) => {
     return { snap, restore };
   };
 
+  /** Only the tree has a field for the name, so elsewhere there is nothing to open. */
+  const askName = (node: DbNode) => {
+    if (get().view === "tree") set({ nameRequest: node.id });
+  };
+
   /**
    * Select a node that was just created, open the branch above it, and make it
    * undoable. Undo offers a way back, because renames and estimates typed into
@@ -239,6 +247,8 @@ export const useApp = create<AppState>((set, get) => {
     toasts: [],
     undoStack: [],
     editPctRequest: 0,
+    nameRequest: null,
+    nameRequestDone: () => set({ nameRequest: null }),
 
     async boot() {
       try {
@@ -345,26 +355,28 @@ export const useApp = create<AppState>((set, get) => {
     },
     requestEditPct: () => set((s) => ({ editPctRequest: s.editPctRequest + 1 })),
 
-    async addSubject(name = "New project") {
+    async addSubject(name) {
       const db = requireDb();
       const count = get().nodes.filter((n) => n.parent_id === null).length;
       const node = await repo.createNode(db, {
         parent_id: null,
-        name,
+        name: name ?? "New project",
         unit: "hours",
         color: nextSubjectColor(count),
       });
       await afterAdd(node);
       set((s) => ({ expanded: new Set([...s.expanded, node.id]) }));
+      if (!name) askName(node);
       return node;
     },
 
-    async addChild(parentId, name = "New task") {
+    async addChild(parentId, name) {
       const db = requireDb();
       const own = get().rollup.get(parentId);
       const parent = get().nodes.find((n) => n.id === parentId);
-      const node = await repo.createNode(db, { parent_id: parentId, name, est_effort: 1 });
+      const node = await repo.createNode(db, { parent_id: parentId, name: name ?? "New task", est_effort: 1 });
       await afterAdd(node);
+      if (!name) askName(node);
       // A task that gains its first child stops using its own percent. Say so, or
       // the progress looks lost; it is kept and comes back when the child goes.
       if (parent && own?.isLeaf && own.pct > 0) {
@@ -373,15 +385,16 @@ export const useApp = create<AppState>((set, get) => {
       return node;
     },
 
-    async addNear(id, name = "New task") {
+    async addNear(id, name) {
       const node = get().nodes.find((n) => n.id === id);
       const isTask = node?.parent_id && (get().rollup.get(id)?.isLeaf ?? true);
       if (!node || !isTask) return get().addChild(id, name);
       const db = requireDb();
       const sibs = childrenOf(get().nodes).get(node.parent_id) ?? [];
-      const created = await repo.createNode(db, { parent_id: node.parent_id, name, est_effort: 1 });
+      const created = await repo.createNode(db, { parent_id: node.parent_id, name: name ?? "New task", est_effort: 1 });
       await repo.moveNode(db, created.id, node.parent_id, sibs.findIndex((n) => n.id === id) + 1);
       await afterAdd(created);
+      if (!name) askName(created);
       return created;
     },
 

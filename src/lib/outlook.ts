@@ -31,7 +31,7 @@ export function outlookSummary(velocity: VelocityRow[]): OutlookSummary {
         rows.length === 1
           ? `${worst.name} is behind schedule`
           : behind.length === rows.length
-            ? `All ${rows.length} projects are behind schedule`
+            ? `${rows.length === 2 ? "Both" : `All ${rows.length}`} projects are behind schedule`
             : `${behind.length} of ${rows.length} projects ${behind.length === 1 ? "is" : "are"} behind schedule`,
       detail:
         worst.outlook!.verdict === "overdue"

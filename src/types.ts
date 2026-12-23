@@ -264,7 +264,7 @@ export const DEFAULT_SETTINGS: Settings = {
     longBreakMinutes: 15,
   },
   theme: "system",
-  skin: "paris",
+  skin: "louvre",
   sound: true,
   unassigned_badge_threshold_hours: 1,
   csv_mirror: true,

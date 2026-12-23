@@ -314,7 +314,7 @@ function FocusRow({
             <RangeSlider value={Math.round(item.pct)} onCommit={(v) => setPct(node.id, v)} className="w-full" color={color} ariaLabel={`Percent complete of ${node.name}`} />
           ) : (
             <span className="w-full" title={fromChecklist ? "Set by the checklist" : "Rolled up from the tasks below"}>
-              <ProgressBar pct={item.pct} color={color} />
+              <ProgressBar pct={item.pct} color={color} label={node.name} />
             </span>
           )}
         </div>

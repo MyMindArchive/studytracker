@@ -410,7 +410,7 @@ export function SettingsView() {
 
           <Section title="Storage" desc="One SQLite file plus CSV mirrors. Excel and Python can read the CSVs directly while the app is running.">
             <div className="flex items-center gap-2">
-              <input className="input flex-1 font-mono text-xs" readOnly value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
+              <input className="input flex-1 font-mono text-xs" readOnly aria-label="Where the data is kept" value={dbPath || "Browser storage (IndexedDB), running outside the desktop shell"} />
               {isTauri() && (
                 <>
                   <button className="btn" onClick={changeFolder}>

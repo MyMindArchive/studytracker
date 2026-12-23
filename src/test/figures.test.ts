@@ -45,6 +45,12 @@ describe("outlookSummary", () => {
     expect(s.detail).toBe("The widest gap is B. At this pace it reaches 30% by its deadline.");
   });
 
+  it("says both for two and all for more", () => {
+    const late = (n: number) => outlookSummary(Array.from({ length: n }, (_, i) => row(`P${i}`, 20, { projectedPct: 30 }))).title;
+    expect(late(2)).toBe("Both projects are behind schedule");
+    expect(late(3)).toBe("All 3 projects are behind schedule");
+  });
+
   it("does not repeat the name of a single project", () => {
     const s = outlookSummary([row("Thesis", 40, { projectedPct: 60 })]);
     expect(s.title).toBe("Thesis is behind schedule");

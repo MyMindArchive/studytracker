@@ -16,16 +16,16 @@ export interface SkinDef {
 /** The first is the default: DEFAULT_SETTINGS and index.html name it too. */
 export const SKINS: SkinDef[] = [
   {
-    id: "paris",
-    label: "Paris",
-    blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
-    swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
-  },
-  {
     id: "louvre",
     label: "Louvre",
     blurb: "A walk through the museum, one room for each screen. Every project is a canvas on its way from chalk to paint. By day or by lamplight.",
     swatch: ["#822a24", "#fdf9f0", "#74201f", "#e3b655"],
+  },
+  {
+    id: "paris",
+    label: "Paris",
+    blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
+    swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
   },
   {
     id: "mont",
