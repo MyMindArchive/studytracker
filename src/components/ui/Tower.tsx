@@ -96,7 +96,12 @@ export function Tower({ share, className, mirror }: { share: number; className?:
           <clipPath id={`${id}c`}>
             <rect x={-HALF} width={HALF * 2} y={top} height={HEIGHT - top} />
           </clipPath>
-          <g className="tower-lit">
+          {/* the glow is an SVG filter, because WebKit (the Mac app, Safari) ignores a CSS one inside a drawing */}
+          <filter id={`${id}g`} filterUnits="userSpaceOnUse" x={-HALF - 90} y={-90} width={HALF * 2 + 180} height={HEIGHT + 180} colorInterpolationFilters="sRGB">
+            <feDropShadow dx={0} dy={0} stdDeviation={5} floodOpacity={0.6} style={{ floodColor: "var(--lamp)" }} />
+            <feDropShadow dx={0} dy={0} stdDeviation={26} floodOpacity={0.45} style={{ floodColor: "var(--lamp)" }} />
+          </filter>
+          <g filter={`url(#${id}g)`}>
             <g clipPath={`url(#${id}c)`}>
               <Iron kind="lit" id={`${id}l`} />
             </g>

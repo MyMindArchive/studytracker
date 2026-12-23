@@ -889,7 +889,6 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
     mask-composite: intersect;
   }
   .tower { overflow: visible; } /* its glow reaches past the drawing */
-  .tower-lit { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lamp) 60%, transparent)) drop-shadow(0 0 26px color-mix(in srgb, var(--lamp) 45%, transparent)); }
 
   /* the poster: finding and next steps in the sky, the trees and the tower on the bank, the boats on the river */
   html[data-skin="paris"] .card.outlook {
