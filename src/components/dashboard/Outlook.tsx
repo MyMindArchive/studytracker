@@ -5,13 +5,16 @@ import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
-import { Disc } from "../ui/Disc";
 import { DoNext } from "../ui/DoNext";
 import { Gallery } from "../ui/Gallery";
 import { Mont } from "../ui/Mont";
+import { Avenue } from "../kyoto/Avenue";
+import { City } from "../kyoto/City";
+import { Cloud } from "../kyoto/Cloud";
+import { AVENUES } from "../../lib/kyoto";
 import { Seine } from "../ui/Seine";
 
-/** More rings than this would be too thin to read as rings, and more canvases too small to be pictures. */
+/** More canvases than this would be too small to be pictures, and more rows would push the page away. */
 const MAX_SHOWN = 10;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
@@ -27,17 +30,8 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
 
   return (
     <section className="card outlook col-span-12" data-many={shown.length > 8} style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
-      {/* The same numbers as the table, as a disc, canvases in the red gallery, boats on the Seine, or the Mont with a way across the bay in every row of the table; the skin shows one. */}
+      {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine, the Mont with a way across the bay in every row of the table, or the pagoda with an avenue in every row; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
-        <div className="outlook-disc">
-          <Disc rings={measures.length > 0 ? measures : undefined} active={active} />
-          {measures.length > 0 && (
-            <p className="disc-number">
-              <span className="stat text-4xl">{Math.round(overall)}%</span>
-              <span className="text-xs text-muted">of all work done</span>
-            </p>
-          )}
-        </div>
         <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
         <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
         <div className="outlook-mont">
@@ -49,12 +43,15 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </p>
           )}
         </div>
+        <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
       </div>
       <header className="outlook-head">
+        <Cloud shape="head" />
         <h1 className="outlook-title">{title}</h1>
         <p className="mt-2 max-w-[75ch] text-balance text-sm text-muted">{detail}</p>
       </header>
       <div className="outlook-projects">
+        <Cloud shape="low" />
         {shown.length > 0 && (
           <table className="outlook-table w-full text-sm">
             <thead className="table-head text-left">
@@ -69,7 +66,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
             </thead>
             <tbody>
               {shown.map((v, i) => (
-                <OutlookRow key={v.subjectId} v={v} parts={measures[i].parts} dim={active !== null && active !== v.subjectId} onHover={setActive} />
+                <OutlookRow key={v.subjectId} v={v} parts={measures[i].parts} no={wall.get(v.subjectId) ?? 0} dim={active !== null && active !== v.subjectId} onHover={setActive} />
               ))}
             </tbody>
           </table>
@@ -83,6 +80,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         )}
       </div>
       <div className="outlook-next">
+        <Cloud shape="next" />
         <DoNext />
       </div>
     </section>
@@ -106,16 +104,25 @@ function Crossing({ parts, tide, color }: { parts: Part[]; tide: boolean; color:
   );
 }
 
-function OutlookRow({ v, parts, dim, onHover }: { v: VelocityRow; parts: Part[]; dim: boolean; onHover: (id: string | null) => void }) {
+function OutlookRow({ v, parts, no, dim, onHover }: { v: VelocityRow; parts: Part[]; /** which avenue is its own */ no: number; dim: boolean; onHover: (id: string | null) => void }) {
   const o = v.outlook && !v.outlook.inherited ? v.outlook : null;
   return (
     <tr className="outlook-row tabular-nums" data-dim={dim} onPointerEnter={() => onHover(v.subjectId)} onPointerLeave={() => onHover(null)}>
       <td className="max-w-0 py-1.5" style={{ width: "50%" }}>
         <span className="flex items-center gap-3">
           <span className="dot h-3 w-3" style={{ background: projectColor(v.color) }} />
-          <span className="truncate font-medium">{v.name}</span>
+          <span className="avenue-sign" style={{ background: projectColor(v.color) }} lang="ja" aria-hidden>
+            {AVENUES[no].kanji}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium" title={v.name}>
+              {v.name}
+            </span>
+            <span className="avenue-name text-xs text-muted">{AVENUES[no].name} avenue</span>
+          </span>
         </span>
         <Crossing parts={parts} tide={o !== null} color={projectColor(v.color)} />
+        <Avenue parts={parts} no={no} color={projectColor(v.color)} />
       </td>
       <td className="py-1.5 pl-3 text-right">{Math.round(v.currentPct)}%</td>
       <td className={`py-1.5 pl-3 text-right ${!o ? "text-muted" : o.verdict === "on-track" ? "text-ok" : o.verdict === "tight" ? "text-warn" : "text-danger"}`}>

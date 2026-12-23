@@ -38,6 +38,8 @@ windows-launcher/          StudyTracker.cmd + serve.ps1 (PowerShell HttpListener
 README.md                  full spec: data model, roll-up rules, screens, skins, keyboard, assumptions
 DATABASE.md                the database rules, the book behind each, what is kept over time
 DESIGN.md                  the design rules, the book behind each, and where the app follows it
+art/kyoto/                 the code that draws the pictures of the Kyoto skin into src/assets/kyoto; the app never runs it.
+                           Its README.md says how
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -59,7 +61,9 @@ index.css                  ALL styling: the five text sizes, design tokens on :r
 types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings (incl.
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
                            MediaAsset (name + data: URL), DEFAULT_SETTINGS, RollupMode,
-                           SkinId, SUBJECT_COLORS
+                           SkinId, SeasonChoice, SUBJECT_COLORS
+assets/kyoto/              the pictures of the Kyoto skin, layer by layer (-day and -night, or one for each season), its paper,
+                           and the font for the characters on the signs. Loaded by the CSS of that skin only
 platform.ts                Tauri-vs-browser shim: homeDir, pickFolder/pickOpenFile/pickSaveFile,
                            ensureDir, writeText/writeBytes/readText, downloadBlob, saveBytes,
                            openPath, notify, backupDatabase, readBytes,
@@ -173,6 +177,8 @@ walk.ts     what the rooms of the Louvre skin show: floorPlan (wings and rooms, 
             spread (keeps labels apart), finishedWorks (projects at 100%, with date and hours)
 paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which (wallOf: by the
             order they were made in, for good), and the rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
+            no post crosses), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle, or ink in the Mont, when it covers a share of the area
@@ -208,7 +214,7 @@ xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts
             Only writes; nothing in the app reads .xlsx files
 track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-skins.ts    SKINS registry: louvre | paris | mont | clean (label, blurb, swatch); the first is the default
+skins.ts    SKINS registry: louvre | kyoto | paris | mont (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else
 ids.ts      uid(), nowIso()
@@ -228,7 +234,7 @@ layout/AppShell.tsx        layout is in classes (.app-shell, .sidebar, .nav-list
 layout/ViewHeader.tsx      the strip every screen but the dashboard opens with: name, finding
                            (lib/findings), actions on the right; its left edge is 1.25rem, as in rows
 layout/TodayFigure.tsx     today against the daily target, at the foot of the sidebar, as the
-                           skin's symbol: half ring, pyramid, tower or Mont
+                           skin's symbol: pyramid, paper window, tower or Mont
 tree/TreeView.tsx          flattens nodes into FlatRow[] (sorted per sibling group by
                            useApp.treeSort), sort control, resizable columns + details-pane
                            splitter (widths in localStorage studytracker.tree_cols /
@@ -245,12 +251,13 @@ tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fie
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
-timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris and
+timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right (in Paris, Kyoto and
                            the Louvre the picture on the left, all of these on the right);
                            single/cycle controls, presets, the count-up's goal (Goal:
-                           .goal-stage shows the skin's figure, small, beside GoalPicker);
-                           .timer-scene is the large picture of Paris (Seine without boats) and of the
-                           Louvre (walk/Easel), both up to sessionShare, and hidden in the other two,
+                           .goal-stage shows the Mont, small, beside GoalPicker);
+                           .timer-scene is the large picture of Paris (Seine without boats), of the
+                           Louvre (walk/Easel) and of Kyoto (kyoto/StoneGarden), all up to sessionShare,
+                           and hidden in the Mont skin,
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
@@ -258,23 +265,24 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
-dashboard/Outlook.tsx      top of the dashboard: disc, the red gallery, the Seine or the Mont (one
-                           shown per skin), deadline table with a Crossing in each row (.crossing,
-                           Mont skin only), do next
+dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine or the Mont (one
+                           shown per skin), deadline table with a Crossing (.crossing, Mont
+                           skin only) and an Avenue (.avenue, Kyoto only) in each row, do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
                            its card shares
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
-                           (backdrop, overlay, bell), roll-up rule, skin/theme/sound,
+                           (backdrop, overlay, bell), roll-up rule, skin/season/theme/sound,
                            CSV mirror, xlsx export, CSV merge w/ preview,
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
-ui/Disc.tsx, ui/Pyramid.tsx, ui/Seine.tsx  the figures that draw a Measure. All are always in
-                           the page and CSS shows the one the skin asks for (.disc / .gallery /
+ui/Pyramid.tsx, ui/Seine.tsx  figures that draw a Measure. All are always in
+                           the page and CSS shows the one the skin asks for (.gallery / .city /
                            .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
+ui/Disc.tsx                today as a ring around the timer's clock (.disc), in the Louvre and Kyoto
 ui/Gallery.tsx             the red wall of the Louvre skin: its canvases and their cards
 ui/Canvas.tsx              one canvas in its frame, in three states (chalk, brown, paint), for wall, easel and green
                            room; Paints holds the filters that make a line unsteady and paint streaky
@@ -289,6 +297,10 @@ walk/Store.tsx             Inbox: untagged sessions seen from the back, as wide 
 walk/GreenRoom.tsx         Dashboard: finished projects at the end of the page (.green-room)
 walk/Workbench.tsx         Settings: a tool for every section, a click goes there (.workbench). A new section needs a
                            tool of the same title; walk.test.ts fails without
+kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboard), Avenue (a table row), Chest (Tree), GardenPath
+                           (Focus), StoneGarden (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
+                           a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud and Slip are
+                           the clouds under the words and the signs. The pictures themselves are CSS backgrounds
 ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
@@ -316,13 +328,14 @@ treeSort.test.ts           tree sort keys, inherited deadlines, priority score, 
 timer.test.ts              the count-up's goal: rings once, keeps running, is remembered
 walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs, which painting a
                            project gets, the green room, a tool for every section, contrast in both themes
+kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, parcels, shelves, stamps
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
                            the water levels
                            and the pace charts
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file
 design.test.ts             the five text sizes of DESIGN.md are the only ones in use; no red in the
-                           menu of the Mont skin
+                           menu of the Mont skin; every picture and every season of the Kyoto skin is there
 ```
 
 ## src-tauri/ — desktop shell (Rust)

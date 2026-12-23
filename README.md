@@ -230,8 +230,8 @@ inherited by everything beneath it.
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch towards a goal in hours, set beside the clock and kept as a
   setting. Once round the ring is the goal, and past it the ring stays full; the dial says at what
-  time the goal is reached. The skin's figure (tower, pyramid or Mont) fills up to it as well. In Paris the tower is the
-  large picture and the clock is small beside it, and there it also fills through a Single or a Cycle. Reaching
+  time the goal is reached. The skin's figure fills up to it as well. In the Louvre, Kyoto and Paris it is a
+  large picture with the clock small beside it, and there it also fills through a Single or a Cycle. Reaching
   the goal rings once and the clock goes on. The session is written when you press Finish, and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
@@ -248,8 +248,8 @@ inherited by everything beneath it.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
-* **Dashboard**: opens with whether the deadlines will be met: one ring (or pyramid,
-  or boat on the Seine, depending on the skin) per project with what is done and, lighter, where the pace lands
+* **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine,
+  or crossing of the bay, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -307,6 +307,21 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
   A project keeps the same painting in all rooms. In a narrow or low window the plan and the stairs give way to the lists.
   Today's hours are a glass pyramid of 100 panes at the foot of the menu, one lit pane for each percent. Priority runs from light to dark slate.
+* **Kyoto**: the city as a woodblock print, in Prussian blue, straw and moss on paper, by day or by night, headings in Noto Serif. Each
+  project is an avenue: clear with its shops and people as far as it is done, misty as far as the pace gets it by the
+  deadline, under a cloud where something is still missing then. The festival float stands where the work is. The pagoda is all work
+  together, printed in colour up to the share that is done. The menu leads through one house, a place for every screen:
+  * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Click a drawer to go to its task.
+  * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
+  * *Timer, the stone garden*: the gravel is raked as far as the session is.
+  * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.
+  * *Dashboard, the folding screen*, and at the end of the page a stamp book for finished projects, with the date and the hours.
+  * *Settings, the shelves*: a thing for every section. Click one to go there.
+
+  Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and
+  February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
+  that late. It changes the trees and nothing else.
+  Today's hours are a paper window at the foot of the menu that lights up from below.
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
   all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
@@ -319,13 +334,11 @@ Four skins restyle the whole app without touching layout or data, each in light 
   crossing of the bay inside its own table row: a solid line for what is done, steps for where the
   pace leads by the deadline, water for what is still missing then. The island is inked from
   the water up by the share of all work that is done. The menu never holds red.
-* **Clean**: the original, quiet greys. Progress is rings, one per project, all of the same area so
-  that one percent takes the same amount of colour on each.
 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
-the tower, the Mont, or a half ring in Clean.
+the window, the tower or the Mont.
 
-The rings, the canvases, the boats and the crossings are charts of the same numbers. All are drawn and the skin
+The canvases, the avenues, the boats and the crossings are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,

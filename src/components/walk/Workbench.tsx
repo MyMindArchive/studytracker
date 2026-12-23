@@ -83,20 +83,22 @@ const TOOLS: Record<string, ReactNode> = {
 /** The id a section can be reached by. */
 export const sectionId = (title: string) => `settings-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
 
+/** Scrolls to a section of the settings and puts the focus there. */
+export function goToSection(title: string) {
+  const at = document.getElementById(sectionId(title));
+  at?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  at?.focus({ preventScroll: true });
+}
+
 /**
  * The workshop behind the galleries: a tool on the bench for every section of the settings, and a click goes
  * there. The page is three screens long, so the picture is its index. For the skin that shows it.
  */
 export const Workbench = memo(function Workbench() {
-  const go = (title: string) => {
-    const at = document.getElementById(sectionId(title));
-    at?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    at?.focus({ preventScroll: true });
-  };
   return (
     <nav className="workbench" aria-label="Sections">
       {Object.entries(TOOLS).map(([title, tool]) => (
-        <button key={title} className="tool text-xs" onClick={() => go(title)}>
+        <button key={title} className="tool text-xs" onClick={() => goToSection(title)}>
           <svg viewBox="-36 -62 72 66" aria-hidden>
             {tool}
           </svg>

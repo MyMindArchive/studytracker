@@ -1,7 +1,7 @@
 import type { SqlDriver } from "./driver";
 import type { ImportedNodeRow } from "../lib/csv";
 import type { ChecklistItem, DbNode, MediaAsset, NodeStatus, PctHistory, RollupMode, Session, SessionSource, Settings, StatusHistory } from "../types";
-import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SESSION_SOURCES, nextSubjectColor } from "../types";
+import { clampPriority, DEFAULT_SETTINGS, PACE_PERIODS, ROLLUP_MODES, SEASON_CHOICES, SESSION_SOURCES, nextSubjectColor } from "../types";
 import { cleanAmount, cleanDay, cleanInstant, cleanWhole, momentAfter } from "../lib/clean";
 import { SKIN_IDS } from "../lib/skins";
 import { uid, nowIso } from "../lib/ids";
@@ -582,6 +582,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     // Read from the registry rather than a second copy of the list: a skin added
     // to SKINS but missed here was silently reverted to the default on save.
     skin: oneOf(raw.skin, SKIN_IDS, d.skin),
+    season: oneOf(raw.season, SEASON_CHOICES, d.season),
     sound: typeof raw.sound === "boolean" ? raw.sound : d.sound,
     unassigned_badge_threshold_hours: finiteOr(raw.unassigned_badge_threshold_hours, d.unassigned_badge_threshold_hours),
     csv_mirror: typeof raw.csv_mirror === "boolean" ? raw.csv_mirror : d.csv_mirror,

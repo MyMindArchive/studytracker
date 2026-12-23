@@ -12,13 +12,15 @@ import { backupFromFiles, type PickedFile } from "../../lib/restore";
 import { mirrorFiles, writeMirror } from "../../lib/mirror";
 import { DB_FILENAME, rememberStoragePath } from "../../db";
 import { earlierFile } from "../../db/idb";
-import { PACE_PERIODS, ROLLUP_MODES, type PacePeriodDays, type Settings } from "../../types";
+import { PACE_PERIODS, ROLLUP_MODES, SEASON_CHOICES, type PacePeriodDays, type Settings } from "../../types";
 import { ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { SKINS } from "../../lib/skins";
+import { seasonOf } from "../../lib/kyoto";
 import { cn } from "../../lib/cn";
 import { SqlJsDriver } from "../../db/sqljs";
 import { ViewHeader } from "../layout/ViewHeader";
 import { sectionId, Workbench } from "../walk/Workbench";
+import { Shelves } from "../kyoto/Shelves";
 
 const PACE_PERIOD_LABEL: Record<PacePeriodDays, string> = { 2: "2 days", 3: "3 days", 7: "Week" };
 const PACE_PERIOD_HELP: Record<PacePeriodDays, string> = {
@@ -168,6 +170,7 @@ export function SettingsView() {
       <ViewHeader title="Settings" finding="every change is saved at once" />
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         <Workbench />
+        <Shelves />
         <div className="settings-cards">
           {/* what is changed most comes first; what is counted, and the data itself, after it */}
           <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">
@@ -197,6 +200,18 @@ export function SettingsView() {
                 ))}
               </div>
             </Field>
+            {/* only the skin with trees shows it */}
+            <div className="season-field">
+              <Field label="Season" hint={settings.season === "auto" ? `the date says ${seasonOf(new Date())}` : undefined} inline>
+                <div className="seg">
+                  {SEASON_CHOICES.map((s) => (
+                    <button key={s} onClick={() => update("season", s)} className="seg-item" data-active={settings.season === s} aria-pressed={settings.season === s}>
+                      {s === "auto" ? "by date" : s}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            </div>
           </Section>
 
           <Section title="Targets">

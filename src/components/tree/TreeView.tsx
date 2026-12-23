@@ -18,6 +18,7 @@ import { tracksOf, type Track } from "../../lib/track";
 import { floorPlan, roomOf } from "../../lib/walk";
 import { Metro } from "../walk/Metro";
 import { Plan } from "../walk/Plan";
+import { Chest } from "../kyoto/Chest";
 import { cn } from "../../lib/cn";
 import { clamp, isNumber, PANE, paneFit, readJson, useHorizontalDrag, useWidth, writeJson } from "../../lib/resize";
 
@@ -250,6 +251,7 @@ export function TreeView() {
             <>
             <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <Metro lines={wings} next={nextRoom} onOpen={goTo} />
+            <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} />
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>

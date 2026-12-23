@@ -206,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "louvre" | "paris" | "mont" | "clean";
+export type SkinId = "louvre" | "kyoto" | "paris" | "mont";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {
@@ -221,6 +221,11 @@ export type BackgroundQuality = "1080p" | "2k";
 
 export type TimerMode = "single" | "cycle" | "countup";
 
+/** One of the four, or the one the date says. */
+export const SEASON_CHOICES = ["auto", "spring", "summer", "autumn", "winter"] as const;
+export type SeasonChoice = (typeof SEASON_CHOICES)[number];
+export type Season = Exclude<SeasonChoice, "auto">;
+
 export interface Settings {
   daily_target_hours: number;
   storage_path: string;
@@ -232,6 +237,8 @@ export interface Settings {
   cycle_defaults: CycleDefaults;
   theme: "system" | "light" | "dark";
   skin: SkinId;
+  /** what the trees of the Kyoto skin wear */
+  season: SeasonChoice;
   sound: boolean;
   unassigned_badge_threshold_hours: number;
   csv_mirror: boolean;
@@ -265,6 +272,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   theme: "system",
   skin: "louvre",
+  season: "auto",
   sound: true,
   unassigned_badge_threshold_hours: 1,
   csv_mirror: true,

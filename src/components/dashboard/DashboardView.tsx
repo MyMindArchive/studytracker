@@ -44,6 +44,7 @@ import { HourBar } from "./HourBar";
 import { finishedWorks } from "../../lib/walk";
 import { wallOf } from "../../lib/paintings";
 import { GreenRoom } from "../walk/GreenRoom";
+import { StampBook } from "../kyoto/StampBook";
 import { Outlook } from "./Outlook";
 import { PacePanels } from "./PacePanels";
 
@@ -337,7 +338,12 @@ export function DashboardView() {
             </section>
           </>
         )}
-        {nodes.length > 0 && <GreenRoom works={finished} wall={wall} />}
+        {nodes.length > 0 && (
+          <>
+            <GreenRoom works={finished} wall={wall} />
+            <StampBook works={finished} wall={wall} />
+          </>
+        )}
       </div>
     </div>
   );
