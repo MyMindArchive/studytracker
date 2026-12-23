@@ -299,6 +299,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   projects hang there, each with a painting of its own. A few visitors keep it company; they stand for nothing and never move. The menu is one walk through the museum, a room for every screen:
   * *Tree, the plan*: a wing for every open project, a room for every task, coloured as far as it is done, and a dotted line to
     the open task or the next one. Point at a room to see its name and its row in the list, click it to go to its task.
+    In a project with more than seven tasks those that are done share a room, and so do those that are far off.
   * *Focus, the stairs*: the first six tasks climb to the Winged Victory, one step for every five percent. The red label is what to do next.
   * *Timer, the studio*: the project's canvas on an easel, painted as far as the session is.
   * *Inbox, the store*: every session without a task is a canvas with its face to the wall, as wide as it was long. Click one to tick it.

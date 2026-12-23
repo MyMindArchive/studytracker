@@ -111,8 +111,9 @@ export function TreeView() {
   const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs) }, 1)[0]?.node.id ?? null, [nodes, rollup, dailyTarget, todayMs]);
   const openRoom = useMemo(() => roomOf(selectedNodeId, nodes), [selectedNodeId, nodes]);
   const nextRoom = useMemo(() => roomOf(next, nodes), [next, nodes]);
-  const goTo = useCallback((id: string) => {
-    const parent = useApp.getState().nodes.find((n) => n.id === id)?.parent_id;
+  /** to the row of `id`, or to what is in it, if it is to be unfolded */
+  const goTo = useCallback((id: string, unfold = false) => {
+    const parent = unfold ? id : useApp.getState().nodes.find((n) => n.id === id)?.parent_id;
     if (parent) useApp.setState((s) => ({ expanded: new Set(s.expanded).add(parent) }));
     useApp.getState().select(id);
     requestAnimationFrame(() => document.querySelector(`[data-node="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" }));
@@ -141,7 +142,8 @@ export function TreeView() {
   }, [deleteNode]);
 
   const allIds = nodes.filter((n) => (kids.get(n.id) ?? []).length > 0).map((n) => n.id);
-  const anyExpanded = expanded.size > 0;
+  // what is seen to be open: a group folded away inside its project stays in `expanded` for when that opens again
+  const anyExpanded = rows.some((r) => r.hasChildren && r.expanded);
   const manual = treeSort === "manual";
   const sortOption = TREE_SORT_OPTIONS.find((o) => o.id === treeSort) ?? TREE_SORT_OPTIONS[0];
 

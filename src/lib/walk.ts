@@ -48,17 +48,44 @@ export function floorPlan(nodes: DbNode[], rollup: Map<string, NodeRollup>): Win
     });
 }
 
-/** With more tasks than this a project wants the whole width, or its parts get too thin to point at. */
+/** With more tasks than this a project needs more room, or its parts get too thin to point at. */
 const MANY_TASKS = 7;
 
 /**
- * Which projects get the whole width, from the number of tasks in each, when the others share it. As many as `fits`
- * allows for the number of narrow and of wide ones: those with the most tasks first, and those with as many alike.
+ * Which projects get more room, from the number of tasks in each. As many as `fits` allows for the number of small
+ * and of large ones: those with the most tasks first, and those with as many alike.
  */
-export function fullWidth(tasks: number[], fits: (narrow: number, wide: number) => boolean): boolean[] {
+export function roomier(tasks: number[], fits: (small: number, large: number) => boolean): boolean[] {
   const least = [...new Set(tasks.filter((n) => n > MANY_TASKS))].sort((a, b) => a - b);
   const from = least.find((n) => fits(tasks.filter((t) => t < n).length, tasks.filter((t) => t >= n).length)) ?? Infinity;
   return tasks.map((n) => n >= from);
+}
+
+/** One room as it is drawn: a task, or several without walls between them. */
+export interface Hall extends Room {
+  tasks: Room[];
+}
+
+/** So many tasks of a large project keep a room of their own. */
+const OWN_ROOMS = 3;
+
+/**
+ * The rooms of a wing as they are drawn. A project with many tasks keeps apart only those that matter now: the one
+ * the way leads to, those that are begun, then the next ones. What is done is one hall before them, what is left one
+ * hall after them. A hall is as wide as its tasks together, so the colour still covers the percent of the project.
+ */
+export function halls(rooms: Room[], to: string | null): Hall[] {
+  const own = (r: Room): Hall => ({ ...r, tasks: [r] });
+  if (rooms.length <= MANY_TASKS) return rooms.map(own);
+  const open = rooms.filter((r) => r.done < 1 || r.id === to);
+  const first = (r: Room) => (r.id === to ? 0 : r.done > 0 ? 1 : 2);
+  const near = new Set([...open].sort((a, b) => first(a) - first(b)).slice(0, OWN_ROOMS));
+  const hall = (tasks: Room[]): Hall[] => {
+    if (tasks.length < 2) return tasks.map(own);
+    const share = tasks.reduce((a, r) => a + r.share, 0);
+    return [{ id: `${tasks[0].id}+`, name: tasks.map((r) => r.name).join(", "), share, done: tasks.reduce((a, r) => a + r.share * r.done, 0) / share, tasks }];
+  };
+  return [...hall(rooms.filter((r) => !open.includes(r))), ...rooms.filter((r) => near.has(r)).map(own), ...hall(open.filter((r) => !near.has(r)))];
 }
 
 /** The room a task is in: the task itself or the one above it right under its project. */
