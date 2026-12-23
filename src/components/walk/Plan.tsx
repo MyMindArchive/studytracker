@@ -32,7 +32,7 @@ const count = (hall: Hall) => `${hall.tasks.length} ${hall.done === 1 ? "done" :
  * and the walls have doors only where it goes. The rooms carry no names, which were cut short in all but the widest:
  * pointing at one names it beside its project and lights up its row in the tree. For the skin that shows it.
  */
-export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { wings: Wing[]; to: string | null; here: boolean; onOpen: (id: string) => void; onPoint: (id: string | null) => void }) {
+export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { wings: Wing[]; to: string | null; here: boolean; onOpen: (id: string, unfold?: boolean) => void; onPoint: (id: string | null) => void }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<string | null>(null);
   const point = (id: string | null, row = true) => {
@@ -125,7 +125,7 @@ export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { w
                 {l.rooms.map((r) => {
                   const one = r.tasks.length === 1;
                   return (
-                    <div key={r.id} className="plan-room text-xs" data-open={r.id === to && here} style={{ left: r.x, top: l.y, width: r.w, height: ROOM }} onClick={() => onOpen(one ? r.id : l.id)} onPointerEnter={() => point(r.id, one)} onPointerLeave={() => point(null)}>
+                    <div key={r.id} className="plan-room text-xs" data-open={r.id === to && here} style={{ left: r.x, top: l.y, width: r.w, height: ROOM }} onClick={() => (one ? onOpen(r.id) : onOpen(l.id, true))} onPointerEnter={() => point(r.id, one)} onPointerLeave={() => point(null)}>
                       {!one && r.w >= COUNT && <span className="plan-count">{count(r)}</span>}
                     </div>
                   );
