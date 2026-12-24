@@ -17,6 +17,7 @@ import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
 import { StoneGarden } from "../kyoto/StoneGarden";
 import { Junk } from "../halong/Junk";
+import { Lanterns } from "../vietnam/Lanterns";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Seine } from "../ui/Seine";
@@ -128,6 +129,7 @@ export function TimerView() {
               <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
               <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
               <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
+              <Lanterns share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
             </div>
             <div className="timer-dial">
               <div className="dial-wrap">

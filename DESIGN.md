@@ -19,7 +19,7 @@ cover, so where the book itself says otherwise, the book wins.
 4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. On its plan
    the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent, as is one stone on the garden path in Kyoto. The water in the timer's basin covers its share
    of the circle, not of its height, because a circle narrows towards the top, and so does a sail on Ha Long Bay. The Eiffel
-   Tower and the pagoda are read against a level line, so there it is the height that counts. (Tufte)
+   Tower, the pagodas, a lotus on its stem and a lantern are read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
 6. **Pick the mark by the kind of data.** Length and position for amounts, light to dark
@@ -306,6 +306,28 @@ data to show: they are the table of contents of that page.
     added to it. (Lupton)
   * *What it was drawn from.* The two rocks were traced from photographs of the bay on Wikimedia Commons. The boats and how a lacquer panel is built up
     are from general knowledge.
+* **Vietnam**: the country in silk embroidery, by day on ivory and by night on indigo. It stands beside Ha Long Bay and does not replace it.
+  * *Done is thread, the rest is pencil.* An embroiderer draws the whole picture on the silk first and then covers it. That is what progress is,
+    so every screen uses it and nobody has to learn a second sign: the pagoda, the terraces, the lanterns and the lotus in the menu. (Norman, Tufte)
+  * *A material, not a filter.* Every stitch is laid by itself: it follows the shape it lies in, stops where the colour changes, has a lit and a
+    shaded side and shines by the way it lies. No two are the same length. (Jones, Alexander)
+  * *New colours, not the ones of the bay.* Jade, lotus pink and saffron on ivory, plum for the darkest thread. There is no black and no gold ground, so the two
+    Vietnamese skins cannot be taken for each other. (Itten, Albers)
+  * *A lotus for every project.* Its height is the percent, on one scale for all, and it opens in five steps from bud to full. The bars in the table give
+    the exact comparison. The colour of a project is laid under thread that was stitched without it, so any colour works. (Cleveland and McGill)
+  * *The pagoda is all of them.* The One Pillar Pagoda in Hanoi was built to look like a lotus that rises from its pond, so it belongs among them. It is
+    the largest thing in the picture and carries the only number in it. (Poore)
+  * *One wonder at a time.* In the old tale the carp that leaps over the gate becomes a dragon. A carp leaps from 90% on, and the first finished project
+    has the dragon. At first every finished one had it, and six in a row were a pattern on a curtain. (Gombrich)
+  * *One country, one place for each screen.*
+    * *Focus, rice terraces.* The first five tasks, the nearest is what to do next. Each is planted from the left, and somebody stands where the work
+      has got to. The terraces are cut and never squeezed, so the full width is always 100%. (Bertin)
+    * *Timer, four lanterns over Hoi An.* One after the other is lit, each a quarter of the goal, and it can be read from across the room. (Edwards)
+    * *Inbox, the floating market.* A boat has goods nobody has sorted yet. An empty river is the goal. (Norman)
+    * *Tree and Settings* get plain silk and a small view beside the title, as on the bay. (Few)
+  * *Night has its lamps on.* The same drawing goes darker and bluer, but the moon, the windows and the lanterns are stitched in their own light. (Albers)
+  * *What it was drawn from.* General knowledge. No photograph of the pagoda, the houses of Hoi An or the boats was looked at for it, so look before
+    relying on a detail of them.
 
 ## Books and what was read about them
 

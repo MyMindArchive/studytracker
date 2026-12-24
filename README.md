@@ -249,7 +249,7 @@ inherited by everything beneath it.
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting.
 * **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine
-  or on Ha Long Bay, depending on the skin) per project with what is done and, lighter, where the pace lands
+  or on Ha Long Bay, or lotus in a pond, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -336,11 +336,17 @@ Four skins restyle the whole app without touching layout or data, each in light 
   finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one
   large sail in four panels that fills up to the goal. In the inbox a session without a task is a boat whose sail has no
   colour yet. The rocks are the Trong Mai pair, laid in eggshell as lacquer painters do for white.
+* **Vietnam**: the country in silk embroidery, on ivory silk by day and on indigo at night, in Be Vietnam Pro. One rule on
+  every screen: what is done is laid in thread, what is left is only pencilled on the silk. On the dashboard every project is a
+  lotus that rises and opens as the work gets done, and the One Pillar Pagoda is stitched from the foot up as far as all work
+  together is. A carp leaps beside a project from 90%, and the first finished one gets the dragon it turns into. Focus is rice terraces,
+  planted as far as each task is done. The timer is four lanterns over the river of Hoi An, a quarter of the goal each. The inbox is
+  a floating market with a boat for every session that has no task.
 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
-the window, the tower or the sail.
+the window, the tower, the sail or a lotus.
 
-The canvases, the avenues and the boats are charts of the same numbers. All are drawn and the skin
+The canvases, the avenues, the boats and the lotus are charts of the same numbers. All are drawn and the skin
 shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default,
 or its successor: Ha Long Bay took the place of Mont-Saint-Michel.
 

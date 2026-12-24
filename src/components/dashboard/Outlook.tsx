@@ -8,6 +8,7 @@ import { projectColor } from "../../lib/projectColor";
 import { DoNext } from "../ui/DoNext";
 import { Gallery } from "../ui/Gallery";
 import { Bay } from "../halong/Bay";
+import { Pond } from "../vietnam/Pond";
 import { Avenue } from "../kyoto/Avenue";
 import { City } from "../kyoto/City";
 import { AVENUES } from "../../lib/kyoto";
@@ -15,7 +16,7 @@ import { Seine } from "../ui/Seine";
 
 /** More canvases than this would be too small to be pictures, and more rows would push the page away. */
 const MAX_SHOWN = 10;
-/** Finished projects join the open ones on the bay up to this many boats. */
+/** Finished projects join the open ones on the bay and in the pond up to this many. */
 const FLEET = 7;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
@@ -26,18 +27,19 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const [active, setActive] = useState<string | null>(null);
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
-  /** The bay has room for finished work too, behind what is still open. */
+  /** The bay and the pond have room for finished work too, behind what is still open. */
   const fleet = useMemo(() => [...shown, ...velocity.filter((v) => v.status === "done").slice(0, Math.max(0, FLEET - shown.length))], [shown, velocity]);
   const measures = useMemo(() => projectMeasures(shown), [shown]);
   const works = useMemo(() => measures.map((m, i) => ({ ...m, color: projectColor(shown[i].color) })), [measures, shown]);
 
   return (
     <section className="card outlook col-span-12" data-many={shown.length > 8} style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
-      {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine or on Ha Long Bay, or the pagoda with an avenue in every row; the skin shows one. */}
+      {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine or on Ha Long Bay, lotuses in a pond, or the pagoda with an avenue in every row; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
         <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
         <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
         <Bay fleet={fleet} active={active} />
+        <Pond fleet={fleet} overall={overall / 100} active={active} />
         <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
       </div>
       <header className="outlook-head">

@@ -16,6 +16,11 @@ import { ADRIFT, BOAT, CUTS, LARGE as JUNK, QUEUE, daySail, moor } from "../lib/
 import { Bay } from "../components/halong/Bay";
 import { Boat } from "../components/halong/Boat";
 import { Convoy } from "../components/halong/Convoy";
+import { ground, guests, LANTERNS, lit, MARKET, NAMES, plant, planted, raised, STAGES, TERRACES } from "../lib/vietnam";
+import { Lanterns } from "../components/vietnam/Lanterns";
+import { Market } from "../components/vietnam/Market";
+import { Pond } from "../components/vietnam/Pond";
+import { Terraces } from "../components/vietnam/Terraces";
 import { nodeWeeks } from "../lib/stats";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
@@ -443,6 +448,90 @@ describe("the bay", () => {
     expect(count(html, "convoy-boat")).toBe(QUEUE.length);
     // the first task is painted last, so it lies over the others
     expect(html.lastIndexOf("Task 0")).toBeGreaterThan(html.lastIndexOf("Task 1"));
+  });
+});
+
+describe("the silk of the Vietnam skin", () => {
+  const count = (html: string, what: string) => html.split(what).length - 1;
+  /** how much a clip-path hides from the top, in percent */
+  const hidden = (clip: string) => (clip === "none" ? 0 : Number(clip.match(/inset\(([\d.]+)%/)![1]));
+
+  it("stitches the pagoda from the foot up, as far as all work together is done", () => {
+    expect(hidden(raised(0))).toBe(100);
+    expect(raised(1)).toBe("none");
+    const steps = [0.1, 0.3, 0.58, 0.9].map((s) => hidden(raised(s)));
+    expect(steps).toEqual([...steps].sort((a, b) => b - a));
+    expect(raised(1.4)).toBe("none");
+  });
+
+  it("measures every lotus by one scale, and opens it as the work gets done", () => {
+    const [a, b, c] = [0.2, 0.6, 1].map((s) => plant(s, 0, 3));
+    expect(b.y - a.y).toBeCloseTo(c.y - b.y);
+    expect([0, 0.24, 0.25, 0.5, 0.99, 1].map((s) => plant(s, 0, 1).stage)).toEqual([0, 0, 1, 2, 3, STAGES.length - 1]);
+  });
+
+  it("plants each lotus over its own name, for any number of projects", () => {
+    for (let n = 1; n <= 10; n++)
+      for (let i = 0; i < n; i++) {
+        const { x } = plant(0.5, i, n);
+        expect(Math.abs(x - (i + 0.5) / n) * n, `${i} of ${n}`).toBeLessThan(0.1);
+      }
+  });
+
+  it("sends a carp to who is nearly there, and one dragon to the first who has arrived", () => {
+    expect(guests([0.5, 0.89, 0.9, 1, 0.99, 1])).toEqual([null, null, "carp", "dragon", "carp", null]);
+    const html = renderToStaticMarkup(createElement(Pond, { fleet: [row("a", 95, null), row("b", 100, null), row("c", 100, null)], overall: 0.98, active: null }));
+    expect(count(html, "lotus-carp")).toBe(1);
+    expect(count(html, "lotus-dragon")).toBe(1);
+  });
+
+  it("shows a lotus and a name for every project, and the pagoda for all of them", () => {
+    const html = renderToStaticMarkup(createElement(Pond, { fleet: [row("a", 0, null), row("b", 44, null), row("c", 100, null)], overall: 0.48, active: "b" }));
+    expect(html.match(/class="lotus[ "]/g)).toHaveLength(3);
+    for (const words of ["a", "b", "44%", "c", "100%", "48%", "of all work"]) expect(html).toContain(words);
+    const empty = renderToStaticMarkup(createElement(Pond, { fleet: [], overall: 0, active: null }));
+    expect(empty).not.toContain('class="lotus');
+    expect(empty).not.toContain("of all work");
+  });
+
+  it("plants a terrace from the left, and never past its share by more than an ear of rice", () => {
+    expect(planted(0)).toBe("inset(0 100% 0 0)");
+    expect(planted(1)).toBe("none");
+    expect(planted(0.4).match(/calc\(40\.00% \+ -?\d+px\)/g)).toHaveLength(7);
+    for (const off of planted(0.4).matchAll(/\+ (-?\d+)px/g)) expect(Math.abs(Number(off[1]))).toBeLessThanOrEqual(6);
+  });
+
+  it("has ground under every farmer, the nearest terrace lowest", () => {
+    for (const x of [-10, 0, 37, 812, 1600, 4000]) for (let t = 1; t < TERRACES; t++) expect(ground(t, x), `terrace ${t} at ${x}`).toBeGreaterThan(ground(t - 1, x));
+    expect(NAMES).toHaveLength(TERRACES);
+  });
+
+  it("gives the first tasks a terrace each, and the first one the nearest", () => {
+    const climbing = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, name: `Task ${i}`, pct: i * 12, color: "#000000" }));
+    const html = renderToStaticMarkup(createElement(Terraces, { climbing, onOpen: () => {} }));
+    expect(count(html, 'class="terrace"')).toBe(TERRACES);
+    expect(html).toMatch(/data-row="4"[^>]*title="Task 0, 0%"/);
+    expect(html).not.toContain("Task 5");
+  });
+
+  it("lights the lanterns one after the other, a quarter of the goal each", () => {
+    expect(LANTERNS.map((_, no) => lit(no, 0.5))).toEqual(["none", "none", "inset(100% 0 0)", "inset(100% 0 0)"]);
+    expect(hidden(lit(2, 0.6))).toBeGreaterThan(hidden(lit(2, 0.7)));
+    const html = (share: number, round = 0) => renderToStaticMarkup(createElement(Lanterns, { share, round, label: "of it" }));
+    expect(count(html(0), "lantern-lit")).toBe(0);
+    expect(count(html(0.62), "lantern-lit")).toBe(3);
+    expect(count(html(0.62), "lantern-plan")).toBe(4);
+    expect(count(html(0.1, 0.25), "lantern-round")).toBe(1);
+    expect(count(html(0.25, 0.25), "lantern-round")).toBe(0);
+  });
+
+  it("has a boat for a session without a task, and says how many more there are", () => {
+    const sessions = Array.from({ length: 7 }, (_, i) => ({ id: `${i}`, actual_seconds: 1500, started_at: "2026-03-02T09:00:00Z", note: null })) as unknown as Session[];
+    const html = renderToStaticMarkup(createElement(Market, { sessions, ticked: new Set(["1"]), onTick: () => {} }));
+    expect(count(html, 'class="market-boat"')).toBe(MARKET.length);
+    expect(count(html, 'data-ticked="true"')).toBe(1);
+    expect(html).toContain("2 more in the list.");
+    expect(renderToStaticMarkup(createElement(Market, { sessions: [], ticked: new Set<string>(), onTick: () => {} }))).not.toMatch(/market-boat|<p/);
   });
 });
 

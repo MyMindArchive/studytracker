@@ -41,6 +41,7 @@ DESIGN.md                  the design rules, the book behind each, and where the
 art/kyoto/                 the code that draws the pictures of the Kyoto skin into src/assets/kyoto; the app never runs it.
                            Its README.md says how
 art/halong/                the same for the Ha Long Bay skin, into src/assets/halong. Its README says how to draw one again.
+art/vietnam/               the same for the Vietnam skin, into src/assets/vietnam: drawn with the tools of art/halong and laid in thread
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -219,7 +220,9 @@ xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts
             Only writes; nothing in the app reads .xlsx files
 track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-skins.ts    SKINS registry: louvre | kyoto | paris | halong (label, blurb, swatch); the first is the default
+vietnam.ts  what the Vietnam skin shows: plant (height and stage of a lotus), guests (carp and dragon), raised (pagoda), planted and
+            ground (the terraces), lit (the lanterns), MARKET. The numbers are those of art/vietnam/layers.py
+skins.ts    SKINS registry: louvre | kyoto | paris | halong | vietnam (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else.
             RETIRED_SKINS maps a removed skin to its successor
@@ -261,7 +264,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden) and of Ha Long Bay (halong/Junk),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden) of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
                            all up to sessionShare; the skin shows one,
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
@@ -270,9 +273,9 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
-dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine or the bay (one
+dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine, the bay or the pond (one
                            shown per skin), deadline table with a PaceBar (.pace-bar, Ha Long
-                           Bay only) and an Avenue (.avenue, Kyoto only) in each row, do next
+                           Bay and Vietnam only) and an Avenue (.avenue, Kyoto only) in each row, do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
@@ -308,6 +311,8 @@ kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboa
                            foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
 halong/                    the same for the Ha Long Bay skin: Bay (dashboard), Convoy (Focus), Junk (Timer), Adrift (Inbox), DaySail (menu).
                            Boat puts one boat together from its layers and dyes its sails, Scenery is sky, sea and rocks
+vietnam/                   the same for the Vietnam skin: Pond (dashboard, a Lotus for each project), Terraces (Focus), Lanterns (Timer),
+                           Market (Inbox), DayLotus (menu)
 ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
@@ -340,7 +345,7 @@ figures.test.ts            the dashboard headline, the measures, the rings, the 
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file
 design.test.ts             the five text sizes of DESIGN.md are the only ones in use; contrast of
-                           every skin's inks and project colours; every picture of the Kyoto and Ha Long Bay skins is there
+                           every skin's inks and project colours; every picture of the Kyoto, Ha Long Bay and Vietnam skins is there
 ```
 
 ## src-tauri/ — desktop shell (Rust)

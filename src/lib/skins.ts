@@ -39,6 +39,12 @@ export const SKINS: SkinDef[] = [
     blurb: "The bay in lacquer: gold leaf by day, black lacquer and a gold moon at night. Every project is a boat, and its sail takes colour as the work gets done.",
     swatch: ["#241713", "#f0dfb2", "#2b7f77", "#c23a1c"],
   },
+  {
+    id: "vietnam",
+    label: "Vietnam",
+    blurb: "The country in silk embroidery. What is done is laid in thread, what is left is pencilled on the silk. Every project is a lotus that opens as the work gets done. By day or by lantern light.",
+    swatch: ["#0f4f48", "#fbf1e6", "#c2366b", "#e6a63c"],
+  },
 ];
 
 /** Every id the registry defines — the single source of truth for validation. */

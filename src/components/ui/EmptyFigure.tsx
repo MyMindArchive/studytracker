@@ -11,6 +11,7 @@ export function EmptyFigure() {
       <Tower share={0} className="tower empty-figure" />
       <Boat share={0} className="empty-figure" />
       <Pagoda share={0} className="empty-figure" />
+      <i className="lotus-plan empty-figure" aria-hidden />
     </>
   );
 }
