@@ -194,7 +194,7 @@ inherited by everything beneath it.
   through); a parent without its own date shows, in italics, the earliest deadline among
   its open tasks. Each row can carry a **priority** — Low, Medium, High, Urgent or
   Emergency — set from the detail panel or the row's right-click menu, and shown as a
-  coloured chip on the name; a group with no priority of its own shows, hollow, the
+  coloured chip on the name (in the Paris skin its first letter, with Emergency the brightest); a group with no priority of its own shows, hollow, the
   highest one still open beneath it. The header's sort control orders every sibling group
   by priority (highest first, ties broken on the deadline, no priority last), urgency
   (remaining effort per day until due), due date, progress, remaining effort or name;

@@ -15,7 +15,7 @@ import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "..
 import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
 import { projectColor } from "../../lib/projectColor";
-import { fmtPct } from "./TreeRow";
+import { fmtPct, PriorityPicker } from "./TreeRow";
 
 const UNITS = ["hours", "pages", "problems", "chapters"];
 
@@ -33,6 +33,8 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
   const history = useApp((s) => s.history);
   const rollup = useApp((s) => s.rollup);
   const patchNode = useApp((s) => s.patchNode);
+  /** a priority is a letter in the Paris skin, where it is set as well as where it is shown */
+  const letters = useApp((s) => s.settings.skin) === "paris";
   const setPct = useApp((s) => s.setPct);
   const setNodeStatus = useApp((s) => s.setNodeStatus);
   const statusHistory = useApp((s) => s.statusHistory);
@@ -193,19 +195,23 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <Field label="Planned start" help="The dashboard flags it if this day passes while it is still at 0 %.">
           <input type="date" className="input w-full" value={node.planned_start ?? ""} onChange={(e) => patchNode(node.id, { planned_start: e.target.value || null })} />
         </Field>
-        <Field label="Priority" help={isLeaf ? "How much this matters. Sort the tree by priority to bring it up." : "Set one here, or leave it to the tasks below: the highest open one shows on this row."}>
-          <select
-            className="input w-full"
-            value={node.priority ?? ""}
-            onChange={(e) => patchNode(node.id, { priority: e.target.value === "" ? null : Number(e.target.value) })}
-          >
-            <option value="">None</option>
-            {[...PRIORITY_LEVELS].reverse().map((lvl) => (
-              <option key={lvl.id} value={lvl.rank}>
-                {lvl.label}
-              </option>
-            ))}
-          </select>
+        <Field label="Priority" group={letters} help={isLeaf ? "How much this matters. Sort the tree by priority to bring it up." : "Set one here, or leave it to the tasks below: the highest open one shows on this row."}>
+          {letters ? (
+            <PriorityPicker rank={node.priority} onPick={(priority) => patchNode(node.id, { priority })} />
+          ) : (
+            <select
+              className="input w-full"
+              value={node.priority ?? ""}
+              onChange={(e) => patchNode(node.id, { priority: e.target.value === "" ? null : Number(e.target.value) })}
+            >
+              <option value="">None</option>
+              {[...PRIORITY_LEVELS].reverse().map((lvl) => (
+                <option key={lvl.id} value={lvl.rank}>
+                  {lvl.label}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
         {!isSubject && parentMode === "weight" && (
           <Field label="Weight" help="Share among siblings: 2 counts twice, 0 leaves it out.">

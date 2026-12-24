@@ -10,14 +10,29 @@ const MIN_WIDTH = 460;
 
 const px = (v: number) => Math.round(v * 10) / 10;
 
-/** The Arc de Triomphe from the front, 84 wide and 88 high, with the light from the left. */
+/**
+ * The Arc de Triomphe from the front, 84 wide and 88 high, with the light from the left. At night it is lit from its foot, the vault most of
+ * all, and the evening sky stands in the arch: with dark panels round a black opening it looked like an empty house.
+ */
 function Arc({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
+      <linearGradient id="arc-stone" x2="0" y2="1">
+        <stop stopColor="var(--arc-top)" />
+        <stop offset="1" stopColor="var(--arc)" />
+      </linearGradient>
+      <linearGradient id="arc-sky" x2="0" y2="1">
+        <stop stopColor="var(--arc-sky-1)" />
+        <stop offset="0.6" stopColor="var(--arc-sky-2)" />
+        <stop offset="1" stopColor="var(--arc-sky-3)" />
+      </linearGradient>
+      <path className="arc-sky" d="M26 88V52a16 16 0 0 1 32 0V88Z" />
       <path className="arc-stone" d="M4 88V2H80V88H58V52a16 16 0 0 0-32 0V88Z" />
       <path className="arc-side" d="M69 2H80V88H69Z" />
-      <path className="arc-shade" d="M58 88V52a16 16 0 0 0-16-16a16 16 0 0 1 11 16V88ZM1 14H83V20H1ZM2 0H82V3H2ZM2 83H26V88H2ZM58 83H82V88H58ZM4 31H26.5V33H4ZM57.5 31H80V33H57.5Z" />
-      <path className="arc-shade" opacity={0.75} d="M9 49h12v24H9zM63 49h12v24H63zM9 25h12v4H9zM63 25h12v4H63zM12 6h1.4v5H12zM22 6h1.4v5H22zM32 6h1.4v5H32zM42 6h1.4v5H42zM52 6h1.4v5H52zM62 6h1.4v5H62zM72 6h1.4v5H72z" />
+      <path className="arc-vault" d="M58 88V52a16 16 0 0 0-16-16a16 16 0 0 1 11 16V88Z" />
+      <path className="arc-shade" d="M1 14H83V20H1ZM2 0H82V3H2ZM2 83H26V88H2ZM58 83H82V88H58ZM4 31H26.5V33H4ZM57.5 31H80V33H57.5Z" />
+      <path className="arc-shade" opacity={0.75} d="M12 6h1.4v5H12zM22 6h1.4v5H22zM32 6h1.4v5H32zM42 6h1.4v5H42zM52 6h1.4v5H52zM62 6h1.4v5H62zM72 6h1.4v5H72z" />
+      <path className="arc-relief" opacity={0.75} d="M9 49h12v24H9zM63 49h12v24H63zM9 25h12v4H9zM63 25h12v4H63z" />
     </g>
   );
 }

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { projectColor } from "../lib/projectColor";
 import { SKINS } from "../lib/skins";
 import { STAGES, TERRACES } from "../lib/vietnam";
-import { SEASON_CHOICES, SUBJECT_COLORS } from "../types";
+import { PRIORITY_LEVELS, SEASON_CHOICES, SUBJECT_COLORS } from "../types";
 
 // read from disk: the test runner hands out stylesheets empty
 const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
@@ -65,6 +65,20 @@ describe("the project colours of the Paris skin", () => {
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
   const [bg, bgDark] = token("bg");
   const river = [...token("river-far"), ...token("river-near")];
+
+  it("shows a priority as one letter, the most important as the brightest", () => {
+    const night = token("night")[0];
+    /** the value of a priority token by theme, wherever it is written as the night blue of the skin */
+    const prio = (name: string) => [...skin.matchAll(new RegExp(`--prio-${name}: (#[0-9a-f]{6}|var\\(--night\\))`, "g"))].map((m) => (m[1][0] === "#" ? m[1] : night));
+    const levels = ["low", "medium", "high", "urgent", "emergency"];
+    for (const theme of [0, 1]) for (const level of levels) expect(contrast(prio(level)[theme], prio(`${level}-fg`)[theme]), `${level}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
+    const rising = (of: number[]) => expect(of).toEqual([...of].sort((a, b) => a - b));
+    // on the light page it is the strength of the colour that grows, on the dark one its light
+    rising(levels.map((level) => [1, 3, 5].map((i) => parseInt(prio(level)[0].slice(i, i + 2), 16))).map((c) => Math.max(...c) - Math.min(...c)));
+    rising(levels.map((level) => light(prio(level)[1])));
+    expect(new Set(PRIORITY_LEVELS.map((level) => level.short)).size).toBe(levels.length);
+    expect(skin).toMatch(/\.chip-priority > \.chip-word \{ display: none; \}/);
+  });
 
   it("sails on water that carries white words and the cream edge of a sail, in either theme", () => {
     expect(river).toHaveLength(4);

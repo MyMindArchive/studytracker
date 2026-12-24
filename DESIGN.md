@@ -280,7 +280,7 @@ data to show: they are the table of contents of that page.
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
-    runs from light to dark in one blue, because it is an order. A project can still be given
+    stays in one blue, because it is an order, from the grey of the page up to the brightest mark on it. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *A way through the menu.* The menu is the deepest blue of the picture and keeps its place in both
     themes. The open screen is an arch cut through to the page, on the dashboard to the sky.
@@ -292,13 +292,15 @@ data to show: they are the table of contents of that page.
     anywhere. A project is a line in its colour, a task a station on it, a group a branch, so the line shows what belongs
     together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
     a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
-  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is a word and not a filled pill, in the tree and on Focus, because ten pills
-    were the darkest marks on the page and the names came after them, and a project does not repeat the priority of a task that is listed
+  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is one letter on a small square, L M H U E, wherever it is shown and in the
+    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Emergency is the brightest of them in both themes,
+    low hardly leaves the page. Whole words, ten of them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
   * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
     percent of the project; `src/test/walk.test.ts` measures it. The lines set out from the Arc de Triomphe, where the
     avenues really do fan out, thin until the measuring starts. The arch was chosen over a tower because every tower in this skin
-    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. The map
+    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. In the dark
+    theme the arch is lit from its foot and the evening sky stands in it: in grey stone, its dark panels and its black opening were the eyes and the mouth of an empty house. The map
     scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
   * *One line for the deadlines.* Focus has the tasks in the order to do them, and a list in that order cannot show which days are full.
     So above it runs the strip that hangs over the doors of a carriage: a station is a day, as far along as it is away. A departure
