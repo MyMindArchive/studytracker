@@ -106,22 +106,21 @@ const HenAndFox = () => (
 /**
  * Where they are on the far bank, from the middle of the tower: apart from each other, clear of the
  * lamps and of the number that stands beside the tower, and turned towards it. The second value is the
- * direction.
+ * direction. The hen and the fox are drawn from the tip of her beak, because the stylesheet, which knows how
+ * large the tower is, sets them down beside its right foot (.hen-and-fox).
  */
 const PLACES: [number, 1 | -1, () => ReactNode][] = [
   [-426, 1, Couple],
   [-240, 1, Reader],
-  [115, -1, HenAndFox],
+  [15, -1, HenAndFox],
   [186, -1, Cyclist],
   [398, -1, ParentAndChild],
 ];
 
-/** On the timer the two friends are the only company. They sit under the arch, which leaves them room however large the tower is. */
-const UNDER_THE_ARCH: typeof PLACES = [[2, -1, HenAndFox]];
-
+/** `quiet` is the timer, where the two friends are the only company. */
 export const Strollers = ({ quiet }: { quiet?: boolean }) => (
   <>
-    {(quiet ? UNDER_THE_ARCH : PLACES).map(([x, way, Who]) => (
+    {PLACES.filter(([, , Who]) => !quiet || Who === HenAndFox).map(([x, way, Who]) => (
       <g key={x} transform={`translate(${x} 0) scale(${way} 1)`}>
         <Who />
       </g>

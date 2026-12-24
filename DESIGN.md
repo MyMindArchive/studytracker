@@ -197,9 +197,9 @@ data to show: they are the table of contents of that page.
     is painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
   * *A hen and a fox beside the tower.* They are friends, sit close together on the bank of the dashboard's river, she against his chest, and look up. They stand for nothing, like everybody on
-    the bank, and are a little larger than life, or nobody would know them. On the timer they are the only company, and sit
-    under the arch: the tower grows with the window there, and that is the one place it never grows into. They do not move, so they do not
-    take your eye off the work.
+    the bank, and are a little larger than life, or nobody would know them. On the timer they are the only company. They
+    sit a step to the right of the tower's foot, and move along with it, because on the timer the tower grows with the window. They do not
+    move otherwise, so they do not take your eye off the work.
   * *Calm, but not grey.* A clear sky with a few clouds, still water, no movement. In
     [an experiment on colour and emotion](https://pubmed.ncbi.nlm.nih.gov/7996122/) lighter colours were
     both more pleasant and less arousing, and blue, blue-green and green were among the
