@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { Avenue } from "../components/kyoto/Avenue";
 import { Chest } from "../components/kyoto/Chest";
@@ -33,11 +34,47 @@ describe("the seasons of the Kyoto skin", () => {
     expect([...css.matchAll(/html\[data-skin="(\w+)"\] \.season-field/g)].map((m) => m[1])).toEqual(["kyoto"]);
   });
 
-  it("let it rain on a summer's day, and leave the gravel dry at night", () => {
+  it("have every picture they ask for", () => {
     const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-    const summer = (night: string) => css.match(new RegExp(`html\\[data-season="summer"\\]${night} \\{([^}]*)\\}`))?.[1] ?? "";
-    expect(summer("")).toMatch(/--k-ground: url\("\.\/assets\/kyoto\/ground-rain\.webp"\)/);
-    expect(summer("\\.dark")).toMatch(/--k-ground: none/);
+    const asked = [...new Set([...css.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]))];
+    expect(asked.length).toBeGreaterThan(80);
+    expect(asked.filter((name) => !existsSync(new URL(`../assets/kyoto/${name}`, import.meta.url)))).toEqual([]);
+  });
+});
+
+describe("the prints of the Kyoto skin", () => {
+  // the drawings themselves, before they are printed: art/kyoto writes them as SVG and needs no browser for that
+  const load = createRequire(import.meta.url);
+  const { S } = load("../../art/kyoto/layers.cjs") as { S: Record<string, () => [number, number, string]> };
+  const { setN } = load("../../art/kyoto/kit.cjs") as { setN: (night: boolean) => void };
+  const { inks } = load("../../art/kyoto/seasons.cjs") as { inks: (season: string) => { sky: [number, string][]; field: string[] } };
+  const draw = (name: string, night: boolean) => {
+    setN(night);
+    const [, , svg] = S[name]();
+    setN(false);
+    return svg;
+  };
+
+  it("keep everything that grows or walks out of the river, in every season", () => {
+    // a drawing that puts something in the water throws instead of being drawn
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const night of [false, true]) expect(() => draw(`city-${season}`, night), `${season}, night ${night}`).not.toThrow();
+    // and the tree close by is not there in the layout where the picture ends in the river
+    const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+    expect(css).toMatch(/@container dash \(width < 62rem\) \{(?:(?!@container)[\s\S])*\.city-near \{ display: none; \}/);
+  });
+
+  it("are brighter in summer than in spring", () => {
+    const light = (hex: string) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [0.2126, 0.7152, 0.0722][n], 0);
+    const [spring, summer] = ["spring", "summer"].map((season) => [...inks(season).sky.map(([, ink]) => ink), ...inks(season).field].map(light));
+    const mean = (l: number[]) => l.reduce((a, b) => a + b) / l.length;
+    expect(mean(summer)).toBeGreaterThan(mean(spring));
+  });
+
+  it("have fireworks on a summer's night and at no other time", () => {
+    const line = "#F7B75E"; // the gold of their lines, which nothing else has
+    for (const scene of ["city", "garden", "veranda"])
+      for (const season of ["spring", "summer", "autumn", "winter"])
+        for (const night of [false, true]) expect(draw(`${scene}-${season}`, night).includes(line), `${scene}, ${season}, night ${night}`).toBe(season === "summer" && night);
   });
 });
 

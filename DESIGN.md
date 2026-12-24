@@ -179,7 +179,7 @@ data to show: they are the table of contents of that page.
     * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
       the timer, because time was once sold by the stick.
   * *The pictures tell the time of year, and nothing else does.* By the date or as chosen in the settings, every season is a print of its own, with its
-    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, a shower with umbrellas and then the fire on the
+    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, dinner over the river with fireworks and the fire on the
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
@@ -190,11 +190,17 @@ data to show: they are the table of contents of that page.
     spring, hydrangeas in summer, colour in autumn, snow in winter. They were loose ovals that floated on the hills, moved with the season and were gone in
     winter. What lies further back is drawn first, and every tree stands on its hill. At night the swallows and gulls sleep, the geese are pale, white moonflowers open where
     the morning glories were, some people carry a lantern, and the maples no longer glow.
-  * *Summer is a shower.* By day it was the one season without a colour of its own: the green and blue of spring, only stronger, and nothing in the air.
-    Now it rains in the afternoon, in two slants of thin lines, and hydrangeas are to it what the cherry is to spring. One bush has one colour, and its
-    heads leave room for the leaves. By night the rain is over, and the fireflies and the fire on the hill are there as before: they were the best of it.
-    What the rain does, it does everywhere: umbrellas, the paper on the wind chime and the lines lean the same way, no guests sit on the decks, and
-    drops leave rings on the river and on the gravel. Behind the headline the rain is thinner. (Hiroshige)
+  * *Summer is the brightest day.* It was a shower for a day, with umbrellas and a grey sky, and nobody wants the best season to be the darkest. Now the
+    sky is clear and turns white at the horizon, clouds tower over the hills, and the green is young and in full sun: the picture is lighter than the one of
+    spring, and `src/test/kyoto.test.ts` keeps it so. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
+    for the leaves.
+  * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open over the
+    decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
+    share of all work, beside the next steps. In the garden they open in the gap between two trees, and from the veranda they are seen over the wall. Every
+    tree stands in front of them. They took the place of a cloud, and there are fewer fireflies than before, so that one thing leads. They do not move. (Hiroshige)
+  * *Nothing grows in the river.* A hydrangea stood in its bend, because the large bushes were placed by hand and only the wild ones were checked. Now whatever grows,
+    walks or stands on the ground is measured against the banks, and a place in the water stops the drawing. In a window that ends in the river
+    the large tree at the right edge is left out.
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.

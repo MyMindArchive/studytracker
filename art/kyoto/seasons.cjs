@@ -12,10 +12,11 @@ const INKS={
   sky:[[0,'#557d9c'],[.13,'#8ba8b1'],[.33,'#d8cfb3'],[.5,'#f0cf9b'],[.66,'#efbf8a'],[.8,'#e9cc9c'],[1,'#e6cf9f']],moss:[[0,'#5d7348'],[.10,'#8a9458'],[.34,'#bfb274'],[.6,'#b7a868'],[.82,'#93905a'],[1,'#717a49']]},
  winter:{mal:['#c3d0d8','#dfe8ea','#edf2f1'],az:['#8299ad','#92a8b9','#b3c2cc'],field:['#e6ecec','#f4f6f2','#e2eaed'],leaf:null,puff:null,
   sky:[[0,'#58718a'],[.18,'#7f96a8'],[.5,'#a6b8c2'],[.8,'#c0ccd0'],[1,'#cdd6d7']],moss:[[0,'#b9c9cf'],[.10,'#dbe4e5'],[.34,'#f3f5f1'],[.6,'#eef2f0'],[.82,'#d9e4e8'],[1,'#c2d2da']]}};
-// a summer's day is an afternoon shower: grey above, a warm light under the clouds, and the hills behind the rain
-const SHOWER={mal:['#5d8d6c','#7ba37c','#9db78c'],az:['#4d7189','#7393a2','#9db3b6'],sky:[[0,'#2c4256'],[.15,'#6f8b9a'],[.24,'#94abb1'],[.42,'#bccbc6'],[.62,'#dde1cc'],[.8,'#efe3b8'],[1,'#efe3b8']]};
-/** it rains by day; by night the rain is over, and the fireflies come out */
-const wet=k=>k==='summer'&&!isN(),inks=k=>wet(k)?{...INKS[k],...SHOWER}:INKS[k];
+// a summer's day is the brightest of the year: a high clear sky that is white with light at the horizon, and young green in full sun
+const SUN={mal:['#7cc070','#9dd27f','#c3e39a'],az:['#6db3d9','#97cbe3','#bfe0ec'],field:['#eef6bf','#cfe891','#aed97a'],leaf:['#86c95c','#aadb70','#62ab50','#cdec90'],puff:['#7cc262','#a2d873','#5aa551','#c6e88c'],
+ sky:[[0,'#4fa9dd'],[.13,'#86cbec'],[.34,'#c3e8f4'],[.6,'#eefaf3'],[.82,'#fffbe2'],[1,'#fdf3c4']],moss:[[0,'#62a758'],[.10,'#92cb6d'],[.34,'#c4e38a'],[.6,'#b5da7e'],[.82,'#93c768'],[1,'#6eae57']]};
+/** by day summer has these inks; its night keeps the deep ones, under the fireworks */
+const sunny=k=>k==='summer'&&!isN(),inks=k=>sunny(k)?{...INKS[k],...SUN}:INKS[k];
 /** Draw with other inks for hills and boards, and put the old ones back. */
 const withInks=(o,fn)=>{const was={};for(const k in o){was[k]=M[k];M[k]=o[k]}const s=fn();Object.assign(M,was);return s};
 const hills=(k,fn)=>withInks({mal:inks(k).mal,az:inks(k).az,...(k==='winter'?{paper:'#f8faf8'}:{})},fn);
@@ -43,8 +44,8 @@ function weeping(x,y,s,cols,blossom){let t='';const P=(a,b)=>`${f(x+a*s)} ${f(y-
  return t+(blossom?c(dots[0],cols[0],`stroke="${PK.shade(cols[2],.72)}" stroke-width=".5"`)+c(dots[1],cols[3],`stroke="${PK.shade(cols[2],.72)}" stroke-width=".5"`):cl(dots[0],cols[0],1.6)+cl(dots[1],cols[1],1.6))}
 const persimmon=(x,y,s,snow)=>{const a=[];const t=bare(x,y,s,{snow,each:(X,Y,i)=>{if(i%3===0)a.push([X,Y+1.2*s]);return ''}});return t+a.map(([X,Y])=>g(O(X,Y,1.7*s,1.5*s),'#df7f35',.7)+cl(`M${f(X-s)} ${f(Y-1.2*s)}h${f(2*s)}`,'#5a6b3a',.7*s)).join('')};
 /** the tree that turns, in the dress of the season */
-const tree=(x,y,s,k)=>k==='winter'?bare(x,y,s*1.02,{snow:true}):bmaple(x,y,s,INKS[k].leaf);
-const smallTree=(x,y,s,k)=>k==='winter'?bare(x,y,s*.82,{snow:true}):PK.maple(x,y,s,INKS[k].leaf||M.leaf);
+const tree=(x,y,s,k)=>k==='winter'?bare(x,y,s*1.02,{snow:true}):bmaple(x,y,s,inks(k).leaf);
+const smallTree=(x,y,s,k)=>k==='winter'?bare(x,y,s*.82,{snow:true}):PK.maple(x,y,s,inks(k).leaf||M.leaf);
 /** a shrub that grows out of the ground: flat at its foot, three heads, light from above, and a shadow under it */
 function shrub(x,y,w,h,cols,k,dots){const P=(a,b)=>`${f(x+a*w)} ${f(y-b*h)}`,l=rr(.88,1.08),m=rr(.98,1.16),r=rr(.8,1.02),id='sh'+(shrub.n=(shrub.n||0)+1);
  const d=`M${P(-1,0)}C${P(-1.16,.42)} ${P(-.98,l*.86)} ${P(-.52,l*.72)}C${P(-.4,m*1.08)} ${P(.3,m*1.1)} ${P(.44,r*.72)}C${P(.92,r*.84)} ${P(1.14,.4)} ${P(1,0)}Q${P(0,-.14)} ${P(-1,0)}z`;
@@ -96,23 +97,25 @@ const glories=(x,y,w,h)=>{let v='',lf='',t='';const n=Math.round(w/16);for(let i
  t+=cl(v,'#4b7a45',1.4)+c(lf,'#5d9454',`stroke="#2f5a39" stroke-width=".7"`);for(let i=0;i<n*1.6;i++){const a=x+rr(0,w-8),b=y-rr(.12,1)*h,k=Z(['#5a78c4','#8a6cc0','#c77fae'][i%3],'#C3CEDB'),r=rr(3.4,4.6);t+=g(O(a,b,r,r*.94),k,.8)+cl(`M${f(a)} ${f(b-r*.7)}V${f(b+r*.7)}M${f(a-r*.7)} ${f(b)}H${f(a+r*.7)}`,'#f4effa',.9)+cl(`M${f(a)} ${f(b)}h.1`,'#fffdf2',2.2)}return t};
 const iris=(x,y,s,n=5)=>{let t='';for(let i=0;i<n;i++){const X=x+(i-(n-1)/2)*5*s,h=rr(15,22)*s;t+=cl(`M${f(X)} ${f(y)}l${f(rr(-2,2)*s)} ${f(-h)}M${f(X)} ${f(y)}q${f(3*s)} ${f(-h*.4)} ${f(5*s)} ${f(-h*.72)}M${f(X)} ${f(y)}q${f(-3*s)} ${f(-h*.4)} ${f(-4*s)} ${f(-h*.8)}`,'#3f7a4c',1.5*s);t+=g(`M${f(X)} ${f(y-h-4*s)}q${f(3*s)} ${f(2*s)} 0 ${f(5*s)}q${f(-3*s)} ${f(-3*s)} 0 ${f(-5*s)}zM${f(X)} ${f(y-h)}q${f(5*s)} ${f(-2*s)} ${f(5*s)} ${f(4*s)}q${f(-4*s)} ${f(1*s)} ${f(-5*s)} ${f(-3*s)}q${f(-1*s)} ${f(4*s)} ${f(-5*s)} ${f(3*s)}q0 ${f(-6*s)} ${f(5*s)} ${f(-4*s)}z`,'#6a63b4',.8)}return t};
 const fireflies=(W,y0,y1,n,sd)=>{if(!isN())return '';srand(sd);let t='';for(let i=0;i<n;i++){const x=rr(0,W),y=rr(y0,y1);t+=rg(x,y,rr(5,9),'#D9F27A',.75)+cl(`M${f(x)} ${f(y)}h.1`,'#F4FFC0',1.9)}return t};
-// ---------------------------------------------------------------- rain
-/** Rain in two slants, as Hiroshige cut it: thin dark lines and a few light ones. Above `words` stand words on the picture, so it is thinner there. */
-function rain(W,H,n,sd,y0=0,words=0){srand(sd);const d=['','',''];for(let i=0;i<n;i++){const x=rr(-10,W+50),y=rr(y0-50,H),l=rr(44,118),a=i%3?.17:.23;d[y<words?0:1+i%2]+=`M${f(x)} ${f(y)}l${f(-l*a)} ${f(l)}`}
- return cl(d[0],'#40566a',.55,'opacity=".3"')+cl(d[1],'#33485c',.75,'opacity=".46"')+cl(d[2],'#f7f6ea',.9,'opacity=".6"')}
-const OILED=[['#c9742f','#efb468'],['#2f5f8f','#8fb6d2'],['#d6a13c','#f3d793'],['#efe2bd','#c79a62'],['#7a5a96','#c5b0d8']];
-/** somebody under an umbrella of oiled paper, held against the wind, which comes from the right */
-const under=(x,y,s,k)=>{const q=9.2*s,[u,v]=OILED[k%5];return man(x,y,s,k)+`<g transform="translate(${f(x+1.4*s)} ${f(y-15.5*s)}) rotate(${6+k%3*3})">`+pl(`M0 ${f(-q*.35)}V${f(q*.95)}`,'#7a5232',Math.max(.8,q*.09),.8)+g(`M${f(-q)} 0Q${f(-q*.62)} ${f(-q*.62)} 0 ${f(-q*.74)}Q${f(q*.62)} ${f(-q*.62)} ${f(q)} 0Q${f(q*.5)} ${f(q*.14)} 0 ${f(q*.14)}Q${f(-q*.5)} ${f(q*.14)} ${f(-q)} 0z`,u,Math.max(.9,q*.075))+cl(`M${f(-q*.86)} ${f(-q*.17)}Q0 ${f(-q*.02)} ${f(q*.86)} ${f(-q*.17)}`,v,q*.13)+L([-.62,-.3,0,.3,.62].map(e=>`M0 ${f(-q*.74)}Q${f(q*e*.8)} ${f(-q*.5)} ${f(q*e)} ${f(q*.1)}`).join(''),Math.max(.45,q*.035),.75)+g(O(0,-q*.77,q*.09,q*.08),'#2b2118',.5)+'</g>'};
-/** a flat boat, and the man in it */
-const punt=(x,y)=>g(`M${x} ${y}q22 6 46 -1l5 -3q-27 5 -55 0z`,'#a87545',1.1)+under(x+28,y-2,1,4);
-/** where the drops fall: rings on water or on wet gravel */
-const rings=(list,col,sw)=>cl(list.map(([x,y,w])=>O(x,y,w,w*.32)+(w>4?O(x,y,w*.45,w*.14):'')).join(''),col,sw,'opacity=".85"');
+// ---------------------------------------------------------------- fireworks
+/** A firework that has just opened, as a woodblock prints it: thin lines that bend under their own weight, each with its sparks, and a second
+ *  colour inside. `inks` are the light, the lines and the heart. Capitals keep them out of night.cjs: this is the light, not something lit. */
+function hanabi(x,y,r,sd,[glow,line,heart]){srand(sd);const n=Math.round(14+r*.28),at=(a,q)=>`${f(x+Math.cos(a)*q)} ${f(y+Math.sin(a)*q*.96+q*q/r*.13)}`;let far='',near='',tip='',mid='',core='';
+ for(let i=0;i<n;i++){const a=(i+rr(-.16,.16))/n*6.283,q=r*rr(.86,1);const d=`M${at(a,q*.4)}Q${at(a,q*.68)} ${at(a,q*.88)}`;if(i%2)near+=d;else far+=d;tip+=`M${at(a,q)}h.1`;if(i%2)mid+=`M${at(a+3.1416/n,q*.7)}h.1`}
+ for(let i=0,m=Math.round(n*.5);i<m;i++){const a=(i+.5)/m*6.283;core+=`M${at(a,r*.13)}L${at(a,r*rr(.27,.33))}`}
+ const w=Math.max(.9,r*.028);return rg(x,y+r*.06,r*1.45,line,.34)+cl(far,line,w,'opacity=".8"')+cl(near,glow,w)+cl(core,heart,w*1.5)+cl(mid,heart,w*2.1)+cl(tip,glow,w*2.5)}
+/** one on its way up, and what the water gives back of the light */
+const rocket=(x,y,h)=>cl(`M${x} ${y}q${f(h*.05)} ${f(-h*.3)} ${f(-h*.02)} ${f(-h*.55)}t${f(-h*.03)} ${f(-h*.38)}`,'#C98F4E',1,'opacity=".75"')+rg(x-h*.05,y-h*.95,7,'#FFCF72',.8)+cl(`M${f(x-h*.05)} ${f(y-h*.95)}h.1`,'#FFF3D0',2.4);
+const glints=list=>cl(list.map(([x,y,w])=>`M${x} ${y}q${f(w/4)} -1.2 ${f(w/2)} 0t${f(w/2)} 0`).join(''),'#FFD98A',1.1,'opacity=".85"');
+const GOLD=['#FFE9B0','#F7B75E','#F0785A'],BLUE=['#DCE6FF','#8FA9E8','#FFD98A'];
+/** a flat boat, and the man in it with his pole */
+const punt=(x,y)=>pl(`M${x+37} ${y-19}L${x+45} ${y+3}`,'#c79a62',1,.9)+man(x+30,y-1.5,.92,4)+g(`M${x} ${y}q22 6 46 -1l5 -3q-27 5 -55 0z`,'#a87545',1.1);
 // ---------------------------------------------------------------- what stands in the city
 /** a tower of summer cloud: one outline round all its heads */
 const cumulus=(x,y,w,h)=>{const q=[];for(let j=0;j<4;j++){const m=5-j;for(let i=0;i<m;i++)q.push([x+((i+.5)/m*2-1)*w*(1-j*.2)*.8+rr(-4,4),y-h*j/4-h*.05,w*rr(.24,.31)*(1-j*.08)])}const all=q.map(([a,b,r])=>O(a,b,r,r*.82)).join('');return clip(B(x-w*1.6,y-h*2,w*3.2,h*2),`<path d="${all}" fill="${Z('#fcf8ec','#34506F')}" stroke="${Z('#5f93b5','#7FA3C7')}" stroke-width="2.4"/><path d="${all}${O(x,y-h*.5,w*.5,h*.32)}" fill="${Z('#fcf8ec','#34506F')}"/>`+cl(q.filter((_,i)=>i%2).map(([a,b,r])=>`M${f(a-r*.6)} ${f(b+r*.1)}q${f(r*.5)} ${f(-r*.75)} ${f(r*1.15)} ${f(-r*.15)}`).join(''),Z('#c7d9dc','#6C87A3'),1.8,'opacity=".9"')+vg(B(x-w*1.6,y-h*.4,w*3.2,h*.4),y-h*.4,y,[[0,Z('#bcd5da','#2B4661'),0],[1,Z('#bcd5da','#2B4661'),.75]],`clip-path="none" style="mix-blend-mode:multiply" opacity="0"`))};
 /** the letter for "great", cut into the woods of a hill. In August it burns for one night */
 const dai=(x,y,s)=>{const st=[[-1,-.22,1,-.3],[.02,-1,-.12,-.1],[-.12,-.1,-.95,.95],[-.06,-.2,.98,.9]];if(!isN())return cl(st.map(([a,b,p,q])=>`M${f(x+a*s)} ${f(y+b*s)}L${f(x+p*s)} ${f(y+q*s)}`).join(''),'#e3ead8',3,'opacity=".9"');let t=rg(x,y,s*2.6,'#FF9A3C',.5),d='';for(const [a,b,p,q] of st){const n=Math.round(Math.hypot(p-a,q-b)*s/4.6);for(let i=0;i<=n;i++)d+=`M${f(x+(a+(p-a)*i/n)*s)} ${f(y+(b+(q-b)*i/n)*s)}h.1`}return t+cl(d,'#F0842E',5.4)+cl(d,'#FFD98A',3)};
-/** a dining deck over the river, with its lanterns; its guests come in the evening, when the rain is over */
+/** a dining deck over the river, with its lanterns; its guests come in the evening, when it is cool */
 const deck=(x,y,w,k)=>{let t=pl([0,.33,.66,1].map(u=>`M${f(x+3+u*(w-6))} ${f(y)}v11`).join(''),'#7a5232',1.6,1.2)+g(`M${f(x)} ${f(y)}h${w}l5 -7h${-w}z`,Z('#d9b57c','#94714D'),1)+g(`M${f(x)} ${f(y)}h${w}v3h${-w}z`,'#a87545',.9);if(isN())t+=man(x+w*.3,y-3,.86,k)+man(x+w*.62,y-3,.86,k+3);const at=[.125,.375,.625,.875].map(u=>[x+4+u*(w-2),y-22+10*u*(1-u)]);if(isN())t+=at.map(([X,Y])=>rg(X,Y+3.5,9,'#FFCF72',.6)).join('');
  // the poles and the cord over the light, and pale by night: in ink they were lost against the hill, and the lanterns hung on nothing
  const pole=`M${f(x+4)} ${f(y-5)}v-18M${f(x+w+2)} ${f(y-5)}v-18`,cord=`M${f(x+4)} ${f(y-22)}q${f(w/2-1)} 5 ${f(w-2)} 0`;t+=isN()?cl(pole,'#C99A62',1.3)+cl(cord,'#E3BE86',.9):L(pole+cord,1);
@@ -134,8 +137,8 @@ function tray(k){srand(8);let s=c(O(76,92,70,9),Z('#6f4a26','#0F1826'),'opacity=
  if(k==='winter'){s+=tea(118,79,true)+g('M26 84l5 -14h50l5 14z','#e3c795',1.6)+c('M49 82q0 -7 7 -7t7 7z','#a87f49')+g('M18 64h76v6h-76z','#efdcb4',1.5)+g('M26 64l30 3l30 -3l-6 14l-24 -9l-24 9z','#fbfaf4',1.2);s+=g(O(56,53,29,12.5),'#fbf8ee',1.7)+cl('M33 50q10 -6 24 -6','#ffffff',2.2)+g(O(56,36,20.500,9.5),'#fbf8ee',1.6)+cl('M40 34q7 -4.500 16 -4.500','#ffffff',2);s+=g(O(56,20,10,9.4),'#e88f3a',1.5)+cl('M50 17q2 -4 6 -4','#f7c37e',2)+g('M56 11q9 -9 18 -5q-6 9 -18 5z','#5d9454',1.2)+L('M56 12v-4',1.6)}
  return [150,104,s]}
 /** what hangs from the eaves in front of the stone garden: x is where, y the board it hangs from */
-function eaves(x,y,k){if(k==='summer'){return L(`M${x} ${y}v14M${x} ${y+37}v16`,1.1)+g(`M${x-15} ${y+36}Q${x-19} ${y+13} ${x} ${y+12}Q${x+19} ${y+13} ${x+15} ${y+36}Q${x} ${y+41} ${x-15} ${y+36}z`,'#cfe6ea',1.5,'fill-opacity=".85"')+cl(`M${x-10} ${y+20}q3 -5 8 -5`,'#ffffff',2.2)+c(`M${x-8} ${y+31}q4 -6 9 -2l5 -3v7l-5 -2q-5 4 -9 0z`,'#e08a55')+cl(`M${x-14} ${y+34}q14 5 28 0`,'#6fa3bd',1.4)+/* the paper blows with the rain */`<g transform="rotate(${isN()?-7:17} ${x} ${y+53})">${g(`M${x-6} ${y+53}h12v36h-12z`,'#f8f1de',1.3)}${cl(`M${x} ${y+60}v9M${x-3} ${y+64}h6M${x-2} ${y+75}l4 6M${x+2} ${y+75}l-4 6`,'#2f6090',1.4)}</g>`}
+function eaves(x,y,k){if(k==='summer'){return L(`M${x} ${y}v14M${x} ${y+37}v16`,1.1)+g(`M${x-15} ${y+36}Q${x-19} ${y+13} ${x} ${y+12}Q${x+19} ${y+13} ${x+15} ${y+36}Q${x} ${y+41} ${x-15} ${y+36}z`,'#cfe6ea',1.5,'fill-opacity=".85"')+cl(`M${x-10} ${y+20}q3 -5 8 -5`,'#ffffff',2.2)+c(`M${x-8} ${y+31}q4 -6 9 -2l5 -3v7l-5 -2q-5 4 -9 0z`,'#e08a55')+cl(`M${x-14} ${y+34}q14 5 28 0`,'#6fa3bd',1.4)+`<g transform="rotate(-7 ${x} ${y+53})">${g(`M${x-6} ${y+53}h12v36h-12z`,'#f8f1de',1.3)}${cl(`M${x} ${y+60}v9M${x-3} ${y+64}h6M${x-2} ${y+75}l4 6M${x+2} ${y+75}l-4 6`,'#2f6090',1.4)}</g>`}
  if(k==='autumn'){let t='';for(const [a,n] of [[0,5],[19,4],[38,5]]){t+=pl(`M${x+a} ${y}v${n*17+4}`,'#c79a62',1.4,1);for(let i=0;i<n;i++){const X=x+a+(i%2?1.5:-1.5),Y=y+17+i*17;t+=g(`M${f(X-6.5)} ${Y-3}Q${f(X)} ${Y-8} ${f(X+6.5)} ${Y-3}Q${f(X+7)} ${Y+5} ${f(X)} ${Y+9}Q${f(X-7)} ${Y+5} ${f(X-6.500)} ${Y-3}z`,i%2?'#d9793a':'#e08f45',1.3)+cl(`M${f(X-3.5)} ${Y-4}h7`,'#6b5238',2)+cl(`M${f(X-3)} ${Y}q1 4 2 5`,'#f3c48a',1.1)}}return t}
  if(k==='winter'){let d='';srand(17);for(let i=0;i<18;i++){const X=26+i*39+rr(-9,9),h=rr(7,19);d+=`M${f(X-2.6)} ${y}h5.200l-2 ${f(h)}z`}return g(d,'#e6f0f3',1)}
  return ''}
-module.exports={NAMES,INKS,inks,wet,hydrangea,nearHydrangea,rain,under,punt,rings,SNOW,SHADE,withInks,hills,cap,pine,bpine,ropes,snowfall,bare,weeping,persimmon,tree,smallTree,shrub,woods,geese,swallow,gull,heron,petals,fallen,susuki,heads,FLOWERS,glories,iris,fireflies,cumulus,dai,deck,plank,steps,rack,flowers,tray,eaves};
+module.exports={NAMES,INKS,inks,sunny,hydrangea,nearHydrangea,hanabi,rocket,glints,GOLD,BLUE,punt,SNOW,SHADE,withInks,hills,cap,pine,bpine,ropes,snowfall,bare,weeping,persimmon,tree,smallTree,shrub,woods,geese,swallow,gull,heron,petals,fallen,susuki,heads,FLOWERS,glories,iris,fireflies,cumulus,dai,deck,plank,steps,rack,flowers,tray,eaves};

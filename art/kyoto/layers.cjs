@@ -13,10 +13,18 @@ const CX=560,CY=70;
 /** Where a shrub may stand in the city: not on the river or its decks, behind a house or a rack, or at the foot of a tree. */
 const TAKEN=[[826,1036,298],[924,1036,276],[836,918,284],[534,642,280],[698,842,280],[422,564,258],[138,244,296],[1108,1216,296],[340,412,290],[1052,1104,290],[228,272,296]],TRUNKS=[[238,292],[264,285],[430,283],[454,274],[556,262],[738,283],[766,274],[824,262],[1120,264],[1136,268],[1058,288],[1038,280],[292,295],[408,296],[588,288],[716,284],[796,283],[1084,291],[356,312],[1030,300],[1140,302],[205,310],[1036,312]];
 const free=(X,Y,w)=>{let x=X-CX;const y=Y-CY;if(y>313)return false;x=x<0?-x:x>1232?2464-x:x;const mirrored=X-CX<0||X-CX>1232;return !(mirrored&&y>280&&x>70&&x<175)&&!TAKEN.some(([a,b,c])=>x+w>a&&x-w<b&&y>c)&&!TRUNKS.some(([a,b])=>Math.abs(x-a)<w+3&&y>b-16&&y<b+9)};
+// the river: from behind a hill, flat and in two bends, so that it lies on the ground; its two banks have the same number of points
+const bz=(p)=>{const o=[];for(let j=0;j+3<p.length;j+=3)for(let i=0;i<=20;i++){if(j&&!i)continue;const t=i/20,q=1-t;o.push([0,1].map(d=>q*q*q*p[j][d]+3*q*q*t*p[j+1][d]+3*q*t*t*p[j+2][d]+t*t*t*p[j+3][d]))}return o};
+const LB=bz([[938,287],[962,287],[986,289],[984,295],[980,302],[892,302],[862,312],[840,319],[832,325],[830,332]]),RB=bz([[933,281],[972,280.5],[1019,286],[1018,294],[1016,303],[985,305],[984,313],[983,320],[1012,324],[1022,332]]);
+const inRiver=(x,y)=>{const p=[...LB,...RB.slice().reverse()];let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
+/** What grows, walks or stands on the ground keeps out of the river. `foot` is half as wide as it is where it touches the ground, with its shadow and
+ *  a step to spare. A place in the water is a mistake in a list below, so nothing is drawn at all then; src/test/kyoto.test.ts looks at every season. */
+const dry=(list,foot,what)=>{for(const q of list)for(const u of [-1,-.5,0,.5,1])for(const v of [-2,0,2])if(inRiver(q[0]+u*(foot(q)+3),Math.min(331.9,q[1]+v)))throw new Error(`${what} at ${q[0]}, ${q[1]} stands in the river`);return list};
 const NEAR=[[150,318,190,66,0],[340,318,150,78,1],[505,322,120,80,0],[745,322,130,86,1],[870,322,90,72,0],[1090,318,130,60,1],[1205,318,110,70,0]];
-for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN(),I=SE.inks(k),wet=SE.wet(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
+for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
  if(N)s+=stars(W,240,winter?60:170,3)+(k==='autumn'?moon(578+CX,140,22):moon(592+CX,150,17));
- if(k==='summer'&&N)s+=wide([[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
+ // towers of cloud stand over the hills by day; by night that place belongs to the fireworks
+ if(sun)s+=wide([[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
  srand(31);s+=SE.hills(k,()=>wide([[70,300,190,96,2,'az'],[255,300,170,120,2,'mal'],[430,300,150,168,1,'az'],[560,300,130,122,1,'mal'],[800,300,170,196,1,'az'],[930,300,150,140,1,'mal'],[1090,300,170,118,2,'az'],[1215,300,120,96,2,'mal']],600,1232).map(([x,y,w,h,c,m])=>[m,mound(x+CX,y+CY,w,h,M[m][c],.95)]).sort((a,b)=>(a[0]==='mal')-(b[0]==='mal')).map(a=>a[1]).join(''));
  if(k==='summer')s+=more(SE.dai(436+CX,188+CY,15));
  s+=vg(B(0,H-110,W,110),H-110,H,[[0,I.field[0],0],[.5,I.field[1],.95],[1,I.field[2],1]]);s+=SE.hills(k,()=>wide(NEAR,600,1232).map(([x,y,w,h,c])=>mound(x+CX,y+CY,w,h,M.mal[c])).join(''));
@@ -24,32 +32,29 @@ for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN
  srand(23);if(k==='spring')s+=[[180,-4],[395,4],[1140,0],[-30,2],[1360,2]].map(([x,y])=>SE.flowers(x+CX,312+CY+y,46,6,60,'#e6cf5c','#f3dc6c')).join('');
  if(k==='autumn')s+=more([[150,316],[196,322],[1120,316],[1168,322],[-70,318]].map(([x,y])=>SE.rack(x+CX,y+CY,38)).join(''));
  const t=(x,y)=>`<g transform="translate(${x} ${y})">`;let r='';
- // the river: from behind a hill, flat and in two bends, so that it lies on the ground; its two banks have the same number of points
- const bz=(p)=>{const o=[];for(let j=0;j+3<p.length;j+=3)for(let i=0;i<=20;i++){if(j&&!i)continue;const t=i/20,q=1-t;o.push([0,1].map(d=>q*q*q*p[j][d]+3*q*q*t*p[j+1][d]+3*q*t*t*p[j+2][d]+t*t*t*p[j+3][d]))}return o};
- const LB=bz([[938,287],[962,287],[986,289],[984,295],[980,302],[892,302],[862,312],[840,319],[832,325],[830,332]]),RB=bz([[933,281],[972,280.5],[1019,286],[1018,294],[1016,303],[985,305],[984,313],[983,320],[1012,324],[1022,332]]);
  const ln=q=>'M'+q.map(p=>f(p[0])+' '+f(p[1])).join('L'),NN=LB.length-1,mid=(i,v)=>[0,1].map(d=>LB[i][d]*(1-v)+RB[i][d]*v);
- const rv=ln([...LB,...RB.slice().reverse()])+'z',e1=ln(LB)+ln(RB),deep=k==='summer'?'#3f7ba6':winter?'#5d86a8':M.az[0];
+ const rv=ln([...LB,...RB.slice().reverse()])+'z',e1=ln(LB)+ln(RB),deep=sun?'#3d9fd0':k==='summer'?'#3f7ba6':winter?'#5d86a8':M.az[0];
  r+=`<path d="${rv}" fill="${deep}"/>`+clip(rv,vg(B(820,278,230,34),278,312,[[0,I.field[1],.6],[1,I.field[1],0]]));
  r+=`<path d="${e1}" fill="none" stroke="${winter?'#fbfcfa':'#ead6a0'}" stroke-width="${winter?4.5:2.4}"/><path d="${e1}" fill="none" ${ST()} stroke-width=".9"/>`;
  for(const [v,i0,i1] of [[.3,3,16],[.65,6,22],[.35,20,31],[.7,25,36],[.2,32,41],[.5,34,43]])r+=`<path d="${ln(Array.from({length:i1-i0+1},(_,j)=>mid(i0+j,v)))}" fill="none" stroke="#e9e2cb" stroke-width=".8" stroke-linecap="round" opacity=".85"/>`;
  for(const [x,y,w] of [[884,313,34],[930,311,30],[868,319,30],[912,317.5,44],[852,325,38],[902,324,30],[944,322,28],[950,328,40],[884,329,34]])r+=`<path d="M${x} ${y}q${w/8} -1.7 ${w/4} 0t${w/4} 0t${w/4} 0t${w/4} 0" fill="none" stroke="#e9e2cb" stroke-width=".8" stroke-linecap="round" opacity=".85"/>`;
  if(k==='spring'||k==='autumn'){srand(12);const cols=k==='spring'?I.leaf:M.leaf;r+=[[925,311,16,2],[890,321,18,2.6],[965,327,18,2.4]].map(([x,y,w,h])=>SE.fallen(x,y,w,h,18,cols,1.25)).join('')}
- if(wet)r+=SE.rings([[958,288,2.5],[996,291,3],[1004,299,3],[930,309,3.4],[958,311,5],[948,318,3.2],[970,308,2.8],[902,316,4],[925,315,2.6],[974,320,3.6],[897,328,5],[868,329,3.2],[968,328,5.4],[990,328,3.2]],'#eef2ea',.8);
- if(k==='summer')r+=more(SE.deck(870,309,36,1),SE.steps(879,310.5,5),SE.plank(829,318,852,318.5),SE.deck(846,322,42,4),SE.heron(965,316,.5),SE.heron(980,324,.55,-1),wet?SE.punt(906,325):'');if(winter&&!N)r+=more(SE.gull(925,315,.4),SE.gull(950,311,.36,-1),SE.gull(985,322,.32));
+ if(k==='summer')r+=more(SE.deck(870,309,36,1),SE.steps(879,310.5,5),SE.plank(829,318,852,318.5),SE.deck(846,322,42,4),SE.heron(965,316,.5),SE.heron(980,324,.55,-1),sun?SE.punt(906,325):SE.glints([[897,316,14],[918,320,20],[904,325,26],[930,314,12],[926,328,22],[952,319,10]]));if(winter&&!N)r+=more(SE.gull(925,315,.4),SE.gull(950,311,.36,-1),SE.gull(985,322,.32));
  s+=t(CX,CY)+r+'</g>';
- srand(5);const tr=[];for(const [x,y,q] of wide([[238,292,1.5],[264,285,1.1],[430,283,1.3],[454,274,.95],[556,262,.7],[572,264,.6],[738,283,1.3],[766,274,1],[824,262,.7],[1120,264,.7],[1136,268,.6],[1058,288,1.35],[1038,280,1]],600,1232))tr.push([y,SE.pine(x+CX,y+CY,q,k)]);tr.sort((a,b)=>a[0]-b[0]);s+=tr.map(a=>a[1]).join('');
+ // the fireworks open over the decks, below the share of all work and beside the next steps, so that no word stands on them; every tree stands in front of them
+ if(k==='summer'&&N)s+=more(SE.hanabi(832+CX,176+CY,46,7,SE.GOLD),SE.hanabi(778+CX,214+CY,21,9,SE.BLUE),SE.rocket(934+CX,306+CY,62));
+ srand(5);const tr=[];for(const [x,y,q] of dry(wide([[238,292,1.5],[264,285,1.1],[430,283,1.3],[454,274,.95],[556,262,.7],[572,264,.6],[738,283,1.3],[766,274,1],[824,262,.7],[1120,264,.7],[1136,268,.6],[1058,288,1.35],[1038,280,1]],600,1232),q=>q[2]*4,'a pine'))tr.push([y,SE.pine(x+CX,y+CY,q,k)]);tr.sort((a,b)=>a[0]-b[0]);s+=tr.map(a=>a[1]).join('');
  const tm=temple(446+CX,315+CY,92);s+=winter?tm.replace('#8a6b4c',SE.SNOW).replace(/#5a4230/g,'#a9bbc6'):tm;srand(9);let n=0;s+=SE.withInks(winter?{board:['#f4f7f5','#e9eff0','#fbfcfa','#e4ecee']}:{},()=>[[548,317,34],[584,317,30],[712,317,34],[748,317,32],[782,317,34],[-150,318,34],[-114,318,30],[-80,318,34],[1330,318,34],[1366,318,32],[1400,318,34],[1436,318,30]].map(([x,y,w])=>{const q=town(x+CX,y+CY,w,1.05,'#2f5b88',n++);return winter?q.replace(/#5d4631/g,'#b4c4cd').replace(/#8d8a80/g,'#dfe7ea'):q}).join(''));
  const P=(x,y,q)=>SE.pine(x+CX,y+CY,q,k);s+=P(538,325,1.15)+P(694,326,1.2)+P(823,320,1)+P(-40,326,1.3)+P(1312,326,1.3);
- srand(7);for(const [x,y,q] of wide([[292,295,1.45],[408,296,1.3],[588,288,1.05],[716,284,1.05],[796,283,1.3],[1084,291,1.2]],600,1232))s+=SE.smallTree(x+CX,y+CY,q,k);
- if(k==='spring'){srand(44);s+=[[356,312,1.2],[1030,300,1.1],[1140,302,1.25],[205,310,1.2]].map(([x,y,q])=>SE.smallTree(x+CX,y+CY,q,k)).join('')}
- if(k==='autumn'){srand(45);s+=more([[352,318,1.35],[1036,312,1.3]].map(([x,y,q])=>SE.persimmon(x+CX,y+CY,q)).join(''))+[[388,328,.8],[1076,328,.8],[250,330,.85],[1036,331,.7],[-100,330,.8],[1300,330,.8]].map(([x,y,q])=>SE.susuki(x+CX,y+CY,q)).join('')}
- [[516,329],[562,327],[586,329],[606,326],[676,329],[706,328],[736,326],[760,329],[784,327],[808,328],[-140,328],[-104,330],[-60,327],[1340,329],[1384,327],[1420,330]].forEach(([x,y],i)=>{const j=winter?i*6+4+(i%2):i;s+=wet?SE.under(x+CX,y+CY-1,1.22,j):man(x+CX,y+CY-2,1.05,j);/* who is out at night carries a light */if(N&&i%3===1){const X=x+CX+(j%2?-5:5),Y=y+CY-5;s+=rg(X,Y,10,'#FFCF72',.6)+cl(`M${X} ${Y-3.5}v1.5`,'#C99A62',.8)+g(O(X,Y,1.9,2.3),'#FFD98A',.6)}});
+ srand(7);for(const [x,y,q] of dry(wide([[292,295,1.45],[408,296,1.3],[588,288,1.05],[716,284,1.05],[796,283,1.3],[1084,291,1.2]],600,1232),q=>q[2]*4,'a tree'))s+=SE.smallTree(x+CX,y+CY,q,k);
+ if(k==='spring'){srand(44);s+=dry([[356,312,1.2],[1030,300,1.1],[1140,302,1.25],[205,310,1.2]],q=>q[2]*4,'a cherry').map(([x,y,q])=>SE.smallTree(x+CX,y+CY,q,k)).join('')}
+ if(k==='autumn'){srand(45);s+=more(dry([[352,318,1.35],[1036,312,1.3]],()=>5,'a persimmon').map(([x,y,q])=>SE.persimmon(x+CX,y+CY,q)).join(''))+dry([[388,328,.8],[1076,328,.8],[250,330,.85],[1036,331,.7],[-100,330,.8],[1300,330,.8]],q=>q[2]*9,'pampas grass').map(([x,y,q])=>SE.susuki(x+CX,y+CY,q)).join('')}
+ [[516,329],[562,327],[586,329],[606,326],[676,329],[706,328],[736,326],[760,329],[784,327],[808,328],[-140,328],[-104,330],[-60,327],[1340,329],[1384,327],[1420,330]].forEach(([x,y],i)=>{dry([[x,y]],()=>3,'somebody');const j=winter?i*6+4+(i%2):i;s+=man(x+CX,y+CY-2,1.05,j);/* who is out at night carries a light */if(N&&i%3===1){const X=x+CX+(j%2?-5:5),Y=y+CY-5;s+=rg(X,Y,10,'#FFCF72',.6)+cl(`M${X} ${Y-3.5}v1.5`,'#C99A62',.8)+g(O(X,Y,1.9,2.3),'#FFD98A',.6)}});
  if(k==='spring')s+=(N?'':more(SE.swallow(700+CX,96+CY,.8,-12),SE.swallow(560+CX,112+CY,.62,10),SE.swallow(500+CX,150+CY,.6,-20)))+SE.petals(W,150,380,190,61,I.leaf,2.1);
  if(k==='autumn')s+=more(SE.geese(850+CX,58+CY,1),SE.geese(425+CX,167+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
  // hydrangeas are to summer what the cherry is to spring
- if(k==='summer'){srand(92);s+=[[60,302,17,14,1],[152,293,15,13,0],[1126,293,16,13,2],[352,303,17,14,3],[1002,297,13,11,0],[486,329,13,11,2],[214,331,27,23,0],[258,330,17,14,3],[343,332,31,26,1],[389,330,15,13,0],[646,332,14,12,3],[1050,331,24,20,1],[1088,329,17,15,0],[-64,331,28,24,0],[1292,331,30,25,3],[1332,330,17,14,1]].map(([x,y,w,h,n])=>SE.hydrangea(x+CX,y+CY,w,h,n)).join('')}
- if(wet)s+=more([[296,330,1],[312,328,3],[176,329,2],[1022,331,2]].map(([x,y,j])=>SE.under(x+CX,y+CY,1.5,j)).join(''))+SE.rain(W,H,1150,94,60,215);
- if(k==='summer')s+=more(SE.fireflies(W,300,390,60,63));if(winter)s+=SE.snowfall(W,H,900,64,0,245);return [W,H,s]});
+ if(k==='summer'){srand(92);s+=dry([[60,302,17,14,1],[152,293,15,13,0],[1126,293,16,13,2],[352,303,17,14,3],[486,329,13,11,2],[214,331,27,23,0],[258,330,17,14,3],[343,332,31,26,1],[389,330,15,13,0],[1062,331,24,20,1],[1098,329,17,15,0],[-64,331,28,24,0],[1292,331,30,25,3],[1332,330,17,14,1]],q=>q[2]*1.2,'a hydrangea').map(([x,y,w,h,n])=>SE.hydrangea(x+CX,y+CY,w,h,n)).join('')}
+ if(k==='summer')s+=more(SE.fireflies(W,332,392,34,63));if(winter)s+=SE.snowfall(W,H,900,64,0,245);return [W,H,s]});
 for(const [n,k] of [['city-pine',''],['city-pine-winter','winter']])add(n,{s:1.5,q:80,alpha:1},()=>{srand(6);return [220,210,SE.bpine(42,206,3.5,1,k)+SE.bpine(118,200,2.1,-1,k)]});
 // what grows close by, cut off at the edge: a weeping cherry, a hydrangea, a maple, and bare boughs
 for(const k of SE.NAMES)add('city-near-'+k,{s:1.5,q:78,alpha:1},()=>{srand(6);return [130,170,k==='spring'?SE.weeping(70,168,3,SE.INKS.spring.leaf,true):k==='summer'?SE.nearHydrangea():k==='autumn'?bmaple(66,168,3.1,M.leaf):SE.bare(66,168,2.9,{snow:true})]});
@@ -74,15 +79,16 @@ const lamp=lit=>{const lx=17,ly=9,lw=108,lh=104;return [142,128,c(B(lx,ly,lw,lh)
 add('lamp',{q:82,alpha:1,day:1},()=>lamp(false));add('lamp-lit',{q:82,alpha:1,day:1},()=>lamp(true));
 // ---------------------------------------------------------------- the garden: 2400 wide, its middle is the middle of the path
 const GX=584,GH=468;
-for(const k of SE.NAMES)add('garden-'+k,{s:1.5,q:74},()=>{const W=2400,H=GH,N=isN(),I=SE.inks(k),wet=SE.wet(k),winter=k==='winter',G=N&&!winter?'#12291F':{spring:'#5f8a55',summer:'#477648',autumn:'#857c48',winter:'#b4c6d0'}[k];let s=N?sky(0,0,W,126,'night'):vg(B(0,0,W,126),0,126,I.sky);if(N)s+=stars(W,60,winter?40:110,4)+moon(676+GX,38,k==='autumn'?23:17);
- if(k==='summer'&&N)s+=wide([[250,124,86,70],[980,124,96,80]],620,1232).map(([x,y,w,h],i)=>{srand(50+i);return SE.cumulus(x+GX,y,w,h)}).join('');
+for(const k of SE.NAMES)add('garden-'+k,{s:1.5,q:74},()=>{const W=2400,H=GH,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter',G=N&&!winter?'#12291F':{spring:'#5f8a55',summer:sun?'#6fa85a':'#477648',autumn:'#857c48',winter:'#b4c6d0'}[k];let s=N?sky(0,0,W,126,'night'):vg(B(0,0,W,126),0,126,I.sky);if(N)s+=stars(W,60,winter?40:110,4)+moon(676+GX,38,k==='autumn'?23:17);
+ if(k==='summer')s+=wide(sun?[[600,124,104,96],[1180,124,90,84]]:[[250,124,86,70],[980,124,96,80]],620,1232).map(([x,y,w,h],i)=>{srand(50+i);return SE.cumulus(x+GX,y,w,h)}).join('');
  const w=(l,m=620)=>wide(l,m,1232).map(q=>[q[0]+GX,...q.slice(1)]);srand(12);s+=SE.hills(k,()=>{let o='';for(const [x,y,a,h,q] of w([[130,138,260,86,M.az[2]],[420,138,240,104,M.az[1]],[690,138,250,82,M.az[2]],[960,138,260,100,M.az[1]],[1200,138,200,84,M.az[2]]]))o+=mound(x,y,a,h,q,.95);
  for(const [x,y,a,h,q] of w([[40,148,190,62,M.mal[1]],[300,148,200,54,M.mal[0]],[560,148,190,62,M.mal[1]],[820,148,190,52,M.mal[0]],[1090,148,200,64,M.mal[1]]]))o+=mound(x,y,a,h,q);return o});
  srand(18);s+=SE.woods(w([[40,148,190,62],[300,148,200,54],[560,148,190,62],[820,148,190,52],[1090,148,200,64]]),k,9,10);
- if(!wet)s+=[-1,0,1].map(i=>band([[i*1232-30+GX,64,250,17],[i*1232+60+GX,76,240,15]],9)+band([[i*1232+720+GX,58,210,16],[i*1232+640+GX,70,220,15]],9)).join('');
+ if(!sun)s+=[-1,0,1].map(i=>band([[i*1232-30+GX,64,250,17],[i*1232+60+GX,76,240,15]],9)+band([[i*1232+720+GX,58,210,16],[i*1232+640+GX,70,220,15]],9)).join('');
  s+=vg(B(0,140,W,H-140),140,H,N&&!winter?(k==='autumn'?[[0,'#1E2A1F'],[.22,'#36402B'],[.75,'#3B432C'],[1,'#22291D']]:[[0,'#10261F'],[.22,'#1B3A30'],[.75,'#1E4034'],[1,'#122A22']]):I.moss);
  srand(14);for(const [x,y,a,h] of w([[150,226,190,22],[560,214,230,18],[1100,220,210,24],[820,214,150,14],[400,300,190,20],[90,300,120,18],[860,330,200,20],[1190,330,120,22],[560,352,170,16],[1000,392,150,16],[250,372,170,16]]))s+=winter?c(`M${x-a} ${y}Q${x-a*.4} ${y-h*1.2} ${x+a*.1} ${y-h*.9}T${x+a} ${y}z`,'#fbfcfa','opacity=".8"')+cl(`M${x-a*.8} ${y-h*.35}Q${x-a*.3} ${y-h*1.1} ${x+a*.1} ${y-h*.9}T${x+a*.9} ${y-h*.12}`,SE.SHADE,1.6):k==='autumn'?Q.moss(x,y,a,h).replace(/#6a9057/g,'#a19a56').replace(/#86a567/g,'#bcae66'):Q.moss(x,y,a,h);
  let gr='';for(let i=0;i<(winter?34:86);i++){const x=rr(0,W),y=rr(170,H-36);gr+=`M${f(x)} ${f(y)}l-2 -5M${f(x+2)} ${f(y)}l0 -6.5M${f(x+4)} ${f(y)}l2.5 -5`}s+=cl(gr,winter?'#8ba0ac':k==='autumn'?Z('#7d7038','#7C7A50'):Z('#3f6a45','#467A64'),1,'opacity=".7"');
+ if(k==='summer'&&N)s+=more(SE.hanabi(512+GX,50,35,11,SE.GOLD),SE.hanabi(572+GX,80,15,13,SE.BLUE));
  for(let x=1;x<W;x+=9)s+=g(B(x,104+((x*7)%5)*.5,7,42),x%27===1?'#c9ad66':'#e0c98a',.8);let nd='';for(let x=1;x<W;x+=9)nd+=`M${x} ${118+(x*5)%17}h7`;s+=cl(nd,'#8c6f35',1.3);s+=pl(`M0 114H${W}M0 136H${W}`,'#a5834a',3.4,2)+cl(Array.from({length:67},(_,i)=>`M${i*36+5} 110l4 8M${i*36+9} 110l-4 8M${i*36+5} 132l4 8M${i*36+9} 132l-4 8`).join(''),'#2b2118',1.6);
  if(winter){srand(71);for(let x=0;x<W;x+=60)s+=SE.cap(x+30,108,31,rr(3,6),6,.9)}
  if(k==='summer'){srand(72);s+=[470,935,60,1150].map(x=>SE.glories(x+GX,147,86,46)).join('')}
@@ -95,7 +101,7 @@ for(const k of SE.NAMES)add('garden-'+k,{s:1.5,q:74},()=>{const W=2400,H=GH,N=is
  if(k==='spring'||k==='autumn'){srand(3);for(const b of [322,1010,852,-322,1232+222])s+=SE.fallen(GX+b,184,78,17,k==='autumn'?90:70,I.leaf||M.leaf,2.7)}
  srand(14);for(const [x,y,q] of w([[322,170,3],[262,163,2.1],[852,165,2.3],[1010,169,2.9]]))s+=SE.tree(x,y,q,k);
  if(k==='spring')s+=SE.petals(W,120,400,130,61,I.leaf,2.4)+(N?'':more(SE.swallow(604+GX,60,.9,-10),SE.swallow(650+GX,84,.65,14)));
- if(k==='summer'){srand(76);s+=w([[430,262,1.05],[448,268,.9],[742,300,1],[1146,300,1.1]]).map(([x,y,q])=>SE.iris(x,y,q)).join('')+more(SE.fireflies(W,170,400,90,63));if(wet)s+=SE.rain(W,H,900,97)}
+ if(k==='summer'){srand(76);s+=w([[430,262,1.05],[448,268,.9],[742,300,1],[1146,300,1.1]]).map(([x,y,q])=>SE.iris(x,y,q)).join('')+more(SE.fireflies(W,170,400,90,63))}
  if(k==='autumn'){srand(77);s+=w([[430,262,1.2],[468,268,.95],[742,300,1.1],[1146,296,1.25],[120,300,1.2],[590,226,.9]]).map(([x,y,q])=>SE.susuki(x,y,q)).join('')+SE.petals(W,120,400,70,62,M.leaf,2.8)+more(SE.geese(612+GX,44,.95))}
  if(winter)s+=SE.snowfall(W,H,620,64);return [W,H,s]});
 for(const [n,k] of [['garden-pine',''],['garden-pine-winter','winter']])add(n,{s:1.5,q:78,alpha:1},()=>{srand(9);return [200,430,SE.bpine(6,430,9.4,1,k)]});
@@ -114,10 +120,12 @@ const islands=()=>{srand(6);let s='';for(const [x,y,w,rs] of isl){const d=O(x,y+
 const gravel=()=>vg(B(gx,T0,gw,B0-T0),T0,B0,[[0,Z('#dcd5bd','#53657A')],[.25,Z('#efe6cf','#61748A')],[1,Z('#f2e8cf','#6A7D92')]]);
 const boards=(y,n0=0)=>{let s=c(B(0,y-6,TW,TH),'#2b2118'),by=y;[10,16,24,32,44].forEach((h,i)=>{s+=wood(-4,by,TW+8,h,i%2?'#cfa066':'#c69558','#8f6334',Math.max(3,Math.round(h/4.5)),90+i+n0,false,1.4,.75);by+=h+2.4});return s+c(B(0,by,TW,20),'#c69558')};
 // what is seen over the wall, and the eaves; it ends where the moss begins
-const VH=350;for(const k of SE.NAMES)add('veranda-'+k,{s:1.6,q:76},()=>{const W=TW,H=VH,N=isN(),I=SE.inks(k),wet=SE.wet(k),winter=k==='winter';let s=N?sky(0,78,W,190,'night'):vg(B(0,78,W,190),78,268,I.sky);if(N)s+=stars(W,150,winter?26:70,9)+moon(k==='autumn'?470:566,k==='autumn'?142:132,k==='autumn'?31:24);
- if(k==='summer'&&N){srand(52);s+=SE.cumulus(330,250,120,104)+SE.cumulus(640,250,90,80)}
+const VH=350;for(const k of SE.NAMES)add('veranda-'+k,{s:1.6,q:76},()=>{const W=TW,H=VH,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter';let s=N?sky(0,78,W,190,'night'):vg(B(0,78,W,190),78,268,I.sky);if(N)s+=stars(W,150,winter?26:70,9)+moon(k==='autumn'?470:566,k==='autumn'?142:132,k==='autumn'?31:24);
+ if(k==='summer'){srand(52);s+=SE.cumulus(330,250,120,104)+SE.cumulus(640,250,90,80)}
  srand(12);s+=SE.hills(k,()=>{let o='';for(const [x,y,w,h,q] of [[90,262,230,130,M.az[2]],[350,262,220,160,M.az[1]],[620,262,240,128,M.az[2]]])o+=mound(x,y,w,h,q,.95);for(const [x,y,w,h,q] of [[190,262,170,74,M.mal[1]],[480,262,190,82,M.mal[1]],[700,262,150,78,M.mal[0]],[20,262,130,70,M.mal[0]]])o+=mound(x,y,w,h,q);return o});srand(19);s+=SE.woods([[190,262,170,74],[480,262,190,82],[700,262,150,78],[20,262,130,70]],k,11,12);
- if(!wet)s+=band([[-30,112,190,18],[60,126,170,16]],9)+band([[470,150,170,16],[410,162,190,14]],8);
+ if(!sun)s+=band([[-30,112,190,18],[60,126,170,16]],9)+band([[470,150,170,16],[410,162,190,14]],8);
+ // seen over the wall, in the gap between the trees and behind them
+ if(k==='summer'&&N)s+=more(SE.hanabi(376,146,38,15,SE.GOLD),SE.hanabi(330,116,14,17,SE.BLUE));
  srand(3);s+=[[366,262,1.9,-1],[34,270,3.8,1],[438,268,3.2,1],[690,270,3.7,-1]].map(([x,y,q,fl])=>SE.bpine(x,y,q,fl,k)).join('');
  srand(5);s+=SE.tree(150,266,2.9,k)+SE.tree(560,266,2.7,k);srand(5);s+=SE.tree(236,270,3.9,k);
  if(k==='autumn')s+=more(SE.geese(400,124,.95));if(k==='spring'&&!N)s+=more(SE.swallow(392,132,.8,-12),SE.swallow(352,112,.6,8));
@@ -127,7 +135,7 @@ const VH=350;for(const k of SE.NAMES)add('veranda-'+k,{s:1.6,q:76},()=>{const W=
  if(k==='summer'){srand(95);s+=[[74,345,46,38,0],[146,346,25,21,3],[470,345,27,22,2],[566,346,52,42,1],[640,346,27,23,0]].map(q=>SE.hydrangea(...q)).join('')}
  s+=c(B(0,342,W,8),winter?'#e6edee':k==='autumn'?'#8a8a52':'#6f9259')+L(`M0 342H${W}`,1.3);srand(82);
  if(k==='spring'||k==='autumn')s+=SE.petals(W,150,336,k==='spring'?70:34,61,I.leaf||M.leaf,2.8)+SE.fallen(W/2,338,W/2,5,60,I.leaf||M.leaf,2.5);
- if(k==='summer')s+=SE.fireflies(W,190,336,26,63);if(wet)s+=SE.rain(W,H,300,96,80);if(winter)s+=SE.snowfall(W,H,230,64,80);
+ if(k==='summer')s+=SE.fireflies(W,190,336,26,63);if(winter)s+=SE.snowfall(W,H,230,64,80);
  s+=vg(B(0,0,W,78),0,78,[[0,'#b08d4f'],[.4,'#d9bd7c'],[1,'#e6cf95']]);let bl='';for(let q=3;q<78;q+=4.6)bl+=`M0 ${f(q)}H${W}`;s+=cl(bl,'#86662f',1.2);for(const q of [70,250,430,604])s+=pl(`M${q} 0V78`,'#2f6090',3,1.6)+g(`M${q-3.5} 82h7l3.5 23h-14z`,'#2f6090',1.3)+L(`M${q-2} 88l-2 16M${q+1} 88l1 16`,.8)+g(O(q,82,4.5,4),'#e2c77c',1.2);s+=pl(`M0 79H${W}`,'#8a6242',5.5,2.4);
  s+=more(SE.eaves(k==='summer'?512:336,82,k));
  for(const q of [0,W-20])s+=wood(q,-4,20,gb+30,'#7a5232','#51331c',4,40+q%7,true,1.7,.8);return [W,H,s]});
@@ -143,10 +151,6 @@ add('raked',{s:1.6,q:80},()=>{const rk=Z('#7f93a0','#2A3B50');let l='';for(let y
 // what the season drops on the gravel, over the raked lines: the rows stay readable, so it gathers round the stones
 for(const k of ['spring','autumn','winter'])add('ground-'+k,{s:1.6,q:74,alpha:1},()=>{let t='';const l=SE.INKS[k].leaf||M.leaf;srand(83);for(const [x,y,w,rs] of isl){if(k==='winter'){t+=c(O(x-2,y+1,w*.52,w*.17),'#f4f7f6','opacity=".82"');for(const [a,b,rw,rh] of rs)t+=stone(x+a,y+b,rw,rh)+SE.cap(x+a-rw*.05,y+b-rh*.55,rw*.8,rh*.52,rh*.3,1.1)}else t+=SE.fallen(x+8,y+8,w*.95,w*.4,26,l,3)}
  if(k!=='winter')t+=SE.fallen(gx+gw/2,(T0+B0)/2,gw*.48,(B0-T0)*.46,26,l,2.8);return [gw,B0-T0,`<g transform="translate(${-gx} ${-T0})">${t}</g>`]});
-// a summer's day: the rain goes on over the gravel, and its drops leave rings. By night it is dry, so there is only the one picture
-add('ground-rain',{s:1.6,q:72,alpha:1,day:1},()=>{srand(84);const free=(x,y)=>!isl.some(([a,b,w])=>Math.abs(x-a)<w*.7&&y>b-46&&y<b+w*.28),q=[];for(let i=0;q.length<54&&i<400;i++){const x=rr(gx+14,gx+gw-14),y=rr(T0+8,B0-8),w=rr(3,6)*(.8+.5*(y-T0)/(B0-T0));if(free(x,y)&&!q.some(p=>Math.hypot(p[0]-x,(p[1]-y)*2)<24))q.push([x,y,w])}
- let d='';for(let i=0;i<70;i++){const l=rr(36,84),x=rr(gx+l*.23+2,gx+gw-2),y=rr(T0,B0-l);d+=`M${f(x)} ${f(y)}l${f(-l*(i%3?.17:.23))} ${f(l)}`}
- return [gw,B0-T0,`<g transform="translate(${-gx} ${-T0})">${SE.rings(q,'#75868c',1)}${cl(d,'#6f828c',.8,'opacity=".4"')}</g>`]});
 // at night the gardener carries an oil lamp by its wire: a brass bowl, a flame, a glass chimney. Capitals keep an ink out of night.cjs
 const oilLamp=(x,y)=>{const G=`M${f(x-4)} ${f(y+27)}q-6.5 -7 -1.5 -13l1 -6h9l1 6q5 6 -1.5 13z`;return L(`M${f(x-9)} ${f(y+30)}Q${f(x-10)} ${f(y+6)} ${f(x)} ${f(y)}Q${f(x+10)} ${f(y+6)} ${f(x+9)} ${f(y+30)}`,1.1)+c(G,'#FFE3A0')+c(`M${f(x)} ${f(y+11.5)}q5 7.5 2.6 12.5h-5.2q-2.400 -5 2.6 -12.5z`,'#FF9A3C')+c(`M${f(x)} ${f(y+17)}q2.4 4 1.2 7h-2.4q-1.2 -3 1.2 -7z`,'#FFFBEA')+L(G,1.1)+g(B(x-5.5,y+26.5,11,3.4),'#C9973F',1)+g(`M${f(x-9.5)} ${f(y+30)}h19q-1 8 -6 9l2 3h-11l2 -3q-5 -1 -6 -9z`,'#D8A74C',1.2)+g(O(x,y,4.4),'#efcfa3',1.2)};
 add('gardener',{s:2,q:84,alpha:1},()=>{const X=42,x=X+20,y=156,A=a=>f(x+a),E=b=>f(y+b),ind='#355f8c',ind2='#264a73';let s=c(O(x+5,y+3,34,7),Z('#8f9a94','#33445A'),'opacity=".75"');

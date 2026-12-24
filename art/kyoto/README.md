@@ -6,7 +6,7 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | File | What it does |
 |---|---|
 | `layers.cjs` | every picture, cut into the layers the app puts together. Start here |
-| `seasons.cjs` | what the time of year changes: the inks of sky, hills and ground, snow, rain, flowers, birds, the trays |
+| `seasons.cjs` | what the time of year changes: the inks of sky, hills and ground, snow, fireworks, flowers, birds, the trays |
 | `kit.cjs`, `pk.cjs`, `lib.cjs`, `tools.cjs`, `patterns.cjs` | what they are drawn with: trees, houses, stones, wood grain, skies, the things on the shelves, the cloth patterns |
 | `night.cjs` | turns the inks of the day into those of the night |
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
@@ -33,7 +33,7 @@ SciPy, and `kanji.py` needs fontTools with Brotli. The same drawing always gives
   the project or of the season.
 * The scenes are drawn whole for every season: `-spring`, `-summer`, `-autumn` and `-winter`. Smaller pieces have only a `-winter`
   of their own, with snow on them.
-* In summer it rains by day and is dry by night: `wet` in `seasons.cjs` says which, and `inks` gives the colours for it. `ground-rain` has no night,
-  because the rings on the gravel are only there while it rains.
+* Summer has inks of its own for the day: `inks` in `seasons.cjs` gives the colours of a season for the time that is being drawn.
+* What stands on the ground of the city goes through `dry` in `layers.cjs`, which stops the drawing when a place lies in the river.
 * `LITE=1` before `node` draws the land of a season without its birds, its people's things and its food, to compare the two.
 * A new character on a sign has to be added to `kanji.py` first, or it falls back to another font.

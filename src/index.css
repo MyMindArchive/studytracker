@@ -2325,9 +2325,9 @@ html[data-season="spring"].dark {
   --k-view: url("./assets/kyoto/veranda-spring-night.webp"); --k-tray: url("./assets/kyoto/tray-spring-night.webp"); --k-ground: url("./assets/kyoto/ground-spring-night.webp");
 }
 html[data-season="summer"] {
-  --k-leaf: #7ba462;
+  --k-leaf: #8cc460;
   --k-city: url("./assets/kyoto/city-summer-day.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-day.webp"); --k-garden: url("./assets/kyoto/garden-summer-day.webp");
-  --k-view: url("./assets/kyoto/veranda-summer-day.webp"); --k-tray: url("./assets/kyoto/tray-summer-day.webp"); --k-ground: url("./assets/kyoto/ground-rain.webp");
+  --k-view: url("./assets/kyoto/veranda-summer-day.webp"); --k-tray: url("./assets/kyoto/tray-summer-day.webp"); --k-ground: none;
 }
 html[data-season="summer"].dark {
   --k-city: url("./assets/kyoto/city-summer-night.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-night.webp"); --k-garden: url("./assets/kyoto/garden-summer-night.webp");
@@ -2537,7 +2537,6 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     html[data-skin="kyoto"] .outlook-table tbody tr { grid-template: "name now by date" auto "way way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; padding-block: 0.375rem; row-gap: 0.25rem; }
     html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by date" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; }
     .avenue { margin-left: 0; }
-    .city-near { display: none; }
     /* and the picture stands above the words */
     html[data-skin="kyoto"] .card.outlook { --x: 50cqw; grid-template: "." var(--view) "head" auto "projects" auto "next" auto / minmax(0, 1fr); }
     html[data-skin="kyoto"] .outlook-head { padding: 1rem 1.25rem 0.5rem; }
@@ -2549,6 +2548,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .chest { container: chest / inline-size; position: sticky; left: 0; width: 100cqw; padding: 0.75rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 1.25rem), #7f9a62 calc(100% - 1.25rem) calc(100% - 1.125rem), #a9b57c calc(100% - 1.125rem) calc(100% - 0.25rem), #5c7a4c calc(100% - 0.25rem)), var(--k-plaster) 0 0 / max(900px, 100%) 300px; }
   html[data-skin="kyoto"].dark .chest { background: linear-gradient(transparent calc(100% - 1.25rem), #2b4336 calc(100% - 1.25rem) calc(100% - 1.125rem), #1f342b calc(100% - 1.125rem) calc(100% - 0.25rem), #15261f calc(100% - 0.25rem)), var(--k-plaster) 0 0 / max(900px, 100%) 300px; }
   .chest-steps { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-bottom: 0.625rem; }
+    .city-near { display: none; } /* the river ends here, and it would stand in the water */
   .chest-top { container: chest-top / inline-size; grid-area: 1 / var(--top) / 2 / -1; display: flex; align-items: center; gap: 0.625rem; min-height: 3.375rem; padding: 0 1.25rem 0 0.75rem; color: var(--k-ink); }
   .chest-top > p { flex: 1 1 0; min-width: 0; max-width: 22rem; }
   .chest-top > .k-name { flex-shrink: 0; }
