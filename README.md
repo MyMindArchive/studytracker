@@ -194,8 +194,8 @@ inherited by everything beneath it.
   through); a parent without its own date shows, in italics, the earliest deadline among
   its open tasks. Each row can carry a **priority** — Low, Medium, High, Urgent or
   Emergency — set from the detail panel or the row's right-click menu, and shown as a
-  coloured chip on the name (in the Paris skin its first letter, with Emergency the brightest); a group with no priority of its own shows, hollow, the
-  highest one still open beneath it. The header's sort control orders every sibling group
+  coloured chip on the name (in the Paris skin its first letter, stronger in colour and form with every level); a group with no priority of its own shows, hollow
+  or in the Paris skin in italics, the highest one still open beneath it. The header's sort control orders every sibling group
   by priority (highest first, ties broken on the deadline, no priority last), urgency
   (remaining effort per day until due), due date, progress, remaining effort or name;
   manual order is the stored drag-and-drop order and the only mode where dragging is
@@ -334,8 +334,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
   The tree is a map of the Métro: a project is a line, a task a station, a group a branch. A tick is a finished station, the wide ring
-  is the task to do next. Above the list all projects set out from the Arc de Triomphe as lines of one length, in strong
-  colour as far as they are done. Click a station or a name to go there. A low window keeps only the list.
+  is the task to do next.
   Focus has a line of its own: the next three weeks, with a station for every day on which something is due and a ring for each task.
   Overdue tasks wait before today, and the end of the line says how many are due later or have no date. Its header adds up the work due
   in the seven days from today, with what is overdue, against the hours your daily target gives in that time.

@@ -312,9 +312,7 @@ ui/Canvas.tsx              one canvas in its frame, in three states (chalk, brow
 walk/                      the other rooms of the Louvre skin, one for each item of the menu. All show what the
                            list beside them says
 walk/Plan.tsx              Tree: the floor plan, with the way to the open or next task (.plan)
-walk/Metro.tsx             Tree in the Paris skin: a line for every open project, from the Arc de Triomphe (.metro).
-                           Reads the same wings as the plan (lib/walk floorPlan)
-walk/DueLine.tsx           Focus in the Paris skin: three weeks of deadlines on one line (lib/dueLine). Shares .metro and its rings
+walk/DueLine.tsx           Focus in the Paris skin: three weeks of deadlines on one line (lib/dueLine, .metro)
 walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step; who has not begun waits at the foot (.stairs)
 walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio). The painter
                            stands on the step of the ladder from which the brush meets the paint (rungAt)

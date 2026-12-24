@@ -16,7 +16,6 @@ import { effectiveDeadlines, effectivePriorities, sortSiblings, TREE_SORT_OPTION
 import { upNext } from "../../lib/focus";
 import { tracksOf, type Track } from "../../lib/track";
 import { floorPlan, roomOf } from "../../lib/walk";
-import { Metro } from "../walk/Metro";
 import { Plan } from "../walk/Plan";
 import { Chest } from "../kyoto/Chest";
 import { cn } from "../../lib/cn";
@@ -262,9 +261,6 @@ export function TreeView() {
             <>
             <Worn by="louvre">
               <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
-            </Worn>
-            <Worn by="paris">
-              <Metro lines={wings} next={nextRoom} onOpen={goTo} />
             </Worn>
             <Worn by="kyoto">
               <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
