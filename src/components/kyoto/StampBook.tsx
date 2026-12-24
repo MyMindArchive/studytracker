@@ -3,10 +3,11 @@ import type { FinishedWork } from "../../lib/walk";
 import { pages } from "../../lib/kyoto";
 import { projectColor } from "../../lib/projectColor";
 import { shortHours } from "../../lib/findings";
+import { fmtDate } from "../../lib/time";
 
 /** As many as fill two rows with a page to spare. */
 const STAMPED = 15;
-const day = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const day = (d: Date) => fmtDate(d, { day: "numeric", month: "short", year: "numeric" });
 
 const n = (v: number) => Math.round(v * 10) / 10;
 const on = (r: number, a: number) => `${n(r * Math.cos(a))} ${n(r * Math.sin(a))}`;

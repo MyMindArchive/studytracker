@@ -300,8 +300,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   * *Tree, the plan*: a wing for every open project, a room for every task, coloured as far as it is done, and a dotted line to
     the open task or the next one. Point at a room to see its name and its row in the list, click it to go to its task.
     In a project with more than seven tasks those that are done share a room, and so do those that are far off.
-  * *Focus, the stairs*: the first six tasks climb to the Winged Victory, one step for every five percent. The red label is what to do next.
-  * *Timer, the studio*: the project's canvas on an easel, painted as far as the session is.
+  * *Focus, the stairs*: the first six tasks climb to the Winged Victory, one step for every five percent. Those not begun wait at the foot. The red label is what to do next.
+  * *Timer, the studio*: the project's canvas on an easel, painted as far as the session is, with the painter on a ladder where the paint ends.
+    By day the light comes from the window, in the dark theme from a lamp over the picture.
   * *Inbox, the store*: every session without a task is a canvas with its face to the wall, as wide as it was long. Click one to tick it.
   * *Dashboard, the red room*, and at the end of the page a green room for finished projects, with the date and the hours on a brass plate.
   * *Settings, the workshop*: a tool for every section. Click one to go there.
@@ -340,16 +341,16 @@ Four skins restyle the whole app without touching layout or data, each in light 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
 the window, the tower or the sail.
 
-The canvases, the avenues and the boats are charts of the same numbers. All are drawn and the skin
-shows one, so the rule below holds. Someone whose saved skin no longer exists gets the default,
-or its successor: Ha Long Bay took the place of Mont-Saint-Michel.
+The canvases, the avenues and the boats are charts of the same numbers. Only the one of the skin
+you wear is drawn. Someone whose saved skin no longer exists gets the default, or its successor: Ha Long Bay took
+the place of Mont-Saint-Michel.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows) on `:root`, a set of semantic component classes
 (`.btn`, `.input`, `.card`, `.seg`, `.nav-item`, `.menu`, `.dialog`, `.toast`, `.pill`,
 `.choice`, `.progress`, `.round-btn`, …) that read only those tokens, and then
 one `html[data-skin="…"]` block per skin that overrides the tokens plus a few class-level
-tweaks. Components never branch on the skin. The registry of skins is
+tweaks. Components do not branch on the skin; only `<Worn>` leaves the pictures of the other skins out of the page. The registry of skins is
 `src/lib/skins.ts`; `applyTheme()` in `src/store/app.ts` sets `data-skin` and the
 `.dark` class on `<html>`.
 

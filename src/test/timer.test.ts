@@ -46,6 +46,17 @@ describe("counting up to a goal", () => {
     expect(timer().elapsed()).toBeCloseTo(121 * 60, 0);
   });
 
+  it("beats once a second, on the change of the digits", () => {
+    vi.advanceTimersByTime(1500);
+    const seen: number[] = [];
+    const stop = useTimer.subscribe(() => seen.push(Math.round(timer().shown())));
+    vi.advanceTimersByTime(20_000);
+    stop();
+    // every second of the twenty once, none twice
+    expect(new Set(seen).size).toBe(20);
+    expect(seen.length).toBeLessThanOrEqual(22);
+  });
+
   it("does not count a pause, and rings again only for a goal further on", async () => {
     vi.advanceTimersByTime(50 * MINUTE);
     timer().pause();

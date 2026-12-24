@@ -3,6 +3,7 @@ import { useToday } from "../timer/useToday";
 import { DaySail } from "../halong/DaySail";
 import { Pyramid } from "../ui/Pyramid";
 import { Tower } from "../ui/Tower";
+import { Worn } from "../ui/Worn";
 
 /**
  * Today's hours against the daily target, at the foot of the menu on every screen: the
@@ -17,10 +18,18 @@ export function TodayFigure() {
       <p className="today-text">
         <span className="stat text-2xl">{fmtHours(hours)}</span> <span className="text-xs text-muted">of {fmtHours(target, target % 1 ? 1 : 0)} today</span>
       </p>
-      <Pyramid parts={today.parts} className="w-full" />
-      <Tower share={share} className="tower" />
-      <DaySail share={share} />
-      <i className="lamp" style={{ "--share": share } as React.CSSProperties} aria-hidden />
+      <Worn by="louvre">
+        <Pyramid parts={today.parts} className="w-full" />
+      </Worn>
+      <Worn by="paris">
+        <Tower share={share} className="tower" />
+      </Worn>
+      <Worn by="halong">
+        <DaySail share={share} />
+      </Worn>
+      <Worn by="kyoto">
+        <i className="lamp" style={{ "--share": share } as React.CSSProperties} aria-hidden />
+      </Worn>
     </div>
   );
 }

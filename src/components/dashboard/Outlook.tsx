@@ -5,6 +5,7 @@ import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
+import { fmtDate } from "../../lib/time";
 import { DoNext } from "../ui/DoNext";
 import { Gallery } from "../ui/Gallery";
 import { Bay } from "../halong/Bay";
@@ -12,6 +13,7 @@ import { Avenue } from "../kyoto/Avenue";
 import { City } from "../kyoto/City";
 import { AVENUES } from "../../lib/kyoto";
 import { Seine } from "../ui/Seine";
+import { Worn } from "../ui/Worn";
 
 /** More canvases than this would be too small to be pictures, and more rows would push the page away. */
 const MAX_SHOWN = 10;
@@ -35,10 +37,18 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
     <section className="card outlook col-span-12" data-many={shown.length > 8} style={{ "--lanes": Math.max(3, shown.length) } as React.CSSProperties}>
       {/* The same numbers as the table, as canvases in the red gallery, boats on the Seine or on Ha Long Bay, or the pagoda with an avenue in every row; the skin shows one. */}
       <div className="outlook-stage" role="img" aria-label={shown.map((v) => `${v.name} ${Math.round(v.currentPct)}%`).join(", ") || "No projects yet"}>
-        <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
-        <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
-        <Bay fleet={fleet} active={active} />
-        <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
+        <Worn by="louvre">
+          <Gallery works={works} overall={overall / 100} active={active} wall={wall} />
+        </Worn>
+        <Worn by="paris">
+          <Seine lanes={works} overall={overall / 100} label={velocity.length > 0 ? "of all work done" : undefined} active={active} />
+        </Worn>
+        <Worn by="halong">
+          <Bay fleet={fleet} active={active} />
+        </Worn>
+        <Worn by="kyoto">
+          <City overall={overall / 100} label={measures.length > 0 ? "of all work done" : undefined} />
+        </Worn>
       </div>
       <header className="outlook-head">
         <h1 className="outlook-title">{title}</h1>
@@ -112,13 +122,15 @@ function OutlookRow({ v, parts, no, dim, onHover }: { v: VelocityRow; parts: Par
           </span>
         </span>
         <PaceBar parts={parts} color={projectColor(v.color)} />
-        <Avenue parts={parts} no={no} color={projectColor(v.color)} />
+        <Worn by="kyoto">
+          <Avenue parts={parts} no={no} color={projectColor(v.color)} />
+        </Worn>
       </td>
       <td className="py-1.5 pl-3 text-right">{Math.round(v.currentPct)}%</td>
       <td className={`py-1.5 pl-3 text-right ${!o ? "text-muted" : o.verdict === "on-track" ? "text-ok" : o.verdict === "tight" ? "text-warn" : "text-danger"}`}>
         {o ? o.verdict === "overdue" ? <span className="text-overdue">past due</span> : `${Math.round(o.projectedPct)}%` : "–"}
       </td>
-      <td className="whitespace-nowrap py-1.5 pl-3 text-right text-muted">{o ? o.date.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "none"}</td>
+      <td className="whitespace-nowrap py-1.5 pl-3 text-right text-muted">{o ? fmtDate(o.date, { month: "short", day: "numeric" }) : "none"}</td>
     </tr>
   );
 }

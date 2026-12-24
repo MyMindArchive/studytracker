@@ -68,8 +68,7 @@
   /* what a list sits on: tree, focus, inbox */
   --list: transparent;
 
-  /* timer ring: glow radius (0 disables) and how far the arc fades along its length */
-  --dial-glow: 8px;
+  /* timer ring: how far the arc fades along its length */
   --dial-fade: 0.55;
 
   /* The disc (dashboard, timer, sidebar, empty screens). Only the arcs are data, and
@@ -291,14 +290,16 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .today-text { position: absolute; inset: auto 0 0.25rem; display: grid; justify-items: center; }
   .empty-figure { width: 9.5rem; }
 
-  /* The canvases and the boats tell the same numbers as the disc. All are in the page and
-     a skin shows one of them, so components never branch on the skin. */
+  /* The canvases and the boats tell the same numbers as the disc. The page holds those of the skin that is worn
+     (ui/Worn.tsx), and here they stay hidden until that skin says where they stand. */
   .pyramid, .gallery, .seine, .tower, .basin, .basin-note, .crossing-key, .pace-bar, .outlook-overall,
   .bay, .convoy, .junk, .adrift, .day-sail, .h-boat,
   .plan, .metro, .stairs, .studio, .store, .green-room, .workbench, .nav-room,
   .k-cloud, .k-slip, .city, .pagoda, .avenue, .avenue-sign, .avenue-name, .chest, .path, .garden, .entrance, .shelves, .stamp-book, .lamp, .nav-place, .nav-sign, .season-field { display: none; }
-  .pane-lit { fill: var(--pane); }
+  /* the stroke closes the seams between panes of one colour, which showed as cracks */
+  .pane-lit { fill: var(--pane); stroke: var(--pane); stroke-width: 0.6; }
   .pane-soft { fill: color-mix(in srgb, var(--pane) 45%, var(--pane-glass-1)); }
+  .pane-side { fill: rgba(40, 16, 4, 0.1); }
   .pane-shine { fill: #ffffff; }
   .pane-lead { fill: none; stroke: var(--pane-lead); stroke-linejoin: round; }
   .outlook-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-2xl); line-height: 1.12; letter-spacing: -0.015em; }
@@ -330,6 +331,14 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .pace-line[data-kind="projected"] { stroke-dasharray: 5 4; }
   .pace-needed { stroke: var(--fg); stroke-width: 1; }
   .pace-gap { stroke: currentColor; stroke-width: 4; }
+  /* the study chart; the line in the colour of the card keeps two projects of equal lightness apart */
+  .study-bars { display: block; overflow: visible; font-size: var(--text-xs); fill: var(--muted); }
+  .study-grid { fill: none; stroke: var(--border); }
+  .study-here { fill: var(--panel-2); }
+  .study-bar { stroke: var(--panel); stroke-width: 1.5; }
+  .study-target { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  .study-bars > .target-label { fill: var(--fg); }
+  .study-tip { position: absolute; z-index: 10; bottom: 1.875rem; min-width: 9rem; max-width: 15rem; padding: 0.5rem 0.625rem; background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: var(--r-sm); box-shadow: var(--shadow-pop); pointer-events: none; }
   /* the target's words lie on the bars when a day went past it */
   .target-label { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
   .pace-plot > .pace-full { position: absolute; top: 0.125rem; left: 0; font-size: var(--text-xs); line-height: 1rem; color: var(--muted); }
@@ -600,7 +609,6 @@ html[data-skin="louvre"] {
   --r-sm: 0px; --r-md: 0px; --r-lg: 0px; --r-pill: 0px;
   --shadow-pop: 0 18px 40px -14px rgba(31, 27, 26, 0.5);
 
-  --dial-glow: 0px;
   --dial-fade: 1;
   --disc-stage: linear-gradient(var(--slate) 70%, #151c22 70%);
   --disc-tint-1: #3b4c58;
@@ -617,7 +625,7 @@ html[data-skin="louvre"] {
   /* the red rooms by day, under a glass roof */
   --wall: radial-gradient(56% 70% at 50% 0, rgba(255, 170, 120, 0.2), transparent), linear-gradient(#8f332b, #822a24 60%, #762320);
   --wall-foot: #762320; --skirting: #4b1613;
-  --oak-far: #a87443; --oak-near: #c8935a; --oak-joint: rgba(84, 46, 18, 0.42);
+  --oak-far: #9f6c3d; --oak-near: #c08a52; --oak-joint: rgba(84, 46, 18, 0.34); --oak-lit: rgba(255, 224, 168, 0.14);
   --skin-1: #e2b494; --skin-2: #9a6a4c; --hair-1: #2b2220; --hair-2: #7a4b2c; --hair-3: #c9c3b8;
   --coat: #2f4258; --denim: #46607c; --bag: #c08a3e; --moss: #5d6b4a; --loden: #46505a; --shade: #2b2626; --shoe: #f0e8da; --linen: #efe5d2; --ochre: #c79a4e; --rose: #c98478; --wood: #7b5230; --paper: #f4ead2; --chalk: #8f3a22;
   --sheet: #fdf9f0; --mount: #d8b878; --hatching: rgba(143, 58, 34, 0.42);
@@ -626,8 +634,8 @@ html[data-skin="louvre"] {
   --menu: var(--gallery);
   --plan: #f6ecd2; --plan-floor: #fffaf0; --plan-line: #8f3a22; --plan-ink: #2a1c17;
   --hall: #e4d5b1; --hall-far: #d3c199; --hall-arch: #c4b085; --hall-joint: rgba(122, 92, 52, 0.2); --hall-stairs: #f4ebd6; --hall-tread: #fffdf6; --hall-riser: rgba(122, 92, 52, 0.55); --hall-light: #f6ebca; --hall-ink: #2a1c17;
-  --marble-1: #fbf3e0; --marble-2: #dcc69e; --marble-3: #b2956a; --marble-ship: #aeaba0; --marble-ship-2: #8b897f; --marble-line: #6b5236;
-  --studio: #5f6e67; --studio-far: #6d7c75; --studio-sky-1: #a9c9dc; --studio-sky-2: #f1ead2; --studio-roofs: #75838a; --studio-lit: #8d9aa0; --studio-bars: #3b4540; --studio-light: rgba(255, 246, 214, 0.1);
+  --marble-1: #fbf3e0; --marble-2: #dcc69e; --marble-3: #b2956a; --marble-ship: #aeaba0; --marble-ship-2: #8b897f; --marble-line: #6b5236; --marble-shine: #ffffff;
+  --studio: #5f6e67; --studio-far: #6d7c75; --studio-sky-1: #a9c9dc; --studio-sky-2: #f1ead2; --studio-roofs: #75838a; --studio-lit: #9aa8ae; --studio-seam: #56636a; --studio-bars: #3b4540; --studio-light: rgba(255, 246, 214, 0.1);
   --store: #46525a; --store-far: #55626b; --store-foot: #2f393f; --cloth: #e9dcc0; --stretcher: #a57f4c; --stretcher-line: #5b4327;
   --verdure: #255243; --verdure-foot: #1b4034; --brass: linear-gradient(#f0d28c, #cf9f48);
   --workshop: #e0d3b6; --workshop-far: #d2c29e; --bench: #7a5230; --bench-foot: #5d3c21; --tool-line: #4d3520; --tool-wood: #c08f55; --tool-paper: #fffaf0;
@@ -656,13 +664,13 @@ html[data-skin="louvre"].dark {
   /* and on a late evening, by lamplight */
   --wall: radial-gradient(46% 70% at 50% 22%, rgba(255, 176, 106, 0.3), transparent), linear-gradient(#3c1310, #4a1814 55%, #3a1210);
   --wall-foot: #3a1210; --skirting: #240a08;
-  --oak-far: #4b2f1a; --oak-near: #6b4527; --oak-joint: rgba(20, 8, 2, 0.5);
+  --oak-far: #4b2f1a; --oak-near: #6b4527; --oak-joint: rgba(20, 8, 2, 0.42); --oak-lit: rgba(255, 206, 140, 0.08);
   --sheet: #232323; --mount: #6b5632; --hatching: rgba(232, 178, 140, 0.4);
   --menu: #4d1413; --hair-1: #4d3d37;
   --plan: #26211d; --plan-floor: #352d26; --plan-line: #d39a76; --plan-ink: #f6eedd;
   --hall: #3a3126; --hall-far: #251f18; --hall-arch: #574731; --hall-joint: rgba(255, 226, 170, 0.08); --hall-stairs: #594b38; --hall-tread: #9a8562; --hall-riser: rgba(20, 12, 4, 0.5); --hall-light: #a5834a; --hall-ink: #f8efdc;
-  --marble-1: #f2dfb8; --marble-2: #c9aa76; --marble-3: #8a6b43; --marble-ship: #7c776a; --marble-ship-2: #5c584e; --marble-line: #3b2a18;
-  --studio: #2a3330; --studio-far: #35403c; --studio-sky-1: #0f1c33; --studio-sky-2: #2c3d5c; --studio-roofs: #141b26; --studio-lit: #ffcf7a; --studio-bars: #0f1412; --studio-light: rgba(150, 180, 230, 0.05);
+  --marble-1: #f2dfb8; --marble-2: #c9aa76; --marble-3: #8a6b43; --marble-ship: #7c776a; --marble-ship-2: #5c584e; --marble-line: #3b2a18; --marble-shine: #fff0cf;
+  --studio: #2a3330; --studio-far: #35403c; --studio-sky-1: #0f1c33; --studio-sky-2: #2c3d5c; --studio-roofs: #141b26; --studio-lit: #ffcf7a; --studio-seam: #2b3546; --studio-bars: #0f1412; --studio-light: rgba(150, 180, 230, 0.05);
   --store: #1f272c; --store-far: #2b353b; --store-foot: #13191d; --cloth: #a89a7e; --stretcher: #6f5432; --stretcher-line: #2c2013;
   --verdure: #15312a; --verdure-foot: #0f2620; --brass: linear-gradient(#d7b468, #a97f38);
   --workshop: #2f2821; --workshop-far: #3b3228; --bench: #54371f; --bench-foot: #3a2614; --tool-line: #f0dcb4; --tool-wood: #7d5a34; --tool-paper: #4b4136;
@@ -704,6 +712,9 @@ html[data-skin="louvre"].dark {
   .chalk-band { stroke: #efe2c6; stroke-linejoin: round; stroke-linecap: round; }
   .wash-shape { stroke: rgba(122, 62, 34, 0.6); stroke-width: 0.6; stroke-linejoin: round; }
   .chalk-hatch { stroke: #a4543a; }
+  /* a glass over the whole that takes an eighth of the light after dark; as a filter() it cost a picture of its own per canvas */
+  .canvas-night { display: none; opacity: 0.12; }
+  html.dark .canvas-night { display: inline; }
   .gilt-1 { stop-color: #f8e0a0; }
   .gilt-2 { stop-color: #c8963e; }
   .gilt-3 { stop-color: #7d5320; }
@@ -756,8 +767,13 @@ html[data-skin="louvre"].dark {
   /* the floor, with the foot of the wall behind it */
   .gallery-floor { grid-area: floor; position: relative; border-top: 0.875rem solid var(--skirting); background: linear-gradient(var(--oak-far), var(--oak-near)); box-shadow: inset 0 0.375rem 0.5rem -0.25rem rgba(30, 10, 4, 0.55); }
   .parquet { position: absolute; left: calc(50% - 112.5rem); top: 0; width: 225rem; height: 100%; fill: none; stroke: var(--oak-joint); stroke-width: 1; }
+  .parquet-light { fill: var(--oak-lit); stroke: none; }
   .visitors { position: absolute; left: calc(50% - 112.5rem); bottom: 0; width: 225rem; overflow: visible; }
   .visitor-shade { fill: rgba(40, 18, 6, 0.32); }
+  /* seams and creases, and the side of a sleeve or a head that is towards the lamp: the same two on everyone */
+  .fold, .gleam { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.8; }
+  .fold { stroke: rgba(24, 14, 10, 0.42); }
+  .gleam { stroke: rgba(255, 240, 214, 0.42); stroke-width: 1; }
   /* three samples say what the three states mean */
   /* one line in the middle, also under a single canvas that is narrower than the words */
   .gallery-key { grid-column: 1 / -1; justify-self: center; width: max-content; max-width: calc(100cqw - 2.5rem); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; color: var(--muted); }
@@ -790,6 +806,12 @@ html[data-skin="louvre"].dark {
   .plan > svg { position: absolute; inset: 0; }
   .plan-floor { fill: var(--plan-floor); }
   .plan-done { fill: var(--way); } /* the colour of its bar in the list */
+  .plan-shade { fill: none; stroke: rgba(70, 30, 14, 0.13); stroke-width: 3; }
+  .plan-fold { fill: none; stroke: rgba(90, 50, 24, 0.1); stroke-width: 1; }
+  .plan-fold-light { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; }
+  html.dark .plan-fold-light { stroke: rgba(255, 236, 200, 0.05); }
+  .plan-paving { fill: none; stroke: var(--plan-line); stroke-width: 0.8; opacity: 0.28; }
+  .plan-pyramid-shade { fill: rgba(120, 62, 20, 0.22); }
   .plan-wall { fill: none; stroke: var(--plan-line); stroke-width: 2; }
   .plan-stub { fill: none; stroke: var(--plan-line); stroke-width: 1.5; }
   .plan-pyramid { fill: #f0cb74; stroke: var(--plan-line); stroke-width: 2; }
@@ -816,19 +838,30 @@ html[data-skin="louvre"].dark {
   .stairs-picture > svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .hall-joint { fill: none; stroke: var(--hall-joint); stroke-width: 1.2; }
   .hall-arch { fill: var(--hall-arch); }
+  .hall-pillar, .hall-stone { fill: var(--hall); }
+  .hall-stone { stroke: var(--hall-riser); stroke-width: 1; stroke-linejoin: round; }
+  .hall-reveal { fill: color-mix(in srgb, var(--hall-arch) 68%, #2a1c10); }
+  .hall-flute { fill: none; stroke: var(--hall-joint); stroke-width: 1.6; }
+  .hall-under { fill: none; stroke: var(--hall-riser); stroke-width: 1.4; opacity: 0.45; }
+  .hall-floor { fill: var(--hall-far); }
+  .hall-plinth { fill: var(--marble-ship-2); stroke: var(--marble-line); stroke-width: 0.8; }
   .hall-arch-edge { fill: none; stroke: var(--hall-riser); stroke-width: 1.2; }
   .hall-light { stop-color: var(--hall-light); }
   .hall-stairs { fill: var(--hall-stairs); }
   .hall-stairs-joint { fill: none; stroke: var(--hall-joint); stroke-width: 1.2; }
   .hall-tread { fill: none; stroke: var(--hall-tread); stroke-width: 2.4; }
   .hall-riser { fill: none; stroke: var(--hall-riser); stroke-width: 1; }
-  .hall-rail { fill: none; stroke: #a9803a; stroke-width: 2; stroke-linecap: round; }
+  .hall-rail { fill: none; stroke: #a9803a; stroke-width: 2.6; stroke-linecap: round; }
+  .hall-rail-shade { fill: none; stroke: rgba(60, 36, 12, 0.2); stroke-width: 3; stroke-linecap: round; translate: 4px 7px; }
+  .hall-rail-light { fill: none; stroke: #f0d28c; stroke-width: 0.7; stroke-linecap: round; translate: -0.4px -0.6px; }
   .hall-bracket { fill: none; stroke: #7d5c25; stroke-width: 1.6; }
   .hall-shade { fill: rgba(60, 36, 12, 0.3); }
   .marble { stroke: var(--marble-line); stroke-width: 0.6; stroke-linejoin: round; }
   .marble-light { fill: var(--marble-1); } .marble-mid { fill: var(--marble-2); } .marble-dark { fill: var(--marble-3); }
   .marble-ship { fill: var(--marble-ship); } .marble-ship-dark { fill: var(--marble-ship-2); }
-  .marble-fold, .marble-seam { fill: none; stroke-width: 0.55; stroke-linecap: round; }
+  .marble-fold, .marble-seam { fill: none; stroke-width: 0.5; stroke-linecap: round; }
+  .marble-shine { fill: none; stroke: var(--marble-shine); stroke-width: 1; stroke-linecap: round; }
+  .climber-shade { fill: rgba(16, 10, 8, 0.2); }
   .climber { cursor: pointer; }
   .stairs-lead { fill: none; stroke: var(--hall-ink); stroke-width: 1; opacity: 0.55; }
   .stairs-label { position: absolute; display: flex; align-items: center; gap: 0.375rem; height: 1.5rem; padding: 0 0.4375rem; translate: 0 -50%; background: var(--sheet); color: var(--fg); border: 1px solid var(--hall-riser); cursor: pointer; white-space: nowrap; }
@@ -851,19 +884,51 @@ html[data-skin="louvre"].dark {
   .studio-canvas { position: absolute; }
   .studio-sky-1 { stop-color: var(--studio-sky-1); }
   .studio-sky-2 { stop-color: var(--studio-sky-2); }
-  .studio-roofs { fill: var(--studio-roofs); }
+  .studio-far-roofs { fill: var(--studio-roofs); opacity: 0.4; }
+  .studio-roofs, .studio-dormers { fill: var(--studio-roofs); }
+  .studio-dormers { stroke: var(--studio-seam); stroke-width: 1; }
+  .studio-pots { fill: #a9644a; }
+  .studio-seams { fill: none; stroke: var(--studio-seam); stroke-width: 0.9; }
   .studio-lit { fill: var(--studio-lit); }
+  .studio-cloud { fill: #ffffff; opacity: 0.75; }
+  .studio-bird { fill: none; stroke: var(--studio-roofs); stroke-width: 1.3; stroke-linecap: round; }
+  .studio-moon { fill: #f6ecc8; }
+  .studio-star { fill: #e8ecf6; }
+  /* the sky, the sun on the floor and the lamp follow the theme; the picture is the same drawing for both */
+  .studio-night, .studio-lamp { display: none; }
+  html.dark :is(.studio-night, .studio-lamp) { display: block; }
+  html.dark :is(.studio-day, .studio-light, .studio-pane-light) { display: none; }
+  html.dark .studio-pots { fill: #3a2622; }
   .studio-bars { fill: none; stroke: var(--studio-bars); stroke-width: 5; }
+  .studio-bar-light, .studio-sill-light { fill: none; stroke: rgba(255, 255, 255, 0.24); stroke-width: 1; }
+  html.dark :is(.studio-bar-light, .studio-sill-light) { stroke: rgba(255, 214, 150, 0.12); }
   .studio-sill { fill: var(--studio-bars); }
+  .studio-ceiling { fill: color-mix(in srgb, var(--studio) 78%, #1c1a14); }
+  .studio-planks { fill: none; stroke: rgba(20, 16, 10, 0.22); stroke-width: 1.2; }
+  .studio-beam { fill: color-mix(in srgb, var(--wood) 62%, #2a1a0e); stroke: rgba(20, 12, 6, 0.4); stroke-width: 1; }
+  .studio-latch { fill: #c99c4a; }
   .studio-light { fill: var(--studio-light); }
   .studio-floor { fill: var(--oak-far); }
   .studio-boards { fill: none; stroke: var(--oak-joint); stroke-width: 1.4; }
+  .studio-grain { fill: none; stroke: var(--oak-joint); stroke-width: 0.7; opacity: 0.6; }
+  .studio-pane-light { fill: rgba(255, 238, 190, 0.2); }
   .studio-skirting { fill: var(--studio-bars); }
   .studio-shade { fill: rgba(30, 16, 6, 0.32); }
   .easel, .easel-back { fill: none; stroke: var(--wood); stroke-width: 11; stroke-linecap: round; }
   .easel[stroke-width] { stroke-width: 5; }
   .easel-back { stroke: #55371d; stroke-width: 9; }
   .easel-tray { fill: #8d6138; stroke: #4c3018; stroke-width: 1; }
+  .easel-light { fill: none; stroke: rgba(255, 226, 176, 0.4); stroke-width: 1.4; stroke-linecap: round; }
+  .easel-holes { fill: #35200f; }
+  .easel-screw { fill: #c9a04c; stroke: #5b3f16; stroke-width: 1; }
+  .ladder, .ladder-back { fill: none; stroke: #9a6d40; stroke-width: 6; stroke-linecap: round; }
+  .ladder-back { stroke: #55371d; stroke-width: 4; }
+  .ladder-rung { fill: #a97a49; stroke: #55371d; stroke-width: 0.8; }
+  .ladder-lit { fill: none; stroke: rgba(255, 232, 190, 0.55); stroke-width: 1.2; }
+  .lamp-warm { stop-color: #ffc676; }
+  .lamp-arm { fill: none; stroke: #b08a3e; stroke-width: 3.5; stroke-linecap: round; }
+  .lamp-shade { fill: #2f5a48; stroke: #14271f; stroke-width: 1.2; }
+  .lamp-bulb { fill: #ffe9b4; }
   .easel-level { fill: none; stroke: var(--gilt); stroke-width: 2; }
   .easel-label { position: absolute; display: grid; min-width: 16%; max-width: 21%; margin-top: 0.375rem; padding: 0.25rem 0.5rem; background: var(--sheet); color: var(--studio-ink); box-shadow: 0 1px 2px rgba(30, 16, 6, 0.4); }
   .easel-label[data-low="true"] { translate: 0 calc(-100% - 0.75rem); }
@@ -876,26 +941,45 @@ html[data-skin="louvre"].dark {
   html[data-skin="louvre"] .store { display: block; }
   .store { container: store / inline-size; position: relative; height: 12.5rem; overflow: hidden; background: linear-gradient(var(--store), var(--store-far) 74%, var(--store-foot) 74%); color: #ffffff; }
   .store::before { content: ""; position: absolute; inset: auto 0 2.625rem; height: 0.875rem; background: linear-gradient(var(--oak-near) 28%, var(--wood) 28%); box-shadow: 0 5px 8px rgba(8, 12, 16, 0.4); }
-  .store-shelf { position: absolute; inset: 1.25rem 1.25rem 3.375rem; display: flex; align-items: flex-end; gap: 0.75rem; }
+  /* iron brackets under it, one every few hands */
+  .store::after { content: ""; position: absolute; inset: auto 0 1.5rem; height: 1.125rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='18'%3E%3Cpath d='M81 1H95M88 1V17M88 13Q82 11 82 1' fill='none' stroke='%231b2226' stroke-width='2.4'/%3E%3C/svg%3E") repeat-x; }
+  .store-shelf { z-index: 1; position: absolute; inset: 1.25rem 1.25rem 3.375rem; display: flex; align-items: flex-end; gap: 0.75rem; }
   .store-work { container: canvas / inline-size; position: relative; flex: 0 1 calc(var(--min) * 0.17rem); min-width: 0; height: 7rem; cursor: pointer; transition: translate 150ms; }
-  .store-work > svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(3px 2px 3px rgba(8, 12, 16, 0.45)); }
+  .store-work > svg { display: block; width: 100%; height: 100%; overflow: hidden; box-shadow: 3px 2px 5px rgba(8, 12, 16, 0.5); }
   .store-work:hover { translate: 0 -0.25rem; }
   .store-work[data-ticked="true"] { translate: 0 -0.75rem; }
-  .back-edge { fill: #d3c4a2; }
   .back-cloth { fill: var(--cloth); }
-  .store-work :is(.back-wood, .back-cross, .back-line) { fill: none; vector-effect: non-scaling-stroke; }
-  .back-wood, .back-cross { stroke: var(--stretcher); stroke-width: 9; }
-  .back-line { stroke: var(--stretcher-line); stroke-width: 1; }
+  .store-work :is(.back-shade, .back-line, .back-wood, .back-lit, .back-tack) { fill: none; }
+  .back-shade { stroke: rgba(74, 48, 20, 0.16); stroke-width: 16; }
+  .back-line { stroke: var(--stretcher-line); stroke-width: 10; }
+  .back-wood { stroke: var(--stretcher); stroke-width: 8; }
+  /* the outer half of these is cut off, so a bar is 9 wide along every edge */
+  .back-frame.back-shade { stroke-width: 34; }
+  .back-frame.back-line { stroke-width: 20; }
+  .back-frame.back-wood { stroke-width: 18; }
+  .back-lit { stroke: rgba(255, 240, 208, 0.45); stroke-width: 1.6; }
+  .back-wedge { fill: #c9a26a; stroke: var(--stretcher-line); stroke-width: 0.8; }
+  path.back-line { stroke-width: 1; }
+  .back-tack { stroke: #3d3024; stroke-width: 2.2; stroke-linecap: round; }
+  .back-nail { fill: #3d3024; }
   .store-tag { position: absolute; top: calc(100% - 1.125rem); left: 50%; display: grid; justify-items: center; padding: 0.125rem 0.4375rem; translate: -50% 0; background: var(--sheet); color: var(--fg); border: 1px solid var(--stretcher-line); white-space: nowrap; }
+  /* the string it hangs by */
+  .store-tag::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 2.6875rem; background: #fff3d6; }
   .store-tag b { font-weight: 600; }
   .store-work[data-ticked="true"] .store-tag { background: var(--gilt); color: #2a1a10; }
   @container canvas (width < 3.75rem) { .store-tag { padding-inline: 0.1875rem; } .store-tag > span { display: none; } }
   /* a few minutes are a sliver, too narrow for a cross and a tag */
-  @container canvas (width < 2.25rem) { .store-tag, .back-cross { display: none; } .back-wood { stroke-width: 5; } }
+  @container canvas (width < 2.25rem) { .store-tag, .back-cross, .back-wedge, .back-tack { display: none; } .back-frame.back-wood { stroke-width: 11; } .back-frame.back-line { stroke-width: 13; } }
   .store-more { align-self: center; white-space: nowrap; }
-  .store-keeper { position: absolute; right: 1.25rem; bottom: 0.5rem; height: 10.5rem; overflow: visible; }
+  .store-keeper { z-index: 1; position: absolute; right: 1.25rem; bottom: 0.5rem; height: 10.5rem; overflow: visible; }
   .crate { fill: #a9793f; stroke: #4c3018; stroke-width: 1.2; }
   .crate-line { fill: none; stroke: #4c3018; stroke-width: 1.2; }
+  html.dark .crate { fill: #7d5930; }
+  .crate-side { fill: rgba(50, 26, 8, 0.24); }
+  .crate-grain { fill: none; stroke: #7c5527; stroke-width: 0.7; stroke-linecap: round; }
+  .crate-mark { fill: none; stroke: #3a2412; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .crate-rope { fill: none; stroke: #d9bf8a; stroke-width: 2; stroke-linecap: round; }
+  .crate-nail { fill: none; stroke: #2c1a0c; stroke-width: 1.8; stroke-linecap: round; }
   @container store (width >= 48rem) { .store-shelf { right: 16rem; } }
   @container store (width < 48rem) { .store-keeper { display: none; } }
   html[data-skin="louvre"] .inbox-empty .empty-figure { display: none; }
@@ -926,6 +1010,10 @@ html[data-skin="louvre"].dark {
   .tool:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
   .tool > svg > * { stroke: var(--tool-line); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
   .tool-line { fill: none; }
+  .tool > svg > .tool-shadow { fill: rgba(30, 14, 4, 0.34); stroke: none; }
+  .tool > svg > .tool-grain { fill: none; stroke-width: 0.8; opacity: 0.45; }
+  .tool-hole { fill: var(--workshop); }
+  .tool > svg > .tool-lit { fill: none; stroke: rgba(255, 248, 226, 0.6); stroke-width: 1.4; }
   .tool-wood { fill: var(--tool-wood); } .tool-paper { fill: var(--tool-paper); } .tool-dark { fill: #4a3a2e; } .tool-gold { fill: #e3b655; }
   .tool-red { fill: #a3362e; } .tool-green { fill: #5a7d5c; } .tool-slate { fill: #4d6d86; } .tool-glass { fill: #dfe9e8; fill-opacity: 0.75; }
 
@@ -937,14 +1025,14 @@ html[data-skin="louvre"].dark {
   }
   html[data-skin="louvre"].dark .sidebar { --pane-glass-1: #5c1c1b; --pane-glass-2: #652422; --pane-glass-3: #6f2d2a; --pane-lead: #a8655e; }
   /* the day is lit in one colour, like the pyramid after dark; the dashboard has the split */
-  html[data-skin="louvre"] .sidebar .pane-lit { fill: var(--gilt); }
+  html[data-skin="louvre"] .sidebar .pane-lit { fill: var(--gilt); stroke: var(--gilt); }
   html[data-skin="louvre"] .stat { font-size-adjust: 0.45; }
   html[data-skin="louvre"] .brand { font-size: var(--text-2xl); line-height: 1.2; }
   html[data-skin="louvre"] .nav-item { font-weight: 500; }
   html[data-skin="louvre"] .nav-item[data-active="true"] { --accent: #74201f; --accent-fg: #ffffff; --muted: #74201f; background: #ffffff; color: #74201f; font-weight: 600; }
 
   /* after dark the canvases are lit by lamps, not by the sky */
-  html[data-skin="louvre"].dark .canvas { filter: brightness(0.88); box-shadow: 0 0 36px rgba(255, 190, 120, 0.14), 3px 10px 20px rgba(10, 2, 1, 0.55); }
+  html[data-skin="louvre"].dark .canvas { box-shadow: 0 0 36px rgba(255, 190, 120, 0.14), 3px 10px 20px rgba(10, 2, 1, 0.55); }
 
   html[data-skin="louvre"] .card { border-color: transparent; padding: 1.25rem 1.375rem; }
   /* the cards are sheets from the drawing cabinet: cream paper in a mount with one gilt line */
@@ -1021,7 +1109,6 @@ html[data-skin="paris"] {
   /* light on the water: two lanes high, and only in the strip under each wake, where no number stands */
   --glints: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1040 200' preserveAspectRatio='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' opacity='.24'%3E%3Cpath d='M30 74h46M150 84h30M236 173h58M330 80h40M402 186h34M470 72h64M560 178h26M610 86h38M700 182h60M742 76h30M820 172h28M870 82h52M950 187h44M90 180h36M1000 74h24'/%3E%3C/svg%3E");
 
-  --dial-glow: 0px;
   --dial-fade: 1;
 
   --deck: #123a6b;
@@ -1439,7 +1526,6 @@ html[data-skin="halong"] {
   --font-heading: "Phudu Variable", "Be Vietnam Pro", var(--font-sans);
   --r-sm: 3px; --r-md: 3px; --r-lg: 3px;
   --shadow-pop: 0 18px 40px -14px rgba(34, 19, 15, 0.6);
-  --dial-glow: 0px;
   --dial-fade: 1;
   --disc-stage: transparent;
   --disc-tint-1: #d8bf87; --disc-tint-2: #d8bf87; --disc-tint-3: #d8bf87; --disc-tint-4: #d8bf87;
@@ -1793,7 +1879,6 @@ html[data-skin="kyoto"] {
   --r-sm: 2px; --r-md: 2px; --r-lg: 2px; --r-pill: 2px;
   --shadow-pop: 0 16px 36px -14px rgba(23, 28, 38, 0.55);
 
-  --dial-glow: 0px;
   --dial-fade: 1;
   --disc-stage: transparent;
   --disc-tint-1: #2b3b52; --disc-tint-2: #2b3b52; --disc-tint-3: #2b3b52; --disc-tint-4: #2b3b52;

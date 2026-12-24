@@ -21,6 +21,7 @@ import { SqlJsDriver } from "../../db/sqljs";
 import { ViewHeader } from "../layout/ViewHeader";
 import { sectionId, Workbench } from "../walk/Workbench";
 import { Shelves } from "../kyoto/Shelves";
+import { Worn } from "../ui/Worn";
 
 const PACE_PERIOD_LABEL: Record<PacePeriodDays, string> = { 2: "2 days", 3: "3 days", 7: "Week" };
 const PACE_PERIOD_HELP: Record<PacePeriodDays, string> = {
@@ -169,8 +170,12 @@ export function SettingsView() {
     <div className="flex h-full flex-col">
       <ViewHeader title="Settings" finding="every change is saved at once" />
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
-        <Workbench />
-        <Shelves />
+        <Worn by="louvre">
+          <Workbench />
+        </Worn>
+        <Worn by="kyoto">
+          <Shelves />
+        </Worn>
         <div className="settings-cards">
           {/* what is changed most comes first; what is counted, and the data itself, after it */}
           <Section title="Appearance" desc="Skins restyle the whole app; your data and layout stay the same.">

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { Easel } from "../components/walk/Easel";
+import { Easel, rungAt } from "../components/walk/Easel";
 import { GreenRoom } from "../components/walk/GreenRoom";
 import { Metro } from "../components/walk/Metro";
 import { Plan } from "../components/walk/Plan";
@@ -12,7 +12,7 @@ import { sectionId, Workbench } from "../components/walk/Workbench";
 import { hang, PAINTINGS, wallOf } from "../lib/paintings";
 import { computeRollup } from "../lib/rollup";
 import { VICTORY } from "../lib/victory";
-import { finishedWorks, floorPlan, halls, roomier, roomOf, spread } from "../lib/walk";
+import { finishedWorks, floorPlan, halls, roomier, roomOf, spread, uncross } from "../lib/walk";
 import type { DbNode, PctHistory, RollupMode, Session } from "../types";
 
 // the plan draws itself once it knows its width, which a page made of text does not have
@@ -135,6 +135,24 @@ describe("marks on a line", () => {
   });
 });
 
+/** Whether two lines cross each other somewhere along their way. */
+const crossing = ([a, b, c, d]: number[], [e, f, g, h]: number[]) => {
+  const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  return side(a, b, c, d, e, f) * side(a, b, c, d, g, h) < 0 && side(e, f, g, h, a, b) * side(e, f, g, h, c, d) < 0;
+};
+
+describe("lines from marks to their places", () => {
+  it("never cross, and every mark keeps a place of its own", () => {
+    const from: [number, number][] = [[0, 0], [0, 10], [0, 20], [5, 5]];
+    const to: [number, number][] = [[50, 20], [50, 0], [60, 10], [55, -10]];
+    const at = uncross(from, to);
+    expect([...at].sort()).toEqual([0, 1, 2, 3]);
+    const lines = from.map((p, i) => [...p, ...to[at[i]]]);
+    for (let i = 0; i < lines.length; i++) for (let j = 0; j < i; j++) expect(crossing(lines[i], lines[j])).toBe(false);
+    expect(uncross([], [])).toEqual([]);
+  });
+});
+
 describe("the stairs", () => {
   const climbing = [0, 34, 62, 88, 88, 99.6].map((pct, i) => ({ id: `t${i}`, name: `Task ${i}`, pct, color: "#123456" }));
   const html = renderToStaticMarkup(createElement(Stairs, { climbing, onOpen: vi.fn() }));
@@ -143,6 +161,18 @@ describe("the stairs", () => {
     const feet = [...html.matchAll(/class="climber" transform="translate\(([\d.-]+) ([\d.-]+)\)/g)].map((m) => Number(m[2])).sort((a, b) => b - a);
     // the picture is 680 high, the foot of the stairs at 664, a step 14 high
     expect(feet.map((y) => (664 - y) / 14)).toEqual([0, 6, 12, 17, 17, 19]);
+  });
+
+  it("have no two lines that cross, whoever stands where", () => {
+    // every crowd of six out of these, from all waiting to all nearly there
+    const steps = [0, 0, 5, 12, 40, 41, 74, 76, 93, 99];
+    for (let k = 0; k < 40; k++) {
+      const six = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, name: `${i}`, pct: steps[(k * 7 + i * (1 + (k % 9))) % steps.length], color: "#123456" }));
+      const lead = renderToStaticMarkup(createElement(Stairs, { climbing: six, onOpen: vi.fn() })).match(/class="stairs-lead" d="([^"]+)"/)![1];
+      const lines = lead.split("M").slice(1).map((l) => l.split(/[L ]/).map(Number));
+      expect(lines).toHaveLength(6);
+      for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) expect(crossing(lines[i], lines[j]), six.map((s) => s.pct).join(" ")).toBe(false);
+    }
   });
 
   it("mark the first of the list and only that one", () => {
@@ -182,6 +212,15 @@ describe("the wall", () => {
 });
 
 describe("the studio", () => {
+  it("has the painter on the step of the ladder from which the brush meets the paint", () => {
+    // the higher the paint, the smaller the number and the higher the step; near the floor nobody climbs
+    expect(rungAt(700)).toBe(0);
+    const steps = [560, 500, 440, 380, 320, 270].map(rungAt);
+    for (let i = 1; i < steps.length; i++) expect(steps[i]).toBeGreaterThan(steps[i - 1]);
+    // and the brush is never further from the line than half a step
+    for (let y = 280; y <= 516; y += 4) expect(Math.abs(752 - rungAt(y) * 30 - 236 - y)).toBeLessThanOrEqual(15);
+  });
+
   it("says how far the session is only once there is one", () => {
     const at = (share: number, label?: string) => renderToStaticMarkup(createElement(Easel, { painting: 2, share, round: share, label }));
     expect(at(0)).not.toContain("0%");

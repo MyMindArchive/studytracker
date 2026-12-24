@@ -3,7 +3,9 @@ import type { SkinId } from "../types";
 /**
  * Skins are pure CSS: each one overrides the design tokens (and a few
  * component classes) under `html[data-skin="…"]` in index.css. Components
- * never branch on the skin; they use the semantic classes and tokens.
+ * use the semantic classes and tokens and never branch on the skin; only the
+ * pictures that belong to one skin stand in a <Worn>, which leaves them out
+ * of the page while another skin is worn.
  */
 export interface SkinDef {
   id: SkinId;

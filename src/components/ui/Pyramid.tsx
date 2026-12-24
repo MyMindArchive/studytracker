@@ -36,6 +36,8 @@ export function Pyramid({ parts, className }: { parts: Part[]; className?: strin
           <path className="pane-shine" d={p.d[2]} opacity={p.soft ? 0.08 : 0.18} />
         </g>
       ))}
+      {/* the side that turns away from the light */}
+      <path className="pane-side" d={`M${PYRAMID_W / 2} 0L${PYRAMID_W} ${PYRAMID_H}H${PYRAMID_W * 0.7}Z`} />
       <path className="pane-lead" d={PYRAMID_LEAD} strokeWidth={0.5} opacity={0.6} />
       <path className="pane-lead" d={`M0 ${PYRAMID_H}L${PYRAMID_W / 2} 0L${PYRAMID_W} ${PYRAMID_H}Z`} strokeWidth={0.8} />
     </svg>

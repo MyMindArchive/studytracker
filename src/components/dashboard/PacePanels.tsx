@@ -4,6 +4,7 @@ import { ownDeadline, pacePanels, type PacePanel, type PacePoint } from "../../l
 import type { DeadlineOutlook, DeadlineVerdict, VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
 import { useWidth } from "../../lib/resize";
+import { fmtDate } from "../../lib/time";
 
 const TONE: Record<DeadlineVerdict, string> = {
   "on-track": "text-ok",
@@ -165,7 +166,7 @@ function finish(d: Date, now = new Date()): string {
 
 function fmtDay(d: Date, now = new Date()): string {
   const sameYear = d.getFullYear() === now.getFullYear() || Math.abs(d.getTime() - now.getTime()) < 120 * 86_400_000;
-  return d.toLocaleDateString(undefined, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+  return fmtDate(d, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
 }
 
 /** Whole numbers once the rate is big enough that a decimal is false precision. */

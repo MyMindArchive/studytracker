@@ -99,13 +99,24 @@ export const Plan = memo(function Plan({ wings, to, here, onOpen, onPoint }: { w
               <g key={l.id} style={{ "--way": projectColor(l.color) } as React.CSSProperties}>
                 <rect className="plan-floor" x={l.x} y={l.y} width={long} height={ROOM} />
                 {l.rooms.map((r) => r.done > 0 && <rect key={r.id} className="plan-done" x={r.x} y={l.y} width={r.w * r.done} height={ROOM} />)}
+                {/* the walls stand on the paper: they throw a little shade into the rooms */}
+                <path className="plan-shade" d={`M${px(l.x)} ${px(l.y + 2.500)}h${px(long)}${l.rooms.map((r) => `M${px(r.x + 2.500)} ${px(l.y)}v${ROOM}`).join("")}`} />
                 <path className="plan-wall" d={`M${px(l.x - 1)} ${px(l.y)}h${px(long + 2)}m0 ${ROOM}h${px(-long - 2)}${[...l.rooms.map((r) => r.x), l.x + long].map((x) => wall(x, l.y)).join("")}`} />
                 <path className="plan-stub" d={l.rooms.map((r) => stubs(r, l.y)).join("")} />
               </g>
             ))}
+            {/* where the sheet was folded, and the paving round the pyramid */}
+            {[0.25, 0.5, 0.75].map((k) => (
+              <g key={k}>
+                <path className="plan-fold" d={`M${px(w * k)} 0V${h}`} />
+                <path className="plan-fold-light" d={`M${px(w * k + 1)} 0V${h}`} />
+              </g>
+            ))}
+            <path className="plan-paving" d={[1, 2].map((k) => { const a = PYRAMID / 2 + k * 5; return `M${px(cx - a)} ${px(cy - a)}H${px(cx + a)}V${px(cy + PYRAMID / 2 + 5)}H${px(cx - a)}Z`; }).join("")} />
             {/* the pyramid from above */}
             <g transform={`translate(${px(cx - PYRAMID / 2)} ${px(cy - PYRAMID / 2)})`}>
               <path className="plan-pyramid" d={`M0 0H${PYRAMID}V${PYRAMID}H0Z`} />
+              <path className="plan-pyramid-shade" d={`M0 ${PYRAMID}H${PYRAMID}V0L${PYRAMID / 2} ${PYRAMID / 2}Z`} />
               <path className="plan-glass" d={`M0 0L${PYRAMID} ${PYRAMID}M${PYRAMID} 0L0 ${PYRAMID}${[1, 2].map((k) => { const a = px((k * PYRAMID) / 6); return `M${a} ${a}H${PYRAMID - a}V${PYRAMID - a}H${a}Z`; }).join("")}`} />
             </g>
             {way && <path className="plan-way-edge" d={way} />}

@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { Session } from "../../types";
 import { cloth, shelve } from "../../lib/kyoto";
 import { useWidth } from "../../lib/resize";
-import { fmtSpan, fromIso } from "../../lib/time";
+import { fmtDate, fmtSpan, fromIso } from "../../lib/time";
 import { Slip } from "./Slip";
 
 /** The newest ones stand here; the table under the shelf has all. */
@@ -28,11 +28,11 @@ export const Parcels = memo(function Parcels({ sessions, ticked, onTick }: { ses
           const s = newest[i];
           const when = fromIso(s.started_at);
           return (
-            <div key={s.id} className="parcel" data-ticked={ticked.has(s.id)} data-drawn={drawn} style={{ "--wide": `${width}px`, "--cloth": cloth(s.id) } as React.CSSProperties} onClick={() => onTick(s.id)} title={`${fmtSpan(s.actual_seconds)}, ${when.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}>
+            <div key={s.id} className="parcel" data-ticked={ticked.has(s.id)} data-drawn={drawn} style={{ "--wide": `${width}px`, "--cloth": cloth(s.id) } as React.CSSProperties} onClick={() => onTick(s.id)} title={`${fmtSpan(s.actual_seconds)}, ${fmtDate(when, { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}>
               <i />
               <span className="parcel-tag text-xs">
                 <b>{fmtSpan(s.actual_seconds)}</b>
-                <span>{when.toLocaleDateString(undefined, { weekday: "short" })}</span>
+                <span>{fmtDate(when, { weekday: "short" })}</span>
               </span>
             </div>
           );

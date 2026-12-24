@@ -1,5 +1,5 @@
 import { memo, useId, useMemo } from "react";
-import { brushEdge, CANVAS, lightness, type Touch } from "../../lib/paintings";
+import { between, brushEdge, CANVAS, lightness, type Touch } from "../../lib/paintings";
 
 /** The three states of a canvas, from the first to the last. */
 type State = "chalk" | "wash" | "paint";
@@ -47,16 +47,19 @@ const Picture = memo(function Picture({ touches, state, id }: { touches: Touch[]
       {touches.map((t, i) =>
         t.line ? (
           <path key={i} d={t.d} fill="none" stroke={ink(t.ink)} strokeWidth={t.line} strokeLinecap="round" strokeLinejoin="round" />
+        ) : t.thin ? (
+          <path key={i} d={t.d} fill={ink(t.ink)} opacity={t.thin} />
         ) : (
           <g key={i}>
             {t.to && (
               <linearGradient id={`${id}${state}${i}`} x2="0" y2="1">
                 <stop stopColor={ink(t.ink)} />
+                {t.via && <stop offset="0.55" stopColor={ink(t.via)} />}
                 <stop offset="1" stopColor={ink(t.to)} />
               </linearGradient>
             )}
             {/* the drawing still shows through the thin brown */}
-            <path className={state === "wash" ? "wash-shape" : undefined} d={t.d} fill={t.to ? `url(#${id}${state}${i})` : ink(t.ink)} />
+            <path className={state === "wash" && !t.late ? "wash-shape" : undefined} d={t.d} fill={t.to ? `url(#${id}${state}${i})` : ink(t.ink)} />
           </g>
         ),
       )}
@@ -96,6 +99,28 @@ function Frame({ w, h, deep, id }: { w: number; h: number; deep: number; id: str
   );
 }
 
+/** How far the end of a stroke may lie from the line it stands for, with the sway of the hand and a little to spare. */
+const STRAY = 8;
+/** The list of touches is made anew for every so many parts of the height, not for every second of a session. */
+const PARTS = 24;
+
+/**
+ * One state of a canvas, and of that only the touches that show between `top` and `foot`: what the paint covers was
+ * drawn before as well, in chalk and in brown, and cost as much as what you see.
+ */
+function Layer({ touches, state, top, foot, w, h, id }: { touches: Touch[]; state: State; top: number; foot: number; w: number; h: number; id: string }) {
+  // the picture is drawn a little larger than the canvas, so a height on the canvas is another one in the list
+  const at = (y: number) => (y + h * 0.02) / 1.04;
+  const [from, to] = [Math.floor((at(top - STRAY) / h) * PARTS), Math.ceil((at(foot + STRAY) / h) * PARTS)];
+  const shown = useMemo(() => between(touches, (from / PARTS) * h, (to / PARTS) * h), [touches, from, to, h]);
+  return (
+    // a little larger than the canvas, so that no wandering edge leaves a gap at the frame
+    <g transform={`translate(${-w * 0.02} ${-h * 0.02}) scale(1.04)`}>
+      <Picture touches={shown} state={state} id={id} />
+    </g>
+  );
+}
+
 /**
  * A framed canvas. Of it `now` is painted, from the foot up, and as far as `lands` it is laid in with brown. The rest is chalk.
  * `id` is the one of the Paints on the same page.
@@ -103,7 +128,13 @@ function Frame({ w, h, deep, id }: { w: number; h: number; deep: number; id: str
 export const Canvas = memo(function Canvas({ touches, now, lands, w, h, deep, seed, id }: { touches: Touch[]; now: number; lands: number; w: number; h: number; deep: number; seed: number; id: string }) {
   const own = useId();
   const cuts = useMemo(() => ({ wash: brushEdge(lands, w, h, seed + 5), paint: brushEdge(now, w, h, seed + 2) }), [now, lands, w, h, seed]);
-  const states: [State, number][] = [["chalk", 1], ["wash", lands > now ? lands : 0], ["paint", now]];
+  const line = (share: number) => h * (1 - Math.min(1, Math.max(0, share)));
+  /** a state, how far up it goes, and between which heights nothing lies over it */
+  const states: [State, number, number, number][] = [
+    ["chalk", 1, 0, line(Math.max(now, lands))],
+    ["wash", lands > now ? lands : 0, line(lands), line(now)],
+    ["paint", now, line(now), h],
+  ];
   return (
     <svg className="canvas" viewBox={`${-deep} ${-deep} ${w + 2 * deep} ${h + 2 * deep}`} aria-hidden>
       <clipPath id={`${own}sight`}>
@@ -111,7 +142,7 @@ export const Canvas = memo(function Canvas({ touches, now, lands, w, h, deep, se
       </clipPath>
       <rect className="chalk-paper" width={w} height={h} />
       <g clipPath={`url(#${own}sight)`}>
-        {states.map(([state, share]) =>
+        {states.map(([state, share, top, foot]) =>
           // what is covered all over need not be drawn
           share <= 0 || (state !== "paint" && now >= 1) ? null : (
             <g key={state} clipPath={state === "chalk" ? undefined : `url(#${own}${state})`}>
@@ -120,15 +151,15 @@ export const Canvas = memo(function Canvas({ touches, now, lands, w, h, deep, se
                   <path d={cuts[state]} />
                 </clipPath>
               )}
-              {/* a little larger than the canvas, so that no wandering edge leaves a gap at the frame */}
-              <g transform={`translate(${-w * 0.02} ${-h * 0.02}) scale(1.04)`} filter={`url(#${id}${state === "chalk" ? "hand" : w > CANVAS.w ? "fine" : "brush"})`}>
-                <Picture touches={touches} state={state} id={state === "chalk" ? id : own} />
+              <g filter={`url(#${id}${state === "chalk" ? "hand" : w > CANVAS.w ? "fine" : "brush"})`}>
+                <Layer touches={touches} state={state} top={top} foot={foot} w={w} h={h} id={state === "chalk" ? id : own} />
               </g>
             </g>
           ),
         )}
       </g>
       <Frame w={w} h={h} deep={deep} id={id} />
+      <rect className="canvas-night" x={-deep} y={-deep} width={w + 2 * deep} height={h + 2 * deep} />
     </svg>
   );
 });
@@ -153,17 +184,17 @@ export const Paints = ({ id }: { id: string }) => (
     ))}
     <filter id={`${id}hand`} x="0" y="0" width="1" height="1">
       <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves={2} seed={3} />
-      <feDisplacementMap in="SourceGraphic" scale={2.6} xChannelSelector="R" yChannelSelector="G" />
+      <feDisplacementMap in="SourceGraphic" scale={1.6} xChannelSelector="R" yChannelSelector="G" />
     </filter>
     {/* a finer brush for the large canvas, which is full of straight lines */}
-    {([["brush", 4.5, ".045 .08"], ["fine", 1.8, ".05 .05"]] as const).map(([name, sway, pace]) => (
+    {([["brush", 1.9, ".04 .06"], ["fine", 1.1, ".05 .05"]] as const).map(([name, sway, pace]) => (
       <filter key={name} id={id + name} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency={pace} numOctaves={2} seed={8} result="wander" />
         <feDisplacementMap in="SourceGraphic" in2="wander" scale={sway} xChannelSelector="R" yChannelSelector="G" result="laid" />
         {/* the hairs of the brush: long across, short down, and a little light on their ridges */}
-        <feTurbulence type="fractalNoise" baseFrequency=".03 .32" numOctaves={2} seed={21} />
+        <feTurbulence type="fractalNoise" baseFrequency=".035 .42" numOctaves={2} seed={21} />
         <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="hairs" />
-        <feDiffuseLighting in="hairs" surfaceScale={0.8} diffuseConstant={1.13} lightingColor="#ffffff" result="ridges">
+        <feDiffuseLighting in="hairs" surfaceScale={0.42} diffuseConstant={1.13} lightingColor="#ffffff" result="ridges">
           <feDistantLight azimuth={235} elevation={62} />
         </feDiffuseLighting>
         <feComposite in="laid" in2="ridges" operator="arithmetic" k1={0.7} k2={0.3} k3={0} k4={0} />
