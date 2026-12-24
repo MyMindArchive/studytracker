@@ -332,6 +332,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   The tree is a map of the Métro: a project is a line, a task a station, a group a branch. A tick is a finished station, the wide ring
   is the task to do next. Above the list all projects set out from the Arc de Triomphe as lines of one length, in strong
   colour as far as they are done. Click a station or a name to go there. A low window keeps only the list.
+  Focus has a line of its own: the next three weeks, with a station for every day on which something is due and a ring for each task.
+  Overdue tasks wait before today, and the end of the line says how many are due later or have no date. Its header adds up the work due
+  in the seven days from today, with what is overdue, against the hours your daily target gives in that time.
 * **Ha Long Bay**: the bay in Vietnamese lacquer, gold leaf by day, black lacquer and a gold moon at night, headings in
   Phudu. Every project is a boat, and its sail takes the project's colour from the foot up as the work gets done; a
   finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one

@@ -271,7 +271,7 @@ data to show: they are the table of contents of that page.
     anywhere. A project is a line in its colour, a task a station on it, a group a branch, so the line shows what belongs
     together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
     a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
-  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is a word and not a filled pill, because ten pills
+  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is a word and not a filled pill, in the tree and on Focus, because ten pills
     were the darkest marks on the page and the names came after them, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
   * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
@@ -279,6 +279,16 @@ data to show: they are the table of contents of that page.
     avenues really do fan out, thin until the measuring starts. The arch was chosen over a tower because every tower in this skin
     shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. The map
     scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
+  * *One line for the deadlines.* Focus has the tasks in the order to do them, and a list in that order cannot show which days are full.
+    So above it runs the strip that hangs over the doors of a carriage: a station is a day, as far along as it is away. A departure
+    board, a street with a house for each day and a poster with one task were drawn beside it. The board and the poster gave up
+    part of the list, and the street was as rich as the Louvre. (Tufte, Few)
+    * *Each ring is one task.* Tasks due on one day change there, a ring for each, and from four on the last ring stands for the rest.
+      Names never touch. The next task always keeps its name, and another that has no room leaves its ring, which tells it when pointed at.
+    * *Late is one place.* Everything overdue waits on a broken stretch before today. How late it is stands in the list, and does not change that it comes first.
+    * *The line is no project.* It has the blue of the skin, and the colours are left to the rings. `src/test/dueLine.test.ts` measures the distances.
+    * *A sum, not a count.* The header sets the hours of work due in seven days against the hours meant for them, and is amber
+      once they do not fit. (Few)
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
 * **Ha Long Bay**: the bay in lacquer, by day on gold leaf and by night on black. It took the place of Mont-Saint-Michel.

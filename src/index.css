@@ -1469,15 +1469,37 @@ html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; }
 .metro-name { position: absolute; right: 1.25rem; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; cursor: pointer; }
 .metro-name:hover > :first-child { text-decoration: underline; }
 .metro-more { position: absolute; right: 1.25rem; bottom: 0.25rem; color: var(--muted); }
+/* Focus: the deadlines of three weeks on one line. The line itself is no project, so it has the blue of the skin and the
+   colours are left to the rings. What is late lies on a broken stretch, before the way begins. */
+.metro .due-way { stroke: var(--accent); stroke-width: 5; }
+.metro .due-tip { stroke-width: 4; }
+.metro .due-late { stroke: var(--danger); stroke-width: 5; stroke-dasharray: 3 4; }
+.metro .due-tick { stroke: var(--muted); }
+.metro .due-more { stroke: var(--fg); stroke-width: 2.5; }
+.metro .due-change { stroke-width: 2; }
+.metro text { fill: var(--fg); }
+.metro .due-day { fill: var(--muted); }
+.metro .due-today, .due-stop:is([data-next="true"], [data-late="true"]) .due-name { font-weight: 600; }
+.metro .due-stop[data-late="true"] .due-name { fill: var(--danger); }
+.due-stop { cursor: pointer; }
+.due-stop:hover .due-name { text-decoration: underline; }
+.due-stop:hover .metro-stop { stroke-width: 3.5; }
+.due-stop .metro-stop[data-blocked="true"] { stroke-dasharray: 3.2 2.56; }
+.due-reach { fill: transparent; }
+/* the line says when things are due, so the list only says what order it is in */
+html[data-skin="paris"] .focus-how { display: none; }
+/* its first row is the wide ring, and the one button that is filled */
+html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) .focus-name { font-weight: 600; }
+html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: transparent; background: var(--primary); color: var(--primary-fg); }
 /* Priority is a word here and not a filled pill: ten pills were the darkest marks on the page, and the names came
    after them. A project says nothing about its tasks while they are listed under it. */
-html[data-skin="paris"] .tree-grid .chip-priority { padding: 0; border-color: transparent !important; background: none !important; color: var(--accent) !important; }
-html[data-skin="paris"] .tree-grid .chip-priority:is([data-level="low"], [data-level="medium"]) { color: var(--muted) !important; font-weight: 400; }
+html[data-skin="paris"] :is(.tree-grid, .focus-body .tree-row) .chip-priority { padding: 0; border-color: transparent !important; background: none !important; color: var(--accent) !important; }
+html[data-skin="paris"] :is(.tree-grid, .focus-body .tree-row) .chip-priority:is([data-level="low"], [data-level="medium"]) { color: var(--muted) !important; font-weight: 400; }
 html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"] { display: none; }
 /* without its pill a lone letter says nothing, and a word is hardly wider than the pill was */
 @container (width >= 40rem) {
-  html[data-skin="paris"] .tree-grid .chip-word { display: inline; }
-  html[data-skin="paris"] .tree-grid .chip-letter { display: none; }
+  html[data-skin="paris"] :is(.tree-grid, .focus-body .list-pane) .chip-word { display: inline; }
+  html[data-skin="paris"] :is(.tree-grid, .focus-body .list-pane) .chip-letter { display: none; }
 }
 
 /* the names get all the room the numbers leave: they are what gets cut first */
