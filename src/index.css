@@ -2326,11 +2326,11 @@ html[data-season="spring"].dark {
 html[data-season="summer"] {
   --k-leaf: #7ba462;
   --k-city: url("./assets/kyoto/city-summer-day.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-day.webp"); --k-garden: url("./assets/kyoto/garden-summer-day.webp");
-  --k-view: url("./assets/kyoto/veranda-summer-day.webp"); --k-tray: url("./assets/kyoto/tray-summer-day.webp");
+  --k-view: url("./assets/kyoto/veranda-summer-day.webp"); --k-tray: url("./assets/kyoto/tray-summer-day.webp"); --k-ground: url("./assets/kyoto/ground-rain.webp");
 }
 html[data-season="summer"].dark {
   --k-city: url("./assets/kyoto/city-summer-night.webp"); --k-city-near: url("./assets/kyoto/city-near-summer-night.webp"); --k-garden: url("./assets/kyoto/garden-summer-night.webp");
-  --k-view: url("./assets/kyoto/veranda-summer-night.webp"); --k-tray: url("./assets/kyoto/tray-summer-night.webp");
+  --k-view: url("./assets/kyoto/veranda-summer-night.webp"); --k-tray: url("./assets/kyoto/tray-summer-night.webp"); --k-ground: none;
 }
 html[data-season="autumn"] {
   --k-leaf: #dd8a45;

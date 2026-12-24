@@ -179,7 +179,7 @@ data to show: they are the table of contents of that page.
     * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
       the timer, because time was once sold by the stick.
   * *The pictures tell the time of year, and nothing else does.* By the date or as chosen in the settings, every season is a print of its own, with its
-    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, decks over the river and the fire on the
+    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, a shower with umbrellas and then the fire on the
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
@@ -190,6 +190,11 @@ data to show: they are the table of contents of that page.
     spring, hydrangeas in summer, colour in autumn, snow in winter. They were loose ovals that floated on the hills, moved with the season and were gone in
     winter. What lies further back is drawn first, and every tree stands on its hill. At night the swallows and gulls sleep, the geese are pale, white moonflowers open where
     the morning glories were, some people carry a lantern, and the maples no longer glow.
+  * *Summer is a shower.* By day it was the one season without a colour of its own: the green and blue of spring, only stronger, and nothing in the air.
+    Now it rains in the afternoon, in two slants of thin lines, and hydrangeas are to it what the cherry is to spring. One bush has one colour, and its
+    heads leave room for the leaves. By night the rain is over, and the fireflies and the fire on the hill are there as before: they were the best of it.
+    What the rain does, it does everywhere: umbrellas, the paper on the wind chime and the lines lean the same way, no guests sit on the decks, and
+    drops leave rings on the river and on the gravel. Behind the headline the rain is thinner. (Hiroshige)
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.
