@@ -1882,7 +1882,7 @@ html[data-skin="vietnam"] {
   --h-bar: #fffdfa; --h-pale: 40%; --h-ink: #2b1a2c;
   --v-rose: #c2366b;
   --v-pencil: rgba(74, 96, 138, 0.62); --v-chalk: rgba(222, 240, 230, 0.66);
-  --v-dusk: none;
+  --v-dusk: none; --v-moonlit: none;
   --h-ground: url("./assets/vietnam/silk-day.webp"); --v-menu: url("./assets/vietnam/silk-menu-day.webp"); --h-heading: url("./assets/vietnam/heading-day.webp");
   --v-hills: url("./assets/vietnam/hills-day.webp"); --v-pond: url("./assets/vietnam/pond-day.webp"); --v-sky: url("./assets/vietnam/sky-day.webp"); --v-parapet: url("./assets/vietnam/parapet-day.webp");
   --v-pagoda: url("./assets/vietnam/pagoda-day.webp"); --v-pagoda-plan: url("./assets/vietnam/pagoda-plan.webp"); --v-leaves: url("./assets/vietnam/leaves-day.webp"); --v-front: url("./assets/vietnam/front-day.webp");
@@ -1934,7 +1934,7 @@ html[data-skin="vietnam"].dark {
   --h-black: #141431; --h-box: #0f0f28; --h-tan: #d5cfee;
   --h-bar: #38386c; --h-pale: 52%; --h-ink: #fbf1e6;
   --v-pencil: rgba(196, 200, 236, 0.62); --v-chalk: rgba(196, 200, 236, 0.62);
-  --v-dusk: brightness(0.8) saturate(0.92);
+  --v-dusk: brightness(0.8) saturate(0.92); --v-moonlit: brightness(1.7) drop-shadow(0 0 0.8px #ffe9b0);
   --h-ground: url("./assets/vietnam/silk-night.webp"); --v-menu: url("./assets/vietnam/silk-menu-night.webp"); --h-heading: url("./assets/vietnam/heading-night.webp");
   --v-hills: url("./assets/vietnam/hills-night.webp"); --v-pond: url("./assets/vietnam/pond-night.webp"); --v-sky: url("./assets/vietnam/sky-night.webp"); --v-parapet: url("./assets/vietnam/parapet-night.webp");
   --v-pagoda: url("./assets/vietnam/pagoda-night.webp"); --v-leaves: url("./assets/vietnam/leaves-night.webp"); --v-front: url("./assets/vietnam/front-night.webp");
@@ -1981,6 +1981,7 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .pond > .v-hills { --up: 140; --h: 70; --art: var(--v-hills); }
   .pond > .v-water { --up: 0; --h: 146; --art: var(--v-pond); }
   .pond > .v-sky { --up: 572; --w: 504; --h: 238; --art: var(--v-sky); right: calc(var(--u) * -8); }
+  .pond > .v-dragon { --up: 588; --w: 250; --h: 152; --art: var(--v-dragon); right: calc(var(--u) * 112); }
   .pond > .v-parapet { --up: 54; --w: 456; --h: 98; --art: var(--v-parapet); right: calc(var(--u) * -8); }
   .pond > .v-pagoda { --up: 118; --w: 448; --h: 450; --art: var(--v-pagoda); right: calc(var(--u) * 8); }
   .pond > .v-pagoda-plan { --up: 118; --w: 448; --h: 450; right: calc(var(--u) * 8); background: var(--v-pencil); mask: var(--v-pagoda-plan) 0 0 / 100% 100%; }
@@ -1997,7 +1998,6 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .lotus > .lotus-bloom { top: calc(var(--b) * var(--k) * -74); left: calc(var(--b) * var(--k) * -70); width: calc(var(--b) * var(--k) * 140); height: calc(var(--b) * var(--k) * 96); background: var(--thread) 0 0 / 100% 100%, var(--way); mask: var(--shape) 0 0 / 100% 100%; }
   .lotus > .lotus-bloom[data-flip="true"] { scale: -1 1; }
   .lotus > .lotus-carp { bottom: calc((58 - var(--y)) * var(--u)); left: calc(var(--b) * 8); width: calc(var(--b) * 93); height: calc(var(--b) * 124); background-image: var(--v-carp); background-size: 100% 100%; }
-  .lotus > .lotus-dragon { bottom: calc((84 - var(--y)) * var(--u)); left: calc(var(--b) * -4); width: calc(var(--b) * 138); height: calc(var(--b) * 164); background-image: var(--v-dragon); background-size: 100% 100%; }
   .lotus > i[data-side="left"] { left: auto; right: 0; scale: -1 1; }
   .lotus[data-stage="0"] { --thread: var(--v-lotus-0); --shape: var(--v-lotus-0-shape); }
   .lotus[data-stage="1"] { --thread: var(--v-lotus-1); --shape: var(--v-lotus-1-shape); }
@@ -2009,8 +2009,11 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .dark .lotus.h-dim { filter: saturate(0.12) contrast(0.6) brightness(0.8); }
   @container dash (width < 62rem) {
     html[data-skin="vietnam"] .card.outlook { grid-template-rows: auto auto minmax(calc(var(--u) * 268), 1fr) var(--water); }
-    .pond > .v-sky { display: none; } /* there the table stands */
+    .pond > :is(.v-sky, .v-dragon) { display: none; } /* there the table stands */
   }
+
+  /* what will be missing is pencilled, like all that is still to do: plain white was lost on the silk */
+  html[data-skin="vietnam"] .pace-bar, html[data-skin="vietnam"] .crossing-key > .crossing-key-sea::before { box-shadow: inset 0 0 0 1px var(--v-pencil); }
 
   /* ------------------------------------------------ Focus: rice terraces under the list, the next task in front */
   @media (height >= 44rem) {
@@ -2021,7 +2024,9 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .terraces > .v-scene { --u: max(100cqh / 328, 100cqw / 1600); --w: 1600; height: 100%; }
   .terraces .v-far { --up: 190; --h: 138; --art: var(--v-far); left: 0; }
   .terraces .v-fields-plan { --up: 0; --h: 254; left: 0; background: var(--v-pencil); mask: var(--v-fields-plan) 0 0 / 100% 100%; }
-  .terraces .v-buffalo { --up: -2; --w: 124; --h: 98; --art: var(--v-buffalo); right: 1.5%; filter: var(--v-dusk); }
+  .terraces .v-buffalo { --up: -2; --w: 124; --h: 98; --art: var(--v-buffalo); right: 1.5%; filter: var(--v-moonlit); }
+  /* the picture is large, so the one button that matters is filled: the first task is the next one */
+  html[data-skin="vietnam"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
   .terrace { cursor: pointer; }
   .terrace-field { position: absolute; inset: auto 0 calc(var(--up) * var(--u)); height: calc(var(--h) * var(--u)); background: var(--thread) no-repeat 0 0 / calc(var(--u) * 1600) 100%, var(--way); mask: var(--shape) no-repeat 0 0 / calc(var(--u) * 1600) 100%; }
   .terrace:hover .terrace-field { filter: brightness(1.1); }
@@ -2030,7 +2035,7 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .terrace[data-row="2"] { --up: 91; --h: 113; --thread: var(--v-terrace-2); --shape: var(--v-terrace-2-shape); }
   .terrace[data-row="3"] { --up: 31; --h: 130; --thread: var(--v-terrace-3); --shape: var(--v-terrace-3-shape); }
   .terrace[data-row="4"] { --up: 0; --h: 110; --thread: var(--v-terrace-4); --shape: var(--v-terrace-4-shape); }
-  .terrace-farmer { position: absolute; bottom: calc((324 - var(--y) - 8 * var(--k)) * var(--u)); width: calc(var(--u) * var(--k) * 60); aspect-ratio: 60 / 66; margin-left: calc(var(--u) * var(--k) * -20); background: var(--v-farmer-0) 0 0 / 100% 100%; filter: var(--v-dusk); }
+  .terrace-farmer { position: absolute; bottom: calc((324 - var(--y) - 8 * var(--k)) * var(--u)); width: calc(var(--u) * var(--k) * 60); aspect-ratio: 60 / 66; margin-left: calc(var(--u) * var(--k) * -20); background: var(--v-farmer-0) 0 0 / 100% 100%; filter: var(--v-moonlit); }
   .terrace-farmer[data-shirt="1"] { background-image: var(--v-farmer-1); }
   .terrace-name { position: absolute; left: 0.875rem; bottom: calc((324 - var(--y)) * var(--u) - 1.125rem); z-index: 1; display: inline-flex; gap: 0.25rem; max-width: min(18rem, 60%); }
 

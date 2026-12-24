@@ -340,7 +340,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 * **Vietnam**: the country in silk embroidery, on ivory silk by day and on indigo at night, in Be Vietnam Pro. One rule on
   every screen: what is done is laid in thread, what is left is only pencilled on the silk. On the dashboard every project is a
   lotus that rises and opens as the work gets done, and the One Pillar Pagoda is stitched from the foot up as far as all work
-  together is. A carp leaps beside a project from 90%, and the first finished one gets the dragon it turns into. Focus is rice terraces,
+  together is. A carp leaps beside a project from 90%, and with the first finished one the dragon it turns into rises to the sun. Focus is rice terraces,
   planted as far as each task is done. The timer is four lanterns over the river of Hoi An, a quarter of the goal each. The inbox is
   a floating market with a boat for every session that has no task.
 

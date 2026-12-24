@@ -225,7 +225,7 @@ xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts
             Only writes; nothing in the app reads .xlsx files
 track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-vietnam.ts  what the Vietnam skin shows: plant (height and stage of a lotus), guests (carp and dragon), raised (pagoda), planted and
+vietnam.ts  what the Vietnam skin shows: plant (height and stage of a lotus), nearly (the carp) and risen (the dragon), raised (pagoda), planted and
             ground (the terraces), lit (the lanterns), MARKET. The numbers are those of art/vietnam/layers.py
 skins.ts    SKINS registry: louvre | kyoto | paris | halong | vietnam (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never

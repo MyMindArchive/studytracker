@@ -16,8 +16,11 @@ function laid(share: number, top = 0, foot = 1): string {
 /** The pagoda is the overall progress: its picture is 450 high and it stands from 12 (the pearl on its ridge) to 446. */
 export const raised = (share: number): string => laid(clamp(share), 12 / 450, 446 / 450);
 
-/** Today at the foot of the menu: a lotus, from the leaves to the tip of its highest petal. */
-export const dayLotus = (share: number): string => laid(clamp(share), 0.05, 0.98);
+/**
+ * Today at the foot of the menu: a lotus, from its lowest petal to the tip of the highest. The leaves and the stem are there
+ * from the start: counted in, they took the first half of the day and left the flower empty at 50%.
+ */
+export const dayLotus = (share: number): string => laid(Math.max(1e-6, clamp(share)), 0.066, 0.543);
 
 /** From this share on a flower is one stage further open: bud, opening, half open, open, and full when the work is done. */
 export const STAGES = [0, 0.25, 0.5, 0.75, 1] as const;
@@ -47,13 +50,11 @@ export const plant = (share: number, i: number, n: number): Planted => ({
 });
 
 /**
- * What swims by each lotus. In the old tale the carp that leaps over the gate becomes a dragon: a carp leaps when a
- * project is nearly there, and the first finished one has the dragon. One is a wonder, six in a row would be a pattern.
+ * In the old tale the carp that leaps over the gate becomes a dragon. A carp leaps by the lotus of a project that is nearly
+ * there, and once one is finished the dragon rises to the sun. One is a wonder, six in a row would be a pattern.
  */
-export function guests(shares: number[]): ("carp" | "dragon" | null)[] {
-  const first = shares.findIndex((s) => s >= 1);
-  return shares.map((s, i) => (i === first ? "dragon" : s >= 0.9 && s < 1 ? "carp" : null));
-}
+export const nearly = (share: number): boolean => share >= 0.9 && share < 1;
+export const risen = (shares: number[]): boolean => shares.some((s) => s >= 1);
 
 /** The drawing of the fields: 1600 wide, 328 high, and its foot is at 324. */
 export const FIELDS = { w: 1600, h: 328, foot: 324 };

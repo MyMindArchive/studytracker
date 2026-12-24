@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { guests, raised } from "../../lib/vietnam";
+import { raised, risen } from "../../lib/vietnam";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
 import { Lotus } from "./Lotus";
@@ -10,12 +10,12 @@ import { Lotus } from "./Lotus";
  */
 export const Pond = memo(function Pond({ fleet, overall, active }: { fleet: VelocityRow[]; /** 0 to 1 */ overall: number; active: string | null }) {
   const dim = (v: VelocityRow) => (active !== null && active !== v.subjectId ? "h-dim" : undefined);
-  const beside = guests(fleet.map((v) => v.currentPct / 100));
   return (
     <div className="pond v-scene" style={{ "--n": Math.max(1, fleet.length) } as React.CSSProperties}>
       <i className="v-hills" />
       <i className="v-water" />
       <i className="v-sky" />
+      {risen(fleet.map((v) => v.currentPct / 100)) && <i className="v-dragon" />}
       <i className="v-parapet" />
       <i className="v-pagoda-plan" />
       <i className="v-pagoda" style={{ clipPath: raised(overall) }} />
@@ -28,7 +28,7 @@ export const Pond = memo(function Pond({ fleet, overall, active }: { fleet: Velo
       <i className="v-boat" />
       <i className="v-dragonfly" />
       {fleet.map((v, i) => (
-        <Lotus key={v.subjectId} no={i} of={fleet.length} share={v.currentPct / 100} guest={beside[i]} color={projectColor(v.color)} className={dim(v)} />
+        <Lotus key={v.subjectId} no={i} of={fleet.length} share={v.currentPct / 100} color={projectColor(v.color)} className={dim(v)} />
       ))}
       <i className="v-front" />
       <div className="bay-names text-xs">

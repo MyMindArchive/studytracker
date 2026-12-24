@@ -44,7 +44,7 @@ export const SKINS: SkinDef[] = [
   {
     id: "vietnam",
     label: "Vietnam",
-    blurb: "The country in silk embroidery. What is done is laid in thread, what is left is pencilled on the silk. Every project is a lotus that opens as the work gets done. By day or by lantern light.",
+    blurb: "The country in silk embroidery. Every project is a lotus that opens as the work gets done. By day or by lantern light.",
     swatch: ["#0f4f48", "#fbf1e6", "#c2366b", "#e6a63c"],
   },
 ];

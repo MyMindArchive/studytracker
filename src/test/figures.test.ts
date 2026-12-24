@@ -17,7 +17,7 @@ import { ADRIFT, BOAT, CUTS, LARGE as JUNK, QUEUE, daySail, moor } from "../lib/
 import { Bay } from "../components/halong/Bay";
 import { Boat } from "../components/halong/Boat";
 import { Convoy } from "../components/halong/Convoy";
-import { ground, guests, LANTERNS, lit, MARKET, NAMES, plant, planted, raised, STAGES, TERRACES } from "../lib/vietnam";
+import { dayLotus, ground, LANTERNS, lit, MARKET, NAMES, nearly, plant, planted, raised, risen, STAGES, TERRACES } from "../lib/vietnam";
 import { Lanterns } from "../components/vietnam/Lanterns";
 import { Market } from "../components/vietnam/Market";
 import { Pond } from "../components/vietnam/Pond";
@@ -500,11 +500,19 @@ describe("the silk of the Vietnam skin", () => {
       }
   });
 
-  it("sends a carp to who is nearly there, and one dragon to the first who has arrived", () => {
-    expect(guests([0.5, 0.89, 0.9, 1, 0.99, 1])).toEqual([null, null, "carp", "dragon", "carp", null]);
+  it("sends a carp to who is nearly there, and one dragon to the sky when the first has arrived", () => {
+    expect([0.5, 0.89, 0.9, 0.99, 1].map(nearly)).toEqual([false, false, true, true, false]);
+    expect([risen([]), risen([0.5, 0.99]), risen([0.5, 1, 1])]).toEqual([false, false, true]);
     const html = renderToStaticMarkup(createElement(Pond, { fleet: [row("a", 95, null), row("b", 100, null), row("c", 100, null)], overall: 0.98, active: null }));
     expect(count(html, "lotus-carp")).toBe(1);
-    expect(count(html, "lotus-dragon")).toBe(1);
+    expect(html.match(/class="v-dragon"/g)).toHaveLength(1);
+  });
+
+  it("measures the lotus of the day on its flower, the leaves are there from the start", () => {
+    const bare = (share: number) => parseFloat(dayLotus(share).slice(6));
+    expect(bare(0)).toBeCloseTo(54.3, 1);
+    expect(bare(0.5)).toBeCloseTo((54.3 + 6.6) / 2, 1);
+    expect(dayLotus(1)).toBe("none");
   });
 
   it("shows a lotus and a name for every project, and the pagoda for all of them", () => {

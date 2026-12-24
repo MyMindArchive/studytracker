@@ -272,7 +272,7 @@ def leaping(s):
 
 def risen(s):
     """the carp that got over the gate"""
-    dragon(s, [(16, 150), (40, 128), (82, 134), (104, 108), (74, 88), (36, 80), (32, 48), (66, 34), (96, 26)], 1.0, w=9.5, head=1.05, flip=1)
+    dragon(s, [(14, 128), (36, 104), (60, 112), (80, 134), (104, 130), (120, 98), (142, 80), (166, 96), (190, 94), (204, 62), (232, 44)], 1.0, w=10, head=1.05, flip=1)
 
 
 # ------------------------------------------------ Focus: a terrace for every task, planted as far as it is done
@@ -570,7 +570,7 @@ LAYERS = {
     'boat': (picture(lambda s: sampan(s, 88, 56, 150, 61, False, True, '', 1, '#8a4a34', '#c2366b'), SILKS), (0, 0, 176, 92), 2, ONCE, 74),
     'dragonfly': (picture(dragonfly), (0, -10, 48, 42), 2, ONCE, 78),
     'carp': (picture(leaping), (0, 0, 150, 200), 2, ONCE, 74),
-    'dragon': (picture(risen), (0, -14, 150, 164), 2, ONCE, 74),
+    'dragon': (picture(risen), (0, -10, 280, 160), 2, ONCE, 74),
     'lotus-plan': (plan(lambda s: flower(0.88)(s, '#c2508c')), LOTUS, 2, ONCE, 40),
     'far': (picture(far, SILKS), (0, -4, 1600, 134), 1.5, BOTH, 62),
     'terraces-plan': (plan(terraces, SILKS), (0, 70, 1600, 324), 1.4, ONCE, 40),

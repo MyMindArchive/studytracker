@@ -323,8 +323,11 @@ data to show: they are the table of contents of that page.
     the exact comparison. The colour of a project is laid under thread that was stitched without it, so any colour works. (Cleveland and McGill)
   * *The pagoda is all of them.* The One Pillar Pagoda in Hanoi was built to look like a lotus that rises from its pond, so it belongs among them. It is
     the largest thing in the picture and carries the only number in it. (Poore)
-  * *One wonder at a time.* In the old tale the carp that leaps over the gate becomes a dragon. A carp leaps from 90% on, and the first finished project
-    has the dragon. At first every finished one had it, and six in a row were a pattern on a curtain. (Gombrich)
+  * *One wonder at a time.* In the old tale the carp that leaps over the gate becomes a dragon. A carp leaps from 90% on, and once a project is
+    finished the dragon rises to the sun, as in Thang Long, the rising dragon, the old name of Hanoi. At first every finished lotus had one, and
+    six in a row were a pattern on a curtain. Then one hung at the foot of the pagoda, where it was a knot of leaves and flowers. (Gombrich, Arnheim)
+  * *The day is measured on the flower.* The lotus in the menu has its leaves from the start. Counted in, they took the first half of the day, and
+    at 50% the flower was still empty. (Tufte)
   * *One country, one place for each screen.*
     * *Focus, rice terraces.* The first five tasks, the nearest is what to do next. Each is planted from the left, and somebody stands where the work
       has got to. The terraces are cut and never squeezed, so the full width is always 100%. (Bertin)
