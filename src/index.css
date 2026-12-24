@@ -223,6 +223,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .grow-text > textarea { overflow: hidden; resize: none; padding: 0.25rem 0.5rem; font: inherit; letter-spacing: inherit; overflow-wrap: anywhere; }
   .grow-text::after, .grow-text > textarea { grid-area: 1 / 1; min-width: 0; }
   /* Two columns where the page has room for two, else one that is no wider than its lines can be read. */
+  .settings-page { container: settings / inline-size; max-width: 97rem; }
+  .settings-look { margin-bottom: 1rem; }
+  @container settings (width < 69rem) { .settings-look { max-width: 48rem; } }
   .settings-cards { columns: 34rem 2; column-gap: 1rem; margin-bottom: -1rem; }
   /* inline-block, because Safari carries the margin of a block over to the top of the next column */
   .settings-cards > .card { display: inline-block; vertical-align: top; width: 100%; max-width: 48rem; margin-bottom: 1rem; break-inside: avoid; }
@@ -476,10 +479,37 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .due[data-inherited="true"] { font-style: italic; padding-right: 0.2em; }
 
   /* skin picker swatches */
-  .swatch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; height: 2.5rem; width: 3.5rem; padding: 3px; border: var(--bw) solid var(--border); border-radius: var(--r-sm); }
-  .swatch > span { border-radius: 3px; }
+  /* A theme is chosen by looking at it: its dashboard by day or, in the dark, by night. Five in a row, or as many as fit. */
+  .skins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.75rem; }
+  .skin-card { display: grid; align-content: start; min-width: 0; text-align: left; cursor: pointer; outline: none; }
+  .skin-picture { display: block; overflow: hidden; aspect-ratio: 8 / 5; margin-bottom: 0.5rem; border: var(--bw) solid var(--border); border-radius: var(--r-md); background: var(--panel-2); }
+  .skin-picture img { width: 100%; height: 100%; object-fit: cover; }
+  .skin-night, .dark .skin-day { display: none; }
+  .dark .skin-night { display: block; }
+  .skin-name { display: flex; align-items: center; gap: 0.375rem; font-size: var(--text-sm); line-height: 1.25rem; font-weight: 600; }
+  .skin-name > svg { color: var(--accent); }
+  .skin-line { font-size: var(--text-xs); line-height: 1rem; color: var(--muted); }
+  .skin-card:hover .skin-picture { border-color: var(--accent); }
+  .skin-card:focus-visible .skin-picture { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px color-mix(in srgb, var(--accent-2) 60%, transparent); }
+  .skin-card[aria-pressed="true"] .skin-picture { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .look-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2.5rem; margin-top: 1.25rem; }
+  .options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
 
-  /* option card (roll-up rule, skin) */
+  /* one setting: what it is on the left, its control on the right, so the eye goes down two edges */
+  .set-desc { max-width: 40rem; margin-top: 0.125rem; font-size: var(--text-sm); line-height: 1.25rem; color: var(--muted); }
+  .set-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1.5rem; min-height: 3rem; padding: 0.5rem 0; }
+  .set-row + .set-row { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+  .set-name { flex: 1 1 13rem; min-width: 0; font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+  .set-hint { display: block; overflow-wrap: anywhere; font-size: var(--text-xs); line-height: 1rem; font-weight: 400; color: var(--muted); }
+  .set-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-left: auto; }
+  .set-number { width: 4.5rem; text-align: right; }
+  .set-unit { width: 2.5rem; font-size: var(--text-sm); color: var(--muted); }
+  .cycle-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr)); flex: 1 0 100%; gap: 0 0.75rem; }
+  .cycle-strip { display: flex; flex: 0 1 11rem; gap: 2px; height: 0.625rem; margin-left: auto; }
+  .cycle-strip > span { flex-basis: 0; min-width: 1px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
+  .cycle-strip > [data-kind="work"] { background: var(--accent); }
+
+  /* option card (how progress and pace are counted) */
   .choice { display: grid; align-content: start; width: 100%; text-align: left; padding: 0.625rem 0.75rem; border: var(--bw) solid var(--border); border-radius: var(--r-md); background: var(--panel); transition: background-color 120ms, transform 100ms, box-shadow 100ms; }
   .choice:hover { background: var(--panel-2); }
   .choice:active { transform: scale(0.995); }
@@ -1002,7 +1032,7 @@ html[data-skin="louvre"].dark {
 
   /* the workshop: the tools on the bench are the index of the page */
   html[data-skin="louvre"] .workbench { display: grid; }
-  .workbench { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 1.25rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 2.75rem), var(--bench) calc(100% - 2.75rem) calc(100% - 2.25rem), var(--bench-foot) calc(100% - 2.25rem)), linear-gradient(var(--workshop-far), var(--workshop)); }
+  .workbench { overflow: auto hidden; grid-template-columns: repeat(8, minmax(5.75rem, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 1.25rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 2.75rem), var(--bench) calc(100% - 2.75rem) calc(100% - 2.25rem), var(--bench-foot) calc(100% - 2.25rem)), linear-gradient(var(--workshop-far), var(--workshop)); }
   .tool { display: grid; justify-items: center; gap: 0.625rem; min-width: 0; padding: 0 0.125rem 0.625rem; color: #fff6e6; font-weight: 500; outline: none; cursor: pointer; }
   .tool > svg { height: 5.25rem; max-width: 100%; margin-bottom: 0.0625rem; overflow: visible; transition: translate 150ms; }
   .tool:hover > svg { translate: 0 -0.25rem; }
@@ -2338,14 +2368,14 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 @layer components {
   html[data-skin="kyoto"] body { background: var(--k-paper) var(--bg); }
   html[data-skin="kyoto"] :is(.brand, .h1, .stat, .section-title, .outlook-title, .timer-digits) { font-family: var(--font-heading); font-weight: 600; letter-spacing: 0; }
-  html[data-skin="kyoto"] .season-field { display: block; }
+  html[data-skin="kyoto"] .season-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; }
 
   /* ------------------------------------------------ paper, cloth and seals */
   html[data-skin="kyoto"] .panel-head { background: var(--k-paper) var(--panel); }
   html[data-skin="kyoto"] aside.bg-panel { background: var(--k-paper) var(--panel); }
   /* the line under the title of a screen is the cloth edge of a tatami mat */
   html[data-skin="kyoto"] .view-head { padding-bottom: 1.125rem; border-bottom: 0; background: var(--k-heri) repeat-x 0 100%, var(--k-paper) var(--panel); }
-  html[data-skin="kyoto"] :is(.btn, .input, .seg, .start-btn, .choice, .swatch):not(.btn-ghost, .btn-primary) { background: var(--btn); border-color: var(--edge); }
+  html[data-skin="kyoto"] :is(.btn, .input, .seg, .start-btn, .choice):not(.btn-ghost, .btn-primary) { background: var(--btn); border-color: var(--edge); }
   html[data-skin="kyoto"] .input-quiet:not(:hover, :focus) { background: transparent; border-color: transparent; }
   html[data-skin="kyoto"] :is(.btn, .start-btn, .choice, .round-btn-sm):not(.btn-ghost, .btn-primary):hover { background: var(--panel-2); }
   html[data-skin="kyoto"] .start-btn:is(:hover, :focus-visible) { background: var(--accent); }
@@ -2646,7 +2676,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the settings: staggered shelves */
   html[data-skin="kyoto"] .shelves { display: grid; }
-  .shelves { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 0.75rem 0 0.75rem; background: var(--k-plaster) 0 0 / max(900px, 100%) 300px; color: var(--k-ink); overflow-x: clip; }
+  .shelves { grid-template-columns: repeat(8, minmax(5.75rem, 1fr)); margin: -1.25rem -1.25rem 1.25rem; padding: 0.75rem 0 0.75rem; background: var(--k-plaster) 0 0 / max(900px, 100%) 300px; color: var(--k-ink); overflow: auto hidden; }
   .shelf { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; padding: 1.5rem 0.25rem 0; font-weight: 600; line-height: 1rem; outline: none; cursor: pointer; }
   .shelf:nth-child(4n + 3), .shelf:nth-child(4n) { padding: 0 0.25rem 1.5rem; }
   .shelf > i { position: relative; z-index: 1; width: 100px; height: 88px; margin-inline: -1rem; background: var(--k-tools) calc(var(--at) * -100px) 0 / 800px 88px; transition: translate 150ms; }

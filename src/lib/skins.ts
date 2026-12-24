@@ -10,9 +10,9 @@ import type { SkinId } from "../types";
 export interface SkinDef {
   id: SkinId;
   label: string;
+  /** under its picture in Settings */
+  line: string;
   blurb: string;
-  /** swatch colours for the picker: [background, panel, accent, foreground] */
-  swatch: [string, string, string, string];
 }
 
 /** The first is the default: DEFAULT_SETTINGS and index.html name it too. */
@@ -20,32 +20,32 @@ export const SKINS: SkinDef[] = [
   {
     id: "louvre",
     label: "Louvre",
+    line: "A walk through the museum",
     blurb: "A walk through the museum, one room for each screen. Every project is a canvas on its way from chalk to paint. By day or by lamplight.",
-    swatch: ["#822a24", "#fdf9f0", "#74201f", "#e3b655"],
   },
   {
     id: "kyoto",
     label: "Kyoto",
+    line: "A woodblock print of the city",
     blurb: "A woodblock print of the city. Every project is an avenue, and the clouds clear as the work gets done. By day or by night.",
-    swatch: ["#1f3f68", "#f8f1de", "#8db184", "#dd8a45"],
   },
   {
     id: "paris",
     label: "Paris",
+    line: "A fair day on the Seine",
     blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
-    swatch: ["#123a6b", "#9fd5f3", "#16719f", "#ffc672"],
   },
   {
     id: "halong",
     label: "Ha Long Bay",
+    line: "The bay in lacquer and gold leaf",
     blurb: "The bay in lacquer: gold leaf by day, black lacquer and a gold moon at night. Every project is a boat, and its sail takes colour as the work gets done.",
-    swatch: ["#241713", "#f0dfb2", "#2b7f77", "#c23a1c"],
   },
   {
     id: "vietnam",
     label: "Vietnam",
+    line: "The country in silk embroidery",
     blurb: "The country in silk embroidery. Every project is a lotus that opens as the work gets done. By day or by lantern light.",
-    swatch: ["#0f4f48", "#fbf1e6", "#c2366b", "#e6a63c"],
   },
 ];
 

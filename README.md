@@ -161,7 +161,7 @@ live in `src/db/migrations.ts`.
 ### Roll-up rules
 
 Every parent combines its **direct children** with one of three rules. The default rule
-lives in Settings → Roll-up (`rollup_mode` setting, default `equal`); any subject or
+lives in Settings → Progress (`rollup_mode` setting, default `equal`); any subject or
 group can override it from its detail panel (`nodes.rollup_mode`), and the override is
 inherited by everything beneath it.
 
@@ -225,7 +225,7 @@ inherited by everything beneath it.
   app uses that mode. Count up (below), Single (dial or typed duration, editable presets) or Cycle (work, break,
   rounds, long break every N). Each work block writes its own session row sharing a
   `cycle_id`; breaks are never logged. Pause/resume, +5/+10, abort with credit or discard.
-  Settings › Focus screen adds an optional backdrop image (shrunk to 1920px, stored in the
+  Settings › Backdrop & bell adds an optional backdrop image (shrunk to 1920px, stored in the
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch towards a goal in hours, set beside the clock and kept as a
@@ -258,10 +258,10 @@ inherited by everything beneath it.
   line each what the last three cards found and opens them: hours spent against planned, with a
   diamond at what the finished work was worth and a warning past the plan under 80% done; how far
   estimates were off; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
-* **Settings**: what is changed most comes first: skin, theme, daily target, badge threshold,
-  presets, cycle defaults, backdrop and sound; then how things are counted: default roll-up rule and
-  pace period; then the data: **Backup & restore**, storage folder, CSV mirror, xlsx export and CSV
-  merge with preview.
+* **Settings**: opens with a picture of every skin, by day or by night, to choose from. Then what is changed most: daily target, badge
+  threshold, presets, cycle defaults (drawn as a strip, as long as they are), backdrop and sound; then how things are counted: the
+  default rule for progress and the length of a pace period; then the data: **Backup & restore**, where it is kept, Excel and CSV
+  export, and adding tasks from a CSV with a preview. The desktop app can also keep the CSV files up to date by itself.
 
 ### Pace & finish
 

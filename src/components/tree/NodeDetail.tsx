@@ -214,10 +214,10 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         )}
         {(isSubject || !isLeaf) && (
           <details className="explainer col-span-2 mt-1" key={node.id}>
-            <summary className="text-xs text-muted">{isSubject ? (isLeaf ? "Unit and color" : "Unit, roll-up and color") : "Roll-up"}</summary>
+            <summary className="text-xs text-muted">{isSubject ? (isLeaf ? "Unit and color" : "Unit, progress rule and color") : "Progress rule"}</summary>
             <div className="grid grid-cols-2 gap-x-4">
             {!isLeaf && (
-              <Field label="Roll-up" help="How the children's percents combine into this one." className="col-span-2">
+              <Field label="Progress rule" help="How the children's percents combine into this one." className="col-span-2">
                 <select
                   className="input w-full"
                   value={node.rollup_mode ?? ""}
@@ -254,7 +254,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
                 <Field label="Hours per unit" help="Converts this project's unit into hours so it can be compared with the others.">
                   <NumberInput value={node.hours_per_unit} allowNull min={0} className="input w-full" placeholder={(node.unit ?? "hours") === "hours" ? "1" : "–"} onChange={(v) => patchNode(node.id, { hours_per_unit: v })} />
                 </Field>
-                <Field label="Color">
+                <Field label="Color" group>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {SUBJECT_COLORS.map((c) => (
                       <button
@@ -338,7 +338,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
             <span className="flex items-center gap-1 text-xs text-muted">
               {ROLLUP_LABEL[roll.mode]}
               <InfoTip
-                text={byWeight ? "A child with weight 2 counts twice; 0 leaves it out." : `Every child counts the same. Switch Roll-up to ${ROLLUP_LABEL.weight} to give them individual shares.`}
+                text={byWeight ? "A child with weight 2 counts twice; 0 leaves it out." : `Every child counts the same. Switch the progress rule to ${ROLLUP_LABEL.weight} to give them individual shares.`}
               />
             </span>
           </div>

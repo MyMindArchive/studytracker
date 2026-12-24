@@ -28,7 +28,7 @@ describe("the seasons of the Kyoto skin", () => {
   it("are offered in the settings, where only the skin with trees shows them", () => {
     const view = readFileSync(new URL("../components/settings/SettingsView.tsx", import.meta.url), "utf8");
     const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-    expect(view).toMatch(/className="season-field">\s*<Field label="Season"/);
+    expect(view).toMatch(/className="season-field">\s*<Options label="Season"/);
     expect(css).toMatch(/\.season-field \{ display: none; \}/);
     expect([...css.matchAll(/html\[data-skin="(\w+)"\] \.season-field/g)].map((m) => m[1])).toEqual(["kyoto"]);
   });

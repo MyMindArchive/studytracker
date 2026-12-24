@@ -63,7 +63,14 @@ cover, so where the book itself says otherwise, the book wins.
 16. **The largest words name the thing.** In the details pane that is the task, so the sections
     under it step back one size. A control stands beside what it changes: blocking a task beside
     its status, assigning the ticked sessions in the row above them, and only while there is
-    something ticked. (Wathan and Schoger, Norman)
+    something ticked. In Settings the name of a setting and what it does stand on the left and its
+    control on the right, for all of them. (Wathan and Schoger, Norman)
+    * *A look is chosen by looking.* Four swatches and five lines of text did not say what a skin is like, so Settings shows the dashboard
+      of each, by day or by night. A tick says which one is worn, and not its frame alone. (Norman)
+    * *Words are not buttons.* A label around several buttons presses the first of them: a click on the word "Theme" once changed
+      the theme. Several buttons are a group, and `src/test/settings.test.ts` watches it.
+    * *Plain words.* Settings says "projects and tasks" and "in this browser", not nodes, schema and IndexedDB. What only the desktop app
+      can do is only shown there.
 17. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 

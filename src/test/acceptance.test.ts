@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { SqlJsDriver } from "../db/sqljs";
 import { migrate, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "../db/migrations";
 import { createNode, setPct, listPctHistory, insertSession, listSessions, listNodes, deleteNode, snapshotSubtree, restoreSubtree, moveNode, updateNode, duplicateNode, addChecklistItem, updateChecklistItem, deleteChecklistItem, syncChecklistPct, listChecklist, assignSessions, loadSettings, saveSetting, sanitizeSettings, setStatus, listStatusHistory, tzOffsetAt } from "../db/repo";
@@ -1142,10 +1142,10 @@ describe("skins", () => {
     expect((await loadSettings(db)).season).toBe("winter");
   });
 
-  it("each skin defines the tokens the picker swatch needs", () => {
+  it("each skin has what the picker shows: a name, a line, and its picture by day and by night", () => {
     for (const s of SKINS) {
-      expect(s.swatch).toHaveLength(4);
-      for (const c of s.swatch) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
+      for (const time of ["day", "night"]) expect(existsSync(new URL(`../assets/skins/${s.id}-${time}.webp`, import.meta.url)), `${s.id} by ${time}`).toBe(true);
+      expect(s.line.length).toBeGreaterThan(0);
       expect(s.label.length).toBeGreaterThan(0);
       expect(s.blurb.length).toBeGreaterThan(0);
     }
