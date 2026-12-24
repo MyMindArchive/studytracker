@@ -80,13 +80,11 @@ describe("the project colours of the Paris skin", () => {
       const page = [bg, bgDark][theme];
       expect(contrast(prio("urgent")[theme], page), `urgent, theme ${theme}`).toBeGreaterThan(1.8 * contrast(prio("high")[theme], page));
     }
-    // and so does the form: a bare letter, an outline, a square, a larger one, the largest
+    // and so does the form: a bare letter, an outline, then full squares. All are of one size
     const form = levels.map((level) => skin.match(new RegExp(`\\.prio-dot\\)\\[data-level="${level}"\\] \\{([^}]*)\\}`))![1]);
     expect(form.map((f) => /--fill/.test(f))).toEqual([false, false, true, true, true]);
     expect(form.map((f) => /--edge/.test(f))).toEqual([false, true, false, false, false]);
-    const size = form.map((f) => Number(f.match(/--size: ([\d.]+)rem/)?.[1] ?? 1.25));
-    expect(size[4]).toBeGreaterThan(size[3]);
-    expect(size[3]).toBeGreaterThan(size[2]);
+    for (const f of form) expect(f).not.toMatch(/width|height|size|margin|padding/);
     // four of them are blue or grey and an emergency is the only warm one
     for (const theme of [0, 1]) for (const level of levels) expect(rgb(prio(level)[theme])[0] > rgb(prio(level)[theme])[2], `${level}, theme ${theme}`).toBe(level === "emergency");
     // on a closed project a letter is as strong as on the task itself, only in italics

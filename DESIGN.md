@@ -298,8 +298,8 @@ data to show: they are the table of contents of that page.
     details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Whole words, ten of
     them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
-    * *Colour and form say the same order.* Low is a bare letter, medium an outline, high a pale square, urgent a full one, and an emergency a
-      larger one in vermilion. An urgent task was a paler blue than a high one in the dark theme, and only an outline on a closed project, so it looked like less.
+    * *Colour and form say the same order.* Low is a bare letter, medium an outline, high a pale square, urgent a full one, and an emergency one
+      in vermilion. All squares are of one size, so they stand in line. An urgent task was a paler blue than a high one in the dark theme, and only an outline on a closed project, so it looked like less.
       What a closed project has from a task below it is as strong as on the task, and in italics like its deadline. `src/test/design.test.ts` measures the order. (Bertin)
   * *Nothing above the list.* A map stood there, with every open project as a line from the Arc de Triomphe. The rows under it already had
     the same percentages as bars, and the arch drew the eye before the first task did. Without it the list starts at the top, and the strongest thing on

@@ -1570,18 +1570,18 @@ html[data-skin="paris"] .focus-how { display: none; }
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) .focus-name { font-weight: 600; }
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: transparent; background: var(--primary); color: var(--primary-fg); }
 /* Priority is one letter: whole words, ten of them, came before the names. Colour and form get stronger together, so the order can be seen
-   without knowing the letters: a bare letter, an outline, a pale square, a full one, a larger one in vermilion. A closed project
+   without knowing the letters: a bare letter, an outline, a pale square, a full one, one in vermilion, all of one size. A closed project
    shows the highest priority below it in the same strength, in italics like its deadline, and says nothing while its tasks are listed. */
 html[data-skin="paris"] :is(.chip-priority, .prio-dot) {
-  --size: 1.25rem; display: inline-grid; place-items: center; width: var(--size); height: var(--size); margin-inline: calc((1.625rem - var(--size)) / 2); padding: 0;
+  display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0;
   border: 1.5px solid var(--edge, transparent) !important; border-radius: var(--r-sm); background: var(--fill, transparent) !important; color: var(--letter) !important;
-  font-size: var(--text-xs); line-height: 1; font-weight: 700;
+  font-size: var(--text-sm); line-height: 1; font-weight: 700;
 }
 html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="low"] { --letter: var(--muted); font-weight: 500; }
 html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="medium"] { --edge: var(--prio-medium); --letter: var(--fg); font-weight: 500; }
 html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="high"] { --fill: var(--prio-high); --letter: var(--prio-high-fg); }
-html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="urgent"] { --size: 1.375rem; --fill: var(--prio-urgent); --letter: var(--prio-urgent-fg); }
-html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="emergency"] { --size: 1.625rem; --fill: var(--prio-emergency); --letter: var(--prio-emergency-fg); font-size: var(--text-lg); }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="urgent"] { --fill: var(--prio-urgent); --letter: var(--prio-urgent-fg); }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="emergency"] { --fill: var(--prio-emergency); --letter: var(--prio-emergency-fg); }
 html[data-skin="paris"] .chip-priority > .chip-word { display: none; }
 html[data-skin="paris"] .chip-priority > .chip-letter { display: inline; }
 html[data-skin="paris"] .chip-priority[data-inherited="true"] { font-style: italic; }
