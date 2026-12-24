@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { MARKET } from "../../lib/vietnam";
-import { fmtSpan, fromIso } from "../../lib/time";
+import { fmtDate, fmtSpan, fromIso } from "../../lib/time";
 import type { Session } from "../../types";
 
 /** The sessions without a task: boats of a floating market with goods nobody has sorted yet. A click ticks the row in the list. */
@@ -28,7 +28,7 @@ export const Market = memo(function Market({ sessions, ticked, onTick }: { sessi
                 data-ticked={ticked.has(s.id)}
                 style={{ left: `${x * 100}%`, "--y": y, "--k": k } as React.CSSProperties}
                 onClick={() => onTick(s.id)}
-                title={`${fmtSpan(s.actual_seconds)}, ${fromIso(s.started_at).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}
+                title={`${fmtSpan(s.actual_seconds)}, ${fmtDate(fromIso(s.started_at), { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}
               >
                 <i className="sampan" data-cargo={cargo} data-flip={flip} />
                 <b className="market-tag v-tag text-xs">{fmtSpan(s.actual_seconds)}</b>

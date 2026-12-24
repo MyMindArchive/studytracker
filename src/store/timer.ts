@@ -98,12 +98,12 @@ interface TimerState {
   shown(): number;
 }
 
-let interval: ReturnType<typeof setInterval> | null = null;
+let beat: ReturnType<typeof setTimeout> | null = null;
 
 export const useTimer = create<TimerState>((set, get) => {
   const clearTicker = () => {
-    if (interval) clearInterval(interval);
-    interval = null;
+    if (beat) clearTimeout(beat);
+    beat = null;
   };
 
   /** Cycles are left out: a round is short, and half a cycle cannot be picked up again. */
@@ -113,12 +113,25 @@ export const useTimer = create<TimerState>((set, get) => {
     keepClock({ startedAt: s.blockStartedAt, mode: s.mode, nodeId: s.nodeId, plannedSeconds: s.plannedSeconds, elapsed: s.elapsed() });
   };
 
+  /**
+   * Milliseconds until the digits change, or until the block is over. The clock beats once a second, right on the change:
+   * four times a second drew the same picture three times for nothing. The digits are rounded, so they change on the half.
+   */
+  const nextBeat = () => {
+    const s = get();
+    const toEnd = (s.endsAt ?? Infinity) - Date.now();
+    const shown = s.shown();
+    const toChange = s.mode === "countup" ? Math.floor(shown + 0.5) + 0.5 - shown : shown - (Math.ceil(shown - 0.5) - 0.5);
+    return Math.max(20, Math.min(toEnd, toChange * 1000 + 5));
+  };
+
   const startTicker = () => {
     clearTicker();
     noteClock();
     let noted = Date.now();
     let before = get().elapsed();
-    interval = setInterval(() => {
+    const tick = () => {
+      beat = setTimeout(tick, nextBeat());
       const s = get();
       if (s.phase !== "running" || s.endsAt === null) return;
       if (Date.now() >= s.endsAt) return completeBlock();
@@ -132,7 +145,8 @@ export const useTimer = create<TimerState>((set, get) => {
       const hours = useApp.getState().settings.countup_goal_hours;
       if (before < hours * 3600 && now >= hours * 3600) alertUser("Goal reached", `${hours} h counted. The clock keeps running.`);
       before = now;
-    }, 250);
+    };
+    beat = setTimeout(tick, nextBeat());
   };
 
   /**

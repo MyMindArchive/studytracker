@@ -48,6 +48,19 @@ export function fmtHours(h: number, digits = 1): string {
   return `${h.toFixed(digits)}h`;
 }
 
+const formats = new Map<string, Intl.DateTimeFormat>();
+/**
+ * A date the way the reader writes it, the same as `toLocaleDateString`. That one works out the rules of the language on
+ * every call, and a chart asks for hundreds of dates; here each form is worked out once.
+ */
+export function fmtDate(d: Date, form: Intl.DateTimeFormatOptions = {}): string {
+  if (!isValid(d)) return "\u2013";
+  const key = JSON.stringify(form);
+  let f = formats.get(key);
+  if (!f) formats.set(key, (f = new Intl.DateTimeFormat(undefined, form)));
+  return f.format(d);
+}
+
 /**
  * A day or month key ("2026-09-14", "2026-09") in the same short local form the
  * tables use for dates ("14 Sept" / "Sep 14"), so a chart axis and the row under
@@ -60,7 +73,7 @@ export function fmtKeyShort(key: string, now = new Date()): string {
   const sameYear = d.getFullYear() === now.getFullYear();
   const opts: Intl.DateTimeFormatOptions = month ? { month: "short" } : { month: "short", day: "numeric" };
   if (!sameYear) opts.year = month ? "numeric" : "2-digit";
-  return d.toLocaleDateString(undefined, opts);
+  return fmtDate(d, opts);
 }
 
 export function fmtDuration(seconds: number): string {

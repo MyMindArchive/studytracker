@@ -119,6 +119,29 @@ export function spread(at: number[], gap: number, from = -Infinity, to = Infinit
   return out;
 }
 
+/**
+ * Which mark every point gets, so that no two of the lines between them cross. It starts from the order given and swaps
+ * the marks of any two lines that do. A swap always makes the two lines shorter together, so this comes to an end.
+ */
+export function uncross(from: [number, number][], to: [number, number][]): number[] {
+  const at = from.map((_, i) => i);
+  const side = (a: number[], b: number[], c: number[]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  const cross = (i: number, j: number) => {
+    const [a, b, c, d] = [from[i], to[at[i]], from[j], to[at[j]]];
+    return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  };
+  for (let again = true; again; ) {
+    again = false;
+    for (let i = 0; i < at.length; i++)
+      for (let j = i + 1; j < at.length; j++)
+        if (cross(i, j)) {
+          [at[i], at[j]] = [at[j], at[i]];
+          again = true;
+        }
+  }
+  return at;
+}
+
 /** A project that is done, for the green room. */
 export interface FinishedWork {
   id: string;

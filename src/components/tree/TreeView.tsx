@@ -21,6 +21,7 @@ import { Plan } from "../walk/Plan";
 import { Chest } from "../kyoto/Chest";
 import { cn } from "../../lib/cn";
 import { clamp, isNumber, PANE, paneFit, readJson, useHorizontalDrag, useWidth, writeJson } from "../../lib/resize";
+import { Worn } from "../ui/Worn";
 
 export interface FlatRow {
   node: DbNode;
@@ -259,9 +260,15 @@ export function TreeView() {
             </div>
           ) : (
             <>
-            <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
-            <Metro lines={wings} next={nextRoom} onOpen={goTo} />
-            <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
+            <Worn by="louvre">
+              <Plan wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
+            </Worn>
+            <Worn by="paris">
+              <Metro lines={wings} next={nextRoom} onOpen={goTo} />
+            </Worn>
+            <Worn by="kyoto">
+              <Chest wings={wings} to={openRoom ?? nextRoom} here={openRoom !== null} onOpen={goTo} onPoint={setPointed} />
+            </Worn>
             <div className="py-2" style={gridStyle}>
               <div className="table-head tree-grid px-5 pb-1">
                 <span>Name</span>

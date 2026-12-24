@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { ADRIFT } from "../../lib/halong";
-import { fmtSpan, fromIso } from "../../lib/time";
+import { fmtDate, fmtSpan, fromIso } from "../../lib/time";
 import type { Session } from "../../types";
 import { Boat } from "./Boat";
 import { Scenery } from "./Scenery";
@@ -21,7 +21,7 @@ export const Adrift = memo(function Adrift({ sessions, ticked, onTick }: { sessi
         <Scenery />
         {boats
           .map((s, i) => (
-            <div key={s.id} className="adrift-boat" data-ticked={ticked.has(s.id)} onClick={() => onTick(s.id)} title={`${fmtSpan(s.actual_seconds)}, ${fromIso(s.started_at).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}>
+            <div key={s.id} className="adrift-boat" data-ticked={ticked.has(s.id)} onClick={() => onTick(s.id)} title={`${fmtSpan(s.actual_seconds)}, ${fmtDate(fromIso(s.started_at), { weekday: "long", month: "short", day: "numeric" })}${s.note ? `: ${s.note}` : ""}`}>
               <Boat no={i} at={ADRIFT[i]} share={0} />
               <b className="adrift-tag text-xs" style={{ left: `${ADRIFT[i].x * 100}%`, "--y": ADRIFT[i].y, "--k": ADRIFT[i].k } as React.CSSProperties}>
                 {fmtSpan(s.actual_seconds)}

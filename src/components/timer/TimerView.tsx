@@ -21,6 +21,7 @@ import { Lanterns } from "../vietnam/Lanterns";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Seine } from "../ui/Seine";
+import { Worn } from "../ui/Worn";
 import { useToday } from "./useToday";
 import { ViewHeader } from "../layout/ViewHeader";
 import { LogTimeDialog } from "../time/LogTimeDialog";
@@ -87,7 +88,7 @@ export function TimerView() {
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
 
-  // Re-render every 250ms while running via tick subscription
+  // Drawn again once a second while the clock runs, through the tick
   void t.tick;
 
   const [minutesDraft, setMinutesDraft] = useState<string | null>(null);
@@ -124,18 +125,30 @@ export function TimerView() {
         <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
           <div className="timer-layout">
             <div className="timer-scene" role="img" aria-label={idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
-              <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
+              <Worn by="paris">
+                <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
+              </Worn>
               {/* in steps of half a percent: there is a lot of paint to dry */}
-              <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
-              <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
-              <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
-              <Lanterns share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              <Worn by="louvre">
+                <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              </Worn>
+              <Worn by="kyoto">
+                <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              </Worn>
+              <Worn by="halong">
+                <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
+              </Worn>
+              <Worn by="vietnam">
+                <Lanterns share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+              </Worn>
             </div>
             <div className="timer-dial">
               <div className="dial-wrap">
                 <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />
                 <Disc className="pointer-events-none absolute inset-0" rings={[todayRing]} outer={DISC_OUTER} hole={DISC_HOLE} />
-                <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
+                <Worn by="paris">
+                  <Basin share={Math.min(1, today / Math.max(0.01, dailyTarget))} className="pointer-events-none absolute" />
+                </Worn>
                 <div className="dial-readout pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <div className={cn("timer-digits", t.phase === "paused" && "opacity-65")} data-long={digits.length > 5}>
                     {digits}

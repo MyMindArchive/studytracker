@@ -18,7 +18,7 @@ export const Gallery = memo(function Gallery({ works, overall, active, wall = ha
     <div className="gallery" style={{ "--works": Math.max(1, works.length), "--court": courtColumns(works.length) } as React.CSSProperties} data-alone={!any}>
       <Paints id={id} />
       <figure className="gallery-large">
-        <Canvas touches={COURT} now={overall} lands={overall} {...LARGE} deep={15} seed={77} id={id} />
+        <Canvas touches={COURT.touches} now={overall} lands={overall} {...LARGE} deep={15} seed={77} id={id} />
         {(any || overall > 0) && (
           <figcaption className="plaque">
             <span className="stat text-2xl">{Math.round(overall * 100)}%</span> <span className="text-xs">of all work done</span>

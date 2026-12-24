@@ -178,9 +178,14 @@ measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (
             and ringRadii() (rings of equal area) are the ring geometry
 pyramid.ts  the 100 panes of the pyramid, in the order they light up
 walk.ts     what the rooms of the Louvre skin show: floorPlan (wings and rooms, wide as they count), roomOf,
-            spread (keeps labels apart), finishedWorks (projects at 100%, with date and hours)
-paintings.ts  the canvases of the Louvre skin as lists of touches, which project gets which (wallOf: by the
-            order they were made in, for good), and the rough edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+            spread (keeps labels apart), uncross (which label belongs to which mark, so that no two of the lines
+            between them cross), finishedWorks (projects at 100%, with date and hours)
+canvases.ts the ten paintings of the Louvre skin and its large court, as lists of touches. Each is made when it is first looked at
+brush.ts    what a painting is made of: Touch, the shapes (cloud, tree, person, ripples ...), and between(), which finds
+            the touches that show between two heights
+paintings.ts  which project gets which painting (wallOf: by the order they were made in, for good), and the rough
+            edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
@@ -254,7 +259,7 @@ tree/TreeRow.tsx           one row: name (only draggable part, manual order only
                            inherited = earliest open task below), context menu.
                            Exports fmtEffort, shortUnit.
 tree/Rail.tsx              one row's piece of the Métro line with its station (.rail, Paris only); where the lines
-                           run comes from lib/track.ts. Always in the row and hidden in the other skins
+                           run comes from lib/track.ts. Always in the row and hidden in the other skins, because it is only a few lines
 tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fields, checklist editor,
                            notes, last 8 weeks (hours over percent), sessions. Exports StatusPill.
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
@@ -265,7 +270,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
                            Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden) of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
-                           all up to sessionShare; the skin shows one,
+                           all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
@@ -276,9 +281,11 @@ inbox/InboxView.tsx        untagged sessions; ticking some turns the table head 
 dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine, the bay or the pond (one
                            shown per skin), deadline table with a PaceBar (.pace-bar, Ha Long
                            Bay and Vietnam only) and an Avenue (.avenue, Kyoto only) in each row, do next
-dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time (Recharts),
+dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time,
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
+dashboard/StudyChart.tsx   hours per day, week or month in stacked bars, drawn by hand: axis, target, and a box that says
+                           what is in the bar you point at
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
                            its card shares
 settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
@@ -287,20 +294,21 @@ settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Foc
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice
-ui/Pyramid.tsx, ui/Seine.tsx  figures that draw a Measure. All are always in
-                           the page and CSS shows the one the skin asks for (.gallery / .city /
-                           .seine). Seine is the whole picture: clouds, trees, tower, a boat per project
+ui/Worn.tsx                keeps a picture out of the page unless its skin is worn. Every large picture stands in one
+ui/Pyramid.tsx, ui/Seine.tsx  figures that draw a Measure. Seine is the whole picture: clouds, trees, tower, a boat per project
 ui/Disc.tsx                today as a ring around the timer's clock (.disc), in the Louvre and Kyoto
 ui/Gallery.tsx             the red wall of the Louvre skin: its canvases and their cards
 ui/Canvas.tsx              one canvas in its frame, in three states (chalk, brown, paint), for wall, easel and green
-                           room; Paints holds the filters that make a line unsteady and paint streaky
-walk/                      the other rooms of the Louvre skin, one for each item of the menu. Like the figures they are
-                           always in the page and hidden in the other skins. All show what the list beside them says
+                           room; Paints holds the filters that make a line unsteady and paint streaky. A state draws only the
+                           touches that nothing covers
+walk/                      the other rooms of the Louvre skin, one for each item of the menu. All show what the
+                           list beside them says
 walk/Plan.tsx              Tree: the floor plan, with the way to the open or next task (.plan)
 walk/Metro.tsx             Tree in the Paris skin: a line for every open project, from the Arc de Triomphe (.metro).
                            Reads the same wings as the plan (lib/walk floorPlan)
-walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step (.stairs)
-walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio)
+walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step; who has not begun waits at the foot (.stairs)
+walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio). The painter
+                           stands on the step of the ladder from which the brush meets the paint (rungAt)
 walk/Store.tsx             Inbox: untagged sessions seen from the back, as wide as they were long (.store)
 walk/GreenRoom.tsx         Dashboard: finished projects at the end of the page (.green-room)
 walk/Workbench.tsx         Settings: a tool for every section, a click goes there (.workbench). A new section needs a
@@ -335,8 +343,9 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            database untouched)
 track.test.ts              the lines beside the tree: branches, ends, and lines that pass by
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
-timer.test.ts              the count-up's goal: rings once, keeps running, is remembered
-walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs, which painting a
+timer.test.ts              the count-up's goal: rings once, keeps running, is remembered; one beat a second
+chart.test.ts              the bars of the study chart, a skin's pictures, dates
+walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs and lines that never cross, which painting a
                            project gets, the green room, a tool for every section, contrast in both themes
 kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, parcels, shelves, stamps
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
@@ -393,7 +402,11 @@ vite from a shell.
   directly on an existing node: add a history row and the trigger does the rest.
 - All SQL lives in `db/repo.ts`; components go through `useApp`, never touch the driver.
 - New screens follow `DESIGN.md`. Styling goes through tokens/semantic classes in `index.css`; no per-skin branching in TSX.
-- The timer ticks four times a second. Read it with a selector that gives a finished text or number, in the
+  The one exception is `<Worn by="...">` around a large picture. Hidden with CSS alone, the pictures of the other three skins
+  were still built and measured: thousands of elements that nobody saw.
+- Nothing may move while nothing changes. A CSS transition that is started again by every tick of the clock never ends, and
+  the browser then draws the whole picture sixty times a second. The ring of the timer did that until 1.16.1.
+- The timer ticks once a second, exactly when its digits change. Read it with a selector that gives a finished text or number, in the
   smallest component that shows it; a tick read in `AppShell` or a screen draws all of it again.
 - Pure logic belongs in `src/lib/` so the acceptance suite can cover it.
 - Multi-statement desktop writes must use `sql_batch`, not a front-end BEGIN/COMMIT.

@@ -45,7 +45,7 @@ const OVERLAY = "[role='dialog'], [role='alertdialog'], [role='menu']";
 const within = (el: EventTarget | null, selector: string): boolean => el instanceof Element && el.closest(selector) !== null;
 
 /**
- * The running clock, as text. The timer ticks four times a second, and whoever listens is drawn again: only the small
+ * The running clock, as text. The timer ticks every second, and whoever listens is drawn again: only the small
  * parts that show the time do, never the shell, which would draw the whole open screen along with it.
  */
 const useClock = () => useTimer((s) => (s.phase === "idle" ? null : fmtClock(s.shown())));

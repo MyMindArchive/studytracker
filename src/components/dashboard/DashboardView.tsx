@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useApp } from "../../store/app";
 import {
   agingWip,
@@ -14,7 +13,6 @@ import {
   IDLE_DAYS,
   MIN_SUPPORT,
   PACE_WINDOW_PERIODS,
-  UNASSIGNED,
   type AgingFlag,
   type AgingRow,
   type BiasRow,
@@ -34,7 +32,7 @@ import {
   weekFinding,
 } from "../../lib/findings";
 import { byOutlook } from "../../lib/outlook";
-import { dayKey, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
+import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
 import { cn } from "../../lib/cn";
 import { readJson, writeJson } from "../../lib/resize";
@@ -45,10 +43,11 @@ import { finishedWorks } from "../../lib/walk";
 import { wallOf } from "../../lib/paintings";
 import { GreenRoom } from "../walk/GreenRoom";
 import { StampBook } from "../kyoto/StampBook";
+import { Worn } from "../ui/Worn";
 import { Outlook } from "./Outlook";
 import { PacePanels } from "./PacePanels";
+import { seriesColor, StudyChart } from "./StudyChart";
 
-const UNASSIGNED_COLOR = "#9ca3af";
 /** As many tasks as stand beside this week without making the row taller. */
 const AGING_SHOWN = 5;
 /** Whether the cards about the past are open; it belongs to the screen, not to the study data. */
@@ -92,13 +91,6 @@ export function DashboardView() {
   const weekTarget = week.reduce((a, w) => a + (w.target ?? 0), 0);
   const target = period === "day" && dailyTarget > 0 ? dailyTarget : period === "week" && weekTarget > 0 ? weekTarget : null;
   const studied = series.rows.reduce((a, r) => a + series.keys.reduce((b, k) => b + (Number(r[k.key]) || 0), 0), 0);
-  /** One unit for every tick on the time axis: minutes while the tallest bar is
-   *  under an hour, hours after that. Mixing "1.1h" and "42m" on one axis made
-   *  the gaps between ticks look uneven when they were not. */
-  const axis = useMemo(() => {
-    const max = Math.max(0, target ?? 0, ...series.rows.map((r) => series.keys.reduce((a, k) => a + (Number(r[k.key]) || 0), 0)));
-    return timeAxis(max);
-  }, [series, target]);
   const subjectsPva = pva.filter((r) => r.level === "subject");
   /** What the folded cards found, so folding them hides the charts and not the answers. */
   const pastFindings = [
@@ -203,58 +195,13 @@ export function DashboardView() {
               if (total === 0) return null;
               return (
                 <li key={k.key} className="flex items-baseline gap-1.5">
-                  <span className="dot h-2 w-2" style={{ background: k.key === UNASSIGNED ? UNASSIGNED_COLOR : projectColor(k.color) }} />
+                  <span className="dot h-2 w-2" style={{ background: seriesColor(k) }} />
                   {k.name} <span className="tabular-nums text-muted">{shortHours(total)}</span>
                 </li>
               );
             })}
           </ul>
-          <div className="mt-2 h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={series.rows} margin={{ top: 18, right: 0, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="bucket" axisLine={{ stroke: "var(--border)" }} tickLine={false} tick={AXIS_TEXT} tickFormatter={(v: string) => fmtKeyShort(v)} minTickGap={10} />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={AXIS_TEXT}
-                  width={34}
-                  domain={[0, axis.ticks[axis.ticks.length - 1]]}
-                  ticks={axis.ticks}
-                  tickFormatter={(v: number) => fmtAxis(v, axis.minutes)}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--panel-2)" }}
-                  contentStyle={tooltipStyle}
-                  formatter={(v: number) => fmtHours(Number(v))}
-                  labelFormatter={(v: string) => (period === "week" ? `Week of ${fmtKeyShort(v)}` : fmtKeyShort(v))}
-                  labelStyle={{ color: "var(--muted)" }}
-                />
-                {/* the line in the colour of the card keeps two projects of equal lightness apart */}
-                {series.keys.map((k) => (
-                  <Bar
-                    key={k.key}
-                    dataKey={k.key}
-                    name={k.name}
-                    stackId="t"
-                    fill={k.key === UNASSIGNED ? UNASSIGNED_COLOR : projectColor(k.color)}
-                    stroke="var(--panel)"
-                    strokeWidth={1.5}
-                    radius={0}
-                    maxBarSize={56}
-                  />
-                ))}
-                {target !== null && (
-                  <ReferenceLine
-                    y={target}
-                    stroke="var(--fg)"
-                    strokeWidth={1.5}
-                    label={{ value: `target ${shortHours(target)}`, position: "insideBottomRight", fontSize: 12, fill: "var(--fg)", className: "target-label" }}
-                  />
-                )}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <StudyChart series={series} target={target} period={period} />
         </section>
 
         <section className="card col-span-12">
@@ -340,8 +287,12 @@ export function DashboardView() {
         )}
         {nodes.length > 0 && (
           <>
-            <GreenRoom works={finished} wall={wall} />
-            <StampBook works={finished} wall={wall} />
+            <Worn by="louvre">
+              <GreenRoom works={finished} wall={wall} />
+            </Worn>
+            <Worn by="kyoto">
+              <StampBook works={finished} wall={wall} />
+            </Worn>
           </>
         )}
       </div>
@@ -443,7 +394,7 @@ function AgingTable({ rows, now, onOpen }: { rows: AgingRow[]; now: Date; onOpen
 function AgingRowView({ r, span, onOpen }: { r: AgingRow; span: number; onOpen: () => void }) {
   const why = [
     ...r.flags.map((f) => FLAG_WHY[f]),
-    r.startedAt ? `First worked on ${r.startedAt.toLocaleDateString()}.` : "No hours logged and no percent above zero yet.",
+    r.startedAt ? `First worked on ${fmtDate(r.startedAt)}.` : "No hours logged and no percent above zero yet.",
     r.typicalDays !== null
       ? `Comparable finished tasks ${r.typicalFrom === "project" ? "in this project" : "across all projects"}: 85% were done within ${fmtDays(r.typicalDays)}.`
       : `Not enough finished tasks yet to say what is typical (needs ${MIN_SUPPORT}).`,
@@ -572,31 +523,6 @@ function sourceLine(sources: Record<SessionSource, number>): string {
   if (sources.unknown) parts.push(`${sources.unknown} before this was recorded`);
   return parts.join(" \u00b7 ");
 }
-
-/**
- * Round tick steps in a single unit: minutes while the tallest bar is under an
- * hour, hours after that. Mixing "1.1h" and "42m" on one axis, at steps of
- * 0.35 h, made the spacing look uneven when it was not.
- */
-function timeAxis(maxHours: number): { minutes: boolean; ticks: number[] } {
-  const minutes = maxHours < 1;
-  const steps = minutes ? [5, 10, 15, 30].map((m) => m / 60) : [0.25, 0.5, 1, 2, 4, 5, 10, 20, 25, 50, 100];
-  const top = Math.max(maxHours, minutes ? 5 / 60 : 1);
-  const step = steps.find((st) => top / st <= 4) ?? steps[steps.length - 1];
-  const n = Math.ceil(top / step - 1e-9);
-  return { minutes, ticks: Array.from({ length: n + 1 }, (_, i) => i * step) };
-}
-
-/** Axis label in the one unit the whole axis uses (see timeAxis). */
-function fmtAxis(v: number, minutes: boolean): string {
-  if (v === 0) return "0";
-  if (minutes) return `${Math.round(v * 60)}m`;
-  return `${Math.round(v * 100) / 100}h`;
-}
-
-/** The bars' labels take a style object, not a class: the small size, spelled out. */
-const AXIS_TEXT = { fontSize: 12, fill: "var(--muted)" };
-const tooltipStyle = { background: "var(--panel)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, color: "var(--fg)" };
 
 function PlannedRow({ row, scale, leaf }: { row: PlannedActualRow; scale: number; leaf?: boolean }) {
   const planned = row.estHours || null; // no estimate, or one of zero, is nothing to measure against

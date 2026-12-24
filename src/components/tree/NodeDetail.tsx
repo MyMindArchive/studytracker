@@ -11,7 +11,7 @@ import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
 import { subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { creditedSessions, nodeWeeks, type NodeWeek } from "../../lib/stats";
-import { dayKey, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
+import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
 import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
 import { projectColor } from "../../lib/projectColor";
@@ -399,7 +399,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
           <ul className="flex max-h-72 flex-col divide-y divide-[var(--border)] overflow-y-auto text-sm">
             {nodeSessions.slice(0, 100).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
-                <div className="w-28 shrink-0 text-xs text-muted">{fromIso(s.started_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
+                <div className="w-28 shrink-0 text-xs text-muted">{fmtDate(fromIso(s.started_at), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
                 <div className="w-16 shrink-0 tabular-nums">{fmtDuration(s.actual_seconds)}</div>
                 {s.ended_reason !== "completed" && (
                   <span className={cn("shrink-0 text-xs", s.ended_reason === "aborted_credited" ? "text-warn" : "text-muted")}>{s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>

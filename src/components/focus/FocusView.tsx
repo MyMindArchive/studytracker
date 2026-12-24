@@ -20,6 +20,7 @@ import { Stairs } from "../walk/Stairs";
 import { GardenPath } from "../kyoto/GardenPath";
 import { Convoy } from "../halong/Convoy";
 import { Terraces } from "../vietnam/Terraces";
+import { Worn } from "../ui/Worn";
 
 const SORT_KEY = "studytracker.focus_sort";
 /** The list keeps this much beside the details pane, which opens on demand and otherwise lies over it. */
@@ -174,10 +175,16 @@ export function FocusView() {
           )}
         </section>
         {/* the stairs stand beside the list, where the details need the room when they are open; the garden, the bay and the rice terraces lie under it */}
-        {!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}
-        <GardenPath climbing={climbing} onOpen={select} />
-        <Convoy climbing={climbing} onOpen={select} />
-        <Terraces climbing={climbing} onOpen={select} />
+        <Worn by="louvre">{!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}</Worn>
+        <Worn by="kyoto">
+          <GardenPath climbing={climbing} onOpen={select} />
+        </Worn>
+        <Worn by="halong">
+          <Convoy climbing={climbing} onOpen={select} />
+        </Worn>
+        <Worn by="vietnam">
+          <Terraces climbing={climbing} onOpen={select} />
+        </Worn>
         {detail}
       </div>
 

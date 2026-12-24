@@ -102,7 +102,6 @@ export function Dial({
         opacity={shown > 0 ? 1 : 0} // nothing counted is no arc, not a dot
         strokeDasharray={`${dash} ${c}`}
         transform={`rotate(-90 ${cx} ${cx})`}
-        style={{ transition: interactive ? "none" : "stroke-dasharray 250ms linear", filter: `drop-shadow(0 0 var(--dial-glow) ${color})` }}
       />
       {interactive && (
         <circle

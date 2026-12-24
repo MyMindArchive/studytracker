@@ -3,7 +3,7 @@ import { CalendarPlus, Trash2 } from "lucide-react";
 import { useApp } from "../../store/app";
 import { NodePicker } from "../ui/NodePicker";
 import { LogTimeDialog } from "../time/LogTimeDialog";
-import { fmtDuration, fmtHours, fromIso } from "../../lib/time";
+import { fmtDate, fmtDuration, fmtHours, fromIso } from "../../lib/time";
 import { unassignedHours } from "../../lib/stats";
 import { cn } from "../../lib/cn";
 import { EmptyFigure } from "../ui/EmptyFigure";
@@ -12,8 +12,9 @@ import { Store } from "../walk/Store";
 import { Parcels } from "../kyoto/Parcels";
 import { Adrift } from "../halong/Adrift";
 import { Market } from "../vietnam/Market";
+import { Worn } from "../ui/Worn";
 
-const when = (iso: string) => fromIso(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => fmtDate(fromIso(iso), { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export function InboxView() {
   const sessions = useApp((s) => s.sessions);
@@ -61,19 +62,35 @@ export function InboxView() {
       {unassigned.length === 0 ? (
         <div className="inbox-empty flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
           <EmptyFigure />
-          <Store sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+          <Worn by="louvre">
+            <Store sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="kyoto">
+            <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="halong">
+            <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="vietnam">
+            <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
           <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
         </div>
       ) : (
         <div className="list-pane flex-1 overflow-y-auto">
-          <Store sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
-          <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+          <Worn by="louvre">
+            <Store sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="kyoto">
+            <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="halong">
+            <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
+          <Worn by="vietnam">
+            <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+          </Worn>
           {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
           <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
             <colgroup>

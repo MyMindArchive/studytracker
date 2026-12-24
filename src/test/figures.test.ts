@@ -9,7 +9,8 @@ import { dayMeasures, projectMeasures, ringRadii, sector, sessionShare } from ".
 import { byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
 import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
-import { brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
+import { reach } from "../lib/brush";
+import { between, brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
 import { circleLevel } from "../lib/water";
 import { ADRIFT, BOAT, CUTS, LARGE as JUNK, QUEUE, daySail, moor } from "../lib/halong";
@@ -278,7 +279,7 @@ describe("the red gallery of the Louvre skin", () => {
   });
 
   it("has whole paths and plain inks, because every state of a canvas is worked out from them", () => {
-    for (const touches of [COURT, ...PAINTINGS.map((p) => p.touches)]) {
+    for (const touches of [COURT, ...PAINTINGS].map((p) => p.touches)) {
       expect(touches.length).toBeGreaterThan(10);
       for (const t of touches) {
         expect(t.d).toMatch(/^M/);
@@ -286,6 +287,27 @@ describe("the red gallery of the Louvre skin", () => {
         for (const ink of [t.ink, t.to ?? t.ink]) expect(ink).toMatch(/^#[0-9a-f]{6}$/);
       }
     }
+  });
+
+  it("knows how high and how low a touch goes, never less than it is drawn", () => {
+    expect(reach("M10 20h5v7h-5z")).toEqual([20, 27]);
+    expect(reach("M0 5L9 30V2H4Z")).toEqual([2, 30]);
+    expect(reach("M0 5q4-9 8 0q-4 9-8 0z")).toEqual([-4, 14]);
+    expect(reach("M0 50C1 40 2 70 3 60")).toEqual([40, 70]);
+    // after a Z the pen is back where the shape began
+    expect(reach("M0 5v20zm0 1v1")).toEqual([5, 25]);
+    const [top, foot] = reach("M10 50a4 6 0 1 0 8 0a4 6 0 1 0-8 0z");
+    expect(top).toBeLessThanOrEqual(44);
+    expect(foot).toBeGreaterThanOrEqual(56);
+    for (const p of [COURT, ...PAINTINGS]) for (const t of p.touches) for (const y of reach(t.d)) expect(Number.isFinite(y), t.d.slice(0, 60)).toBe(true);
+  });
+
+  it("leaves out only what lies under the paint, or over it", () => {
+    const { touches } = PAINTINGS[3];
+    expect(between(touches, -99, h + 99)).toHaveLength(touches.length);
+    const high = between(touches, 0, h / 3);
+    expect(high.length).toBeLessThan(touches.length);
+    for (const t of touches) if (!high.includes(t)) expect(reach(t.d)[0]).toBeGreaterThan(h / 3);
   });
 
   it("hangs one canvas per project and says how much is done, and an empty wall still has its drawing", () => {

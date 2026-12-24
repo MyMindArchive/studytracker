@@ -90,13 +90,16 @@ data to show: they are the table of contents of that page.
   * *Ten is the limit, and it fits.* The dashboard and the plan show ten open projects, and there are ten paintings and ten
     colours before one comes back. One row of nine or ten would be stamps, so from nine on they hang in two rows of five
     beside the table, as pictures hung above each other in the Salon. (Tufte)
+  * *One light in every picture.* Each canvas has one source, the sun, the moon, a window or a fire, and what it lights, which way the shadows
+    fall and what shines on the water follows from there. (Edwards)
   * *Less in chalk than in paint.* Glints, streaks of evening light and shadows on the grass come with the colour. In the drawing
     they would only cross out what it shows. (Edwards)
   * *Words on the wall.* The finding stands left of the pictures like the text at the entrance of a room, and each project has a card
     under its canvas. The words are cream or gold, never red or green on the red. Past its deadline a project gets a filled
     cream label, the only one on the wall. (Bertin, Pastoureau)
   * *Everybody has their back to you.* Six visitors and a copyist with an easel, one of them so near that the edge cuts them off. They look at
-    what you look at, stand for nothing, and never move. (Poore)
+    what you look at, stand for nothing, and never move. The floor they stand on is
+    oak in herringbone, laid flat first and then seen from their height, so its rows get shorter towards the wall and run to one point. (Poore, Edwards)
   * *Sheets from the drawing cabinet.* The cards below are cream paper in a mount with one gilt line. What is planned for the week is
     hatched in chalk and what is studied is painted over it, so the page keeps one language from top to bottom. (Alexander, Williams)
   * *One walk through the house.* The menu is the route: a gilt dotted line from room to room, and every item says which room
@@ -113,15 +116,18 @@ data to show: they are the table of contents of that page.
       with the list and stays out of a low window. (Tufte, Bertin)
     * *Focus, the stairs.* The Daru staircase has twenty steps here, five percent each, and the Winged Victory stands where the work is
       done. The first six tasks of the list climb it in the colour of their project. This is the one place where people stand for something, so each has
-      a label, and the label of the task to do next is the only one in the house red. A narrow window keeps the list alone. (Bertin, Simon)
+      a label, and the label of the task to do next is the only one in the house red. Who is still under five percent has not climbed anything yet and
+      waits in line at the foot. No two lines between people and labels ever cross, or you could not tell whose label it is. A narrow window keeps the list alone. (Bertin, Simon)
     * *Timer, the studio.* The project's own canvas on the easel, painted as far as this session is. A new session starts from bare chalk again. In
-      a cycle the brown reaches as far as the running round. The picture is larger than the clock on purpose: whoever is studying should not
+      a cycle the brown reaches as far as the running round. The painter stands on a ladder and goes up with the work, so the tip of the brush is where the paint
+      ends. By day the window throws its panes on the floor. In the dark theme there is a moon outside, and the light comes from the lamp over the picture. The picture is larger than the clock on purpose: whoever is studying should not
       watch a clock. (Edwards)
     * *Inbox, the store.* A session without a task is a canvas with its face to the wall: nobody knows yet what it shows. It is as wide as it was
-      long in time. The newest twelve stand there, the table under them has all. A click pulls one forward and ticks its row. An
+      long in time, and its bars, wedges and tacks stay the same size, as on a real one. The newest twelve stand there, the table under them has all. A click pulls one forward and ticks its row. An
       empty store is the goal. (Norman)
     * *Dashboard, the red room and the green room.* Finished projects leave the red wall and hang whole in a green room at the end of the page, with
       a brass plate that has the date and the hours. They come last because they are over (rule 15), but they are not thrown away.
+      Pointing at a bar of the study time names what is in it from the top down, as it is stacked, and leaves out what is not.
     * *Settings, the workshop.* A tool for every section, and a click goes there. The page is three screens long and had no way to jump.
     * *One painting for life.* A project gets its picture when it is made and keeps it on the easel, on the red wall and in the green room.
       New projects never change the pictures of the others.
