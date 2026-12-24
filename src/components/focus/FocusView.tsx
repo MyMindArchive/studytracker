@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, CheckSquare, Play, X } from "lucide-react";
-import { startOfDay } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
 import { childrenOf } from "../../lib/rollup";
+import { weekAhead } from "../../lib/dueLine";
 import { FOCUS_SORT_OPTIONS, focusItems, isFocusSort, sortFocus, type FocusItem, type FocusSort } from "../../lib/focus";
 import type { DbNode } from "../../types";
+import { fmtDate, fmtHours } from "../../lib/time";
 import { ViewHeader } from "../layout/ViewHeader";
 import { NodeDetail } from "../tree/NodeDetail";
 import { DueLabel, NoteMark, PriorityChip, fmtEffort } from "../tree/TreeRow";
@@ -20,6 +22,7 @@ import { Stairs } from "../walk/Stairs";
 import { GardenPath } from "../kyoto/GardenPath";
 import { Convoy } from "../halong/Convoy";
 import { Terraces } from "../vietnam/Terraces";
+import { DueLine } from "../walk/DueLine";
 import { Worn } from "../ui/Worn";
 
 const SORT_KEY = "studytracker.focus_sort";
@@ -48,6 +51,7 @@ const APART = "pl-4";
 export function FocusView() {
   const nodes = useApp((s) => s.nodes);
   const sessions = useApp((s) => s.sessions);
+  const skin = useApp((s) => s.settings.skin);
   const rollup = useApp((s) => s.rollup);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const selectedNodeId = useApp((s) => s.selectedNodeId);
@@ -115,14 +119,18 @@ export function FocusView() {
       <ViewHeader
         title="Focus"
         finding={
-          <>
-            {items.length} marked task{items.length === 1 ? "" : "s"}
-            {overdue > 0 && (
-              <>
-                , <span className="font-medium text-danger">{overdue} overdue</span>
-              </>
-            )}
-          </>
+          skin === "paris" && items.length > 0 ? (
+            <WeekAhead items={items} dailyTarget={dailyTarget} today={todayMs} />
+          ) : (
+            <>
+              {items.length} marked task{items.length === 1 ? "" : "s"}
+              {overdue > 0 && (
+                <>
+                  , <span className="font-medium text-danger">{overdue} overdue</span>
+                </>
+              )}
+            </>
+          )
         }
       >
         <div className="seg" role="tablist" aria-label="Order">
@@ -143,8 +151,14 @@ export function FocusView() {
               <p className="max-w-sm text-sm">Give a task a priority or a deadline in the tree (right-click → Priority, or the details pane) and it shows up here.</p>
             </div>
           ) : (
+            <>
+            <Worn by="paris">
+              <DueLine items={items} today={todayMs} onOpen={select} />
+            </Worn>
             <div className="py-2">
-              <p className="px-5 pb-3 pt-1 text-xs text-muted">{option.hint}. Each task is the deepest one you marked; click the project to see where it sits.</p>
+              <p className="px-5 pb-3 pt-1 text-xs text-muted">
+                {option.hint}.<span className="focus-how"> Each task is the deepest one you marked; click the project to see where it sits.</span>
+              </p>
               <div className={cn("table-head px-5 pb-1", GRID)}>
                 <span />
                 <span>Task</span>
@@ -172,6 +186,7 @@ export function FocusView() {
                 />
               ))}
             </div>
+            </>
           )}
         </section>
         {/* the stairs stand beside the list, where the details need the room when they are open; the garden, the bay and the rice terraces lie under it */}
@@ -211,6 +226,36 @@ export function FocusView() {
         }
       />
     </div>
+  );
+}
+
+/** What the line under it is about, as a sum: the work due in the seven days from today against the hours meant for them. */
+function WeekAhead({ items, dailyTarget, today }: { items: FocusItem[]; dailyTarget: number; today: number }) {
+  const week = weekAhead(items, dailyTarget);
+  const by = fmtDate(addDays(today, week.until), { month: "short", day: "numeric" });
+  if (week.overdue + week.due === 0) {
+    return (
+      <>
+        {items.length} marked task{items.length === 1 ? "" : "s"}, none due by {by}
+      </>
+    );
+  }
+  return (
+    <>
+      {week.overdue > 0 && (
+        <>
+          <span className="font-medium text-danger">{week.overdue} overdue</span>,{" "}
+        </>
+      )}
+      {week.due || "nothing"}{week.overdue > 0 && " more"} due by {by}
+      {week.hours > 0 && (
+        <span className={cn(week.room > 0 && week.hours > week.room && "text-warn")} title={week.partial ? "Some of these tasks have no estimate, so there is more work than this" : undefined}>
+          : {week.partial && "at least "}
+          {fmtHours(week.hours)} of work
+          {week.room > 0 && `, ${fmtEffort(Math.round(week.room * 10) / 10)}h at your daily target`}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -296,7 +341,7 @@ function FocusRow({
         </button>
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
-            <span className={cn("truncate", item.blocked && "text-muted")} title={node.name}>
+            <span className={cn("focus-name truncate", item.blocked && "text-muted")} title={node.name}>
               {node.name}
             </span>
             {node.note && <NoteMark note={node.note} />}

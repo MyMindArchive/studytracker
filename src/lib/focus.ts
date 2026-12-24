@@ -56,7 +56,9 @@ export interface FocusItem {
   blocked: boolean;
   /** has a deadline, but the work left could not be turned into hours */
   noEstimate: boolean;
-  /** work left in days at the daily target; 0 when there is no estimate */
+  /** work left in hours; 0 when there is no estimate */
+  workHours: number;
+  /** the same in days at the daily target */
   workDays: number;
   /** days it can wait and still be finished on time (see spareDays) */
   spare: number;
@@ -129,7 +131,8 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
     const factor = hoursPerUnit(subject);
     const remainingUnits = r ? Math.max(0, r.estTotal - r.doneTotal) : 0;
     const remainingHours = r && r.estTotal > 0 && factor !== null ? remainingUnits * factor : null;
-    const workDays = (remainingHours ?? 0) / (ctx.dailyTargetHours > 0 ? ctx.dailyTargetHours : 4);
+    const workHours = remainingHours ?? 0;
+    const workDays = workHours / (ctx.dailyTargetHours > 0 ? ctx.dailyTargetHours : 4);
     const spare = spareDays(days, workDays);
     const headStart = headStartDays(pr.value);
     return {
@@ -144,6 +147,7 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
       pct: r?.pct ?? 0,
       blocked: n.status === "blocked",
       noEstimate: days !== null && remainingHours === null,
+      workHours,
       workDays,
       spare,
       headStart,

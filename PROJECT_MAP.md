@@ -168,6 +168,8 @@ focus.ts    Focus list: focusItems (deepest open node with its own priority or
             deadline; both inherited downward when missing), spareDays (days
             left minus days of work at the daily target), headStartDays (priority
             as days), sortFocus, upNext (Timer panel + NodePicker)
+dueLine.ts  the line above the Focus list in the Paris skin: dueLine (tasks by the day they are due), weekAhead (its header:
+            hours due in seven days against the daily target), fitting (which slanted names have room)
 outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
             deadline of their own, worst first; byOutlook puts all projects in that order
 findings.ts the words after the title of each screen and dashboard card: what it found
@@ -306,6 +308,7 @@ walk/                      the other rooms of the Louvre skin, one for each item
 walk/Plan.tsx              Tree: the floor plan, with the way to the open or next task (.plan)
 walk/Metro.tsx             Tree in the Paris skin: a line for every open project, from the Arc de Triomphe (.metro).
                            Reads the same wings as the plan (lib/walk floorPlan)
+walk/DueLine.tsx           Focus in the Paris skin: three weeks of deadlines on one line (lib/dueLine). Shares .metro and its rings
 walk/Stairs.tsx            Focus: the first tasks on their way up, five percent a step; who has not begun waits at the foot (.stairs)
 walk/Easel.tsx             Timer: the project's canvas, painted to sessionShare, inside .timer-scene (.studio). The painter
                            stands on the step of the ladder from which the brush meets the paint (rungAt)

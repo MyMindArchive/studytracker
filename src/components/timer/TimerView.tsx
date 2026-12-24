@@ -126,7 +126,7 @@ export function TimerView() {
           <div className="timer-layout">
             <div className="timer-scene" role="img" aria-label={idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
               <Worn by="paris">
-                <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} />
+                <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} quiet />
               </Worn>
               {/* in steps of half a percent: there is a lot of paint to dry */}
               <Worn by="louvre">

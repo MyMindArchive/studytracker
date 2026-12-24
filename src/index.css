@@ -1265,6 +1265,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .seine > svg { grid-area: 1 / 1; display: block; position: relative; left: calc(var(--at) - 112.5rem); width: 225rem; height: 100%; }
   html[data-skin="paris"] .seine-clouds { position: absolute; top: 0; height: 15rem; fill: var(--cloud); }
   .cloud-shade { fill: var(--cloud-shade); }
+  .seine[data-upper="true"] .cloud-left { visibility: hidden; } /* the number climbs into its place */
   .seine-roofs { fill: var(--roof); }
   .tree-trunk { fill: var(--tree-trunk); }
   .tree-leaf { fill: var(--tree-leaf); }
@@ -1296,6 +1297,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   @container dash (width >= 62rem) {
     .outlook .seine[data-upper="true"] .tower-level { right: auto; left: var(--at); justify-items: start; padding-inline: calc(var(--tower) * var(--reach) + 0.875rem) 0; }
     .outlook .seine[data-upper="true"] .cloud-mast { visibility: hidden; }
+    .outlook .cloud-left { visibility: hidden; } /* a long headline reaches as far as the mast */
   }
 
   .river {
@@ -1320,8 +1322,11 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .lane-wake { left: calc(var(--boat) * -0.9); width: calc(var(--now) * 100%); height: 3px; border-radius: 3px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), #ffffff); }
   .lane-ahead { left: calc(var(--now) * 100% + 0.375rem); right: calc((1 - var(--lands)) * 100%); height: 3px; background: radial-gradient(circle, #ffffff 1.25px, transparent 1.75px) 0 50% / 9px 3px; opacity: 0.9; }
   .lane-flag { left: calc(var(--lands) * 100% - 1px); width: 1rem; height: 1.375rem; background: linear-gradient(#ffffff, #ffffff) no-repeat 0 0 / 2px 100%; }
-  .lane-flag::before { content: ""; position: absolute; inset: 0 0 45% 2px; background: var(--way, currentColor); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-  .river .lane-flag { filter: drop-shadow(0 0 0.5px #fffaf0) drop-shadow(0 0 0.5px #fffaf0); }
+  .lane-flag::before, .river .lane-flag::after { content: ""; position: absolute; inset: 0 0 45% 2px; background: var(--way, currentColor); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  /* its cream edge, like that of the sails */
+  .river .lane-flag { height: calc(1.375rem + 1.25px); }
+  .river .lane-flag::before { inset: 0 -3px calc(0.625rem - 1.25px) 2px; background: #fffaf0; }
+  .river .lane-flag::after { inset: 1.25px 0 0.625rem 2px; }
   /* it stands on the planks behind the flag of a project that gets there in time */
   .lane-light { position: absolute; right: calc(var(--pier) - 2.375rem); bottom: 0.625rem; height: calc(var(--lane) * 0.52); overflow: visible; }
   .lane-now { right: calc((1 - var(--now)) * 100% + var(--boat) + 0.375rem); bottom: 1.125rem; font-size: var(--text-lg); line-height: 1; }
@@ -1340,15 +1345,13 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   /* less room, from a narrow window or a wide menu: first the tower steps back, then it makes way to the right */
   @container dash (width < 72rem) {
     html[data-skin="paris"] .card.outlook { --side: 19.5rem; }
-    .seine .cloud-left { visibility: hidden; } /* the headline needs its place */
     .lane { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); }
     .onlooker { left: 10.75rem; }
   }
   @container dash (width < 62rem) {
     html[data-skin="paris"] .card.outlook { --side: 17rem; --at: calc(100% - 6.5rem); grid-template: "head ." auto "projects ." auto "next ." 1fr "stage stage" auto / minmax(0, 1fr) var(--side); }
     html[data-skin="paris"] .outlook-head { margin-right: 0; }
-    .seine:not([data-high="true"]) .cloud-left { visibility: visible; }
-    .birds { display: none; } /* the edge would cut them */
+    .birds, .hen-and-fox { display: none; } /* the edge would cut them */
     html[data-skin="paris"] .outlook-projects { padding-bottom: 0; }
     html[data-skin="paris"] .outlook-next { padding: 1.5rem 0 calc(var(--bank) + 1.25rem) 1.25rem; }
   }
@@ -1384,16 +1387,27 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   }
   html[data-skin="paris"] .timer-scene {
     --bank: 4rem; --river: calc(var(--view) * 0.17); --tower: calc(var(--view) * 0.73); --at: 50%; --lane: 2.625rem;
+    container: scene / inline-size;
     grid-area: 1 / 1 / -1 / 2; position: sticky; top: 0; isolation: isolate; display: grid; align-items: end; overflow: hidden; height: var(--view); border-radius: 50rem 50rem 0 0;
     background: radial-gradient(calc(var(--tower) * 1.1) calc(var(--tower) * 0.62) at 50% calc(100% - var(--river) - 2rem), var(--glow)), var(--sky) no-repeat 0 0 / 100% calc(100% - var(--river)), var(--river-far);
   }
-  html[data-skin="paris"] .timer-scene .seine { grid-template: var(--bank) var(--river) / minmax(0, 1fr); margin: 0; }
+  /* the tower leaves room beside it for its number, however narrow the window */
+  html[data-skin="paris"] .timer-scene .seine { --tower: min(var(--view) * 0.73, 150cqw); grid-template: var(--bank) var(--river) / minmax(0, 1fr); margin: 0; }
   html[data-skin="paris"] .timer-scene .seine-clouds { top: calc(var(--view) * 0.07); }
   html[data-skin="paris"] .timer-scene .quay, .timer-scene .river::after { display: none; } /* no boats, so no pier */
-  .timer-scene .seine-folk, .timer-scene .river-folk { display: none; } /* here you are alone with the tower */
   .timer-scene .river::before { inset: 1.5rem 0 0; }
-  .timer-scene .seine-clouds g:nth-child(n + 3) { display: none; } /* the frame would cut them */
+  .timer-scene .seine-clouds g:nth-of-type(n + 3) { display: none; } /* the frame would cut them */
   .timer-scene .tower-level { padding-right: calc(var(--tower) * var(--reach) + clamp(0.125rem, var(--share) * 6rem, 0.875rem)); color: var(--sky-fg); }
+  @container scene (width < 27rem) {
+    .timer-scene .cloud-left { display: none; } /* the arch would cut it */
+    /* beside the feet there is no room for the words, so they wait above the first floor until the line gets there */
+    .timer-scene .seine:not([data-high="true"]) .tower-level { padding-right: calc(var(--tower) * min(var(--reach), 0.1) + 0.375rem); padding-bottom: max(0.25rem, var(--tower) * (0.2 - var(--share))); }
+  }
+  @container scene (width < 17rem) {
+    .timer-scene .cloud-mast { display: none; }
+    .timer-scene .tower-level { --text-4xl: var(--text-2xl); }
+    .timer-scene .tower-level > :last-child { max-width: 3.5rem; text-align: right; white-space: normal; }
+  }
 
   /* the small clock, with its buttons at its side */
   html:is([data-skin="paris"], [data-skin="louvre"], [data-skin="kyoto"], [data-skin="halong"], [data-skin="vietnam"]) .timer-dial { --clock: clamp(9.5rem, var(--column) - 14.25rem, 12rem); grid-area: 2 / 2; display: grid; grid-template: "clock ." 1fr "clock controls" auto "clock note" auto "clock alarm" auto "clock ." 1fr / var(--clock) minmax(0, 1fr); gap: 0 1rem; align-items: center; justify-items: center; margin-bottom: 1.5rem; }
@@ -1469,15 +1483,37 @@ html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; }
 .metro-name { position: absolute; right: 1.25rem; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; cursor: pointer; }
 .metro-name:hover > :first-child { text-decoration: underline; }
 .metro-more { position: absolute; right: 1.25rem; bottom: 0.25rem; color: var(--muted); }
+/* Focus: the deadlines of three weeks on one line. The line itself is no project, so it has the blue of the skin and the
+   colours are left to the rings. What is late lies on a broken stretch, before the way begins. */
+.metro .due-way { stroke: var(--accent); stroke-width: 5; }
+.metro .due-tip { stroke-width: 4; }
+.metro .due-late { stroke: var(--danger); stroke-width: 5; stroke-dasharray: 3 4; }
+.metro .due-tick { stroke: var(--muted); }
+.metro .due-more { stroke: var(--fg); stroke-width: 2.5; }
+.metro .due-change { stroke-width: 2; }
+.metro text { fill: var(--fg); }
+.metro .due-day { fill: var(--muted); }
+.metro .due-today, .due-stop:is([data-next="true"], [data-late="true"]) .due-name { font-weight: 600; }
+.metro .due-stop[data-late="true"] .due-name { fill: var(--danger); }
+.due-stop { cursor: pointer; }
+.due-stop:hover .due-name { text-decoration: underline; }
+.due-stop:hover .metro-stop { stroke-width: 3.5; }
+.due-stop .metro-stop[data-blocked="true"] { stroke-dasharray: 3.2 2.56; }
+.due-reach { fill: transparent; }
+/* the line says when things are due, so the list only says what order it is in */
+html[data-skin="paris"] .focus-how { display: none; }
+/* its first row is the wide ring, and the one button that is filled */
+html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) .focus-name { font-weight: 600; }
+html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: transparent; background: var(--primary); color: var(--primary-fg); }
 /* Priority is a word here and not a filled pill: ten pills were the darkest marks on the page, and the names came
    after them. A project says nothing about its tasks while they are listed under it. */
-html[data-skin="paris"] .tree-grid .chip-priority { padding: 0; border-color: transparent !important; background: none !important; color: var(--accent) !important; }
-html[data-skin="paris"] .tree-grid .chip-priority:is([data-level="low"], [data-level="medium"]) { color: var(--muted) !important; font-weight: 400; }
+html[data-skin="paris"] :is(.tree-grid, .focus-body .tree-row) .chip-priority { padding: 0; border-color: transparent !important; background: none !important; color: var(--accent) !important; }
+html[data-skin="paris"] :is(.tree-grid, .focus-body .tree-row) .chip-priority:is([data-level="low"], [data-level="medium"]) { color: var(--muted) !important; font-weight: 400; }
 html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"] { display: none; }
 /* without its pill a lone letter says nothing, and a word is hardly wider than the pill was */
 @container (width >= 40rem) {
-  html[data-skin="paris"] .tree-grid .chip-word { display: inline; }
-  html[data-skin="paris"] .tree-grid .chip-letter { display: none; }
+  html[data-skin="paris"] :is(.tree-grid, .focus-body .list-pane) .chip-word { display: inline; }
+  html[data-skin="paris"] :is(.tree-grid, .focus-body .list-pane) .chip-letter { display: none; }
 }
 
 /* the names get all the room the numbers leave: they are what gets cut first */
