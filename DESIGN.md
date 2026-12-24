@@ -196,7 +196,7 @@ data to show: they are the table of contents of that page.
     the blue in it, because plain grey next to blue looks dead. The strong colours are kept for what
     is painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
-  * *A hen and a fox beside the tower.* They are friends, sit on the bank of the dashboard's river and look up. They stand for nothing, like everybody on
+  * *A hen and a fox beside the tower.* They are friends, sit close together on the bank of the dashboard's river, she against his chest, and look up. They stand for nothing, like everybody on
     the bank, and are a little larger than life, or nobody would know them. On the timer they are the only company, and sit
     under the arch: the tower grows with the window there, and that is the one place it never grows into. They do not move, so they do not
     take your eye off the work.

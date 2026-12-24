@@ -80,7 +80,7 @@ const ParentAndChild = () => (
   </>
 );
 
-/** A hen and a fox who are friends: side by side with a little room between them, and both look up at the tower. A little larger than life, or nobody would know them. */
+/** A hen and a fox who are friends: she leans on his chest, he looks out over her back, and both look up at the tower. A little larger than life, or nobody would know them. */
 const HenAndFox = () => (
   <g className="hen-and-fox">
     <path style={fill("fox")} d="M-3.6 0Q-10.600.3-10.800-4.300Q-10.800-7.200-8.900-8.600Q-8.500-5-5.600-3.200Z" />
@@ -91,10 +91,12 @@ const HenAndFox = () => (
     <path style={fill("fox")} d="M-1.900-10.200Q-2.200-13-.700-13.700L-1.300-17.400L1.100-15L2.100-14.900L3.400-17.100L3.900-13.700L7.800-11.100Q6.700-9.700 4-9.500Q.7-8.500-1.900-10.200Z" />
     <path style={fill("linen")} d="M1.500-10.600Q4.500-10.300 7.800-11.100Q6.700-9.700 4-9.500Q2.500-9 1.100-9.200Z" />
     <path style={fill("coat")} d="M7-11.500a.6.6 0 1 1 .01 0ZM3.300-12a.45.45 0 1 1 .01 0Z" />
-    <g transform="translate(15.6 0)">
+    <g transform="translate(8 0)">
       <path style={fill("comb")} d="M1.900-11.500Q1.300-13.600 2.700-13.300Q3.300-14.700 4.200-13.500Q5.500-13.800 5.100-11.500ZM4.300-9.200h1.300q.2 1.700-.6 1.700t-.7-1.700Z" />
       <path style={fill("beak")} d="M4.700-11L6.900-9.900L4.700-9.200Z" />
-      <path style={fill("linen")} d="M-6.600-10.200Q-4.600-7.200-2-6.600Q.4-6.800 1.200-9.800Q1.600-12.200 3.300-12.200Q5.100-12.100 5-9.800Q4.700-7.500 5.100-5.400Q5.100 0 0 0Q-5.600 0-5.900-5.600Q-6.200-7.800-6.600-10.200Z" />
+      <path style={fill("linen")} d="M-6.600-8.500Q-4.800-6.800-2-6.600Q.4-6.800 1.200-9.800Q1.600-12.200 3.300-12.200Q5.100-12.100 5-9.800Q4.700-7.500 5.100-5.400Q5.100 0 0 0Q-5.600 0-5.900-5.200Q-6.100-6.900-6.600-8.500Z" />
+      {/* her tail, darker than she is, because it lies on his white chest, and low enough to stay clear of his chin */}
+      <path style={fill("hen-wing")} d="M-6.600-8.500Q-5.200-7-3.500-6.700Q-4.200-5-5.900-4.600Q-6-6.800-6.600-8.500Z" />
       <path style={fill("hen-wing")} d="M-3.400-4.700Q-.200-6 2-4.200Q1-1.500-1-1.500Q-3.100-1.800-3.400-4.700Z" />
       <path style={fill("coat")} d="M3.700-10a.42.42 0 1 1 .01 0Z" />
     </g>
@@ -109,13 +111,13 @@ const HenAndFox = () => (
 const PLACES: [number, 1 | -1, () => ReactNode][] = [
   [-426, 1, Couple],
   [-240, 1, Reader],
-  [122, -1, HenAndFox],
+  [115, -1, HenAndFox],
   [186, -1, Cyclist],
   [398, -1, ParentAndChild],
 ];
 
 /** On the timer the two friends are the only company. They sit under the arch, which leaves them room however large the tower is. */
-const UNDER_THE_ARCH: typeof PLACES = [[6, -1, HenAndFox]];
+const UNDER_THE_ARCH: typeof PLACES = [[2, -1, HenAndFox]];
 
 export const Strollers = ({ quiet }: { quiet?: boolean }) => (
   <>
