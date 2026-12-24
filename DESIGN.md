@@ -192,7 +192,8 @@ data to show: they are the table of contents of that page.
     the morning glories were, some people carry a lantern, and the maples no longer glow.
   * *Summer is the brightest day.* It was a shower for a day, with umbrellas and a grey sky, and nobody wants the best season to be the darkest. Now the
     sky is clear and turns white at the horizon, clouds tower over the hills, and the green is young and in full sun: the picture is lighter than the one of
-    spring, and `src/test/kyoto.test.ts` keeps it so. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
+    spring, and `src/test/kyoto.test.ts` keeps it so. People carry parasols of oiled paper, held straight up against the sun, as they do in
+    a Japanese summer. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
     for the leaves.
   * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open over the
     decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
