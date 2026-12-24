@@ -31,6 +31,9 @@ npm run release:win-web  # browser build + double-click launcher for Windows, zi
 npm run release:win      # Windows .exe + installer cross-compiled with cargo-xwin (see below)
 ```
 
+To update an app you built yourself: quit it, `git pull`, `npm ci`, `npm run install:mac`. That replaces only the app; the data in
+`~/StudyTracker` stays, and the app makes a copy of it every day.
+
 ## Sharing the app with other people
 
 * **macOS, no install**: `npm run release:mac` builds a universal (Intel + Apple silicon)

@@ -28,7 +28,7 @@ Option B - installer: StudyTracker_<version>_x64-setup.exe installs for the curr
 Option C - browser edition, no install: unzip StudyTracker-windows-web.zip and
    double-click StudyTracker.cmd. A small window (the local server) stays open and the
    app opens in its own Edge/Chrome window. Data is kept in a private browser profile
-   on that PC; use Settings > Export .xlsx / Download .db for backups.
+   on that PC; for a copy use Settings > Backup & restore > Download backup.
    See README-Windows.txt inside the zip.
 
 Web (any computer, any OS)

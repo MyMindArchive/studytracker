@@ -428,3 +428,7 @@ vite from a shell.
   the row a few hundred KB. `sanitizeSettings` drops anything that is not a data: URL.
 - Per-device UI preferences (tree sort, column widths, details-pane width) live in
   localStorage under `studytracker.*`, not in the settings table.
+- The Mac app draws with Safari's engine, not Chrome's. Without a Mac, look at it on Linux, where Tauri uses the same engine family: install
+  `libwebkit2gtk-4.1-dev`, `librsvg2-dev` and `webkit2gtk-driver`, run `npx tauri build --debug --no-bundle`, and drive the program with `WebKitWebDriver`
+  (`webkitgtk:browserOptions.binary`, with `TAURI_WEBVIEW_AUTOMATION=true`, or it never answers). It found a list 10 px too wide that Chrome did not show:
+  WebKit takes `100cqw` before the scroll bar is there, so such a width also needs `max-width: 100%`. Text at 12 to 14 px is narrower there than on a Mac.

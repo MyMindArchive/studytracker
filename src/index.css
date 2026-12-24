@@ -504,7 +504,7 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .set-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-left: auto; }
   .set-number { width: 4.5rem; text-align: right; }
   .set-unit { width: 2.5rem; font-size: var(--text-sm); color: var(--muted); }
-  .cycle-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr)); flex: 1 0 100%; gap: 0 0.75rem; }
+  .cycle-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr)); align-items: end; flex: 1 0 100%; gap: 0 0.75rem; }
   .cycle-strip { display: flex; flex: 0 1 11rem; gap: 2px; height: 0.625rem; margin-left: auto; }
   .cycle-strip > span { flex-basis: 0; min-width: 1px; border-radius: 1px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
   .cycle-strip > [data-kind="work"] { background: var(--accent); }
@@ -832,7 +832,8 @@ html[data-skin="louvre"].dark {
 
   /* the plan. It lies above the list and scrolls away with it; a low window keeps its height for the list */
   @media (height >= 42rem) { html[data-skin="louvre"] .plan { display: block; } }
-  .plan { position: sticky; left: 0; width: 100cqw; overflow: hidden; background: var(--plan); color: var(--plan-ink); border-bottom: 1px solid var(--border); }
+  /* 100cqw keeps it in place when the list scrolls sideways. Safari takes that width before the list has its scroll bar, and 100% is the width with it */
+  .plan { position: sticky; left: 0; width: 100cqw; max-width: 100%; overflow: hidden; background: var(--plan); color: var(--plan-ink); border-bottom: 1px solid var(--border); }
   .plan > svg { position: absolute; inset: 0; }
   .plan-floor { fill: var(--plan-floor); }
   .plan-done { fill: var(--way); } /* the colour of its bar in the list */
@@ -1498,7 +1499,7 @@ html[data-skin="paris"] .pct-whole { display: inline; }
 html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; } /* no deadline, nothing to say */
 /* The map above the list, which scrolls away with it. Like the plan of the Louvre it leaves a low window to the list. */
 @media (height >= 42rem) { html[data-skin="paris"] .metro { display: block; } }
-.metro { position: sticky; left: 0; width: 100cqw; overflow: hidden; background: var(--panel); border-bottom: 1px solid var(--border); }
+.metro { position: sticky; left: 0; width: 100cqw; max-width: 100%; overflow: hidden; background: var(--panel); border-bottom: 1px solid var(--border); }
 .metro:empty { border: 0; }
 .metro > svg { position: absolute; inset: 0; }
 .metro path { fill: none; }
