@@ -66,7 +66,7 @@ describe("the project colours of the Paris skin", () => {
   const [bg, bgDark] = token("bg");
   const river = [...token("river-far"), ...token("river-near")];
 
-  it("shows a priority as one letter, the most important as the brightest", () => {
+  it("shows a priority as one letter, stronger with every level", () => {
     const night = token("night")[0];
     /** the value of a priority token by theme, wherever it is written as the night blue of the skin */
     const prio = (name: string) => [...skin.matchAll(new RegExp(`--prio-${name}: (#[0-9a-f]{6}|var\\(--night\\))`, "g"))].map((m) => (m[1][0] === "#" ? m[1] : night));
@@ -74,12 +74,23 @@ describe("the project colours of the Paris skin", () => {
     for (const theme of [0, 1]) for (const level of levels) expect(contrast(prio(level)[theme], prio(`${level}-fg`)[theme]), `${level}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
     const rising = (of: number[]) => expect(of).toEqual([...of].sort((a, b) => a - b));
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-    // on the light page it is the strength of the colour that grows, on the dark one its light
-    rising(levels.map((level) => rgb(prio(level)[0])).map((c) => Math.max(...c) - Math.min(...c)));
-    rising(levels.map((level) => light(prio(level)[1])));
-    // four of them are blue or grey and an emergency is the only warm one, on a closed project too
+    // the colour gets fuller, and an urgent square stands out more from the page than a high one: as a paler blue it looked less important
+    for (const theme of [0, 1]) {
+      rising(levels.map((level) => rgb(prio(level)[theme])).map((c) => Math.max(...c) - Math.min(...c)));
+      const page = [bg, bgDark][theme];
+      expect(contrast(prio("urgent")[theme], page), `urgent, theme ${theme}`).toBeGreaterThan(1.8 * contrast(prio("high")[theme], page));
+    }
+    // and so does the form: a bare letter, an outline, a square, a larger one, the largest
+    const form = levels.map((level) => skin.match(new RegExp(`\\.prio-dot\\)\\[data-level="${level}"\\] \\{([^}]*)\\}`))![1]);
+    expect(form.map((f) => /--fill/.test(f))).toEqual([false, false, true, true, true]);
+    expect(form.map((f) => /--edge/.test(f))).toEqual([false, true, false, false, false]);
+    const size = form.map((f) => Number(f.match(/--size: ([\d.]+)rem/)?.[1] ?? 1.25));
+    expect(size[4]).toBeGreaterThan(size[3]);
+    expect(size[3]).toBeGreaterThan(size[2]);
+    // four of them are blue or grey and an emergency is the only warm one
     for (const theme of [0, 1]) for (const level of levels) expect(rgb(prio(level)[theme])[0] > rgb(prio(level)[theme])[2], `${level}, theme ${theme}`).toBe(level === "emergency");
-    expect(skin).toMatch(/\.chip-priority\[data-level="emergency"\] \{ background: var\(--prio-emergency\) !important/);
+    // on a closed project a letter is as strong as on the task itself, only in italics
+    expect(skin).toMatch(/\.chip-priority\[data-inherited="true"\] \{ font-style: italic; \}/);
     expect(new Set(PRIORITY_LEVELS.map((level) => level.short)).size).toBe(levels.length);
     expect(skin).toMatch(/\.chip-priority > \.chip-word \{ display: none; \}/);
   });

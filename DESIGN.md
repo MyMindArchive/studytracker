@@ -294,18 +294,18 @@ data to show: they are the table of contents of that page.
     anywhere. A project is a line in its colour, a task a station on it, a group a branch, so the line shows what belongs
     together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
     a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
-  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is one letter on a small square, L M H U E, wherever it is shown and in the
-    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Emergency is the brightest of them in both themes and never hollow,
-    so a closed project shows it too; low hardly leaves the page. Whole words, ten of them, came before the names, and a project does not repeat the priority of a task that is listed
+  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is one letter wherever it is shown and in the
+    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Whole words, ten of
+    them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
-  * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
-    percent of the project; `src/test/walk.test.ts` measures it. The lines set out from the Arc de Triomphe, where the
-    avenues really do fan out, thin until the measuring starts. The arch was chosen over a tower because every tower in this skin
-    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. In the dark
-    theme the arch is lit from its foot and the evening sky stands in it: in grey stone, its dark panels and its black opening were the eyes and the mouth of an empty house. The map
-    scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
+    * *Colour and form say the same order.* Low is a bare letter, medium an outline, high a pale square, urgent a full one, and an emergency a
+      larger one in vermilion. An urgent task was a paler blue than a high one in the dark theme, and only an outline on a closed project, so it looked like less.
+      What a closed project has from a task below it is as strong as on the task, and in italics like its deadline. `src/test/design.test.ts` measures the order. (Bertin)
+  * *Nothing above the list.* A map stood there, with every open project as a line from the Arc de Triomphe. The rows under it already had
+    the same percentages as bars, and the arch drew the eye before the first task did. Without it the list starts at the top, and the strongest thing on
+    the screen is the task that cannot wait. (Tufte, Wathan and Schoger)
   * *One line for the deadlines.* Focus has the tasks in the order to do them, and a list in that order cannot show which days are full.
-    So above it runs the strip that hangs over the doors of a carriage: a station is a day, as far along as it is away. A departure
+    So above that list runs the strip that hangs over the doors of a carriage: a station is a day, as far along as it is away. A departure
     board, a street with a house for each day and a poster with one task were drawn beside it. The board and the poster gave up
     part of the list, and the street was as rich as the Louvre. (Tufte, Few)
     * *Each ring is one task.* Tasks due on one day change there, a ring for each, and from four on the last ring stands for the rest.

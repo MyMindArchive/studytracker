@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { Easel, rungAt } from "../components/walk/Easel";
 import { GreenRoom } from "../components/walk/GreenRoom";
-import { Metro } from "../components/walk/Metro";
 import { Plan } from "../components/walk/Plan";
 import { Stairs } from "../components/walk/Stairs";
 import { Store } from "../components/walk/Store";
@@ -291,37 +290,5 @@ describe("the words in the rooms", () => {
 
   it("read at 4.5:1 on the wall and the stone of the stairs", () => {
     for (const theme of [0, 1]) for (const under of ["hall", "hall-far", "hall-stairs"]) expect(contrast(rgb(token("hall-ink")[theme]), rgb(token(under)[theme])), under).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-describe("the map of the Paris skin", () => {
-  const wings = floorPlan(TREE, computeRollup(TREE));
-  const map = (lines = wings, next: string | null = null) => renderToStaticMarkup(createElement(Metro, { lines, next, onOpen: vi.fn() }));
-
-  it("inks as much of a line as its project is done, and gives every project the same length", () => {
-    const html = map();
-    const length = (cls: string, part: string) => [...part.matchAll(new RegExp(`class="${cls}" d="M([\\d.]+) [\\d.]+H([\\d.]+)"`, "g"))].reduce((a, m) => a + Number(m[2]) - Number(m[1]), 0);
-    const parts = html.split('class="metro-lead"').slice(1);
-    expect(parts).toHaveLength(wings.length);
-    const whole = length("metro-open", parts[0]);
-    expect(whole).toBeGreaterThan(300);
-    parts.forEach((part, i) => {
-      expect(length("metro-open", part)).toBe(whole);
-      expect(length("metro-done", part) / whole, wings[i].name).toBeCloseTo(wings[i].done, 2);
-    });
-    expect(html).not.toMatch(/NaN|undefined/);
-  });
-
-  it("marks one stop as the next one, and none when there is none", () => {
-    expect(map(wings, "write").match(/r="8"/g)).toHaveLength(1);
-    expect(map().match(/r="8"/g)).toBeNull();
-  });
-
-  it("has room for ten lines, says how many more there are, and is gone without any", () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({ ...wings[0], id: `line-${i}` }));
-    expect(map(many).match(/class="metro-lead"/g)).toHaveLength(10);
-    expect(map(many)).toContain("2 more in the list");
-    expect(map(many.slice(0, 10))).not.toContain("more in the list");
-    expect(map([])).toBe('<div class="metro" aria-hidden="true"></div>');
   });
 });

@@ -1127,9 +1127,9 @@ html[data-skin="paris"] {
   --ok: #1b6b46;
   --sel: #c9dbea;
   --note: #dbe6ef;
-  /* priority is an order within one blue, and an emergency leaves it: vermilion, which nothing else here has, so it is seen before all of them */
-  --prio-low: #d1d8de; --prio-medium: #c3d4e2; --prio-high: #a6c7e0; --prio-urgent: #74b3e0; --prio-emergency: #ff5a36;
-  --prio-low-fg: #45535f; --prio-medium-fg: #33495d; --prio-high-fg: var(--night); --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
+  /* priority is an order within one blue that gets fuller and stands out more from the page, and an emergency leaves it: vermilion, which nothing else here has */
+  --prio-low: #d1d8de; --prio-medium: #8fa5b8; --prio-high: #86b9e4; --prio-urgent: #0a55b8; --prio-emergency: #ff5a36;
+  --prio-low-fg: #45535f; --prio-medium-fg: var(--night); --prio-high-fg: var(--night); --prio-urgent-fg: #ffffff; --prio-emergency-fg: var(--night);
 
   --font-body: "Bricolage Grotesque Variable", var(--font-sans);
   --font-heading: var(--font-body);
@@ -1160,9 +1160,6 @@ html[data-skin="paris"] {
   --coat: #2c4a69; --denim: #5f87a8; --linen: #ffffff; --sage: #4f8a78; --rose: #d98a9d;
   --face-1: #edc3a5; --face-2: #a56f50; --hair-1: #2f2a2a; --hair-2: #8a5a3a; --fur: #a9764a; --bird: #4e7391; --fox: #d9702e; --hen-wing: #dcd6cc; --comb: #cf5a4e; --beak: #e2a13a;
   --level: #a55d16; --sky-fg: #12293f; /* on this sky, whatever the tone of the page around it */
-  /* the stone of the Arc de Triomphe; what stands in the arch is only there at night */
-  --arc: #e3d3b4; --arc-top: var(--arc); --arc-side: #cdb992; --arc-shade: #a98f66; --arc-vault: var(--arc-shade); --arc-relief: var(--arc-shade);
-  --arc-sky-1: transparent; --arc-sky-2: transparent; --arc-sky-3: transparent;
   --basin-sky-1: #135c88; --basin-sky-2: #156a92; --basin-water: #0b4a5c;
   --iron-dark-1: #6b8eac; --iron-dark-2: #8babc5; --iron-dark-3: #b3cbdd; --iron-dark-line: #4d7294; --iron-dark-floor: #5a7f9f;
   --iron-lit-1: #b06a22; --iron-lit-2: #dd9440; --iron-lit-3: #ffc672; --iron-lit-line: #fff0d2; --iron-lit-floor: #c97f2e;
@@ -1188,8 +1185,8 @@ html[data-skin="paris"].dark {
   --ok: #86cfab;
   --sel: #23405a;
   --note: #2b3d4d;
-  --prio-low: #323a42; --prio-medium: #37506a; --prio-high: #2c6fab; --prio-urgent: #4f9ad0; --prio-emergency: #ff7048;
-  --prio-low-fg: #b3bdc6; --prio-medium-fg: #d8e4ee; --prio-high-fg: #ffffff; --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
+  --prio-low: #323a42; --prio-medium: #4f6a83; --prio-high: #2b5f94; --prio-urgent: #459ef5; --prio-emergency: #ff7048;
+  --prio-low-fg: #b3bdc6; --prio-medium-fg: #ffffff; --prio-high-fg: #ffffff; --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
   --deck: #0a2747;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
   --sky: linear-gradient(#0d2148, #143a69 48%, #1c4a75 78%, #4f5a80 92%, #8a6676);
@@ -1203,9 +1200,6 @@ html[data-skin="paris"].dark {
   --coat: #0d1f35; --denim: #4d6c8c; --linen: #a9bdd2; --sage: #4b7a74; --rose: #a77a90;
   --face-1: #b98f78; --face-2: #7a5848; --hair-1: #0e1a28; --hair-2: #4a3a34; --fur: #8a7565; --bird: #7f9cbd; --fox: #b4683d; --hen-wing: #8298b0; --comb: #a4575a; --beak: #b98d4c;
   --level: var(--lamp); --sky-fg: #ffffff;
-  /* lit from its foot, so it is brightest below; the reliefs stay close to the stone, or they turn into windows */
-  --arc: #d3b586; --arc-top: #947d59; --arc-side: rgba(58, 36, 18, 0.3); --arc-shade: #7a603d; --arc-vault: #f4d79f; --arc-relief: rgba(122, 90, 52, 0.4);
-  --arc-sky-1: #1a426f; --arc-sky-2: #545a86; --arc-sky-3: #b07f78;
   --basin-sky-1: #0c3358; --basin-sky-2: #1b5d86; --basin-water: #071f3a;
   --iron-dark-1: #0d3767; --iron-dark-2: #1a5a94; --iron-dark-3: #3c89c4; --iron-dark-line: #86bfe6; --iron-dark-floor: #86bfe6;
   --iron-lit-1: #a35f1c; --iron-lit-2: #e59a45; --iron-lit-3: #ffd998; --iron-lit-line: #fff0cf; --iron-lit-floor: #ffdc9f;
@@ -1502,31 +1496,15 @@ html[data-skin="paris"] .tree-grid .progress { height: 0.25rem; }
 html[data-skin="paris"] .pct-exact { display: none; }
 html[data-skin="paris"] .pct-whole { display: inline; }
 html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; } /* no deadline, nothing to say */
-/* The map above the list, which scrolls away with it. Like the plan of the Louvre it leaves a low window to the list. */
+/* The line of the deadlines above the Focus list, which scrolls away with it. Like the plan of the Louvre it leaves a low window to the list. */
 @media (height >= 42rem) { html[data-skin="paris"] .metro { display: block; } }
 .metro { position: sticky; left: 0; width: 100cqw; max-width: 100%; overflow: hidden; background: var(--panel); border-bottom: 1px solid var(--border); }
 .metro:empty { border: 0; }
 .metro > svg { position: absolute; inset: 0; }
 .metro path { fill: none; }
-.metro-river { stroke: var(--river-far); stroke-width: 18; opacity: 0.17; }
-.metro-lead { stroke: var(--way); stroke-width: 2; stroke-linejoin: round; }
-.metro-open { stroke: var(--way); stroke-width: 5; opacity: 0.26; }
-.metro-done { stroke: var(--way); stroke-width: 5; }
 .metro-dot { fill: var(--way); }
 .metro-stop { fill: var(--panel); stroke: var(--way); stroke-width: 2.5; }
-.metro-tick { stroke: var(--panel); stroke-width: 1.6; }
 .metro-hub { fill: var(--panel); stroke: var(--fg); stroke-width: 2.5; }
-.metro .arc-sky { fill: url(#arc-sky); }
-.metro .arc-stone { fill: url(#arc-stone); }
-.metro .arc-side { fill: var(--arc-side); }
-.metro .arc-vault { fill: var(--arc-vault); }
-.metro .arc-shade { fill: var(--arc-shade); }
-.metro .arc-relief { fill: var(--arc-relief); }
-.metro-reach { position: absolute; cursor: pointer; border-radius: 2px; }
-.metro-reach:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
-.metro-name { position: absolute; right: 1.25rem; display: flex; justify-content: space-between; gap: 0.5rem; font-weight: 500; cursor: pointer; }
-.metro-name:hover > :first-child { text-decoration: underline; }
-.metro-more { position: absolute; right: 1.25rem; bottom: 0.25rem; color: var(--muted); }
 /* Focus: the deadlines of three weeks on one line. The line itself is no project, so it has the blue of the skin and the
    colours are left to the rings. What is late lies on a broken stretch, before the way begins. */
 .metro .due-way { stroke: var(--accent); stroke-width: 5; }
@@ -1591,14 +1569,22 @@ html[data-skin="paris"] .focus-how { display: none; }
 /* its first row is the wide ring, and the one button that is filled */
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) .focus-name { font-weight: 600; }
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: transparent; background: var(--primary); color: var(--primary-fg); }
-/* Priority is one letter on a small square, L M H U E: whole words, ten of them, came before the names. A project says nothing
-   about its tasks while they are listed under it. */
-html[data-skin="paris"] :is(.chip-priority, .prio-dot) { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: var(--r-sm); font-size: var(--text-xs); line-height: 1; font-weight: 700; }
+/* Priority is one letter: whole words, ten of them, came before the names. Colour and form get stronger together, so the order can be seen
+   without knowing the letters: a bare letter, an outline, a pale square, a full one, a larger one in vermilion. A closed project
+   shows the highest priority below it in the same strength, in italics like its deadline, and says nothing while its tasks are listed. */
+html[data-skin="paris"] :is(.chip-priority, .prio-dot) {
+  --size: 1.25rem; display: inline-grid; place-items: center; width: var(--size); height: var(--size); margin-inline: calc((1.625rem - var(--size)) / 2); padding: 0;
+  border: 1.5px solid var(--edge, transparent) !important; border-radius: var(--r-sm); background: var(--fill, transparent) !important; color: var(--letter) !important;
+  font-size: var(--text-xs); line-height: 1; font-weight: 700;
+}
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="low"] { --letter: var(--muted); font-weight: 500; }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="medium"] { --edge: var(--prio-medium); --letter: var(--fg); font-weight: 500; }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="high"] { --fill: var(--prio-high); --letter: var(--prio-high-fg); }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="urgent"] { --size: 1.375rem; --fill: var(--prio-urgent); --letter: var(--prio-urgent-fg); }
+html[data-skin="paris"] :is(.chip-priority, .prio-dot)[data-level="emergency"] { --size: 1.625rem; --fill: var(--prio-emergency); --letter: var(--prio-emergency-fg); font-size: var(--text-lg); }
 html[data-skin="paris"] .chip-priority > .chip-word { display: none; }
 html[data-skin="paris"] .chip-priority > .chip-letter { display: inline; }
-html[data-skin="paris"] .chip-priority[data-inherited="true"] { border-width: 1.5px; font-weight: 600; }
-/* hollow would hide it on a closed project, which is how most of the list is seen */
-html[data-skin="paris"] .chip-priority[data-level="emergency"] { background: var(--prio-emergency) !important; color: var(--prio-emergency-fg) !important; font-weight: 700; }
+html[data-skin="paris"] .chip-priority[data-inherited="true"] { font-style: italic; }
 html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"] { display: none; }
 /* the menu is where the letters are explained: each stands beside its word */
 html[data-skin="paris"] .prio-dot::before { content: attr(data-letter); }

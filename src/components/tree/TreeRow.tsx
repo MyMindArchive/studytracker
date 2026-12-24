@@ -396,7 +396,7 @@ export const TreeRow = memo(function TreeRow({
                     className="menu-item flex items-center gap-2"
                     onSelect={() => patchNode(node.id, { priority: node.priority === lvl.rank ? null : lvl.rank })}
                   >
-                    <span className="dot prio-dot h-2 w-2 shrink-0" data-letter={lvl.short} style={{ background: priorityColor(lvl), color: priorityInk(lvl) }} aria-hidden />
+                    <span className="dot prio-dot h-2 w-2 shrink-0" data-level={lvl.id} data-letter={lvl.short} style={{ background: priorityColor(lvl), color: priorityInk(lvl) }} aria-hidden />
                     {lvl.label}
                     {node.priority === lvl.rank && <span className="ml-auto text-muted">✓</span>}
                   </ContextMenu.Item>
@@ -426,7 +426,8 @@ const priorityInk = (lvl: PriorityLevel) => `var(--prio-${lvl.id}-fg, #fff)`;
  * It spells the level out, and falls back to a letter in a narrow window; the
  * Paris skin always shows the letter. Either way it is read out in full.
  * An inherited chip (the highest still open underneath a group) is drawn
- * hollow, the same distinction the Due column makes with italics.
+ * hollow, the same distinction the Due column makes with italics; the Paris
+ * skin uses italics here too, so that a letter keeps the strength of its level.
  */
 export function PriorityChip({ priority }: { priority: EffectivePriority }) {
   const lvl = priorityOfRank(priority.rank);
