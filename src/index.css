@@ -1127,9 +1127,9 @@ html[data-skin="paris"] {
   --ok: #1b6b46;
   --sel: #c9dbea;
   --note: #dbe6ef;
-  /* priority is an order within one blue that gets fuller and stands out more from the page, and an emergency leaves it: vermilion, which nothing else here has */
-  --prio-low: #d1d8de; --prio-medium: #8fa5b8; --prio-high: #86b9e4; --prio-urgent: #0a55b8; --prio-emergency: #ff5a36;
-  --prio-low-fg: #45535f; --prio-medium-fg: var(--night); --prio-high-fg: var(--night); --prio-urgent-fg: #ffffff; --prio-emergency-fg: var(--night);
+  /* priority is an order within one blue that gets fuller and stands out more from the page, and an emergency leaves it for a warm coral. Vermilion was seen first too, but it was an alarm */
+  --prio-low: #d1d8de; --prio-medium: #8fa5b8; --prio-high: #86b9e4; --prio-urgent: #1d62c2; --prio-emergency: #ff8a6b;
+  --prio-low-fg: #45535f; --prio-medium-fg: var(--night); --prio-high-fg: var(--night); --prio-urgent-fg: #ffffff; --prio-emergency-fg: #4a1710;
 
   --font-body: "Bricolage Grotesque Variable", var(--font-sans);
   --font-heading: var(--font-body);
@@ -1185,8 +1185,8 @@ html[data-skin="paris"].dark {
   --ok: #86cfab;
   --sel: #23405a;
   --note: #2b3d4d;
-  --prio-low: #323a42; --prio-medium: #4f6a83; --prio-high: #2b5f94; --prio-urgent: #459ef5; --prio-emergency: #ff7048;
-  --prio-low-fg: #b3bdc6; --prio-medium-fg: #ffffff; --prio-high-fg: #ffffff; --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
+  --prio-low: #323a42; --prio-medium: #4f6a83; --prio-high: #2b5f94; --prio-urgent: #459ef5; --prio-emergency: #ff9478;
+  --prio-low-fg: #b3bdc6; --prio-medium-fg: #ffffff; --prio-high-fg: #ffffff; --prio-urgent-fg: var(--night); --prio-emergency-fg: #4a1710;
   --deck: #0a2747;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
   --sky: linear-gradient(#0d2148, #143a69 48%, #1c4a75 78%, #4f5a80 92%, #8a6676);
@@ -1570,7 +1570,7 @@ html[data-skin="paris"] .focus-how { display: none; }
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) .focus-name { font-weight: 600; }
 html[data-skin="paris"] .focus-body .table-head + div > .tree-row:not([data-blocked="true"]) > .start-btn { border-color: transparent; background: var(--primary); color: var(--primary-fg); }
 /* Priority is one letter: whole words, ten of them, came before the names. Colour and form get stronger together, so the order can be seen
-   without knowing the letters: a bare letter, an outline, a pale square, a full one, one in vermilion, all of one size. A closed project
+   without knowing the letters: a bare letter, an outline, a pale square, a full one, one in coral, all of one size. A closed project
    shows the highest priority below it in the same strength, in italics like its deadline, and says nothing while its tasks are listed. */
 html[data-skin="paris"] :is(.chip-priority, .prio-dot) {
   display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0;

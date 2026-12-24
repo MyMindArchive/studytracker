@@ -74,9 +74,9 @@ describe("the project colours of the Paris skin", () => {
     for (const theme of [0, 1]) for (const level of levels) expect(contrast(prio(level)[theme], prio(`${level}-fg`)[theme]), `${level}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
     const rising = (of: number[]) => expect(of).toEqual([...of].sort((a, b) => a - b));
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-    // the colour gets fuller, and an urgent square stands out more from the page than a high one: as a paler blue it looked less important
+    // the blue gets fuller, and an urgent square stands out more from the page than a high one: as a paler blue it looked less important
     for (const theme of [0, 1]) {
-      rising(levels.map((level) => rgb(prio(level)[theme])).map((c) => Math.max(...c) - Math.min(...c)));
+      rising(levels.slice(0, 4).map((level) => rgb(prio(level)[theme])).map((c) => Math.max(...c) - Math.min(...c)));
       const page = [bg, bgDark][theme];
       expect(contrast(prio("urgent")[theme], page), `urgent, theme ${theme}`).toBeGreaterThan(1.8 * contrast(prio("high")[theme], page));
     }

@@ -281,8 +281,8 @@ data to show: they are the table of contents of that page.
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
-    stays in one blue, because it is an order, with one step out of it: an emergency is vermilion. It was a bright blue first, and was lost among
-    blue buttons, blue rows and blue projects. A project can still be given
+    stays in one blue, because it is an order, with one step out of it: an emergency is a warm coral with a brown letter. It was a bright blue first, and was lost among
+    blue buttons, blue rows and blue projects, and then vermilion, which was an alarm on a list one looks at all day. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *A way through the menu.* The menu is the deepest blue of the picture and keeps its place in both
     themes. The open screen is an arch cut through to the page, on the dashboard to the sky.
@@ -299,7 +299,7 @@ data to show: they are the table of contents of that page.
     them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
     * *Colour and form say the same order.* Low is a bare letter, medium an outline, high a pale square, urgent a full one, and an emergency one
-      in vermilion. All squares are of one size, so they stand in line. An urgent task was a paler blue than a high one in the dark theme, and only an outline on a closed project, so it looked like less.
+      in coral. All squares are of one size, so they stand in line. An urgent task was a paler blue than a high one in the dark theme, and only an outline on a closed project, so it looked like less.
       What a closed project has from a task below it is as strong as on the task, and in italics like its deadline. `src/test/design.test.ts` measures the order. (Bertin)
   * *Nothing above the list.* A map stood there, with every open project as a line from the Arc de Triomphe. The rows under it already had
     the same percentages as bars, and the arch drew the eye before the first task did. Without it the list starts at the top, and the strongest thing on
