@@ -281,7 +281,8 @@ data to show: they are the table of contents of that page.
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
-    stays in one blue, because it is an order, from the grey of the page up to the brightest mark on it. A project can still be given
+    stays in one blue, because it is an order, with one step out of it: an emergency is vermilion. It was a bright blue first, and was lost among
+    blue buttons, blue rows and blue projects. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *A way through the menu.* The menu is the deepest blue of the picture and keeps its place in both
     themes. The open screen is an arch cut through to the page, on the dashboard to the sky.
@@ -294,8 +295,8 @@ data to show: they are the table of contents of that page.
     together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
     a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
   * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is one letter on a small square, L M H U E, wherever it is shown and in the
-    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Emergency is the brightest of them in both themes,
-    low hardly leaves the page. Whole words, ten of them, came before the names, and a project does not repeat the priority of a task that is listed
+    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Emergency is the brightest of them in both themes and never hollow,
+    so a closed project shows it too; low hardly leaves the page. Whole words, ten of them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
   * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
     percent of the project; `src/test/walk.test.ts` measures it. The lines set out from the Arc de Triomphe, where the

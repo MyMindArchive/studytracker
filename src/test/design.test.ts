@@ -73,9 +73,13 @@ describe("the project colours of the Paris skin", () => {
     const levels = ["low", "medium", "high", "urgent", "emergency"];
     for (const theme of [0, 1]) for (const level of levels) expect(contrast(prio(level)[theme], prio(`${level}-fg`)[theme]), `${level}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
     const rising = (of: number[]) => expect(of).toEqual([...of].sort((a, b) => a - b));
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     // on the light page it is the strength of the colour that grows, on the dark one its light
-    rising(levels.map((level) => [1, 3, 5].map((i) => parseInt(prio(level)[0].slice(i, i + 2), 16))).map((c) => Math.max(...c) - Math.min(...c)));
+    rising(levels.map((level) => rgb(prio(level)[0])).map((c) => Math.max(...c) - Math.min(...c)));
     rising(levels.map((level) => light(prio(level)[1])));
+    // four of them are blue or grey and an emergency is the only warm one, on a closed project too
+    for (const theme of [0, 1]) for (const level of levels) expect(rgb(prio(level)[theme])[0] > rgb(prio(level)[theme])[2], `${level}, theme ${theme}`).toBe(level === "emergency");
+    expect(skin).toMatch(/\.chip-priority\[data-level="emergency"\] \{ background: var\(--prio-emergency\) !important/);
     expect(new Set(PRIORITY_LEVELS.map((level) => level.short)).size).toBe(levels.length);
     expect(skin).toMatch(/\.chip-priority > \.chip-word \{ display: none; \}/);
   });

@@ -1127,8 +1127,8 @@ html[data-skin="paris"] {
   --ok: #1b6b46;
   --sel: #c9dbea;
   --note: #dbe6ef;
-  /* priority is an order within one blue: from the grey of the page to the brightest mark on it */
-  --prio-low: #d1d8de; --prio-medium: #c3d4e2; --prio-high: #a6c7e0; --prio-urgent: #74b3e0; --prio-emergency: #00a6ff;
+  /* priority is an order within one blue, and an emergency leaves it: vermilion, which nothing else here has, so it is seen before all of them */
+  --prio-low: #d1d8de; --prio-medium: #c3d4e2; --prio-high: #a6c7e0; --prio-urgent: #74b3e0; --prio-emergency: #ff5a36;
   --prio-low-fg: #45535f; --prio-medium-fg: #33495d; --prio-high-fg: var(--night); --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
 
   --font-body: "Bricolage Grotesque Variable", var(--font-sans);
@@ -1188,7 +1188,7 @@ html[data-skin="paris"].dark {
   --ok: #86cfab;
   --sel: #23405a;
   --note: #2b3d4d;
-  --prio-low: #323a42; --prio-medium: #37506a; --prio-high: #2c6fab; --prio-urgent: #63b5ee; --prio-emergency: #e6f7ff;
+  --prio-low: #323a42; --prio-medium: #37506a; --prio-high: #2c6fab; --prio-urgent: #4f9ad0; --prio-emergency: #ff7048;
   --prio-low-fg: #b3bdc6; --prio-medium-fg: #d8e4ee; --prio-high-fg: #ffffff; --prio-urgent-fg: var(--night); --prio-emergency-fg: var(--night);
   --deck: #0a2747;
   --metal: linear-gradient(90deg, #1d4d7a, #8cc4ee 22%, #2f7ab8 48%, #1d4d7a 74%, #2d3339);
@@ -1597,6 +1597,8 @@ html[data-skin="paris"] :is(.chip-priority, .prio-dot) { display: inline-grid; p
 html[data-skin="paris"] .chip-priority > .chip-word { display: none; }
 html[data-skin="paris"] .chip-priority > .chip-letter { display: inline; }
 html[data-skin="paris"] .chip-priority[data-inherited="true"] { border-width: 1.5px; font-weight: 600; }
+/* hollow would hide it on a closed project, which is how most of the list is seen */
+html[data-skin="paris"] .chip-priority[data-level="emergency"] { background: var(--prio-emergency) !important; color: var(--prio-emergency-fg) !important; font-weight: 700; }
 html[data-skin="paris"] [data-open="true"] .chip-priority[data-inherited="true"] { display: none; }
 /* the menu is where the letters are explained: each stands beside its word */
 html[data-skin="paris"] .prio-dot::before { content: attr(data-letter); }
