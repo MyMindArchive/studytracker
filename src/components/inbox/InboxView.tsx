@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { CalendarPlus, Trash2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, List, Trash2 } from "lucide-react";
 import { useApp } from "../../store/app";
 import { NodePicker } from "../ui/NodePicker";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import { fmtDate, fmtDuration, fmtHours, fromIso } from "../../lib/time";
 import { unassignedHours } from "../../lib/stats";
 import { cn } from "../../lib/cn";
+import { readJson, useRoomFor, writeJson } from "../../lib/resize";
 import { EmptyFigure } from "../ui/EmptyFigure";
 import { ViewHeader } from "../layout/ViewHeader";
 import { Store } from "../walk/Store";
@@ -13,8 +14,12 @@ import { Parcels } from "../kyoto/Parcels";
 import { Adrift } from "../halong/Adrift";
 import { Market } from "../vietnam/Market";
 import { Worn } from "../ui/Worn";
+import { Days, DAYS_MIN } from "./Days";
 
 const when = (iso: string) => fmtDate(fromIso(iso), { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** Whether the Paris skin shows its list instead of the days; it belongs to the screen, not to the study data. */
+const AS_LIST_KEY = "studytracker.inbox_list";
 
 export function InboxView() {
   const sessions = useApp((s) => s.sessions);
@@ -25,6 +30,10 @@ export function InboxView() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
+  const paris = useApp((s) => s.settings.skin) === "paris";
+  const [ref, roomForDays] = useRoomFor<HTMLDivElement>(DAYS_MIN);
+  const [asList, setAsList] = useState(() => readJson(AS_LIST_KEY, false, (v): v is boolean => typeof v === "boolean"));
+  const hasDays = paris && roomForDays;
 
   const unassigned = useMemo(() => sessions.filter((s) => !s.node_id), [sessions]);
   const hours = unassignedHours(sessions);
@@ -44,7 +53,7 @@ export function InboxView() {
   );
 
   return (
-    <div className="flex h-full flex-col">
+    <div ref={ref} className="flex h-full flex-col">
       <ViewHeader
         title="Inbox"
         finding={
@@ -54,6 +63,18 @@ export function InboxView() {
         }
         hint={hours > threshold ? `More than the ${threshold}h set as the badge threshold in Settings` : undefined}
       >
+        {hasDays && unassigned.length > 0 && (
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              setAsList(!asList);
+              writeJson(AS_LIST_KEY, !asList);
+            }}
+            title={asList ? "See each session on its day, beside what else you did" : "Assign several at once, or edit their notes"}
+          >
+            {asList ? <CalendarDays size={14} /> : <List size={14} />} {asList ? "Show the days" : "Show as a list"}
+          </button>
+        )}
         <button className="btn" onClick={() => setLogOpen(true)} title="Record hours worked away from the timer">
           <CalendarPlus size={14} /> Log time
         </button>
@@ -77,6 +98,8 @@ export function InboxView() {
           <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
         </div>
+      ) : hasDays && !asList ? (
+        <Days />
       ) : (
         <div className="list-pane flex-1 overflow-y-auto">
           <Worn by="louvre">

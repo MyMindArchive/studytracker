@@ -57,6 +57,22 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
+/** Whether an element is at least `min` pixels wide. It only speaks up when that changes, not at every pixel of a drag. */
+export function useRoomFor<T extends HTMLElement>(min: number) {
+  const ref = useRef<T>(null);
+  const [enough, setEnough] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setEnough(el.clientWidth >= min);
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [min]);
+  return [ref, enough] as const;
+}
+
 /**
  * Horizontal drag helper shared by the menu, the tree's columns and its details pane.
  * Calls `onMove(deltaX)` while dragging and `onEnd()` on release.

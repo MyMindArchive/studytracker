@@ -6,9 +6,9 @@ export const ON_THE_SHELF: { title: string; at: number }[] = [
   { title: "Appearance", at: 0 }, // brush and ink stone
   { title: "Targets", at: 1 }, // a daruma gets his second eye when the goal is reached
   { title: "Timer", at: 2 }, // time was sold by the stick of incense
-  { title: "Focus screen", at: 3 }, // a paper lamp
-  { title: "Roll-up", at: 5 }, // the abacus
-  { title: "Pace period", at: 4 }, // the drum that keeps the beat
+  { title: "Backdrop & bell", at: 3 }, // a paper lamp
+  { title: "Progress", at: 5 }, // the abacus
+  { title: "Pace", at: 4 }, // the drum that keeps the beat
   { title: "Backup & restore", at: 6 },
   { title: "Storage", at: 7 }, // a fireproof storehouse
 ];

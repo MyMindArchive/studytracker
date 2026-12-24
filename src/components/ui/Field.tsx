@@ -4,19 +4,20 @@ import { Info } from "lucide-react";
 /**
  * `hint` is a word or two shown after the label (a unit, a count); `help` is an
  * explanation, kept behind an info mark so a narrow pane of fields does not
- * turn into a page of wrapped sentences.
+ * turn into a page of wrapped sentences. Several buttons are a `group`: in a label, a click on the words would press the first.
  */
-export function Field({ label, hint, help, children, inline, className = "" }: { label: string; hint?: string; help?: string; children: ReactNode; inline?: boolean; className?: string }) {
+export function Field({ label, hint, help, children, group, className = "" }: { label: string; hint?: string; help?: string; children: ReactNode; group?: boolean; className?: string }) {
+  const Tag = group ? "div" : "label";
   return (
-    <label className={`${inline ? "flex items-center justify-between gap-4 py-1.5" : "block py-1.5"} ${className}`}>
+    <Tag className={`block py-1.5 ${className}`} role={group ? "group" : undefined} aria-label={group ? label : undefined}>
       <span className={`flex gap-1 text-xs font-medium text-muted ${help ? "items-center" : "items-start"}`}>
         {/* in a narrow column a long hint takes a second line; the label is never what gives way to it */}
         <span className={hint ? "shrink-0" : "truncate"}>{label}</span>
         {hint && <span className="font-normal">· {hint}</span>}
         {help && <InfoTip text={help} />}
       </span>
-      <div className={inline ? "" : "mt-1"}>{children}</div>
-    </label>
+      <div className="mt-1">{children}</div>
+    </Tag>
   );
 }
 

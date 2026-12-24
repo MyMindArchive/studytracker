@@ -28,9 +28,16 @@ describe("the seasons of the Kyoto skin", () => {
   it("are offered in the settings, where only the skin with trees shows them", () => {
     const view = readFileSync(new URL("../components/settings/SettingsView.tsx", import.meta.url), "utf8");
     const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-    expect(view).toMatch(/className="season-field">\s*<Field label="Season"/);
+    expect(view).toMatch(/className="season-field">\s*<Options label="Season"/);
     expect(css).toMatch(/\.season-field \{ display: none; \}/);
     expect([...css.matchAll(/html\[data-skin="(\w+)"\] \.season-field/g)].map((m) => m[1])).toEqual(["kyoto"]);
+  });
+
+  it("let it rain on a summer's day, and leave the gravel dry at night", () => {
+    const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+    const summer = (night: string) => css.match(new RegExp(`html\\[data-season="summer"\\]${night} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(summer("")).toMatch(/--k-ground: url\("\.\/assets\/kyoto\/ground-rain\.webp"\)/);
+    expect(summer("\\.dark")).toMatch(/--k-ground: none/);
   });
 });
 

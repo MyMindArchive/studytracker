@@ -161,7 +161,7 @@ live in `src/db/migrations.ts`.
 ### Roll-up rules
 
 Every parent combines its **direct children** with one of three rules. The default rule
-lives in Settings → Roll-up (`rollup_mode` setting, default `equal`); any subject or
+lives in Settings → Progress (`rollup_mode` setting, default `equal`); any subject or
 group can override it from its detail panel (`nodes.rollup_mode`), and the override is
 inherited by everything beneath it.
 
@@ -225,7 +225,7 @@ inherited by everything beneath it.
   app uses that mode. Count up (below), Single (dial or typed duration, editable presets) or Cycle (work, break,
   rounds, long break every N). Each work block writes its own session row sharing a
   `cycle_id`; breaks are never logged. Pause/resume, +5/+10, abort with credit or discard.
-  Settings › Focus screen adds an optional backdrop image (shrunk to 1920px, stored in the
+  Settings › Backdrop & bell adds an optional backdrop image (shrunk to 1920px, stored in the
   database) with a dark or light translucent overlay of adjustable strength, and a custom
   bell sound (MP3/WAV/OGG/M4A up to 3 MB) in place of the built-in chime.
   **Count up** runs as a stopwatch towards a goal in hours, set beside the clock and kept as a
@@ -247,7 +247,7 @@ inherited by everything beneath it.
   running clock is already counted in, there and at the foot of the menu.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
-  when untagged time exceeds the threshold setting.
+  when untagged time exceeds the threshold setting. Assigning and deleting can be undone.
 * **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine
   or on Ha Long Bay, or lotus in a pond, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
@@ -258,10 +258,10 @@ inherited by everything beneath it.
   line each what the last three cards found and opens them: hours spent against planned, with a
   diamond at what the finished work was worth and a warning past the plan under 80% done; how far
   estimates were off; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
-* **Settings**: what is changed most comes first: skin, theme, daily target, badge threshold,
-  presets, cycle defaults, backdrop and sound; then how things are counted: default roll-up rule and
-  pace period; then the data: **Backup & restore**, storage folder, CSV mirror, xlsx export and CSV
-  merge with preview.
+* **Settings**: opens with a picture of every skin, by day or by night, to choose from. Then what is changed most: daily target, badge
+  threshold, presets, cycle defaults (drawn as a strip, as long as they are), backdrop and sound; then how things are counted: the
+  default rule for progress and the length of a pace period; then the data: **Backup & restore**, where it is kept, Excel and CSV
+  export, and adding tasks from a CSV with a preview. The desktop app can also keep the CSV files up to date by itself.
 
 ### Pace & finish
 
@@ -322,7 +322,8 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
   Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and
   February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
-  that late. It changes the pictures, from the sky to the food on the tray, and no number.
+  that late. It changes the pictures, from the sky to the food on the tray, and no number. In summer it rains by day; in the dark theme
+  the rain is over and the fireflies are out.
   Today's hours are a paper window at the foot of the menu that lights up from below.
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
@@ -335,6 +336,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   Focus has a line of its own: the next three weeks, with a station for every day on which something is due and a ring for each task.
   Overdue tasks wait before today, and the end of the line says how many are due later or have no date. Its header adds up the work due
   in the seven days from today, with what is overdue, against the hours your daily target gives in that time.
+  The inbox shows every day with something to sort from morning to evening, with all you did on it, and asks what the dark session was.
+  Press one of the three tasks you worked on closest to it, or pick another; it goes on to the next one. Click any dashed session to ask
+  about that one, and **Show as a list** for many at once. A narrow window has the list.
 * **Ha Long Bay**: the bay in Vietnamese lacquer, gold leaf by day, black lacquer and a gold moon at night, headings in
   Phudu. Every project is a boat, and its sail takes the project's colour from the foot up as the work gets done; a
   finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one

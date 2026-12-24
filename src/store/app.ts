@@ -125,6 +125,8 @@ interface AppState {
   assignSessions(ids: string[], nodeId: string | null): Promise<void>;
   updateSessionNote(id: string, note: string | null): Promise<void>;
   deleteSession(id: string): Promise<void>;
+  /** several at once, and one undo that brings them all back */
+  deleteSessions(ids: string[]): Promise<void>;
 
   // settings
   updateSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void>;
@@ -551,7 +553,18 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async assignSessions(ids, nodeId) {
-      await repo.assignSessions(requireDb(), ids, nodeId);
+      const db = requireDb();
+      const before = get().sessions.filter((s) => ids.includes(s.id) && s.node_id !== nodeId);
+      await repo.assignSessions(db, ids, nodeId);
+      if (before.length) {
+        pushUndo({
+          label: `assign ${before.length === 1 ? "session" : `${before.length} sessions`}`,
+          run: async () => {
+            for (const was of new Set(before.map((s) => s.node_id))) await repo.assignSessions(db, before.filter((s) => s.node_id === was).map((s) => s.id), was);
+            await afterWrite();
+          },
+        });
+      }
       await afterWrite();
     },
 
@@ -560,15 +573,17 @@ export const useApp = create<AppState>((set, get) => {
       await afterWrite();
     },
 
-    async deleteSession(id) {
+    deleteSession: (id) => get().deleteSessions([id]),
+
+    async deleteSessions(ids) {
       const db = requireDb();
-      const s = get().sessions.find((x) => x.id === id);
-      await repo.deleteSession(db, id);
-      if (s) {
+      const gone = get().sessions.filter((s) => ids.includes(s.id));
+      for (const id of ids) await repo.deleteSession(db, id);
+      if (gone.length) {
         pushUndo({
-          label: "delete session",
+          label: `delete ${gone.length === 1 ? "session" : `${gone.length} sessions`}`,
           run: async () => {
-            await repo.insertSession(db, s);
+            await repo.insertSessions(db, gone);
             await afterWrite();
           },
         });

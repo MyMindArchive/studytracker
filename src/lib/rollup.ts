@@ -115,9 +115,9 @@ export const ROLLUP_LABEL: Record<RollupMode, string> = {
 };
 
 export const ROLLUP_HELP: Record<RollupMode, string> = {
-  equal: "Every child task counts the same; a group counts once no matter how many tasks it holds.",
-  weight: "Each child counts by its weight (default 1). Give a big task weight 2 to count it twice.",
-  effort: "Leaf tasks count by estimated effort, so 10 h at 50 % outweighs 1 h at 100 %.",
+  equal: "Every task counts the same, and a group counts once, however many tasks it holds.",
+  weight: "Each task counts by a weight you give it. A task with weight 2 counts twice.",
+  effort: "Tasks count by their estimate, so 10 hours half done outweigh 1 hour done.",
 };
 
 export function clampPct(p: number): number {

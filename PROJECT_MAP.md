@@ -41,6 +41,7 @@ DESIGN.md                  the design rules, the book behind each, and where the
 art/kyoto/                 the code that draws the pictures of the Kyoto skin into src/assets/kyoto; the app never runs it.
                            Its README.md says how
 art/halong/                the same for the Ha Long Bay skin, into src/assets/halong. Its README says how to draw one again.
+art/skins/                 shoots the small pictures of the skins for Settings, into src/assets/skins (see its README)
 art/vietnam/               the same for the Vietnam skin, into src/assets/vietnam: drawn with the tools of art/halong and laid in thread
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
@@ -187,6 +188,9 @@ brush.ts    what a painting is made of: Touch, the shapes (cloud, tree, person, 
             the touches that show between two heights
 paintings.ts  which project gets which painting (wallOf: by the order they were made in, for good), and the rough
             edge of the paint. Chalk, underpaint and paint are all worked out from the same list
+cycle.ts    cycleBlocks: the work and breaks of one cycle in the order the timer runs them, for the strip in Settings
+days.ts     what the Paris inbox shows: openDays and dayAxis, runs (a cycle is sorted in one go), guesses (the tasks worked on
+            closest to a session, with the reason), placeDay (blocks, their rows and the names under them)
 near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
@@ -280,6 +284,8 @@ timer/useToday.ts          today against the daily target with the running clock
 timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
+inbox/Days.tsx             Inbox in the Paris skin: the days with something to sort on one axis of hours, and the question about
+                           the dark one (lib/days). The list is behind "Show as a list" and in narrow windows
 dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine, the bay or the pond (one
                            shown per skin), deadline table with a PaceBar (.pace-bar, Ha Long
                            Bay and Vietnam only) and an Avenue (.avenue, Kyoto only) in each row, do next
@@ -290,9 +296,9 @@ dashboard/StudyChart.tsx   hours per day, week or month in stacked bars, drawn b
                            what is in the bar you point at
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
                            its card shares
-settings/SettingsView.tsx  storage folder, targets, presets, cycle defaults, Focus screen
-                           (backdrop, overlay, bell), roll-up rule, skin/season/theme/sound,
-                           CSV mirror, xlsx export, CSV merge w/ preview,
+settings/SettingsView.tsx  a picture of every skin, light/dark and season; then in two columns targets, timer, backdrop & bell,
+                           progress (roll-up rule), pace, storage. Row is one setting: name and explanation left, control
+                           right; with several buttons it is a `group`, never a label. xlsx/CSV export, CSV merge w/ preview,
                            Backup & restore (download one .json; restore from
                            .json / .db / the CSVs, with a before-and-after confirm)
 settings/StoragePicker.tsx first-run folder choice

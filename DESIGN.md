@@ -63,7 +63,14 @@ cover, so where the book itself says otherwise, the book wins.
 16. **The largest words name the thing.** In the details pane that is the task, so the sections
     under it step back one size. A control stands beside what it changes: blocking a task beside
     its status, assigning the ticked sessions in the row above them, and only while there is
-    something ticked. (Wathan and Schoger, Norman)
+    something ticked. In Settings the name of a setting and what it does stand on the left and its
+    control on the right, for all of them. (Wathan and Schoger, Norman)
+    * *A look is chosen by looking.* Four swatches and five lines of text did not say what a skin is like, so Settings shows the dashboard
+      of each, by day or by night. A tick says which one is worn, and not its frame alone. (Norman)
+    * *Words are not buttons.* A label around several buttons presses the first of them: a click on the word "Theme" once changed
+      the theme. Several buttons are a group, and `src/test/settings.test.ts` watches it.
+    * *Plain words.* Settings says "projects and tasks" and "in this browser", not nodes, schema and IndexedDB. What only the desktop app
+      can do is only shown there.
 17. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
@@ -172,7 +179,7 @@ data to show: they are the table of contents of that page.
     * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
       the timer, because time was once sold by the stick.
   * *The pictures tell the time of year, and nothing else does.* By the date or as chosen in the settings, every season is a print of its own, with its
-    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, decks over the river and the fire on the
+    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, a shower with umbrellas and then the fire on the
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
@@ -183,6 +190,11 @@ data to show: they are the table of contents of that page.
     spring, hydrangeas in summer, colour in autumn, snow in winter. They were loose ovals that floated on the hills, moved with the season and were gone in
     winter. What lies further back is drawn first, and every tree stands on its hill. At night the swallows and gulls sleep, the geese are pale, white moonflowers open where
     the morning glories were, some people carry a lantern, and the maples no longer glow.
+  * *Summer is a shower.* By day it was the one season without a colour of its own: the green and blue of spring, only stronger, and nothing in the air.
+    Now it rains in the afternoon, in two slants of thin lines, and hydrangeas are to it what the cherry is to spring. One bush has one colour, and its
+    heads leave room for the leaves. By night the rain is over, and the fireflies and the fire on the hill are there as before: they were the best of it.
+    What the rain does, it does everywhere: umbrellas, the paper on the wind chime and the lines lean the same way, no guests sit on the decks, and
+    drops leave rings on the river and on the gravel. Behind the headline the rain is thinner. (Hiroshige)
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.
@@ -292,6 +304,15 @@ data to show: they are the table of contents of that page.
     * *The line is no project.* It has the blue of the skin, and the colours are left to the rings. `src/test/dueLine.test.ts` measures the distances.
     * *A sum, not a count.* The header sets the hours of work due in seven days against the hours meant for them, and is amber
       once they do not fit. (Few)
+  * *The inbox reminds you.* An old session is hard to sort because you have to remember it, not because it takes a click. So each day with
+    something to sort is a row from morning to evening, with all that was done on it, and a session without a task is a gap in a dashed line.
+    One question at a time without the days, a list with a guess in every row and a map to click on were drawn beside it. The question
+    hid what came before and after, the list made it easy to agree to a wrong guess, and the map was larger than the job. (Norman)
+    * *Three answers with their reasons.* They are the tasks worked on closest to the session, and each says how close. The question goes on to the next
+      session by itself, and a wrong answer has its way back beside it. The rounds of one cycle are asked about once, as the timer does.
+    * *A typed time is not a clock time.* An entry made by hand is drawn pale, with its length right and its place as it was typed, and it counts as an answer for
+      its day and not for its hour. `src/test/days.test.ts` measures the blocks and that no two names touch.
+    * *The list stays.* It is one click away, for many sessions at once and for notes, and it is what a narrow window shows.
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
 * **Ha Long Bay**: the bay in lacquer, by day on gold leaf and by night on black. It took the place of Mont-Saint-Michel.

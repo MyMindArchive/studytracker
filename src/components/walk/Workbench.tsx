@@ -45,7 +45,7 @@ const TOOLS: Record<string, ReactNode> = {
     </>
   ),
   // a curtain that can be drawn, and the bell
-  "Focus screen": (
+  "Backdrop & bell": (
     <>
       <T c="line" d="M-28-54H28" />
       <T c="gold" d="M-31-54a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM27-54a2 2 0 1 0 4 0a2 2 0 1 0-4 0z" />
@@ -61,7 +61,7 @@ const TOOLS: Record<string, ReactNode> = {
     </>
   ),
   // the scales: what counts how much
-  "Roll-up": (
+  Progress: (
     <>
       <T c="wood" d="M-14 0Q-10-6-3-6V-48H3V-6Q10-6 14 0Z" />
       <T c="line" d="M-24-40L24-48M-24-40L-32-20M-24-40L-16-20M24-48L16-28M24-48L32-28" />
@@ -72,7 +72,7 @@ const TOOLS: Record<string, ReactNode> = {
     </>
   ),
   // the metronome
-  "Pace period": (
+  Pace: (
     <>
       <T c="wood" d="M-19 0L-9-52H9L19 0Z" />
       <T c="paper" d="M-10-11L-5-45H5L10-11Z" />
