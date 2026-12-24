@@ -13,7 +13,7 @@ StudyTracker for Windows (browser edition) - no installation
 Where is my data?
   In the browser profile at  %LOCALAPPDATA%\StudyTracker\browser-profile
   Nothing is uploaded anywhere. For a copy you can move to another computer use
-  Settings > Export .xlsx or Settings > Download .db inside the app.
+  Settings > Backup & restore > Download backup inside the app.
 
 Prefer a real desktop app?
   Use StudyTracker-windows-portable.zip (unzip, double-click StudyTracker.exe) or

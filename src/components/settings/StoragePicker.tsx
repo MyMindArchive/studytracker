@@ -23,8 +23,8 @@ export function StoragePicker() {
       <div className="card w-full max-w-lg">
         <h1 className="h1 text-lg">Where should StudyTracker keep your data?</h1>
         <p className="mt-1 text-sm text-muted">
-          A single SQLite file plus CSV mirrors (nodes, sessions, pct_history, weekly_summary) live in this folder. You can open them
-          directly in Excel or Python at any time. Nothing leaves your machine.
+          Everything is in one file in this folder, with CSV copies beside it for Excel or Python. If the folder already holds your data,
+          it opens as it is. Nothing leaves your computer.
         </p>
         <div className="mt-4 flex items-center gap-2">
           <input className="input flex-1 font-mono text-xs" value={path} onChange={(e) => setPath(e.target.value)} />
