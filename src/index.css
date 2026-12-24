@@ -1128,7 +1128,7 @@ html[data-skin="paris"] {
   --sel: #c9dbea;
   --note: #dbe6ef;
   /* priority is an order within one blue that gets fuller and stands out more from the page, and an emergency leaves it for a warm coral. Vermilion was seen first too, but it was an alarm */
-  --prio-low: #d1d8de; --prio-medium: #8fa5b8; --prio-high: #86b9e4; --prio-urgent: #1d62c2; --prio-emergency: #ff8a6b;
+  --prio-low: #d1d8de; --prio-medium: #8fa5b8; --prio-high: #86b9e4; --prio-urgent: #0a55b8; --prio-emergency: #ff8a6b;
   --prio-low-fg: #45535f; --prio-medium-fg: var(--night); --prio-high-fg: var(--night); --prio-urgent-fg: #ffffff; --prio-emergency-fg: #4a1710;
 
   --font-body: "Bricolage Grotesque Variable", var(--font-sans);
