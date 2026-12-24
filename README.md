@@ -194,7 +194,7 @@ inherited by everything beneath it.
   through); a parent without its own date shows, in italics, the earliest deadline among
   its open tasks. Each row can carry a **priority** — Low, Medium, High, Urgent or
   Emergency — set from the detail panel or the row's right-click menu, and shown as a
-  coloured chip on the name; a group with no priority of its own shows, hollow, the
+  coloured chip on the name (in the Paris skin its first letter, with Emergency the brightest); a group with no priority of its own shows, hollow, the
   highest one still open beneath it. The header's sort control orders every sibling group
   by priority (highest first, ties broken on the deadline, no priority last), urgency
   (remaining effort per day until due), due date, progress, remaining effort or name;
@@ -325,8 +325,8 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
   Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and
   February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
-  that late. It changes the pictures, from the sky to the food on the tray, and no number. In summer it rains by day; in the dark theme
-  the rain is over and the fireflies are out.
+  that late. It changes the pictures, from the sky to the food on the tray, and no number. A summer's day is the
+  brightest of the year, and in the dark theme a summer's night has fireflies and fireworks over the river.
   Today's hours are a paper window at the foot of the menu that lights up from below.
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of

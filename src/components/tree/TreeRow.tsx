@@ -396,7 +396,7 @@ export const TreeRow = memo(function TreeRow({
                     className="menu-item flex items-center gap-2"
                     onSelect={() => patchNode(node.id, { priority: node.priority === lvl.rank ? null : lvl.rank })}
                   >
-                    <span className="dot h-2 w-2 shrink-0" style={{ background: priorityColor(lvl) }} />
+                    <span className="dot prio-dot h-2 w-2 shrink-0" data-letter={lvl.short} style={{ background: priorityColor(lvl), color: priorityInk(lvl) }} aria-hidden />
                     {lvl.label}
                     {node.priority === lvl.rank && <span className="ml-auto text-muted">✓</span>}
                   </ContextMenu.Item>
@@ -418,11 +418,13 @@ export const TreeRow = memo(function TreeRow({
 
 /** The level's own colour, unless the skin has another set for them. */
 const priorityColor = (lvl: PriorityLevel) => `var(--prio-${lvl.id}, ${lvl.color})`;
+const priorityInk = (lvl: PriorityLevel) => `var(--prio-${lvl.id}-fg, #fff)`;
 
 /**
  * Priority reads as a small coloured chip on the name rather than a column of
  * its own: the tree is already six columns wide and most rows never carry one.
- * It spells the level out, and falls back to a letter in a narrow window.
+ * It spells the level out, and falls back to a letter in a narrow window; the
+ * Paris skin always shows the letter. Either way it is read out in full.
  * An inherited chip (the highest still open underneath a group) is drawn
  * hollow, the same distinction the Due column makes with italics.
  */
@@ -436,10 +438,12 @@ export function PriorityChip({ priority }: { priority: EffectivePriority }) {
       data-level={lvl.id}
       data-inherited={priority.inherited}
       title={title}
+      role="img"
+      aria-label={title}
       style={
         priority.inherited
           ? { color: "var(--fg)", borderColor: priorityColor(lvl), background: "transparent" }
-          : { color: `var(--prio-${lvl.id}-fg, #fff)`, borderColor: priorityColor(lvl), background: priorityColor(lvl) }
+          : { color: priorityInk(lvl), borderColor: priorityColor(lvl), background: priorityColor(lvl) }
       }
     >
       <span className="chip-word">{lvl.label}</span>
@@ -498,4 +502,28 @@ export function fmtEffort(n: number): string {
 export function shortUnit(u: string): string {
   const m: Record<string, string> = { hours: "h", pages: "pg", problems: "pr", chapters: "ch" };
   return m[u.toLowerCase()] ?? u.slice(0, 3);
+}
+
+/** Setting a priority by its letter, for the skin that shows it as one. The letter that is on takes it off again. */
+export function PriorityPicker({ rank, onPick }: { rank: number | null; onPick: (rank: number | null) => void }) {
+  const on = priorityOfRank(rank);
+  return (
+    <div className="prio-pick">
+      <button aria-pressed={on === null} aria-label="No priority" title="No priority" onClick={() => onPick(null)}>
+        –
+      </button>
+      {PRIORITY_LEVELS.map((lvl) => (
+        <button
+          key={lvl.id}
+          aria-pressed={on === lvl}
+          aria-label={lvl.label}
+          title={lvl.label}
+          style={{ "--level": priorityColor(lvl), "--level-fg": priorityInk(lvl) } as React.CSSProperties}
+          onClick={() => onPick(on === lvl ? null : lvl.rank)}
+        >
+          {lvl.short}
+        </button>
+      ))}
+    </div>
+  );
 }

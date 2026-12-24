@@ -179,7 +179,7 @@ data to show: they are the table of contents of that page.
     * *Settings, the shelves.* One thing for every section, and a click goes there: a daruma for the targets, because it gets its second eye when a goal is reached; incense for
       the timer, because time was once sold by the stick.
   * *The pictures tell the time of year, and nothing else does.* By the date or as chosen in the settings, every season is a print of its own, with its
-    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, a shower with umbrellas and then the fire on the
+    own sky, hills, ground and flowers, and with what people do then: swallows and rice dumplings on sticks, dinner over the river with fireworks and the fire on the
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
@@ -190,11 +190,18 @@ data to show: they are the table of contents of that page.
     spring, hydrangeas in summer, colour in autumn, snow in winter. They were loose ovals that floated on the hills, moved with the season and were gone in
     winter. What lies further back is drawn first, and every tree stands on its hill. At night the swallows and gulls sleep, the geese are pale, white moonflowers open where
     the morning glories were, some people carry a lantern, and the maples no longer glow.
-  * *Summer is a shower.* By day it was the one season without a colour of its own: the green and blue of spring, only stronger, and nothing in the air.
-    Now it rains in the afternoon, in two slants of thin lines, and hydrangeas are to it what the cherry is to spring. One bush has one colour, and its
-    heads leave room for the leaves. By night the rain is over, and the fireflies and the fire on the hill are there as before: they were the best of it.
-    What the rain does, it does everywhere: umbrellas, the paper on the wind chime and the lines lean the same way, no guests sit on the decks, and
-    drops leave rings on the river and on the gravel. Behind the headline the rain is thinner. (Hiroshige)
+  * *Summer is the brightest day.* It was a shower for a day, with umbrellas and a grey sky, and nobody wants the best season to be the darkest. Now the
+    sky is clear and turns white at the horizon, clouds tower over the hills, and the green is young and in full sun: the picture is lighter than the one of
+    spring, and `src/test/kyoto.test.ts` keeps it so. People carry parasols of oiled paper, held straight up against the sun, as they do in
+    a Japanese summer. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
+    for the leaves.
+  * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open over the
+    decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
+    share of all work, beside the next steps. In the garden they open in the gap between two trees, and from the veranda they are seen over the wall. Every
+    tree stands in front of them. They took the place of a cloud, and there are fewer fireflies than before, so that one thing leads. They do not move. (Hiroshige)
+  * *Nothing grows in the river.* A hydrangea stood in its bend, because the large bushes were placed by hand and only the wild ones were checked. Now whatever grows,
+    walks or stands on the ground is measured against the banks, and a place in the water stops the drawing. In a window that ends in the river
+    the large tree at the right edge is left out.
   * *Red is a seal.* The menu, the buttons and the cards have no red, so a filled seal can only be a missed deadline. The stamps in the book have the colour of
     their project for the same reason. (Pastoureau)
   * *Two mixes of every project colour*, for paper and for the night. `src/test/design.test.ts` checks that each shows on its ground and carries the name of its avenue.
@@ -274,7 +281,8 @@ data to show: they are the table of contents of that page.
   * *Red once.* The only red in this skin is a project past its deadline, on the dashboard.
     Late tasks, short projections and warnings are amber, and a late one is filled in so that it
     does not look like one due tomorrow. Deleting is plain ink, and priority
-    runs from light to dark in one blue, because it is an order. A project can still be given
+    stays in one blue, because it is an order, with one step out of it: an emergency is vermilion. It was a bright blue first, and was lost among
+    blue buttons, blue rows and blue projects. A project can still be given
     red by hand. (Pastoureau, Bertin)
   * *A way through the menu.* The menu is the deepest blue of the picture and keeps its place in both
     themes. The open screen is an arch cut through to the page, on the dashboard to the sky.
@@ -286,13 +294,15 @@ data to show: they are the table of contents of that page.
     anywhere. A project is a line in its colour, a task a station on it, a group a branch, so the line shows what belongs
     together. It stands where a row had a handle, an arrow and a dot, so there is less on a row than before. A tick is
     a finished station, a broken ring a blocked one, the wide ring the task to do next. (Williams, Norman)
-  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is a word and not a filled pill, in the tree and on Focus, because ten pills
-    were the darkest marks on the page and the names came after them, and a project does not repeat the priority of a task that is listed
+  * *Beautiful, but not rich.* This skin is for people who like it calm. Priority is one letter on a small square, L M H U E, wherever it is shown and in the
+    details pane where it is set. The menu on a row has the words beside the letters, and pointing at a letter names it. Emergency is the brightest of them in both themes and never hollow,
+    so a closed project shows it too; low hardly leaves the page. Whole words, ten of them, came before the names, and a project does not repeat the priority of a task that is listed
     under it. Percentages are whole; the details pane has the decimal. (Wathan and Schoger)
   * *One picture above the list.* Every open project is a line there too. All are equally long, and the strong colour covers the
     percent of the project; `src/test/walk.test.ts` measures it. The lines set out from the Arc de Triomphe, where the
     avenues really do fan out, thin until the measuring starts. The arch was chosen over a tower because every tower in this skin
-    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. The map
+    shows how far something is, and a plain one would read as nothing done. The arch and the pale Seine stand for nothing. In the dark
+    theme the arch is lit from its foot and the evening sky stands in it: in grey stone, its dark panels and its black opening were the eyes and the mouth of an empty house. The map
     scrolls away with the list and stays out of a low window. (Tufte, Cleveland and McGill)
   * *One line for the deadlines.* Focus has the tasks in the order to do them, and a list in that order cannot show which days are full.
     So above it runs the strip that hangs over the doors of a carriage: a station is a day, as far along as it is away. A departure
