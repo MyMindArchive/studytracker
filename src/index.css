@@ -1281,6 +1281,11 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   .river-trees, .river-folk { opacity: 0.6; }
   .river-bank { position: absolute; top: 0; left: calc(var(--at) - 112.5rem); width: 225rem; height: calc(var(--lane) - 1.375rem); mask: linear-gradient(#000 45%, transparent), repeating-linear-gradient(#000 0 4px, transparent 4px 5.5px); mask-composite: intersect; }
   .seine-folk { z-index: 1; overflow: visible; } /* their feet are on the edge of the bank, in front of the trees */
+  /* a step to the right of the tower's foot, which is 19.7% of its height from the middle. Where that would be in front of the first
+     lamp, on a very high screen, they move to its other side. A plain class, so that it holds for their reflection too, and minus,
+     because they are drawn facing the other way. */
+  .hen-and-fox { transform: translateX(calc(-1 * var(--friends))); }
+  .seine { --foot: calc(var(--tower) * 0.197); --friends: calc(var(--foot) + min(var(--tower) * 0.03, 14px) + clamp(0px, (var(--foot) - 158px) * 999, max(0px, 200px - var(--foot)))); }
   .seine-tower { grid-area: 1 / 1; position: relative; isolation: isolate; }
   .seine .tower { position: absolute; left: calc(var(--at) - var(--tower) * 0.2182); bottom: 0; height: var(--tower); }
   .tower-level {

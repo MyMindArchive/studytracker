@@ -94,7 +94,7 @@ function Boat() {
 /**
  * A fair day on the Seine. The Eiffel Tower in the middle is gold up to the share `overall` that is
  * done, and `label` says of what: all work on the dashboard, this session on the timer. There it is
- * `quiet`: no boats, no passers-by, only the hen and the fox under the arch. Every project is a boat on its way to the pier: all start from one line
+ * `quiet`: no boats, no passers-by, only the hen and the fox beside the tower. Every project is a boat on its way to the pier: all start from one line
  * and the way is equally long for each, so they compare by position. The flag ahead of a boat is
  * where its pace gets it by the deadline. Hidden from screen readers: whatever shows it says
  * the same in words.

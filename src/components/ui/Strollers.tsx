@@ -106,22 +106,21 @@ const HenAndFox = () => (
 /**
  * Where they are on the far bank, from the middle of the tower: apart from each other, clear of the
  * lamps and of the number that stands beside the tower, and turned towards it. The second value is the
- * direction.
+ * direction. The hen and the fox are drawn from the tip of her beak, because the stylesheet, which knows how
+ * large the tower is, sets them down beside its right foot (.hen-and-fox).
  */
 const PLACES: [number, 1 | -1, () => ReactNode][] = [
   [-426, 1, Couple],
   [-240, 1, Reader],
-  [115, -1, HenAndFox],
+  [15, -1, HenAndFox],
   [186, -1, Cyclist],
   [398, -1, ParentAndChild],
 ];
 
-/** On the timer the two friends are the only company. They sit under the arch, which leaves them room however large the tower is. */
-const UNDER_THE_ARCH: typeof PLACES = [[2, -1, HenAndFox]];
-
+/** `quiet` is the timer, where the two friends are the only company. */
 export const Strollers = ({ quiet }: { quiet?: boolean }) => (
   <>
-    {(quiet ? UNDER_THE_ARCH : PLACES).map(([x, way, Who]) => (
+    {PLACES.filter(([, , Who]) => !quiet || Who === HenAndFox).map(([x, way, Who]) => (
       <g key={x} transform={`translate(${x} 0) scale(${way} 1)`}>
         <Who />
       </g>
@@ -144,14 +143,14 @@ export const Birds = () => (
   </g>
 );
 
-/** Somebody with a cat on the near quay, seen from behind: they look where you look, at the boats. */
+/** Somebody with a cat on the near quay, seen from behind: they look where you look, at the boats. The coat is light, or the black hair would be lost at night. */
 export const Onlooker = () => (
   <svg className="onlooker" viewBox="-8.5 -23 35 23" aria-hidden>
-    <path style={fill("coat")} d="M-8 0Q-8.6-12-3.4-14.4Q0-15.6 3.4-14.4Q8.6-12 8 0Z" />
-    <path style={fill("hair-2")} d="M-3.9-19a3.9 3.9 0 0 1 7.8 0q.3 5-1 6.6h-5.8q-1.3-1.6-1-6.6z" />
+    <path style={fill("denim")} d="M-8 0Q-8.6-12-3.4-14.4Q0-15.6 3.4-14.4Q8.6-12 8 0Z" />
+    <path style={fill("hair-1")} d="M-3.9-19a3.9 3.9 0 0 1 7.8 0q.3 5-1 6.6h-5.8q-1.3-1.6-1-6.6z" />
     <g transform="translate(17 0)">
-      <path style={fill("fur")} d="M-4.6 0Q-5.2-8-2.2-10.4L-2.8-14.6L-1-13.4H1L2.8-14.6L2.2-10.4Q5.2-8 4.6 0Z" />
-      <path style={line("fur", 1.4)} d="M3.6-.8Q7.5-1 8.4-3.6" />
+      <path style={fill("fox")} d="M-4.6 0Q-5.2-8-2.2-10.4L-2.8-14.6L-1-13.4H1L2.8-14.6L2.2-10.4Q5.2-8 4.6 0Z" />
+      <path style={line("fox", 1.4)} d="M3.6-.8Q7.5-1 8.4-3.6" />
     </g>
   </svg>
 );
