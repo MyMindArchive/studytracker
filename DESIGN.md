@@ -197,7 +197,9 @@ data to show: they are the table of contents of that page.
     is painted or pressed: the poster, the menu, the timer's dial, buttons. A colour
     looks strongest beside a neutral one, so it needs less room. (Albers, Wathan and Schoger)
   * *A hen and a fox beside the tower.* They are friends, sit on the bank of the dashboard's river and look up. They stand for nothing, like everybody on
-    the bank, and are a little larger than life, or nobody would know them. On the timer you are alone with the tower.
+    the bank, and are a little larger than life, or nobody would know them. On the timer they are the only company, and sit
+    under the arch: the tower grows with the window there, and that is the one place it never grows into. They do not move, so they do not
+    take your eye off the work.
   * *Calm, but not grey.* A clear sky with a few clouds, still water, no movement. In
     [an experiment on colour and emotion](https://pubmed.ncbi.nlm.nih.gov/7996122/) lighter colours were
     both more pleasant and less arousing, and blue, blue-green and green were among the
@@ -213,7 +215,8 @@ data to show: they are the table of contents of that page.
     is too narrow for three columns it steps to the right. (Palmer, Arnheim)
   * *A counterweight for the headline.* A thing weighs more the farther it is from the middle and
     the more it stands alone. So the large cloud stands alone far out on the right, and so does the
-    pier. (Poore)
+    pier. On the left the sky is empty in a wide window, because a long headline reaches as far as the mast; in a
+    narrow one, and on the timer, a small cloud stands there until the number climbs into its place. (Poore)
   * *Large and small together.* The trees stand in clumps, and stay low by the tower so that the sky shows
     through its arch. (Dow)
   * *The picture is the chart.* The tower is all work together, gold from the ground up to the
@@ -230,8 +233,8 @@ data to show: they are the table of contents of that page.
     and three birds, in tones the picture has already, about as high as a third of a lamp, and next to nothing of them is left when you
     blur the picture. A version with 35 people was tried and was only noise at the foot of the tower. We look at people
     before anything else, so they show no face up close: the one near you, with the cat, sits with the back to you
-    and looks at your boats, as you do. Nobody is on the water, where everything is a project, and nobody moves. On the timer
-    you are alone with the tower. (Poore)
+    and looks at your boats, as you do. Nobody is on the water, where everything is a project, and nobody moves. The timer
+    has no people, only the hen and the fox. (Poore)
   * *A large tower and a small clock.* On the timer the same view fills a window as high as the screen, and the
     clock with its buttons is small beside it. A running clock draws the eye again and again and says
     little; how far the tower is gold can be seen from across the room. It is lit up to the goal of a count-up, through

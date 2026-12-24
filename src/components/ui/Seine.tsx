@@ -47,10 +47,13 @@ const ROOFS = (() => {
   return `${d}V${FOOT}Z`;
 })();
 
-/** Two clouds, about 100 wide: flat underneath, as they are on a fair day. The second path is the shade along the foot. */
+/**
+ * Two clouds, about 100 wide: flat underneath, as they are on a fair day. The second path is the shade
+ * along the foot. It is cut to the shape of its cloud, so it can be drawn past the edge.
+ */
 const CLOUDS = [
-  ["M8 34a10 10 0 0 1 1-19a14 14 0 0 1 20-8a19 19 0 0 1 34-1a14 14 0 0 1 21 7a11 11 0 0 1 9 21z", "M8 34a10 10 0 0 1-7-8c8 3 14-1 19-1c6 0 10 4 18 3c9-1 12-5 21-4c8 1 13 5 21 3c7-1 11-4 20-2a11 11 0 0 1-7 9z"],
-  ["M6 24a8 8 0 0 1 2-15a15 15 0 0 1 26-3a12 12 0 0 1 20 3a10 10 0 0 1 16 3a7 7 0 0 1 2 12z", "M6 24a8 8 0 0 1-6-7c9 4 14 0 21 0c8 0 12 3 20 2c7-1 13-3 20-2c6 1 10 2 17 1a7 7 0 0 1-6 6z"],
+  ["M8 34a10 10 0 0 1 1-19a14 14 0 0 1 20-8a19 19 0 0 1 34-1a14 14 0 0 1 21 7a11 11 0 0 1 9 21z", "M-6 34v-10c12 5 21 1 26 1c6 0 10 4 18 3c9-1 12-5 21-4c8 1 13 5 21 3c7-1 14-4 26-2v9z"],
+  ["M6 24a8 8 0 0 1 2-15a15 15 0 0 1 26-3a12 12 0 0 1 20 3a10 10 0 0 1 16 3a7 7 0 0 1 2 12z", "M-6 24v-8c12 5 20 1 27 1c8 0 12 3 20 2c7-1 13-3 20-2c6 1 12 2 23 0v7z"],
 ] as const;
 /**
  * Where they stand, measured from the tower: which one, x, y, size. The headline has the left side, and
@@ -90,23 +93,28 @@ function Boat() {
 
 /**
  * A fair day on the Seine. The Eiffel Tower in the middle is gold up to the share `overall` that is
- * done, and `label` says of what: all work on the dashboard, this session on the timer, where no
- * boats sail. Every project is a boat on its way to the pier: all start from one line
+ * done, and `label` says of what: all work on the dashboard, this session on the timer. There it is
+ * `quiet`: no boats, no passers-by, only the hen and the fox under the arch. Every project is a boat on its way to the pier: all start from one line
  * and the way is equally long for each, so they compare by position. The flag ahead of a boat is
  * where its pace gets it by the deadline. Hidden from screen readers: whatever shows it says
  * the same in words.
  */
-export const Seine = memo(function Seine({ lanes, overall, label, active }: { lanes: (Measure & { color: string })[]; overall: number; label?: string; active: string | null }) {
+export const Seine = memo(function Seine({ lanes, overall, label, active, quiet }: { lanes: (Measure & { color: string })[]; overall: number; label?: string; active: string | null; quiet?: boolean }) {
   const ways = lanes.map((m) => ({ ...m, now: m.parts.find((p) => !p.soft)?.to ?? 0, lands: m.parts.at(-1)?.to ?? 0 }));
   const high = overall > 0.82;
   const id = useId();
   return (
     <div className="seine" data-high={high} data-upper={overall > 0.6} data-dark={overall <= 0} style={{ "--share": overall, "--reach": towerReach(high ? overall - 0.16 : overall) } as React.CSSProperties}>
       <svg className="seine-clouds" viewBox={`0 0 ${BANK} 240`} aria-hidden>
+        {CLOUDS.map(([shape], i) => (
+          <clipPath key={i} id={`${id}cloud${i}`}>
+            <path d={shape} />
+          </clipPath>
+        ))}
         {SKY.map(([which, x, y, size]) => (
           <g key={x} className={x < 0 ? "cloud-left" : x < 100 ? "cloud-mast" : undefined} transform={`translate(${BANK / 2 + x} ${y}) scale(${size})`}>
             <path d={CLOUDS[which][0]} />
-            <path className="cloud-shade" d={CLOUDS[which][1]} />
+            <path className="cloud-shade" d={CLOUDS[which][1]} clipPath={`url(#${id}cloud${which})`} />
           </g>
         ))}
       </svg>
@@ -137,11 +145,13 @@ export const Seine = memo(function Seine({ lanes, overall, label, active }: { la
       </svg>
       <svg className="seine-folk" viewBox={`0 0 ${BANK} ${FOOT}`} aria-hidden>
         <g id={`${id}folk`} transform={`translate(${BANK / 2} ${FOOT + 2})`}>
-          <Strollers />
+          <Strollers quiet={quiet} />
         </g>
-        <g transform={`translate(${BANK / 2} ${FOOT})`}>
-          <Birds />
-        </g>
+        {!quiet && (
+          <g transform={`translate(${BANK / 2} ${FOOT})`}>
+            <Birds />
+          </g>
+        )}
       </svg>
       <div className="seine-tower">
         <Tower share={overall} className="tower" />

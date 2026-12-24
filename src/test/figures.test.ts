@@ -400,6 +400,14 @@ describe("the boats on the Seine", () => {
     expect(draw([part(0, 1)], 0.97)).toContain('data-high="true"');
   });
 
+  it("leaves only the hen and the fox beside the tower of the timer", () => {
+    const folk = (quiet: boolean) => renderToStaticMarkup(createElement(Seine, { lanes: [], overall: 0.5, active: null, quiet })).match(/<svg class="seine-folk".*?<\/svg>/)![0];
+    expect(folk(true)).toContain("hen-and-fox");
+    expect(folk(true).match(/scale\(-?1 1\)/g)).toHaveLength(1);
+    expect(folk(true)).not.toContain('class="birds"');
+    expect(folk(false).match(/scale\(-?1 1\)/g)).toHaveLength(5);
+  });
+
   it("is an empty river without projects", () => {
     const html = renderToStaticMarkup(createElement(Seine, { lanes: [], overall: 0, active: null }));
     expect(html).not.toMatch(/finished|of all work done|class="boat"/);
@@ -603,5 +611,31 @@ describe("the Eiffel Tower", () => {
     }
     // over the top from left to right, and back underneath
     expect(arch).toMatch(/^M-41\S* \S+A41 41 0 0 1 41\S* \S+H37A37 37 0 0 0 -37/);
+  });
+
+  const [iron, braces, floors] = [...renderToStaticMarkup(createElement(Tower, { share: 0 })).matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+  const points = (path: string) => [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+  it("lets the legs meet where the shaft begins", () => {
+    // the right leg starts with its inner side, from the ground up
+    const inside = points(iron.split("Z")[1]).slice(0, 41);
+    expect(inside.at(-1)).toEqual([0.4, 140]);
+    expect(inside.every(([x], i) => i === 0 || x < inside[i - 1][0])).toBe(true);
+  });
+
+  it("ends the shaft inside the lantern, where nothing pale looks out behind the cupola", () => {
+    expect(Math.min(...points(iron.split("Z")[2]).map(([, y]) => y))).toBeGreaterThan(330 - 281);
+  });
+
+  it("stands the mast in the cupola without a hole", () => {
+    const mast = floors.split("Z").find((part) => part.includes(" 0H"))!;
+    expect(mast).toMatch(/^M1\.00 \S+H-1L-0\.4 0H0\.4$/); // clockwise, like the cupola
+  });
+
+  it("keeps the ribs of the arch off the legs", () => {
+    // the short strokes that are neither upright nor in the legs' panels
+    const ribs = braces.split("M").filter(Boolean).map((d) => points(`M${d}`)).filter((l) => l.length === 2 && Math.abs(Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) - 4) < 0.02);
+    expect(ribs.length).toBeGreaterThan(5);
+    for (const [, [x, y]] of ribs) expect(Math.abs(x)).toBeLessThan(26.6 + (y - 300) * 0.4);
   });
 });
