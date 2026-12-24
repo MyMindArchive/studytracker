@@ -247,7 +247,7 @@ inherited by everything beneath it.
   running clock is already counted in, there and at the foot of the menu.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
-  when untagged time exceeds the threshold setting.
+  when untagged time exceeds the threshold setting. Assigning and deleting can be undone.
 * **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine
   or on Ha Long Bay, or lotus in a pond, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
@@ -335,6 +335,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   Focus has a line of its own: the next three weeks, with a station for every day on which something is due and a ring for each task.
   Overdue tasks wait before today, and the end of the line says how many are due later or have no date. Its header adds up the work due
   in the seven days from today, with what is overdue, against the hours your daily target gives in that time.
+  The inbox shows every day with something to sort from morning to evening, with all you did on it, and asks what the dark session was.
+  Press one of the three tasks you worked on closest to it, or pick another; it goes on to the next one. Click any dashed session to ask
+  about that one, and **Show as a list** for many at once. A narrow window has the list.
 * **Ha Long Bay**: the bay in Vietnamese lacquer, gold leaf by day, black lacquer and a gold moon at night, headings in
   Phudu. Every project is a boat, and its sail takes the project's colour from the foot up as the work gets done; a
   finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one

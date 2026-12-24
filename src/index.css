@@ -1505,6 +1505,48 @@ html[data-skin="paris"] .tree-grid .due:not([data-tone], :hover) { opacity: 0; }
 .due-stop:hover .metro-stop { stroke-width: 3.5; }
 .due-stop .metro-stop[data-blocked="true"] { stroke-dasharray: 3.2 2.56; }
 .due-reach { fill: transparent; }
+/* Inbox: a day with something to sort is a row of hours. What is sorted has its colour, what is not is a dashed gap, and the
+   dark one is asked about. The question stays in sight while the days scroll. */
+.days { container: days / inline-size; --dates: 7rem; padding: 0 1.25rem 2rem; }
+.days-head { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--border); background: var(--bg); }
+.days-ask { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: end; gap: 1rem 1.5rem; padding: 1.5rem 0 1.25rem; }
+.days-what { align-self: center; }
+.days-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.625rem; margin-top: 0.625rem; }
+.days-answer { justify-content: flex-start; gap: 0.75rem; padding: 0.625rem 0.875rem; text-align: left; }
+.days-answer:hover { border-color: var(--accent); }
+.days-stop { flex: none; width: 0.875rem; height: 0.875rem; border: 4px solid var(--way); border-radius: 50%; }
+.days-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
+.days-why { display: block; overflow: hidden; font-size: var(--text-xs); line-height: 1rem; font-weight: 400; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.days-why::first-letter { text-transform: uppercase; }
+.days-else { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.125rem; grid-column: 4; }
+.days-else .btn { border: 0; }
+.days-other { width: 8.5rem; border-color: transparent; background: transparent; color: var(--accent); font-weight: 500; }
+.days-other:hover { background: var(--panel-2); }
+@container days (width < 62rem) {
+  .days-ask { grid-template-columns: minmax(0, 1fr); }
+  .days-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.875rem; }
+}
+/* a low window keeps its height for the days */
+@media (height < 36rem) { .days-head { position: static; } }
+.days-axis { position: relative; height: 1.375rem; margin-left: var(--dates); font-size: var(--text-xs); line-height: 1rem; color: var(--muted); }
+.days-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.days-axis span[data-end="from"] { transform: none; }
+.days-axis span[data-end="to"] { transform: translateX(-100%); }
+.days-row { position: relative; border-bottom: 1px solid var(--border); }
+.days-date { position: absolute; top: 0.625rem; left: 0; font-size: var(--text-sm); line-height: 1.25rem; white-space: nowrap; }
+.days-line { position: absolute; inset: 0 0 0 var(--dates); }
+.days-line :is(.days-block, .days-gap) { position: absolute; height: 1.5rem; border-radius: 3px; }
+.days-block { background: var(--way); }
+/* typed in afterwards: how long is right, at what time is not known */
+.days-block[data-hand="true"] { background: color-mix(in srgb, var(--way) 30%, transparent); box-shadow: inset 0 0 0 1.5px var(--way); }
+.days-gap { border: 1.5px dashed var(--fg); background: var(--panel); font-size: var(--text-xs); line-height: 1; font-weight: 600; white-space: nowrap; cursor: pointer; scroll-margin: 15rem 0 3rem; }
+.days-gap[data-hand="true"] { border-style: dotted; }
+/* a session of a minute still has to be hit */
+.days-gap::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 50%; width: max(100% + 3px, 24px); transform: translateX(-50%); }
+.days-gap:hover { background: var(--panel-2); }
+.days-gap[aria-pressed="true"] { border-style: solid; background: var(--fg); color: var(--bg); }
+.days-gap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.days-label { position: absolute; overflow: hidden; font-size: var(--text-xs); line-height: 1rem; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
 /* the line says when things are due, so the list only says what order it is in */
 html[data-skin="paris"] .focus-how { display: none; }
 /* its first row is the wide ring, and the one button that is filled */

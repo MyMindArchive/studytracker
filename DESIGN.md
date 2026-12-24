@@ -292,6 +292,15 @@ data to show: they are the table of contents of that page.
     * *The line is no project.* It has the blue of the skin, and the colours are left to the rings. `src/test/dueLine.test.ts` measures the distances.
     * *A sum, not a count.* The header sets the hours of work due in seven days against the hours meant for them, and is amber
       once they do not fit. (Few)
+  * *The inbox reminds you.* An old session is hard to sort because you have to remember it, not because it takes a click. So each day with
+    something to sort is a row from morning to evening, with all that was done on it, and a session without a task is a gap in a dashed line.
+    One question at a time without the days, a list with a guess in every row and a map to click on were drawn beside it. The question
+    hid what came before and after, the list made it easy to agree to a wrong guess, and the map was larger than the job. (Norman)
+    * *Three answers with their reasons.* They are the tasks worked on closest to the session, and each says how close. The question goes on to the next
+      session by itself, and a wrong answer has its way back beside it. The rounds of one cycle are asked about once, as the timer does.
+    * *A typed time is not a clock time.* An entry made by hand is drawn pale, with its length right and its place as it was typed, and it counts as an answer for
+      its day and not for its hour. `src/test/days.test.ts` measures the blocks and that no two names touch.
+    * *The list stays.* It is one click away, for many sessions at once and for notes, and it is what a narrow window shows.
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
 * **Ha Long Bay**: the bay in lacquer, by day on gold leaf and by night on black. It took the place of Mont-Saint-Michel.
