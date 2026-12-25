@@ -2674,7 +2674,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .forge-sparks { left: 2.064%; top: 49.626%; width: 96.303%; height: 38.864%; --cells: 15; }
   .forge-steel { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 26; }
   .forge-over { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 16; }
-  .forge-done { left: 27.515%; top: 20.329%; width: 68.1%; height: 65.77%; }
+  .forge-done { left: 11.694%; top: 4.783%; width: 86.672%; height: 83.707%; }
   .forge .forge-done { background: var(--k-forge-done) 0 0 / 100% 100%; } /* instead of all the others, when the session is over */
   .forge-steel { background-image: var(--k-forge-steel); } .forge-over { background-image: var(--k-forge-over); }
   /* most of the weight, and not needed before somebody starts the clock; the first four seconds of a blow are quiet, so it is there in time */
