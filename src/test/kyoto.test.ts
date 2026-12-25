@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { Avenue } from "../components/kyoto/Avenue";
 import { Chest } from "../components/kyoto/Chest";
+import { Festival } from "../components/kyoto/Festival";
 import { Forge } from "../components/kyoto/Forge";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
@@ -12,7 +13,7 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, BLOW, chestSteps, cloth, isForge, pages, parcel, PARCELS, posts, seasonOf, shelve, STEELS } from "../lib/kyoto";
+import { AVENUES, BLOW, chestSteps, cloth, LARGEST, nightOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -184,6 +185,7 @@ describe("the forge", () => {
   type Drawn = Record<"back" | "steel" | "man" | "fire" | "fox" | "sparks", string>;
   const art = createRequire(import.meta.url)("../../art/kyoto/forge.cjs") as {
     forge: (at: object, share: number) => Drawn;
+    DONE: object;
     FRAMES: { ms: number }[];
     STEEL: number;
     cells: Record<string, unknown[]>;
@@ -191,20 +193,29 @@ describe("the forge", () => {
   };
 
   it("is there on an autumn night and at no other time", () => {
-    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(isForge(season, dark)).toBe(season === "autumn" && dark);
-    expect(isForge(undefined, true)).toBe(false);
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "forge").toBe(season === "autumn" && dark);
+    expect(nightOf(undefined, true)).toBeNull();
   });
 
   it("draws the steel out as far as the session is, and strikes only while the clock runs", () => {
     const html = (share: number, busy: boolean, label?: string) => renderToStaticMarkup(createElement(Forge, { share, busy, label }));
     expect(html(0, false)).toContain("--cell:0");
     expect(html(0.44, true, "of 25 min")).toContain("--cell:11");
-    expect(html(1, true, "of 25 min")).toContain(`--cell:${STEELS - 1}`);
     expect(html(0.44, true, "of 25 min")).toContain("44%");
+    expect(html(0.995, true, "of 25 min")).toContain(`--cell:${STEELS - 1}`);
     expect(html(0, false)).not.toContain("garden-label");
     expect(html(0.44, false, "of 25 min")).toContain('data-busy="false"');
 // what moves is not even loaded before
     for (const part of ["fire", "fox", "smith", "sparks"]) expect([...css.matchAll(new RegExp(`(\\S+ \\S+) \\{ background-image: var\\(--k-forge-${part}\\); \\}`, "g"))].map((m) => m[1])).toEqual([`.forge[data-busy="true"] .forge-${part}`]);
+  });
+
+  it("has a finished sword at the end, and nobody strikes it any more", () => {
+    const html = renderToStaticMarkup(createElement(Forge, { share: 1, busy: true, label: "of your 2h goal" }));
+    expect(html).toContain("forge-done");
+    expect(html).toContain('data-busy="false"');
+    expect(html).not.toMatch(/forge-(steel|sparks|smith|fox)/);
+    expect(renderToStaticMarkup(createElement(Forge, { share: 0.995, busy: true }))).not.toContain("forge-done");
+    expect(art.forge(art.DONE, 1).steel).toBe("");
   });
 
   it("changes nothing but the steel with the session", () => {
@@ -226,10 +237,54 @@ describe("the forge", () => {
   });
 });
 
+describe("the river festival", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const art = createRequire(import.meta.url)("../../art/kyoto/festival.cjs") as { SHOW: { at: number; span: number; q: number }[]; lightOf: (share: number) => number };
+  const html = (share: number, label?: string) => renderToStaticMarkup(createElement(Festival, { share, label }));
+
+  it("is there on a summer night and at no other time", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "festival").toBe(season === "summer" && dark);
+  });
+
+  it("opens one firework after the other, and loads none before the clock starts", () => {
+    expect(html(0)).not.toContain("festival-");
+    expect(html(0.01, "of 25 min")).toContain("festival-rocket");
+    const lit = (share: number) => [...html(share).matchAll(/festival-ripples/g)].length;
+    expect([0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8, 0.995, 1].map(lit)).toEqual([0, 1, 2, 3, 4, 5, 6, 6, 7]);
+    expect(html(0.44, "of 25 min")).toContain("44%");
+  });
+
+  it("keeps the largest for the goal, with a rocket on its way there", () => {
+    expect(html(0.995)).toContain("festival-rise");
+    // and no 100% before it is there
+    expect(html(0.995, "of 25 min")).toContain("99%");
+    expect(html(0.29, "of 25 min")).toContain("29%");
+    expect(html(0.995)).not.toMatch(/festival-(willow|burst6)/);
+    expect(html(1)).toContain("festival-willow");
+    expect(html(1)).not.toContain("festival-rise");
+    // it opens in front of whoever was there, not again for whoever comes back
+    expect(html(1)).not.toContain(`festival-burst${LARGEST}`);
+    expect(sky(1).lit).toBeGreaterThan(sky(0.995).lit + 0.2);
+  });
+
+  it("goes from small to large, low before high, and never leaves the sky without news for long", () => {
+    const { SHOW: show } = art;
+    expect(Math.max(...show.map((o) => o.q))).toBe(show[LARGEST].q);
+    expect(show.slice(0, 5).map((o) => o.q)).toEqual(show.slice(0, 5).map((o) => o.q).sort((a, b) => a - b));
+    show.slice(1, LARGEST).forEach((o, i) => expect(o.at - show[i].at - show[i].span).toBeLessThan(0.03));
+  });
+
+  it("has times and places that follow the drawing", () => {
+    expect(SHOW).toEqual(art.SHOW.map(({ at, span }) => [at, span]));
+    for (const share of [0, 0.1, 0.5, 0.9, 1]) expect(sky(share).lit).toBeCloseTo(art.lightOf(share));
+    for (const part of ["lit", "rocket", "rise", "willow", ...SHOW.flatMap((_, i) => [`burst${i}`, `ripples${i}`, `glow${i}`])]) expect(css).toMatch(new RegExp(`\\.festival-${part} \\{ left: `));
+  });
+});
+
 describe("the signs", () => {
   it("have every one of their characters in the skin's own font", () => {
     const known = readFileSync(new URL("../../art/kyoto/kanji.py", import.meta.url), "utf8").match(/^T='(.+)'$/m)![1];
-    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
+    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "Festival", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
     const used = files.flatMap((f) => [...readFileSync(new URL(f, import.meta.url), "utf8")].filter((c) => /\p{Script=Han}|\p{Script=Hiragana}/u.test(c)));
     expect(new Set(used).size).toBeGreaterThan(20);
     expect([...new Set(used)].filter((c) => !known.includes(c))).toEqual([]);

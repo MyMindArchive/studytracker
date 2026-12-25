@@ -13,17 +13,17 @@ import { fmtClock } from "../../lib/time";
 import { childrenOf } from "../../lib/rollup";
 import { MOD } from "../../lib/keys";
 import { cn } from "../../lib/cn";
-import { useForge } from "../../lib/kyoto";
+import { type Night, useNight } from "../../lib/kyoto";
 import { isNumber, NAV, navStep, navWidth, readJson, useHorizontalDrag, writeJson } from "../../lib/resize";
 
 /**
  * `keys` goes in the tooltip. `room` is the stop the screen is on the walk through the Louvre, `place` and `sign` where
- * it is in Kyoto, and `forge` the same on an autumn night there; the skin that is one shows it.
+ * it is in Kyoto, and `nights` the same on a summer and an autumn night there; the skin that is one shows it.
  */
-const VIEWS: { id: View; label: string; room: string; place: string; sign: string; forge?: { place: string; sign: string }; icon: typeof ListTree; keys?: string }[] = [
+const VIEWS: { id: View; label: string; room: string; place: string; sign: string; nights?: Record<Night, { place: string; sign: string }>; icon: typeof ListTree; keys?: string }[] = [
   { id: "tree", label: "Tree", room: "the plan", place: "the chest", sign: "箪笥", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
   { id: "focus", label: "Focus", room: "the stairs", place: "the garden path", sign: "露地", icon: Target },
-  { id: "timer", label: "Timer", room: "the studio", place: "the stone garden", sign: "石庭", forge: { place: "the forge", sign: "鍛冶" }, icon: TimerIcon, keys: "Space start / pause" },
+  { id: "timer", label: "Timer", room: "the studio", place: "the stone garden", sign: "石庭", nights: { festival: { place: "the festival", sign: "花火" }, forge: { place: "the forge", sign: "鍛冶" } }, icon: TimerIcon, keys: "Space start / pause" },
   { id: "inbox", label: "Inbox", room: "the store", place: "the entrance", sign: "玄関", icon: Inbox },
   { id: "dashboard", label: "Dashboard", room: "the red room", place: "the folding screen", sign: "屏風", icon: BarChart3 },
   { id: "settings", label: "Settings", room: "the workshop", place: "the shelves", sign: "棚", icon: SettingsIcon },
@@ -79,7 +79,7 @@ export function AppShell() {
   const threshold = useApp((s) => s.settings.unassigned_badge_threshold_hours);
   const unassigned = unassignedHours(sessions);
   const showBadge = unassigned > threshold;
-  const night = useForge();
+  const night = useNight();
 
   const [navW, setNavW] = useState(() => navWidth(readJson(NAV_KEY, NAV.normal, isNumber)));
   const navRef = useRef(navW);
@@ -177,7 +177,7 @@ export function AppShell() {
           <div className="brand @min-[9rem]/nav:hidden" title="StudyTracker">ST</div>
         </div>
         <ul className="nav-list">
-          {VIEWS.map(({ id, label, room, place, sign, forge, icon: Icon, keys }) => (
+          {VIEWS.map(({ id, label, room, place, sign, nights, icon: Icon, keys }) => (
             <li key={id}>
               <button
                 onClick={() => setView(id)}
@@ -191,7 +191,7 @@ export function AppShell() {
                 <span className="nav-label flex-1 text-left @max-[9rem]/nav:hidden">
                   {label}
                   <span className="nav-room text-xs">{room}</span>
-                  <span className="nav-place text-xs">{night && forge ? forge.place : place}</span>
+                  <span className="nav-place text-xs">{(night && nights?.[night].place) ?? place}</span>
                 </span>
                 {id === "inbox" && showBadge && (
                   <>
@@ -201,7 +201,7 @@ export function AppShell() {
                 )}
                 {id === "timer" && <NavClock />}
                 <span className="nav-sign @max-[9rem]/nav:hidden" lang="ja" aria-hidden>
-                  {night && forge ? forge.sign : sign}
+                  {(night && nights?.[night].sign) ?? sign}
                 </span>
               </button>
             </li>

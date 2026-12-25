@@ -51,6 +51,8 @@ interface TimerState {
   cycleId: string | null;
   round: number;
   askedTagThisRun: boolean;
+  /** the last run went all the way, and no other has begun since: the timer's picture may show what came of it */
+  finished: boolean;
 
   abortPrompt: boolean;
   /** the clock was running when the abort was asked for, so "Keep going" has to start it again */
@@ -172,6 +174,7 @@ export const useTimer = create<TimerState>((set, get) => {
       blockStartedAt: new Date(now).toISOString(),
       elapsedBefore: 0,
       runningSince: now,
+      finished: false,
     });
     startTicker();
   };
@@ -240,10 +243,10 @@ export const useTimer = create<TimerState>((set, get) => {
     notify(title, body);
   };
 
-  const goIdle = () => {
+  const goIdle = (finished = false) => {
     clearTicker();
     dropClock(get().blockStartedAt);
-    set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work" });
+    set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work", finished });
     if (heldCheckIn) set({ checkIn: heldCheckIn });
     heldCheckIn = null;
   };
@@ -256,18 +259,18 @@ export const useTimer = create<TimerState>((set, get) => {
       finishSession(buildSession("completed", s.plannedSeconds));
       if (s.mode === "countup") {
         alertUser("Count-up stopped", `Reached the ${COUNTUP_MAX_SECONDS / 3600} h limit; ${COUNTUP_MAX_SECONDS / 3600} h logged.`);
-        goIdle();
+        goIdle(true);
         return;
       }
       if (s.mode === "single") {
         alertUser("Session complete", `${Math.round(s.plannedSeconds / 60)} minutes logged.`);
-        goIdle();
+        goIdle(true);
         return;
       }
       // cycle: break or finish
       if (s.round >= s.cycle.rounds) {
         alertUser("Cycle complete", `${s.cycle.rounds} rounds done.`);
-        goIdle();
+        goIdle(true);
         return;
       }
       const isLong = s.cycle.longBreakEvery > 0 && s.round % s.cycle.longBreakEvery === 0;
@@ -299,6 +302,7 @@ export const useTimer = create<TimerState>((set, get) => {
     cycleId: null,
     round: 0,
     askedTagThisRun: false,
+    finished: false,
     abortPrompt: false,
     resumeAfterPrompt: false,
     tagPrompt: null,
@@ -472,7 +476,7 @@ export const useTimer = create<TimerState>((set, get) => {
       clearTicker();
       // Nothing is written until now; under a second is a stray click, not a session.
       if (counted >= 1) finishSession(buildSession("completed", counted));
-      goIdle();
+      goIdle(counted >= useApp.getState().settings.countup_goal_hours * 3600);
     },
 
     resolveTagPrompt(nodeId) {
