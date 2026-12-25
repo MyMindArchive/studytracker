@@ -2358,6 +2358,8 @@ html[data-season="autumn"].dark {
   --k-forge: url("./assets/kyoto/forge.webp"); --k-forge-fire: url("./assets/kyoto/forge-fire.webp"); --k-forge-fox: url("./assets/kyoto/forge-fox.webp"); --k-forge-smith: url("./assets/kyoto/forge-smith.webp");
   --k-forge-steel: url("./assets/kyoto/forge-steel.webp"); --k-forge-over: url("./assets/kyoto/forge-over.webp"); --k-forge-sparks: url("./assets/kyoto/forge-sparks.webp"); --k-forge-done: url("./assets/kyoto/forge-done.webp");
 }
+/* the timer of a winter night: see .round-window. By date it is there in December too, when the pictures of the day are still those of autumn */
+html[data-nights="winter"].dark { --k-window: url("./assets/kyoto/window.webp"); --k-tray-window: url("./assets/kyoto/tray-winter-night.webp"); }
 html[data-season="winter"] {
   --k-leaf: #f6f7f4;
   --k-city: url("./assets/kyoto/city-winter-day.webp"); --k-city-near: url("./assets/kyoto/city-near-winter-day.webp"); --k-garden: url("./assets/kyoto/garden-winter-day.webp");
@@ -2675,8 +2677,17 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .forge[data-busy="true"] .forge-fox { background-image: var(--k-forge-fox); }
   .forge[data-busy="true"] .forge-smith { background-image: var(--k-forge-smith); }
   .forge[data-busy="true"] .forge-sparks { background-image: var(--k-forge-sparks); }
-  .forge .garden-tray, .festival .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
-  .forge .garden-label, .festival .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
+  .forge .garden-tray, .festival .garden-tray, .round-window .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
+  .forge .garden-label, .festival .garden-label, .round-window .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
+
+  /* ------------------------------------------------ the timer on a winter night: a rooster and a fox of snow behind a round window */
+  /* The room before the first cane, and over it the print of the step the session has reached. art/kyoto/window.py writes the places. */
+  .round-window .garden-picture { background: var(--k-window) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
+  .round-window .garden-tray { background-image: var(--k-tray-window); }
+  .round-window .k-slip { top: 1.5%; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5%); } /* on the wall, clear of the window */
+  @container (width < 30rem) { .round-window .k-slip > span:first-child { display: none; } } /* in a small room there is wall for one of them */
+  .window-step { position: absolute; max-width: none; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) { .window-step[data-live="true"] { animation: festival-in 2.4s ease-in-out both; } }
 
   /* ------------------------------------------------ the timer on a summer night: the river festival */
   /* The night at rest, over it the same with light on the two of them, and for every firework its glow, itself and its light in the ripples.

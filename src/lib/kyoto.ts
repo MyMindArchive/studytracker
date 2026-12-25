@@ -1,4 +1,5 @@
 import forge from "./forge.json";
+import view from "./window.json";
 import { useSyncExternalStore } from "react";
 import type { Season } from "../types";
 import { roomier } from "./walk";
@@ -25,19 +26,23 @@ export function seasonOf(on: Date): Season {
   return month <= 2 ? "winter" : month <= 5 ? "spring" : month <= 9 ? "summer" : "autumn";
 }
 
-/** The nights on which the timer shows the smith and the fox spirit: at the river festival in summer, at the forge in autumn. */
-export type Night = "festival" | "forge";
-export const nightOf = (season: string | undefined, dark: boolean): Night | null => (!dark ? null : season === "summer" ? "festival" : season === "autumn" ? "forge" : null);
+/** The season of the timer's nights: snow falls there from December on, while the maples outside are still red. */
+export const nightSeasonOf = (on: Date): Season => (on.getMonth() === 11 ? "winter" : seasonOf(on));
 
-/** Which of these nights it is, if any. applyTheme() writes season and theme on <html>, also when the system changes its own. */
+/** The nights on which the timer shows the smith and the fox spirit: at the river festival in summer, at the forge in autumn, behind the round window in winter. */
+export type Night = "festival" | "forge" | "window";
+const NIGHTS: Record<string, Night> = { summer: "festival", autumn: "forge", winter: "window" };
+export const nightOf = (season: string | undefined, dark: boolean): Night | null => (dark && season && NIGHTS[season]) || null;
+
+/** Which of these nights it is, if any. applyTheme() writes their season and the theme on <html>, also when the system changes its own. */
 export function useNight(): Night | null {
   return useSyncExternalStore(
     (changed) => {
       const watch = new MutationObserver(changed);
-      watch.observe(document.documentElement, { attributeFilter: ["class", "data-season"] });
+      watch.observe(document.documentElement, { attributeFilter: ["class", "data-nights"] });
       return () => watch.disconnect();
     },
-    () => nightOf(document.documentElement.dataset.season, document.documentElement.classList.contains("dark")),
+    () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark")),
     () => null,
   );
 }
@@ -92,6 +97,15 @@ export const FORGE_CELLS: Record<string, { backgroundPosition: string; clipPath:
     })),
   ]),
 );
+
+/** In how many steps the pair behind the round window is built. The last one is the end, when the two who built it come in. */
+export const WINDOW_STEPS = view.steps;
+export const windowStep = (share: number): number => (share >= 1 ? WINDOW_STEPS : Math.min(WINDOW_STEPS - 1, Math.floor(share * WINDOW_STEPS + 1e-6)));
+/** Where the print of a step lies in the picture. art/kyoto/window.py writes it. */
+export function windowBox(step: number) {
+  const [x, y, w, h] = step < WINDOW_STEPS ? view.work : view.done;
+  return { left: share(x, view.size[0]), top: share(y, view.size[1]), width: share(w, view.size[0]), height: share(h, view.size[1]) };
+}
 
 /**
  * One blow in the forge, moment by moment: how many milliseconds it lasts, and which cell of its strip the fire, the fox

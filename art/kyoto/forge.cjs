@@ -223,7 +223,7 @@ for(const [n,key] of Object.entries(PART)){const seen=[JSON.stringify(key(REST))
 /** What there is to see when the session is over. */
 const DONE={pose:'R',done:1,fi:2};
 /** The brushes, for the other scene drawn in this way: festival.cjs. */
-const brush={W,H,f,R,rr,seed:v=>{sd=v;for(let i=0;i<5;i++)R()},INK,cr,P,sh,po,br,T,E,foxear,tail,TAILS};
+const brush={face,calm,SKIN,W,H,f,R,rr,seed:v=>{sd=v;for(let i=0;i<5;i++)R()},INK,cr,P,sh,po,br,T,E,foxear,tail,TAILS};
 module.exports={brush,forge,DONE,frame,FRAMES,STEEL,cells,plan};
 if(require.main===module)(async()=>{const fs=require('fs'),{chromium}=require('playwright');fs.mkdirSync('work/forge',{recursive:true});
  const Q=[],page=(n,s,clear)=>Q.push([n,s,clear]),all=(A,share)=>{const q=forge(A,share);return q.back+q.steel+q.man+q.fire+q.fox+q.sparks};

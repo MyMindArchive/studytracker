@@ -192,6 +192,14 @@ data to show: they are the table of contents of that page.
       rocket climbs into it from 92 percent on, and the largest opens at the goal, in front of whoever got there, and hangs down like a willow. It waits until the
       question about the task is answered. Nothing moves in between, because fireworks that went off all the time would pull the eye from the work. She has three tails in both scenes: seen from behind they are
       still three clear shapes, and more of them ran together. (Arnheim, Edwards)
+    * *Timer on a winter night, the round window.* We sit in a dark room with a kettle and two empty cushions, and look out through a round window, as in the temple Genko-an.
+      Outside the same two build a rooster and a fox of snow, side by side. The rooster is him, with his cap and his hammer, and the fox is her. The session is the building: a frame of
+      bamboo, snow from the ground up, the face of the rooster at 90 percent, that of the fox at 95. At the goal they come in from the cold and drink tea in front of what they made. The end is
+      the one moment in which the room changes, so nothing has to flash. (Norman)
+    * *The pair leads, and the view behind it helps.* A garden wall, the town, a pagoda and a wooded hill, each layer calmer than the one before it. The wall is dark, so that the snow stands out. The windows
+      of the town light up with the session, but behind the bamboo only once the snow has covered it. In the drafts the hill carried the large character of Mount Daimonji: it was
+      the only sign in the picture, and the eye went there and not to the pair. (Arnheim)
+    * *Twenty steps, and still in between.* A new step comes up in two seconds over the one before it. Each is a file of its own that loads one step ahead, so the first look costs the room alone.
     * *Inbox, the entrance.* A session without a task is a parcel in its wrapping cloth: nobody knows yet what is in it. It is as wide as it was long
       in time. An empty shelf is the goal. (Norman)
     * *Dashboard, the folding screen, and the stamp book under it.* Temples stamp a page for whoever has been there. A finished project

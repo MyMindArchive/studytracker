@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Avenue } from "../components/kyoto/Avenue";
 import { Chest } from "../components/kyoto/Chest";
 import { Festival } from "../components/kyoto/Festival";
+import { RoundWindow } from "../components/kyoto/RoundWindow";
 import { Forge } from "../components/kyoto/Forge";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
@@ -13,7 +14,7 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS } from "../lib/kyoto";
+import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
@@ -301,10 +302,56 @@ describe("the river festival", () => {
   });
 });
 
+describe("the round window", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const art = createRequire(import.meta.url)("../../art/kyoto/window.cjs") as { room: (share: number) => string; STEPS: number; at: (share: number) => { face: boolean; done: boolean } };
+  const html = (share: number, label?: string) => renderToStaticMarkup(createElement(RoundWindow, { share, label }));
+  const steps = (share: number) => [...html(share).matchAll(/<img[^>]*window-(\d\d|done)/g)].map((m) => m[1]);
+
+  it("is there on a winter night and at no other time, from December on when the season goes by the date", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "window").toBe(season === "winter" && dark);
+    const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 15));
+    expect(months.map((d) => nightOf(nightSeasonOf(d), true))).toEqual(["window", "window", null, null, null, "festival", "festival", "festival", "festival", "forge", "forge", "window"]);
+    expect(seasonOf(months[11])).toBe("autumn"); // by day the maples are still red
+  });
+
+  it("builds step by step, shows one print at a time and none before the clock starts", () => {
+    expect(steps(0)).toEqual([]);
+    expect(steps(0.05)).toEqual(["01"]);
+    expect(steps(0.29)).toEqual(["05"]);
+    expect(html(0.29, "of 25 min")).toContain("29%");
+    // a share is a decimal, and no step may come late for it
+    for (let i = 0; i < WINDOW_STEPS; i++) expect(windowStep(i / WINDOW_STEPS)).toBe(i);
+  });
+
+  it("lets nobody come in before the goal", () => {
+    expect(steps(0.995)).toEqual([String(WINDOW_STEPS - 1)]);
+    expect(html(0.995, "of 25 min")).toContain("99%");
+    expect(steps(1)).toEqual(["done"]);
+    expect([0.85, 0.9, 0.95].map((s) => art.at(s))).toMatchObject([{ face: false }, { face: true, done: false }, { done: true }]);
+  });
+
+  it("has steps, files and places that follow the drawing", () => {
+    expect(art.STEPS).toBe(WINDOW_STEPS);
+    expect(new Set(Array.from({ length: WINDOW_STEPS + 1 }, (_, i) => art.room(i / WINDOW_STEPS))).size).toBe(WINDOW_STEPS + 1);
+    /** the size of a WebP without a clear ground, from its header */
+    const size = (name: string) => {
+      const file = readFileSync(new URL(`../assets/kyoto/${name}.webp`, import.meta.url));
+      return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff];
+    };
+    for (let i = 1; i <= WINDOW_STEPS; i++) {
+      const [w, h] = size(i < WINDOW_STEPS ? `window-${String(i).padStart(2, "0")}` : "window-done");
+      expect(parseFloat(windowBox(i).width)).toBeCloseTo((w / 1163) * 100, 1);
+      expect(parseFloat(windowBox(i).height)).toBeCloseTo((h / 1338) * 100, 1);
+    }
+    expect(css).toMatch(/html\[data-nights="winter"\]\.dark \{ --k-window:/);
+  });
+});
+
 describe("the signs", () => {
   it("have every one of their characters in the skin's own font", () => {
     const known = readFileSync(new URL("../../art/kyoto/kanji.py", import.meta.url), "utf8").match(/^T='(.+)'$/m)![1];
-    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "Festival", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
+    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "Festival", "RoundWindow", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
     const used = files.flatMap((f) => [...readFileSync(new URL(f, import.meta.url), "utf8")].filter((c) => /\p{Script=Han}|\p{Script=Hiragana}/u.test(c)));
     expect(new Set(used).size).toBeGreaterThan(20);
     expect([...new Set(used)].filter((c) => !known.includes(c))).toEqual([]);

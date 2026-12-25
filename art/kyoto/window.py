@@ -1,0 +1,25 @@
+# the round window of window.cjs as the app wants it: the picture before the first cane, every step of the work as the part of the window that changes, and the end.
+# It writes src/lib/window.json, the box of that part, and stops when still and step together do not give the whole picture again.
+import json,re,sys,numpy as np,cv2
+from PIL import Image
+from forge import Z,w,h,OUT,read,printed
+N=int(re.search(r'STEPS=(\d+)',open('window.cjs').read())[1]);foot=round(760*Z) # below it the app lays its boards
+def save(n,a,q):
+    Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8)).save(f'{OUT}/{n}.webp',quality=q,method=6)
+    return np.asarray(Image.open(f'{OUT}/{n}.webp').convert('RGB')).astype(np.float32)/255
+if __name__=='__main__':
+    a=[printed(read(f'window{i}'))[:foot,:,:3] for i in range(N+1)];still=a[0]
+    # one box for all steps, so that nothing is laid out again; the end changes the room too and has one of its own
+    moved=lambda L:np.max([np.abs(x-still).max(-1) for x in L],0)>.02
+    def box(m):
+        ys,xs=np.where(m);p=4;return [max(0,int(xs.min())-p),max(0,int(ys.min())-p),min(w,int(xs.max())+p+1),min(foot,int(ys.max())+p+1)]
+    crop=lambda x,b:x[b[1]:b[3],b[0]:b[2]];B,E=box(moved(a[1:N])),box(moved(a[N:]))
+    back=save('window',still,80);worst=0
+    for i in range(1,N+1):
+        b=E if i==N else B;z=save('window-done' if i==N else f'window-{i:02}',crop(a[i],b),80 if i==N else 76)
+        im=back.copy();im[b[1]:b[3],b[0]:b[2]]=z;e=cv2.GaussianBlur(np.abs(im-a[i]).max(-1),(0,0),2);worst=max(worst,e.max())
+        if len(sys.argv)>1:cv2.imwrite(f'work/forge/window-put{i}.png',(im[...,::-1]*255).astype(np.uint8))
+    place=lambda b:[b[0],b[1],b[2]-b[0],b[3]-b[1]]
+    json.dump(dict(size=[w,h],steps=N,work=place(B),done=place(E)),open('../../src/lib/window.json','w'),separators=(',',':'))
+    print('work',place(B),'done',place(E),'worst %.3f'%worst)
+    if worst>.16:sys.exit('the parts do not fit together')
