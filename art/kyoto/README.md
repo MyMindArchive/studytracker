@@ -52,7 +52,7 @@ node forge.cjs
 python3 forge.py
 ```
 
-`forge.cjs` draws the smith, the fox spirit and their workshop in layers and lists the 26 moments of one blow in `FRAMES`. `forge.py` prints them and
+`forge.cjs` draws the smith, the fox spirit and their workshop in layers and lists the 28 moments of one blow in `FRAMES`. `forge.py` prints them and
 writes `forge.webp`, the picture at rest, and one sheet of cells for every part that moves: fire, fox, smith, sparks, the steel by the share of the session,
 and `over`, what stands in front of the steel. A cell holds only what differs from the picture at rest, and the first one is empty.
 
@@ -60,6 +60,8 @@ and `over`, what stands in front of the steel. A cell holds only what differs fr
   after its name it also writes the pairs to `work/forge/put*.png`, to compare by eye.
 * It writes where the cells lie to `src/lib/forge.json`, and prints `BLOW` to copy to `src/lib/kyoto.ts`. `src/test/kyoto.test.ts` fails when they
   no longer follow the drawing.
+* `PO` holds her poses. At rest (`R`, the still picture) the hammer stands on the floor. With `near` the arm next to us is drawn in front of her: a hand on the shaft always
+  has an arm. `off` draws the small hammer back while the large one passes; its cell brings a bit of flame along, so such a moment has `fi: 2`.
 * `low()` keeps the sparks off the faces: one that would rise in front of her or of him flies lower, and only between the two do they climb.
 * A browser unpacks a sheet whole, four bytes a point, so each cell is cut as tight as it goes. None is printed smaller than the still picture: it would look blurred beside it.
 * `outside()` is the open side of the forge, up to the corner post, on the night of the harvest moon. The wall begins behind the post, because her shadow needs one.
