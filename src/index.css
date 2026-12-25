@@ -2668,8 +2668,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
      right, and there it stays until the clock runs. art/kyoto/forge.py prints the places. */
   .forge .garden-picture { background: var(--k-forge) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
   .forge [class^="forge-"] { position: absolute; background-repeat: no-repeat; background-position: 0 calc(var(--cell, 0) * 100% / (var(--cells) - 1)); background-size: 100% calc(var(--cells) * 100%); }
-  .forge-fire { left: 37.145%; top: 69.357%; width: 6.879%; height: 7.773%; --cells: 5; }
-  .forge-fox { left: 38.521%; top: 20.329%; width: 59.845%; height: 66.368%; --cells: 12; }
+  .forge-fire { left: 39.209%; top: 69.357%; width: 6.879%; height: 7.773%; --cells: 5; }
+  .forge-fox { left: 36.457%; top: 20.329%; width: 61.909%; height: 66.368%; --cells: 12; }
   .forge-smith { left: 12.382%; top: 58.595%; width: 46.776%; height: 28.7%; --cells: 8; }
   .forge-sparks { left: 2.064%; top: 49.626%; width: 96.303%; height: 38.864%; --cells: 15; }
   .forge-steel { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 26; }

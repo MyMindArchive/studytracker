@@ -179,7 +179,7 @@ data to show: they are the table of contents of that page.
       cold one, the block is plain iron, the fire is next to him with the bellows behind it. Her shadow on the wall is a fox.
       His side is open to the evening that the tray is set for, with a harvest moon, geese, a maple and pampas grass: a forge needs a way out for smoke and heat. It had a window
       with paper in it, which would not have lasted a day beside the sparks. The wall behind her stays, because without it her shadow has nothing to fall on. So he sits
-      before the ordinary night and she before the wall that gives her away, with the post between them. The moon is dimmer than the steel.
+      before the ordinary night and she before the wall that gives her away, with the post between them. The night has a third of the width and the wall the rest: half and half, neither side led. The moon is dimmer than the steel.
       The hearth has the bellows on one side and the anvil on the other, and stands clear of the wooden post and of his hands.
     * *One blow in six seconds.* The small hammer shows the place, the large one falls, the sparks fly low and wide, and for the next four seconds only the
       fire moves. They strike while the clock runs. In a break, in a pause and for whoever has asked the system for less motion the picture is still. (Edwards)
