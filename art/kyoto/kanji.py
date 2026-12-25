@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset,merge
 R='../../node_modules/@fontsource-variable/noto-serif-jp/'
-T='箪笥露地石庭玄関屏風棚京都名所之内一二三四五六七八九十条済小鍛冶川床花火祭'
+T='箪笥露地石庭玄関屏風棚京都名所之内一二三四五六七八九十条済小鍛冶川床花火祭円窓雪見'
 u=json.load(open(R+'unicode.json'));def_=lambda s:[(int(a.split('-')[0],16),int(a.split('-')[-1],16)) for a in s.replace('U+','').split(',')]
 by={}
 for ch in T:

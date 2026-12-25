@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { WINDOW_STEPS } from "../lib/kyoto";
 import { readdirSync, readFileSync } from "node:fs";
 import { projectColor } from "../lib/projectColor";
 import { SKINS } from "../lib/skins";
@@ -234,7 +235,9 @@ describe("the inks of the Kyoto skin", () => {
   });
 
   it("has every picture it asks for, and asks for every picture it has", () => {
-    const asked = [...new Set([...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]))].sort();
+    // the steps behind the round window are asked for one by one, by RoundWindow
+    const steps = [...Array.from({ length: WINDOW_STEPS - 1 }, (_, i) => String(i + 1).padStart(2, "0")), "done"].map((n) => `window-${n}.webp`);
+    const asked = [...new Set([...[...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]), ...steps])].sort();
     expect(asked.length).toBeGreaterThan(90);
     expect(asked).toEqual(readdirSync(new URL("../assets/kyoto", import.meta.url)).sort());
   });

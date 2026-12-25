@@ -17,6 +17,7 @@ import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
 import { Festival } from "../kyoto/Festival";
 import { Forge } from "../kyoto/Forge";
+import { RoundWindow } from "../kyoto/RoundWindow";
 import { StoneGarden } from "../kyoto/StoneGarden";
 import { Junk } from "../halong/Junk";
 import { Lanterns } from "../vietnam/Lanterns";
@@ -87,7 +88,7 @@ export function TimerView() {
   const lit = idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
   /** the same in steps of half a percent: a picture that moves every second is painted again every second, for a change nobody sees */
   const step = Math.floor(lit * 200) / 200;
-  /** on the two nights with a story its end stays up until the next session begins: the finished sword, the largest firework */
+  /** on the nights with a story its end stays up until the next session begins: the finished sword, the largest firework, the tea */
   const told = idle && t.finished ? 1 : step;
   /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
   const wall = useMemo(() => wallOf(nodes), [nodes]);
@@ -145,6 +146,9 @@ export function TimerView() {
                 ) : night === "festival" ? (
                   // the last firework waits until the question in front of it is answered
                   <Festival share={t.tagPrompt ? Math.min(told, 0.995) : told} label={idle ? undefined : litOf} />
+                ) : night === "window" ? (
+                  // and here nobody comes in before that
+                  <RoundWindow share={t.tagPrompt ? Math.min(told, 0.995) : told} label={idle ? undefined : litOf} />
                 ) : (
                   <StoneGarden share={step} round={round} label={idle ? undefined : litOf} />
                 )}

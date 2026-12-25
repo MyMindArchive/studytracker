@@ -6,7 +6,7 @@ import * as repo from "../db/repo";
 import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, StatusHistory } from "../types";
 import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
-import { seasonOf } from "../lib/kyoto";
+import { nightSeasonOf, seasonOf } from "../lib/kyoto";
 import { dayKey } from "../lib/time";
 import { keepEntries, keepSame } from "../lib/same";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
@@ -691,6 +691,7 @@ export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season">
   root.classList.toggle("dark", dark);
   root.dataset.skin = def.id;
   root.dataset.season = season === "auto" ? seasonOf(new Date()) : season; // for the skin with trees
+  root.dataset.nights = season === "auto" ? nightSeasonOf(new Date()) : season; // and for its timer in the dark
   if (!mediaBound) {
     mediaBound = true;
     mq.addEventListener("change", () => {

@@ -12,8 +12,9 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
 | `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
+| `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
-| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 37 characters on the signs |
+| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 41 characters on the signs |
 
 To change a picture, run this in this folder. A name can end in `*`; without a name all of them are drawn.
 
@@ -82,3 +83,19 @@ python3 festival.py       # packs them into src/assets/kyoto and prints the line
 * `festival.py` puts the parts together again at four shares and stops when they differ from the whole picture.
 * `SHOW` says when each firework goes up, from small to large, and the largest only at the goal. `festival(1, 0)` is the moment it has opened, `festival(1)` the willow it sinks into.
   Of each rocket there is the whole trail, and the app shows a piece of it. The tests compare `SHOW` with the one in `src/lib/kyoto.ts`. Her tails are those of the forge, from the same function.
+
+## The round window
+
+```
+node forge.cjs            # window.py prints with its tools
+node window.cjs           # draws every step into work/forge
+python3 window.py         # packs them into src/assets/kyoto and writes src/lib/window.json
+```
+
+* `room(share)` is the whole picture at any share of the session, and `at(share)` says how far the frame, the snow and the faces are.
+* The app shows it in `STEPS` steps. `window.webp` is the room before the clock starts; a step holds only the part of the window that changes, the same box for all of them.
+  Whatever changes outside that box makes every file larger, so the pine and the sky stay as they are.
+* `window-done.webp` is the end, with the two of them in the room. It has a box of its own.
+* `window.py` puts every step together again from the finished files and stops when one does not match the whole drawing. With any word after its name it also writes
+  them to `work/forge/window-put*.png`.
+* The scene has no veranda frame. The boards, the tray and the signs are those of the garden.

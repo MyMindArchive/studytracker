@@ -18,12 +18,12 @@ import { isNumber, NAV, navStep, navWidth, readJson, useHorizontalDrag, writeJso
 
 /**
  * `keys` goes in the tooltip. `room` is the stop the screen is on the walk through the Louvre, `place` and `sign` where
- * it is in Kyoto, and `nights` the same on a summer and an autumn night there; the skin that is one shows it.
+ * it is in Kyoto, and `nights` the same on the nights with a story there; the skin that is one shows it.
  */
 const VIEWS: { id: View; label: string; room: string; place: string; sign: string; nights?: Record<Night, { place: string; sign: string }>; icon: typeof ListTree; keys?: string }[] = [
   { id: "tree", label: "Tree", room: "the plan", place: "the chest", sign: "箪笥", icon: ListTree, keys: `N new task · E edit percent · ${MOD}Z undo` },
   { id: "focus", label: "Focus", room: "the stairs", place: "the garden path", sign: "露地", icon: Target },
-  { id: "timer", label: "Timer", room: "the studio", place: "the stone garden", sign: "石庭", nights: { festival: { place: "the festival", sign: "花火" }, forge: { place: "the forge", sign: "鍛冶" } }, icon: TimerIcon, keys: "Space start / pause" },
+  { id: "timer", label: "Timer", room: "the studio", place: "the stone garden", sign: "石庭", nights: { festival: { place: "the festival", sign: "花火" }, forge: { place: "the forge", sign: "鍛冶" }, window: { place: "the round window", sign: "円窓" } }, icon: TimerIcon, keys: "Space start / pause" },
   { id: "inbox", label: "Inbox", room: "the store", place: "the entrance", sign: "玄関", icon: Inbox },
   { id: "dashboard", label: "Dashboard", room: "the red room", place: "the folding screen", sign: "屏風", icon: BarChart3 },
   { id: "settings", label: "Settings", room: "the workshop", place: "the shelves", sign: "棚", icon: SettingsIcon },
