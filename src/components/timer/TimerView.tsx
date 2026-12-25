@@ -85,11 +85,13 @@ export function TimerView() {
 
   /** what the large picture beside the clock shows, in the skin that has one */
   const lit = idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
+  /** the same in steps of half a percent: a picture that moves every second is painted again every second, for a change nobody sees */
+  const step = Math.floor(lit * 200) / 200;
   /** on the two nights with a story its end stays up until the next session begins: the finished sword, the largest firework */
-  const told = Math.floor((idle && t.finished ? 1 : lit) * 200) / 200;
+  const told = idle && t.finished ? 1 : step;
   /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
   const wall = useMemo(() => wallOf(nodes), [nodes]);
-  const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : lit;
+  const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : step;
   const litOf = countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
@@ -134,9 +136,8 @@ export function TimerView() {
               <Worn by="paris">
                 <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} quiet />
               </Worn>
-              {/* in steps of half a percent: there is a lot of paint to dry */}
               <Worn by="louvre">
-                <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+                <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={step} round={round} label={idle ? undefined : litOf} />
               </Worn>
               <Worn by="kyoto">
                 {night === "forge" ? (
@@ -145,14 +146,14 @@ export function TimerView() {
                   // the last firework waits until the question in front of it is answered
                   <Festival share={t.tagPrompt ? Math.min(told, 0.995) : told} label={idle ? undefined : litOf} />
                 ) : (
-                  <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+                  <StoneGarden share={step} round={round} label={idle ? undefined : litOf} />
                 )}
               </Worn>
               <Worn by="halong">
-                <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
+                <Junk share={step} round={round} color={color} label={idle ? undefined : litOf} />
               </Worn>
               <Worn by="vietnam">
-                <Lanterns share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+                <Lanterns share={step} round={round} label={idle ? undefined : litOf} />
               </Worn>
             </div>
             <div className="timer-dial">

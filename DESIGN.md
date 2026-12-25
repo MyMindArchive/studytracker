@@ -181,7 +181,7 @@ data to show: they are the table of contents of that page.
       with paper in it, which would not have lasted a day beside the sparks. The wall behind her stays, because without it her shadow has nothing to fall on. So he sits
       before the ordinary night and she before the wall that gives her away, with the post between them. The night has a third of the width and the wall the rest: half and half, neither side led. The moon is dimmer than the steel.
       The hearth has the bellows on one side and the anvil on the other, and stands clear of the wooden post and of his hands.
-    * *One blow in six seconds.* The small hammer shows the place, the large one falls, the sparks fly low and wide, and for the next four seconds only the
+    * *One blow in six seconds.* The small hammer shows the place, the large one falls, the sparks fly low and wide and across nobody's face, and for the next four seconds only the
       fire moves. They strike while the clock runs. In a break, in a pause and for whoever has asked the system for less motion the picture is still. (Edwards)
     * *At the end there is a sword.* Then the hot steel gives no more light, so the wall and the two of them get darker, and the blade is the brightest thing in the room; before, the moon and her
       tails were. It stands on the block with its point to the ceiling, the hammer is on the floor and nobody strikes, also when a count-up runs on past its

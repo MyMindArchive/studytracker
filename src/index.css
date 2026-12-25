@@ -2344,7 +2344,7 @@ html[data-season="summer"].dark {
   --k-view: url("./assets/kyoto/veranda-summer-night.webp"); --k-tray: url("./assets/kyoto/tray-summer-night.webp"); --k-ground: none;
   /* the timer of these nights: see .festival */
   --k-festival: url("./assets/kyoto/festival.webp"); --k-festival-lit: url("./assets/kyoto/festival-lit.webp"); --k-festival-fire: url("./assets/kyoto/festival-fire.webp");
-  --k-festival-glow: url("./assets/kyoto/festival-glow.webp"); --k-tray-festival: url("./assets/kyoto/tray-festival.webp");
+  --k-festival-last: url("./assets/kyoto/festival-last.webp"); --k-festival-glow: url("./assets/kyoto/festival-glow.webp"); --k-tray-festival: url("./assets/kyoto/tray-festival.webp");
 }
 html[data-season="autumn"] {
   --k-leaf: #dd8a45;
@@ -2639,7 +2639,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .garden { container-type: size; position: absolute; inset: 0 0 auto; height: min(100%, 123cqw + 6rem); background: var(--k-boards) 50% 100% / 727px 140px; }
   .garden::before, .garden::after { content: ""; position: absolute; top: 0; width: calc(100cqh * 700 / 2722); height: 100%; background: var(--k-shoji) 100% 0 / auto 100%; }
   .garden::before { right: calc(50% + 43.4cqh); } .garden::after { left: calc(50% + 43.4cqh); }
-  .garden-picture { position: absolute; top: 0; left: 50%; width: min(100cqh * 727 / 836, 107cqw); aspect-ratio: 727 / 836; translate: -50% 0; background: var(--k-veranda) 0 0 / 100% 100%; }
+  .garden-picture { position: absolute; top: 0; left: 50%; --w: min(100cqh * 727 / 836, 107cqw); width: var(--w); aspect-ratio: 727 / 836; translate: -50% 0; background: var(--k-veranda) 0 0 / 100% 100%; }
   .garden-view { position: absolute; inset: 0 0 auto; height: 41.87%; background: var(--k-view) 0 0 / 100% 100%; }
   .garden-tray { position: absolute; left: 9.6%; top: 84.2%; width: 20.6%; aspect-ratio: 150 / 104; background: var(--k-tray) 0 0 / 100% 100%; }
   .garden-gravel { position: absolute; left: 3.576%; top: 43.06%; width: 92.85%; height: 39.23%; }
@@ -2664,18 +2664,11 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .round-dot { border-radius: 999px; }
 
   /* ------------------------------------------------ the timer on an autumn night: a sword to forge */
-  /* The still picture, and over it one strip of cells for each part that moves. The first cell of a strip is empty: there the still picture is
-     right, and there it stays until the clock runs. art/kyoto/forge.py prints the places. */
+  /* The still picture, and over it one sheet of cells for each part that moves. The first cell is empty: there the still picture is right,
+     and there it stays until the clock runs. Where the cells lie is in src/lib/forge.json, which art/kyoto/forge.py writes. */
   .forge .garden-picture { background: var(--k-forge) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
-  .forge [class^="forge-"] { position: absolute; background-repeat: no-repeat; background-position: 0 calc(var(--cell, 0) * 100% / (var(--cells) - 1)); background-size: 100% calc(var(--cells) * 100%); }
-  .forge-fire { left: 39.209%; top: 69.357%; width: 6.879%; height: 7.773%; --cells: 5; }
-  .forge-fox { left: 36.457%; top: 20.329%; width: 61.909%; height: 66.368%; --cells: 12; }
-  .forge-smith { left: 12.382%; top: 58.595%; width: 46.776%; height: 28.7%; --cells: 8; }
-  .forge-sparks { left: 2.064%; top: 49.626%; width: 96.303%; height: 38.864%; --cells: 15; }
-  .forge-steel { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 26; }
-  .forge-over { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 16; }
-  .forge-done { left: 11.694%; top: 4.783%; width: 86.672%; height: 83.707%; }
-  .forge .forge-done { background: var(--k-forge-done) 0 0 / 100% 100%; } /* instead of all the others, when the session is over */
+  .forge [class^="forge-"] { position: absolute; background-repeat: no-repeat; }
+  .forge-done { background-image: var(--k-forge-done); } /* instead of all the others, when the session is over */
   .forge-steel { background-image: var(--k-forge-steel); } .forge-over { background-image: var(--k-forge-over); }
   /* most of the weight, and not needed before somebody starts the clock; the first four seconds of a blow are quiet, so it is there in time */
   .forge[data-busy="true"] .forge-fire { background-image: var(--k-forge-fire); }
@@ -2687,13 +2680,16 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the timer on a summer night: the river festival */
   /* The night at rest, over it the same with light on the two of them, and for every firework its glow, itself and its light in the ripples.
-     --on is how far it is open: it opens from its middle (--x --y), the rest fades in. art/kyoto/festival.py prints the places. */
+     --on is how far it is open: it opens from its middle (--x --y), the rest fades in. art/kyoto/festival.py prints the places.
+     No transition: the share moves on every few seconds, and fades in between would keep the graphics chip at work all session long. */
   .festival .garden-picture { background: var(--k-festival) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
   .festival .garden-tray { background-image: var(--k-tray-festival); }
-  .festival [class^="festival-"] { position: absolute; background-image: var(--k-festival-fire); background-repeat: no-repeat; opacity: var(--on); transition: opacity 1.6s ease-out; }
+  .festival [class^="festival-"] { position: absolute; background-image: var(--k-festival-fire); background-repeat: no-repeat; opacity: var(--on); }
   .festival [class^="festival-glow"] { background-image: var(--k-festival-glow); mix-blend-mode: screen; }
   .festival [class^="festival-burst"] { opacity: 1; mask-image: radial-gradient(circle farthest-corner at var(--x) var(--y), #000 calc(var(--on) * 100% - 4%), transparent calc(var(--on) * 100% + 2%)); }
   .festival .festival-lit { background: var(--k-festival-lit) 0 0 / 100% 100%; }
+  /* what is seen only near the goal has a sheet of its own, which loads with the last rocket and not at the start */
+  .festival :is(.festival-rise, .festival-burst6, .festival-ripples6, .festival-willow) { background-image: var(--k-festival-last); }
   /* a rocket is a short piece of its trail, at the height it has reached */
   .festival .festival-rocket, .festival .festival-rise { opacity: 1; mask-image: linear-gradient(to top, transparent calc(var(--on) * 100% - 45%), #000 calc(var(--on) * 100% - 4%), #000 calc(var(--on) * 100%), transparent calc(var(--on) * 100% + 1%)); }
   /* the largest, at the goal: it opens, stays a moment and sinks into a willow. Without motion the willow is there at once */
@@ -2704,30 +2700,30 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     .festival[data-live="true"] :is(.festival-glow6, .festival-ripples6) { animation: festival-in 1.4s ease-out both; }
   }
   .festival-lit { left: 2.064%; top: 5.381%; width: 94.927%; height: 84.903%; }
-  .festival-burst0 { left: 81.857%; top: 36.472%; width: 11.006%; height: 8.969%; background-position: 0% 100%; background-size: 853.906% 934.167%; --x: 51.625%; --y: 48.032%; }
-  .festival-burst1 { left: 3.439%; top: 31.091%; width: 14.445%; height: 12.556%; background-position: 69.081% 82.896%; background-size: 650.595% 667.262%; --x: 49.07%; --y: 48.152%; }
-  .festival-burst2 { left: 20.636%; top: 33.483%; width: 13.758%; height: 13.752%; background-position: 29.796% 84.312%; background-size: 683.125% 609.239%; --x: 50.284%; --y: 44.786%; }
-  .festival-burst3 { left: 64.66%; top: 29.895%; width: 17.197%; height: 16.143%; background-position: 83.763% 50.718%; background-size: 546.5% 518.981%; --x: 50.026%; --y: 46.27%; }
-  .festival-burst4 { left: 8.942%; top: 11.36%; width: 20.636%; height: 19.133%; background-position: 40.094% 53.064%; background-size: 455.417% 437.891%; --x: 50.84%; --y: 46.665%; }
-  .festival-burst5 { left: 59.845%; top: 11.36%; width: 17.885%; height: 10.762%; background-position: 91.525% 80.86%; background-size: 525.481% 778.472%; --x: 50.858%; --y: 46.996%; }
-  .festival-burst6 { left: 29.579%; top: 11.958%; width: 35.082%; height: 31.689%; background-position: 68.175% 0%; background-size: 267.892% 264.387%; --x: 50.229%; --y: 46.406%; }
-  .festival-willow { left: 27.515%; top: 12.556%; width: 39.897%; height: 34.081%; background-position: 0% 0%; background-size: 235.56% 245.833%; --x: 49.339%; --y: 41.395%; }
-  .festival-rocket { left: 85.297%; top: 40.06%; width: 3.439%; height: 8.371%; background-position: 12.441% 99.207%; background-size: 2732.5% 1000.893%; }
-  .festival-rise { left: 46.088%; top: 25.71%; width: 3.439%; height: 22.72%; background-position: 28.395% 56.181%; background-size: 2732.5% 368.75%; }
-  .festival-ripples0 { left: 83.233%; top: 52.018%; width: 6.191%; height: 10.762%; background-position: 100% 80.86%; background-size: 1518.056% 778.472%; }
-  .festival-ripples1 { left: 7.567%; top: 52.018%; width: 8.255%; height: 13.154%; background-position: 44.233% 83.598%; background-size: 1138.542% 636.932%; }
-  .festival-ripples2 { left: 24.764%; top: 52.018%; width: 8.255%; height: 13.154%; background-position: 54.162% 83.598%; background-size: 1138.542% 636.932%; }
-  .festival-ripples3 { left: 64.66%; top: 51.42%; width: 14.445%; height: 15.546%; background-position: 0% 86.528%; background-size: 650.595% 538.942%; }
-  .festival-ripples4 { left: 13.07%; top: 52.018%; width: 13.758%; height: 17.937%; background-position: 62.701% 52.1%; background-size: 683.125% 467.083%; }
-  .festival-ripples5 { left: 63.285%; top: 52.018%; width: 8.942%; height: 15.546%; background-position: 17.29% 86.528%; background-size: 1050.962% 538.942%; }
-  .festival-ripples6 { left: 34.394%; top: 52.018%; width: 25.451%; height: 24.514%; background-position: 0% 57.881%; background-size: 369.257% 341.768%; }
-  .festival-glow0 { left: 77.042%; top: 31.689%; width: 20.636%; height: 25.71%; background-position: 53.073% 95.586%; background-size: 398.333% 784.884%; }
-  .festival-glow1 { left: 2.064%; top: 24.514%; width: 22.7%; height: 34.679%; background-position: 67.63% 75.492%; background-size: 362.121% 581.897%; }
-  .festival-glow2 { left: 11.694%; top: 26.308%; width: 31.642%; height: 33.483%; background-position: 0% 100%; background-size: 259.783% 602.679%; }
-  .festival-glow3 { left: 53.654%; top: 20.329%; width: 39.209%; height: 41.256%; background-position: 0% 78.585%; background-size: 209.649% 489.13%; }
-  .festival-glow4 { left: 2.064%; top: 4.783%; width: 41.273%; height: 58.595%; background-position: 0% 46.555%; background-size: 199.167% 344.388%; }
-  .festival-glow5 { left: 48.839%; top: 4.783%; width: 39.897%; height: 56.801%; background-position: 100% 45.979%; background-size: 206.034% 355.263%; }
-  .festival-glow6 { left: 6.879%; top: 4.783%; width: 80.482%; height: 65.77%; background-position: 0% 0%; background-size: 102.137% 306.818%; }
+  .festival-burst0 { left: 81.857%; top: 36.472%; width: 11.006%; height: 8.969%; background-position: 89.394% 90.909%; background-size: 512.5% 540%; --x: 51.625%; --y: 48.032%; }
+  .festival-burst1 { left: 3.439%; top: 31.091%; width: 14.445%; height: 12.556%; background-position: 0% 100%; background-size: 390.476% 385.714%; --x: 49.07%; --y: 48.152%; }
+  .festival-burst2 { left: 20.636%; top: 33.483%; width: 13.758%; height: 13.752%; background-position: 58.065% 56.897%; background-size: 410% 352.174%; --x: 50.284%; --y: 44.786%; }
+  .festival-burst3 { left: 64.66%; top: 29.895%; width: 17.197%; height: 16.143%; background-position: 91.228% 0%; background-size: 328% 300%; --x: 50.026%; --y: 46.27%; }
+  .festival-burst4 { left: 8.942%; top: 11.36%; width: 20.636%; height: 19.133%; background-position: 0% 0%; background-size: 273.333% 253.125%; --x: 50.84%; --y: 46.665%; }
+  .festival-burst5 { left: 59.845%; top: 11.36%; width: 17.885%; height: 10.762%; background-position: 57.143% 95.238%; background-size: 315.385% 450%; --x: 50.858%; --y: 46.996%; }
+  .festival-burst6 { left: 29.579%; top: 11.958%; width: 35.082%; height: 31.689%; background-position: 57.282% 0%; background-size: 301.961% 107.547%; --x: 50.229%; --y: 46.406%; }
+  .festival-willow { left: 27.515%; top: 12.556%; width: 39.897%; height: 34.081%; background-position: 0% 0%; background-size: 265.517% 100%; --x: 49.339%; --y: 41.395%; }
+  .festival-rocket { left: 85.297%; top: 40.06%; width: 3.439%; height: 8.371%; background-position: 98.701% 89.552%; background-size: 1640% 578.571%; }
+  .festival-rise { left: 46.088%; top: 25.71%; width: 3.439%; height: 22.72%; background-position: 100% 0%; background-size: 3080% 150%; }
+  .festival-ripples0 { left: 83.233%; top: 52.018%; width: 6.191%; height: 10.762%; background-position: 30.137% 95.238%; background-size: 911.111% 450%; }
+  .festival-ripples1 { left: 7.567%; top: 52.018%; width: 8.255%; height: 13.154%; background-position: 81.429% 55.932%; background-size: 683.333% 368.182%; }
+  .festival-ripples2 { left: 24.764%; top: 52.018%; width: 8.255%; height: 13.154%; background-position: 100% 55.932%; background-size: 683.333% 368.182%; }
+  .festival-ripples3 { left: 64.66%; top: 51.42%; width: 14.445%; height: 15.546%; background-position: 22.951% 60%; background-size: 390.476% 311.538%; }
+  .festival-ripples4 { left: 13.07%; top: 52.018%; width: 13.758%; height: 17.937%; background-position: 50% 0%; background-size: 410% 270%; }
+  .festival-ripples5 { left: 63.285%; top: 52.018%; width: 8.942%; height: 15.546%; background-position: 0% 60%; background-size: 630.769% 311.538%; }
+  .festival-ripples6 { left: 34.394%; top: 52.018%; width: 25.451%; height: 24.514%; background-position: 94.872% 0%; background-size: 416.216% 139.024%; }
+  .festival-glow0 { left: 77.042%; top: 31.689%; width: 20.636%; height: 25.71%; background-position: 54.348% 95.695%; background-size: 406.667% 802.326%; }
+  .festival-glow1 { left: 2.064%; top: 24.514%; width: 22.7%; height: 34.679%; background-position: 68.539% 75.261%; background-size: 369.697% 594.828%; }
+  .festival-glow2 { left: 11.694%; top: 26.308%; width: 31.642%; height: 33.483%; background-position: 0% 100%; background-size: 265.217% 616.071%; }
+  .festival-glow3 { left: 53.654%; top: 20.329%; width: 39.209%; height: 41.256%; background-position: 0% 78.261%; background-size: 214.035% 500%; }
+  .festival-glow4 { left: 2.064%; top: 4.783%; width: 41.273%; height: 58.595%; background-position: 0% 46.154%; background-size: 203.333% 352.041%; }
+  .festival-glow5 { left: 48.839%; top: 4.783%; width: 39.897%; height: 56.801%; background-position: 100% 45.6%; background-size: 210.345% 363.158%; }
+  .festival-glow6 { left: 6.879%; top: 4.783%; width: 80.482%; height: 65.77%; background-position: 0% 0%; background-size: 104.274% 313.636%; }
 
   /* ------------------------------------------------ the inbox: parcels in the entrance */
   html[data-skin="kyoto"] .entrance { display: block; }
