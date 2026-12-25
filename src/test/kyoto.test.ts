@@ -187,7 +187,7 @@ describe("the forge", () => {
   const art = createRequire(import.meta.url)("../../art/kyoto/forge.cjs") as {
     forge: (at: object, share: number) => Drawn;
     DONE: object;
-    FRAMES: { ms: number }[];
+    FRAMES: { ms: number; pose: string }[];
     STEEL: number;
     cells: Record<string, unknown[]>;
     plan: Record<string, number[]>;
@@ -209,6 +209,14 @@ describe("the forge", () => {
     expect(html(0.44, false, "of 25 min")).toContain('data-busy="false"');
 // what moves is not even loaded before
     for (const part of ["fire", "fox", "smith", "sparks"]) expect([...css.matchAll(new RegExp(`(\\S+ \\S+) \\{ background-image: var\\(--k-forge-${part}\\); \\}`, "g"))].map((m) => m[1])).toEqual([`.forge[data-busy="true"] .forge-${part}`]);
+  });
+
+  it("rests with the hammer on the floor, in a break and at the end too", () => {
+    // the still picture is the first moment; the hammer is over her head for less than a fifth of the time
+    const up = art.FRAMES.filter(({ pose }) => "ABC".includes(pose)).reduce((sum, { ms }) => sum + ms, 0);
+    expect(art.FRAMES[0].pose).toBe("R");
+    expect(art.DONE).toMatchObject({ pose: "R" });
+    expect(up / art.FRAMES.reduce((sum, { ms }) => sum + ms, 0)).toBeLessThan(0.2);
   });
 
   it("lets no spark cross a face", () => {

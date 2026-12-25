@@ -67,7 +67,7 @@ def save(n,a,q,steps=0):
     im=(np.clip(a,0,1)*255+.5).astype(np.uint8);Image.fromarray(im if im[...,3].min()<255 else im[...,:3]).save(f'{OUT}/{n}.webp',quality=q,method=6,alpha_quality=100)
     return np.asarray(Image.open(f'{OUT}/{n}.webp').convert('RGBA')).astype(np.float32)/255
 if __name__=='__main__':
-    cv2.setNumThreads(1);names=WHOLE+[f'over{i}' for i in range(N['over'])]+[f'{k}{i}' for i in range(1,N['sparks']) for k in ('sparks','burst') if k=='sparks' or i in (P['plan']['sparks'][q] for q in (16,17,18))]+[f'steel{i}' for i in range(P['steel'])]+[f'all{i}' for i in range(len(P['ms']))]
+    cv2.setNumThreads(1);names=WHOLE+[f'over{i}' for i in range(N['over'])]+[f'{k}{i}' for i in range(1,N['sparks']) for k in ('sparks','burst') if k=='sparks' or i in P['burst']]+[f'steel{i}' for i in range(P['steel'])]+[f'all{i}' for i in range(len(P['ms']))]
     with Pool(4) as p:D=dict(zip(names,p.map(part,names,chunksize=2)))
     still=D['still'];foot=round(760*Z);strips={}
     for k in ('fire','fox','smith'):strips[k]=[np.zeros((h,w,4),np.float32)]+[np.dstack([D[f'{k}{i}'][...,:3],cut(D[f'{k}{i}'],still)]) for i in range(1,N[k])]

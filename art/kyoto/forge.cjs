@@ -10,10 +10,17 @@ const br=(p,w,k=INK,a=.25,z=.15)=>{const c=cr(p,false,8),n=c.length,L=[],Q=[];fo
 const T=(x,y,s,q,r=0,fx=1)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${(s*fx).toFixed(3)} ${s.toFixed(3)})">${q}</g>`;
 /** An eye without white, looking down at the work. */
 const calm=w=>`<ellipse cx="${-w*.14}" cy="${w*.06}" rx="${w*.23}" ry="${w*.35}" fill="${INK}"/>`+br([[-w*.62,-w*.04],[-w*.1,-w*.34],[w*.42,-w*.26],[w*.92,w*.02]],w*.19,INK,.35,.2);
-// ---- drawn poses, as in animation by hand: lean, dip, hand on the shaft, angle of the shaft, second hand, step back, hair and sleeve that follow late
-const PO={A:[5,0,481,315,-24,80,36,0,0],A2:[6,0,482,314,-22,80,36,1,1],B:[9,0,487,315,-15,80,34,-3,-6],C:[-6,2,468,322,-92,46,10,9,14],D:[-16,6,402,424,-150,46,0,15,26],E:[-23,14,491,531,-187.5,46,-10,3,12],F:[-22,13,491,529,-186,46,-10,-9,-9],F2:[-20,9,484,503,-183,46,-8,-3,-4],G:[-12,6,444,470,-168,48,0,-5,-10],H:[-5,3,446,388,-128,52,8,-4,-10],I:[4,0,474,330,-70,58,20,-2,-6],Z:[1,0,441,516,90,25,30,0,2]};
+// ---- drawn poses, as in animation by hand: lean, dip, hand at the end of the shaft, angle of the shaft, second hand, step back, hair and sleeve that follow late.
+// Then what only some have: `near` when the arm next to us passes in front of her, `long` how much of the shaft is seen when it points towards us,
+// `bend` to which side the elbows go.
+// The hammer goes round one way: from the floor (R) up at her side (L), over her head (A), down on the steel (E), and back in front of her to the floor (M)
+const PO={R:[1,0,462,516,90,28,14,0,2,{near:1}],R2:[1,0,462,516,90,28,14,4,8,{near:1}],
+ L1:[7,8,470,498,66,58,14,-3,-4,{near:1}],L2:[8,5,474,462,26,72,16,-5,-9,{near:1}],L3:[6,1,472,440,-16,84,24,-3,-6,{near:1,bend:[-1,1]}],
+ A:[5,0,481,315,-24,80,36,0,0],B:[9,0,487,315,-15,80,34,-3,-6],C:[-6,2,468,322,-92,46,10,9,14],D:[-13,6,404,424,-150,46,8,15,26,{near:1}],
+ E:[-15,13,498,553,-180,46,12,3,12,{near:1}],F:[-14,12,498,551,-179,46,12,-9,-9,{near:1}],F2:[-12,9,497,540,-174,46,12,-3,-4,{near:1}],
+ M1:[-7,6,498,484,-200,46,12,-5,-10,{near:1,long:.8,bend:[1,-1]}],M2:[-2,5,488,488,-228,42,12,-4,-8,{near:1,long:.72}],M3:[1,3,470,506,-256,32,14,-2,-4,{near:1,long:.88}]};
 const rot=(x,y,d)=>{const c=Math.cos(d*Math.PI/180),q=Math.sin(d*Math.PI/180);return [x*c-y*q,x*q+y*c]};
-const ik=(S,H,sg,mn=1)=>{const d=[H[0]-S[0],H[1]-S[1]],n=Math.hypot(...d),k=Math.max(mn,n/138.5),a=68*k,b=71*k,t=(a*a-b*b+n*n)/(2*n),h=Math.sqrt(Math.max(0,a*a-t*t));return [S[0]+d[0]/n*t-d[1]/n*h*sg,S[1]+d[1]/n*t+d[0]/n*h*sg]};
+const ik=(S,H,sg,mn=1)=>{const d=[H[0]-S[0],H[1]-S[1]],n=Math.hypot(...d),k=Math.max(mn,n/138),a=68*k,b=71*k,t=(a*a-b*b+n*n)/(2*n),h=Math.sqrt(Math.max(0,a*a-t*t));return [S[0]+d[0]/n*t-d[1]/n*h*sg,S[1]+d[1]/n*t+d[0]/n*h*sg]};
 // a sleeve hangs from the upper arm and swings a little late
 const sleeve=(S,E,lag,k,ln,len=94)=>{const n=Math.hypot(E[0]-S[0],E[1]-S[1])||1,u=[(E[0]-S[0])/n,(E[1]-S[1])/n];let p=[u[1],-u[0]];if(p[1]>0||(Math.abs(p[1])<.15&&p[0]>0))p=[-p[0],-p[1]];const g=rot(0,1,-lag),a=(b,q,w=0)=>[b[0]+u[0]*q+p[0]*w,b[1]+u[1]*q+p[1]*w],C=a(E,13,6),dn=(b,q)=>[b[0]+g[0]*q,b[1]+g[1]*q];const back=Math.sign(S[0]-E[0])||1,B1=dn(C,len),M=dn(C,len*.5),B2=[B1[0]+back*17,B1[1]+4],B3=[B2[0]+back*13,B2[1]-20],un=[S[0]-(S[0]-E[0])*.28,Math.max(S[1],E[1]*.3+S[1]*.7)+26],Q=[C[0]-u[0]*16+p[0]*4,C[1]-u[1]*16+p[1]*4];
  const o=back*7;return {body:sh([a(S,-2,7),a(S,n*.5,15),Q,C,[C[0]+(M[0]-C[0])*.5-back*5,C[1]+(M[1]-C[1])*.5],[M[0]-back*7,M[1]],[B1[0]-back*3,B1[1]-12],B1,B2,B3,un,[S[0]+back*5,S[1]+20]],k)+sh([C,[C[0]+(M[0]-C[0])*.5-back*5,C[1]+(M[1]-C[1])*.5],[M[0]-back*7,M[1]],[B1[0]-back*3,B1[1]-12],B1,[B1[0]+o,B1[1]-2],[M[0]+o*.8,M[1]],[C[0]+o*1.2,C[1]+10]],ln),lines:br([a(S,0,7),a(S,n*.5,15),Q,C],2.2)+br([[B1[0]-back*2,B1[1]],B2,B3,un],2.4)+br([[C[0]+back*20,C[1]+20],[M[0]+back*17,M[1]+4],[B1[0]+back*12,B1[1]-14]],1.5)}};
@@ -81,10 +88,10 @@ function outside(){const x1=246;let w='';const rad=d=>d*Math.PI/180;
  * hammer are, `fi` one of three flames, `hit` when the large hammer lies on the steel; the fire jumps then. `share` is how much of the session is over.
  * With `done` the work is over: the finished sword stands upright on the block between them, his hands lie in his lap and she rests her hammer on the floor.
  */
-function forge(A={},share=0){A={pose:'A',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.fromEntries(Object.entries(A).filter(([,v])=>v!==undefined))};const PZ=PO[A.pose],WM='#efd6a2',GL=[1,1,.85,.72][A.sp]??.62,wm=(p,o=1)=>sh(p,WM,`opacity="${f(GL*o*10)/10}"`);const SH='#1b324c',FL='#0f1828';let s=`<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="330" cy="625" r="640"><stop offset="0" stop-color="${A.done?'#5a8593':'#8db2b3'}"/><stop offset=".24" stop-color="${A.done?'#456f83':'#5c8896'}"/><stop offset=".55" stop-color="${A.done?'#2f556f':'#386079'}"/><stop offset=".86" stop-color="${A.done?'#254862':'#2a4f6c'}"/><stop offset="1" stop-color="${A.done?'#1c3b57':'#1f415e'}"/></radialGradient><radialGradient id="hs"><stop offset="0" stop-color="#efa04e" stop-opacity=".5"/><stop offset=".5" stop-color="#dd8a48" stop-opacity=".2"/><stop offset="1" stop-color="#dd8a48" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#d07a34" stop-opacity=".8"/><stop offset=".45" stop-color="#9a4a22" stop-opacity=".42"/><stop offset="1" stop-color="#7a3a1c" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#w)"/>`;
+function forge(A={},share=0){A={pose:'R',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.fromEntries(Object.entries(A).filter(([,v])=>v!==undefined))};const PZ=PO[A.pose],WM='#efd6a2',GL=[1,1,.8,.8][A.sp]??.62,wm=(p,o=1)=>sh(p,WM,`opacity="${f(GL*o*10)/10}"`);const SH='#1b324c',FL='#0f1828';let s=`<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="330" cy="625" r="640"><stop offset="0" stop-color="${A.done?'#5a8593':'#8db2b3'}"/><stop offset=".24" stop-color="${A.done?'#456f83':'#5c8896'}"/><stop offset=".55" stop-color="${A.done?'#2f556f':'#386079'}"/><stop offset=".86" stop-color="${A.done?'#254862':'#2a4f6c'}"/><stop offset="1" stop-color="${A.done?'#1c3b57':'#1f415e'}"/></radialGradient><radialGradient id="hs"><stop offset="0" stop-color="#efa04e" stop-opacity=".5"/><stop offset=".5" stop-color="#dd8a48" stop-opacity=".2"/><stop offset="1" stop-color="#dd8a48" stop-opacity="0"/></radialGradient><radialGradient id="hg"><stop offset="0" stop-color="#d07a34" stop-opacity=".8"/><stop offset=".45" stop-color="#9a4a22" stop-opacity=".42"/><stop offset="1" stop-color="#7a3a1c" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#w)"/>`;
  // the wall of the forge: a rail, upright boards below
  s+=po([[0,556],[727,549],[727,642],[0,642]],'#1b3a55','opacity=".3"');for(const x of [70,128,186,246,304,362,440,498,556,616,674])s+=br([[x,556-x*.01],[x+1,642]],1.5,'#35586f',1,1);s+=po([[0,548],[727,541],[727,551],[0,558]],'#2c4c66');
- {const [,,hx,hy,an]=PZ;s+=`<g opacity=".52" transform="${TB} translate(348 612) scale(1.115) translate(-348 -612)"><g transform="translate(${f(hx+36)} ${f(hy)}) rotate(${an})">`+hammer('#0f2740')+'</g></g>'}
+ {const [,,hx,hy,an]=PZ;s+=`<g transform="${TB} translate(348 612) scale(1.115) translate(-348 -612)"><g transform="translate(${f(hx+36)} ${f(hy)}) rotate(${an}) scale(${PZ[9]?.long??1} 1)">`+hammer(SH)+'</g></g>'}
  // the shadow on the wall tells the truth: thin nose, cheek fur, full tail
  s+=`<g transform="${TB} translate(${-20-PZ[1]*1.2} ${PZ[1]}) rotate(${PZ[0]*.34} 590 660)">`+`<g transform="rotate(${-PZ[0]*.2-PZ[7]*.25} 650 640)">`
   +'</g>'
@@ -122,7 +129,7 @@ function forge(A={},share=0){A={pose:'A',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.
   +br([[118,522],[98,556],[90,600],[94,644]],2.6)+br([[120,640],[168,664],[250,700],[270,728]],3)+br([[104,626],[70,650],[44,690],[40,730]],2.2);
  // far arm with the small hammer
  if(A.done)s+=sh([[186,508],[210,516],[238,548],[256,586],[248,606],[224,602],[198,560]],'#8fa5a9')+br([[190,510],[222,530],[254,584]],2)+T(256,600,.92,sh([[-9,-9],[2,-12],[11,-4],[9,8],[-1,11],[-10,3]],SKIN)+[0,1,2].map(q=>br([[-6+q*4.5,-7-q*.6],[-3+q*4.5,0],[-4+q*4.5,7-q]],1.2)).join(''),58);
- else s+=`<g transform="rotate(${A.tap*9} 186 508)">`+sh([[186,508],[212,516],[250,540],[262,552],[250,574],[222,572],[196,556]],'#8fa5a9')+br([[190,510],[226,522],[260,550]],2)+`<g transform="translate(${A.tap*27} ${A.tap*3}) rotate(${A.tap*51-(A.hit?14:0)} 258 556)">`+br([[250,560],[272,548]],12,SKIN,1,1)+br([[264,565],[296,530],[328,490]],5,'#6b4630',1,1)+T(274,551,.92,sh([[-9,-9],[2,-12],[11,-4],[9,8],[-1,11],[-10,3]],SKIN)+[0,1,2].map(q=>br([[-6+q*4.5,-7-q*.6],[-3+q*4.5,0],[-4+q*4.5,7-q]],1.2)).join(''),40)+`<g transform="translate(320 499) rotate(40)">`+po([[-19,-7],[-16,-9],[14,-9],[17,-6],[17,6],[14,9],[-16,9],[-19,7]],'#3b434f')+po([[-19,-7],[-16,-9],[14,-9],[17,-6],[-19,-4]],'#56616d')+po([[9,-9],[14,-9],[17,-6],[17,6],[14,9],[9,9]],'#8a959c')+'</g></g></g>';
+ else s+=`<g transform="rotate(${A.tap*9} 186 508)">`+sh([[186,508],[212,516],[250,540],[262,552],[250,574],[222,572],[196,556]],'#8fa5a9')+br([[190,510],[226,522],[260,550]],2)+`<g transform="translate(${A.tap*27} ${A.tap*3}) rotate(${A.tap*51-(A.hit||A.off?14:0)} 258 556)">`+br([[250,560],[272,548]],12,SKIN,1,1)+br([[264,565],[296,530],[328,490]],5,'#6b4630',1,1)+T(274,551,.92,sh([[-9,-9],[2,-12],[11,-4],[9,8],[-1,11],[-10,3]],SKIN)+[0,1,2].map(q=>br([[-6+q*4.5,-7-q*.6],[-3+q*4.5,0],[-4+q*4.5,7-q]],1.2)).join(''),40)+`<g transform="translate(320 499) rotate(40)">`+po([[-19,-7],[-16,-9],[14,-9],[17,-6],[17,6],[14,9],[-16,9],[-19,7]],'#3b434f')+po([[-19,-7],[-16,-9],[14,-9],[17,-6],[-19,-4]],'#56616d')+po([[9,-9],[14,-9],[17,-6],[17,6],[14,9],[9,9]],'#8a959c')+'</g></g></g>';
  // head bent to the work, tall black cap
  s+=sh([[166,482],[186,480],[192,500],[168,504]],'#a78f7f')+po(cr([[152,440],[170,426],[192,430],[203,444],[204,455],[212,467],[206,471],[207,479],[202,484],[202,491],[188,497],[170,492],[156,476]],true,6),'#b99a83')+sh([[150,470],[166,464],[176,466],[181,478],[188,490],[200,493],[190,499],[170,496],[154,482]],'#9f8473')+sh([[146,446],[156,428],[176,424],[188,436],[176,448],[172,466],[164,470],[162,486],[150,478]],'#1c2c44')+`<path d="M146 444C138 414 130 380 136 346C146 336 168 336 180 346C190 372 197 404 199 436C182 429 164 432 146 444z" fill="#1c2c44"/>`+br([[139,362],[158,356],[184,360]],1.5,'#5a6270')+br([[150,362],[156,392],[166,426]],1.3,'#5a6270')+br([[186,451.5],[193,448.5],[201,451]],1.9,'#3a3a40',.4,.2)+T(196,461,1,calm(5.4),4,-1)+br([[196.5,483.8],[199.5,484.4],[203,483.3]],1.3,'#7d4a3c',.6,.4)+br([[176,494],[190,499]],1.2,'#96745c',.4,.2);
  // near arm and wide sleeve; tongs
@@ -144,12 +151,12 @@ function forge(A={},share=0){A={pose:'A',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.
  s=`<g transform="${TB} translate(36 0)">`;
  const RB='#a3bcc3',RD='#7d9aa7',LN='#dcd9c6',SK='#ead6b4',OB='#2f5a7e',GO='#c9a55f';
  const ear=(x,y,z,r,k)=>T(x,y,z,br([[0,26],[1,10],[0,-10]],1.7,k,.8,.5)+[-9,-4,1,6].map(q=>sh([[0,q+4],[4.5,q-1],[5.5,q-6],[1.5,q-2]],k)+sh([[0,q+4],[-4.5,q-1],[-5.5,q-6],[-1.5,q-2]],k)).join('')+sh([[0,-8],[2.2,-13],[0,-18],[-2.2,-13]],k),r);
- const [LE,DY,HX,HY,AN,SEP,SBX,hl,sl]=PZ,PV=[515-DY*.5,520+DY],wr=(x,y,l=LE)=>{const q=rot(x,y,l);return [PV[0]+q[0],PV[1]+q[1]]},up=(l,q)=>`<g transform="translate(${PV[0]-515} ${DY}) rotate(${l} 515 520)">${q}</g>`;
- const SF=wr(-15,-95),SB=wr(SBX-4,-97),D1=rot(1,0,AN),HF=[HX,HY],HB2=[HX+D1[0]*SEP,HY+D1[1]*SEP],EF=ik(SF,HF,-1),EB=ik(SB,HB2,LE<-8?-1:1,LE>-3?1.12:1),keep=()=>{const q=s;s='';return q};let tot=s;s='';
+ const [LE,DY,HX,HY,AN,SEP,SBX,hl,sl,{near=0,long=1,bend=near&&LE>-3?[1,-1]:[-1,near?-1:1]}={}]=PZ,PV=[515-DY*.5,520+DY],wr=(x,y,l=LE)=>{const q=rot(x,y,l);return [PV[0]+q[0],PV[1]+q[1]]},up=(l,q)=>`<g transform="translate(${PV[0]-515} ${DY}) rotate(${l} 515 520)">${q}</g>`;
+ const SF=wr(-15,-95),SB=wr(SBX-4,-97),D1=rot(1,0,AN),HF=[HX,HY],HB2=[HX+D1[0]*SEP*long,HY+D1[1]*SEP*long],EF=ik(SF,HF,bend[0],near?.9:1),EB=ik(SB,HB2,bend[1],near?.9:LE>-3?1.12:1),keep=()=>{const q=s;s='';return q};let tot=s;s='';
  s+=tail(TAILS[0],19,-hl)+tail(TAILS[1],21,-hl*1.15)+tail(TAILS[2],20,-hl*1.3);tot+=keep();
 
- // back arm
- const sb=sleeve(SB,EB,-sl*.8,RD,LN,104);s+=br([EB,[(EB[0]+HB2[0])/2,(EB[1]+HB2[1])/2],HB2],13,SK,1,.8)+sb.body+sb.lines;tot+=keep();
+ // the arm next to us: behind her head while she holds the hammer up, else in front of her, over all the rest
+ const sb=sleeve(SB,EB,-sl*.8,near?RB:RD,LN,near?92:104),arm2=br([EB,[(EB[0]+HB2[0])/2,(EB[1]+HB2[1])/2],HB2],13,SK,1,.8)+sb.body+sb.lines;if(!near)s+=arm2;tot+=keep();
  s+=`<g transform="translate(515 728) skewX(${f(-LE*.2)}) translate(-515 -728)">`;
  // the under robe and the feet
  s+=sh([[402,717],[428,706],[450,711],[455,723],[434,731],[398,732],[385,726]],'#a9b2a6')+br([[384,728],[416,734],[454,727]],2.2)+sh([[590,712],[626,706],[648,716],[650,727],[616,732],[588,727]],'#a3ada3')+br([[588,728],[620,734],[650,728]],2.2);
@@ -176,9 +183,10 @@ function forge(A={},share=0){A={pose:'A',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.
  s+=sh([[508,386],[534,386],[531,398],[518,406],[508,400]],'#d0b391')+`<g transform="translate(513 369) rotate(${f(-4-LE*.2)}) scale(.8)">`+face(hl*.8,hl*.45)+`<g transform="translate(33 -22) scale(1.1)">`+ear(0,0,.62,40,GO)+ear(3,9,.52,66,GO)+'</g></g>';
  tot+=up(LE,keep());
  // hammer: one stiff piece, turned as a whole
- s+=`<g transform="translate(${f(HX)} ${f(HY)}) rotate(${AN})">`+hammer()+'</g>';
+ const tool=`<g transform="translate(${f(HX)} ${f(HY)}) rotate(${AN}) scale(${long} 1)">`+hammer()+'</g>';
  const fist=(p,a)=>`<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${a})">`+sh([[-9,-10],[2,-13],[12,-4],[10,8],[-1,12],[-11,3]],SK)+[0,1,2].map(q=>br([[-6+q*4.5,-8-q*.6],[-3+q*4.5,0],[-4+q*4.5,8-q]],1.1)).join('')+'</g>';
- const sf=sleeve(SF,EF,sl,RB,LN,98);s+=fist(HB2,AN+24)+br([EF,[(EF[0]+HF[0])/2,(EF[1]+HF[1])/2],HF],13,SK,1,.8)+sf.body+sf.lines+ear((SF[0]+EF[0])/2+2,(SF[1]+EF[1])/2+26,.44,-12,'#2f5a7e')+fist(HF,AN+24);
+ const sf=sleeve(SF,EF,sl,RB,LN,near?90:98),arm1=br([EF,[(EF[0]+HF[0])/2,(EF[1]+HF[1])/2],HF],13,SK,1,.8)+sf.body+sf.lines+ear((SF[0]+EF[0])/2+2,(SF[1]+EF[1])/2+26,.44,-12,'#2f5a7e');
+ s+=near?arm1+arm2+tool+fist(HF,AN+24)+fist(HB2,AN+24):tool+fist(HB2,AN+24)+arm1+fist(HF,AN+24);
   // the sword on its stand, with the light of the moon on it
  const rest=()=>`<g transform="${TA}"><radialGradient id="sg"><stop offset="0" stop-color="#9dbfc0" stop-opacity=".62"/><stop offset=".5" stop-color="#7fa6ac" stop-opacity=".24"/><stop offset="1" stop-color="#7fa6ac" stop-opacity="0"/></radialGradient><ellipse cx="394" cy="400" rx="84" ry="176" style="mix-blend-mode:screen" fill="url(#sg)"/>`+`<g opacity=".4" transform="translate(428 562) rotate(-87) scale(1.2)">`+br([[-30,0],[60,-4],[140,-13],[250,-46]],15,'#0f2740',1,.3)+'</g>'
   +po([[366,604],[374,596],[426,596],[434,604],[434,614],[366,614]],INK)+po([[368,605],[375,598],[425,598],[432,605]],'#8a5f3c')+po([[368,605],[432,605],[432,612],[368,612]],'#5f3f2b')+po([[394,598],[395,508],[405,508],[406,598]],INK)+po([[396.5,598],[397,510],[403,510],[403.5,598]],'#7a5136')
@@ -194,23 +202,26 @@ function frame(){let s='';const WD='#4a3b39',WL2='#5f4c46';
  s+=`<rect width="727" height="42" fill="#77705a"/>`;for(let y=5;y<42;y+=5.2)s+=br([[-5,y],[240,y+.8],[500,y-.6],[735,y+.4]],1.3,'#4d4a40',1,1);s+=po([[0,40],[727,39],[727,46],[0,47]],'#38342f')+br([[-5,47],[360,48],[735,46]],2.4,INK,1,1);
  for(const x of [70,251,430,603])s+=br([[x,-4],[x+.6,24],[x,42]],3.4,'#2f5a7e',1,1)+sh([[x-3,39],[x+3,39],[x+5.5,56],[x,57.5],[x-5.5,56]],'#2f5a7e')+br([[x-4,43],[x+4,43]],1.2,INK,1,1);
  return s}
-// ---- one blow, 5.9 seconds: a long quiet stretch, a small tap that shows the place, the swing, the sparks
+// ---- one blow, just under 6 seconds: she rests with the hammer on the floor, lifts it, a small tap shows the place, the swing, the sparks, and down it goes again.
+// `off` is his small hammer drawn back while the large one passes; it takes its own bit of flame along, so `fi` is 2 whenever `off` is set
 const at=(pose,ms,o={})=>({pose,ms,...o});
-const FRAMES=[0,1,2,0,1,2,0,1].map(fi=>at('A',500,{fi})).concat(at('A2',70,{tap:.55,fi:1}),at('A2',90,{tap:1,ts:0,fi:1}),at('A2',90,{tap:.7,ts:1,fi:2}),at('A',90,{tap:.2,ts:2,fi:2}),at('A',170,{ts:3}),
- at('B',190,{fi:1}),at('C',60,{fi:1}),at('D',60,{fi:2}),at('E',90,{sp:0,hit:1,fi:2}),at('E',90,{sp:1,hit:1,fi:2}),at('F',90,{sp:2,hit:1,fi:1}),at('F',90,{sp:3,fi:1}),at('F2',90,{sp:4,fi:2}),at('G',90,{sp:5}),at('H',100,{sp:6,fi:1}),at('I',100,{sp:7,fi:2}),at('A2',110,{sp:8}),at('A',260,{sp:9,fi:1}));
+const FRAMES=[0,1,2,0,1,2].map(fi=>at('R',500,{fi})).concat(at('L1',150),at('L2',130,{fi:1}),at('L3',120,{fi:1}),at('A',160,{fi:2}),
+ at('A',70,{tap:.55,fi:1}),at('A',90,{tap:1,ts:0,fi:1}),at('A',90,{tap:.7,ts:1,fi:2}),at('A',90,{tap:.2,ts:2,fi:2}),at('A',150,{ts:3}),
+ at('B',190,{fi:1}),at('C',60,{fi:1}),at('D',60,{fi:2,off:1}),at('E',90,{sp:0,hit:1,fi:2}),at('E',90,{sp:1,hit:1,fi:2}),at('F',90,{sp:2,hit:1,fi:1}),at('F',90,{sp:3,hit:1,fi:1}),at('F2',90,{sp:4,fi:2,off:1}),
+ at('M1',110,{sp:5,fi:2,off:1}),at('M2',110,{sp:6}),at('M3',110,{sp:7,fi:1}),at('R2',130,{sp:8}),at('R',450,{sp:9,fi:1}));
 /** How many pictures of the steel there are, from the bar to the blade. */
 const STEEL=26;
 // what a frame shows of each moving part. The first cell of every strip is empty: there the still picture is right
-const glow=A=>[1,1,.85,.72][A.sp]??.62,PART={
+const glow=A=>[1,1,.8,.8][A.sp]??.62,PART={
  fire:A=>[A.fi??0,A.hit??0],
  fox:A=>[A.pose,glow(A)],
- smith:A=>[A.tap??0,A.hit??0,glow(A)],
- over:A=>[A.pose,A.tap??0,A.hit??0,glow(A)],
+ smith:A=>[A.tap??0,A.hit||A.off?1:0,glow(A)],
+ over:A=>[A.pose,A.tap??0,A.hit||A.off?1:0,glow(A)],
  sparks:A=>[A.ts??-1,A.sp??-1]};
 const REST=FRAMES[0],cells={},plan={};
 for(const [n,key] of Object.entries(PART)){const seen=[JSON.stringify(key(REST))];cells[n]=[REST];plan[n]=FRAMES.map(A=>{const k=JSON.stringify(key(A));let i=seen.indexOf(k);if(i<0){i=seen.push(k)-1;cells[n].push(A)}return i})}
 /** What there is to see when the session is over. */
-const DONE={pose:'Z',done:1,fi:2};
+const DONE={pose:'R',done:1,fi:2};
 /** The brushes, for the other scene drawn in this way: festival.cjs. */
 const brush={W,H,f,R,rr,seed:v=>{sd=v;for(let i=0;i<5;i++)R()},INK,cr,P,sh,po,br,T,E,foxear,tail,TAILS};
 module.exports={brush,forge,DONE,frame,FRAMES,STEEL,cells,plan};
@@ -220,11 +231,11 @@ if(require.main===module)(async()=>{const fs=require('fs'),{chromium}=require('p
  // every part moves alone, in front of all that rests; only his arm brings its own flame, because it passes before the fire
  cells.fire.forEach((A,i)=>{const q=forge({fi:A.fi,jump:A.hit??0}),r=forge(REST);if(i)page('fire'+i,q.back+r.man+r.fox)});
  cells.fox.forEach((A,i)=>{const q=forge({pose:A.pose,sp:A.sp,jump:0}),r=forge({sp:A.sp});if(i)page('fox'+i,q.back+forge(REST).man+q.fox)});
- cells.smith.forEach((A,i)=>{const q=forge({tap:A.tap,hit:A.hit,sp:A.sp,fi:A.fi});if(i)page('smith'+i,q.back+q.man+forge(REST).fox)});
+ cells.smith.forEach((A,i)=>{const q=forge({tap:A.tap,hit:A.hit,off:A.off,sp:A.sp,fi:A.fi});if(i)page('smith'+i,q.back+q.man+forge(REST).fox)});
  cells.over.forEach((A,i)=>{const q=forge(A);page('over'+i,q.man+q.fox,true)});
  // the tongues of fire open behind her, so what she hides of them is cut away
  cells.sparks.forEach((A,i)=>{const q=forge(A);if(i){page('sparks'+i,q.sparks,true);if(q.fire){page('burst'+i,q.fire,true);page('mask'+i,q.fox,true)}}});
  for(let i=0;i<STEEL;i++)page('steel'+i,forge({},i/(STEEL-1)).steel,true);
  FRAMES.forEach((A,i)=>page('all'+i,all(A,.44)));
- fs.writeFileSync('work/forge/plan.json',JSON.stringify({plan,ms:FRAMES.map(A=>A.ms),steel:STEEL,cells:Object.fromEntries(Object.entries(cells).map(([n,c])=>[n,c.length]))}));
+ fs.writeFileSync('work/forge/plan.json',JSON.stringify({plan,burst:cells.sparks.flatMap((A,i)=>i&&forge(A).fire?[i]:[]),ms:FRAMES.map(A=>A.ms),steel:STEEL,cells:Object.fromEntries(Object.entries(cells).map(([n,c])=>[n,c.length]))}));
  const b=await chromium.launch();await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const [n,s,clear]=Q.shift();await p.setContent(`<body style="margin:0;background:${clear?'transparent':'#fff'}"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${s}</svg>`);await p.screenshot({path:`work/forge/${n}.png`,omitBackground:!!clear})}}));await b.close()})();
