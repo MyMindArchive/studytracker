@@ -52,40 +52,29 @@ const tail=(pts,wd,lag,k=['#c4d0cd','#93aab2','#e9e4cf'])=>{const C=cr(pts.map((
  return po(side(0,1,-1.08,1.08),'#22384f')+po(side(0,1,-1,1),k[0])+po(side(0,1,.3,1),k[1])+po([...side(.76,1,-1,1).slice(0,Math.ceil(side(.76,1,-1,1).length/2)),...side(.76,1,-1,1).slice(Math.ceil(side(.76,1,-1,1).length/2)),at(.7,.45),at(.77,.1),at(.71,-.35)],k[2])+br([at(.18,.1),at(.4,.15),at(.62,.05)],1.3,'#7e98a2',.4,.2)};
 const TA='translate(45 118) scale(.84)',TB='translate(77 118) scale(.84)';
 /**
- * The window, on the night of the harvest moon, for which the dumplings and the grass stand on the tray. A paper screen is pushed half open. The maple
- * outside throws its shadow on the paper, as she throws hers on the wall; beside it the moon, geese, hills in mist and pampas grass. All of it quieter than the steel.
+ * The side of the forge that is open, on the night of the harvest moon, for which the dumplings and the grass stand on the tray. A forge needs a way out
+ * for smoke and heat, and a paper window would not last a day beside the sparks. He sits before the ordinary night; she stands before the wall, which
+ * has her shadow. The moon is paler than the steel, and nothing grows where the hearth stands.
  */
-function opening(){const [x0,y0,x1,y1,xs]=[92,179,322,335,178],FR='#43383b',FL='#6b5750',DK='#2c2a34',rad=d=>d*Math.PI/180;let w='';
- // seven points, the middle one the longest
- const leaf=(x,y,z,a,k)=>{const L=[[-130,.55],[-86,.86],[-42,1],[0,1.16],[42,1],[86,.86],[130,.55]],q=[];L.forEach(([d,l],i)=>{const t=rad(a+d);q.push([x+Math.sin(t)*z*l,y-Math.cos(t)*z*l]);if(i<6){const u=rad(a+(d+L[i+1][0])/2);q.push([x+Math.sin(u)*z*.5,y-Math.cos(u)*z*.5])}});q.push([x-Math.sin(rad(a))*z*.2,y+Math.cos(rad(a))*z*.2]);return po(q,k)+br([[x,y],[x-Math.sin(rad(a+8))*z*.95,y+Math.cos(rad(a+8))*z*.95]],1,k,1,.6)};
- const box=(a,b,c,d,k)=>po([[a,b],[c,b],[c,d],[a,d]],k);
- w+=`<clipPath id="win"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/></clipPath><clipPath id="ppr"><rect x="${x0}" y="${y0}" width="${xs-x0}" height="${y1-y0}"/></clipPath><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12253f"/><stop offset=".6" stop-color="#2a5070"/><stop offset="1" stop-color="#4a7488"/></linearGradient><radialGradient id="mg"><stop offset=".4" stop-color="#a9bfb8" stop-opacity=".42"/><stop offset="1" stop-color="#a9bfb8" stop-opacity="0"/></radialGradient><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8d98"/><stop offset="1" stop-color="#93a9aa"/></linearGradient><g clip-path="url(#win)">`+box(x0,y0,x1,y1,'url(#nt)');
- for(const [x,y] of [[198,186],[236,190],[196,230],[232,184],[309,250]])w+=E(x,y,.9,.9,'#8fa9b2');
- // the moon, a thin cloud before it, and geese on their way south
- w+=`<circle cx="258" cy="226" r="62" fill="url(#mg)"/>`+E(258,226,28,28,'#c8cdb9')+sh([[240,214],[252,206],[268,209],[276,220],[266,226],[252,222]],'#bdc4b3')
-  +sh([[214,240],[236,236],[262,239],[290,235],[316,239],[292,243],[262,245],[236,243]],'#456c82','opacity=".9"')+sh([[190,216],[208,213],[232,216],[212,219]],'#456c82','opacity=".6"');
- [[206,206],[214,201],[222,197],[215,209],[224,213]].forEach(([x,y])=>w+=br([[x-4.4,y-1.6],[x-1.6,y-2.4],[x,y]],1.5,'#0e1c30',.5,.8)+br([[x,y],[x+1.6,y-2.6],[x+4.6,y-2.2]],1.5,'#0e1c30',.8,.4));
- // hills, the nearer the darker, with mist between them
- w+=sh([[166,310],[190,278],[214,268],[238,280],[262,272],[292,258],[330,272],[340,340],[166,340]],'#38627c')+sh([[170,292],[210,288],[250,293],[300,284],[334,290],[334,304],[170,304]],'#6d929e','opacity=".5"')
-  +sh([[166,322],[196,300],[232,296],[266,306],[300,298],[340,302],[340,350],[166,350]],'#21445e')+sh([[170,312],[216,309],[262,314],[334,308],[334,318],[170,320]],'#5a8090','opacity=".34"');
- // pampas grass, bent by one wind
- // each a stem and a plume that hangs over to one side, long hairs in one bunch
- [[196,338,8,-46,.9],[207,342,12,-66,1.05],[224,344,8,-34,.8],[284,344,8,-48,.9],[296,342,8,-70,1]].forEach(([x,y,dx,dy,z],i)=>{z*=.84;const X=x+dx,Y=y+dy,k=i%2?['#9d9276','#c0b48e']:['#827f72','#a39b82'],p=(a,b)=>[X+a*z,Y+b*z];w+=br([[x,y],[x+dx*.2,y+dy*.5],[X,Y],p(4,-10)],1.6,'#0f2136',1,.6)+sh([p(-1,2),p(1,-9),p(7,-18),p(16,-22),p(26,-18),p(33,-6),p(24,-9),p(17,-7),p(10,-2),p(4,3)],k[0])+[[2,-6,12,-15,29,-9],[1,-2,9,-9,22,-7],[4,-12,15,-20,30,-11],[1,1,6,-4,14,-3]].map(([a,b,c,d,e,f])=>br([p(a,b),p(c,d),p(e,f)],1.7*z,k[1],.4,.2)).join('')+[[13,-5,17,2],[20,-8,26,1],[7,0,9,6]].map(([a,b,c,d])=>br([p(a,b),p((a+c)/2+1,(b+d)/2-1),p(c,d)],1.6*z,k[0],.7,.2)).join('')});
- [[186,-8],[204,10],[220,-6],[284,8],[298,-9],[318,-4]].forEach(([x,d])=>w+=br([[x,340],[x+d*.5,320],[x+d*2,304]],2,'#0f2136',1,.2));
- // a twig of the maple hangs in from above
- w+=br([[330,181],[308,187],[290,188],[270,195]],3.4,'#1a1c28',1,.3)+br([[304,185],[300,196],[292,206]],2,'#1a1c28',1,.4);
- const K=['#8e4336','#a5683a','#7a3a34','#b28448'];[[268,197,9,205],[280,190,8.5,160],[291,208,9,190],[302,202,8,150],[310,190,9,175],[296,190,7.5,215],[317,204,8,165]].forEach(([x,y,z,a],i)=>w+=leaf(x,y,z,a,K[i%4]));
- w+=leaf(290,253,6.5,70,'#8e4336')+'</g>';
- // the screen: a second one behind it, paper, the shadow of the bough on it, thin bars, a board at the foot
- w+=box(xs,y0,xs+7,y1,DK)+box(xs,y0,xs+2.5,y1,'#1d2230')+box(x0,y0,xs,y1,'url(#pp)');
- {const S='#557684';w+=`<g clip-path="url(#ppr)" opacity=".85">`+br([[80,196],[106,200],[132,214],[158,216]],5,S,1,.3)+br([[106,200],[128,194],[150,196]],3,S,1,.4)+br([[118,207],[126,228],[142,246]],2.8,S,1,.4)+[[100,190,11,-20],[116,216,11,30],[128,190,10,10],[144,192,11,40],[154,204,10,80],[160,218,12,110],[142,222,11,160],[126,234,11,190],[144,250,12,150],[134,206,10,60],[104,212,10,200],[150,236,8,120],[112,262,8,75]].map(([x,y,z,a])=>leaf(x,y,z,a,S)).join('')+'</g>'}
- w+=box(x0,y1-27,xs,y1,'#4b3f40')+br([[x0+8,y1-15],[132,y1-17],[xs-8,y1-15]],1.2,'#5f4f4b',.5,.4);
- for(const u of [1/3,2/3])w+=box(x0+(xs-x0)*u-1.1,y0,x0+(xs-x0)*u+1.1,y1-27,FR);for(const u of [1,2,3])w+=box(x0,y0+(y1-27-y0)*u/4-1.1,xs,y0+(y1-27-y0)*u/4+1.1,FR);
- w+=box(x0,y1-30,xs,y1-26,FR)+box(xs-6,y0,xs,y1,FR)+box(xs-1.3,y0,xs,y1,'#8e8f86')+box(x0,y0,x0+4,y1,FR)+box(x0,y0,xs,y0+4,FR)+E(xs-3.4,262,1.4,5,DK);
- // the frame: a beam above that runs past the posts, and a sill with two grooves, on which the moon lies
- w+=box(x0,y0,x1,y0+3,'#1b2333')+po([[x0-9,y0-5],[x0,y0-5],[x0,y1+3],[x0-9,y1+3]],FR)+po([[x1,y0-5],[x1+9,y0-5],[x1+9,y1+3],[x1,y1+3]],FR)+box(x1,y0,x1+1.8,y1,FL)+po([[x0-19,y0-13],[x1+19,y0-15],[x1+19,y0-1],[x0-19,y0]],FR)+po([[x0-19,y0-13],[x1+19,y0-15],[x1+19,y0-12],[x0-19,y0-10]],FL)
-  +po([[x0-15,y1],[x1+15,y1-1],[x1+19,y1+13],[x0-19,y1+14]],FR)+po([[x0-15,y1],[x1+15,y1-1],[x1+16,y1+4],[x0-16,y1+5]],FL)+po([[xs+7,y1],[x1,y1-.6],[x1,y1+1.6],[xs+7,y1+2.2]],'#a3a698');
- return w}
+function outside(){const x1=346;let w='';const rad=d=>d*Math.PI/180;
+ const leaf=(x,y,z,a,k)=>{const L=[[-130,.55],[-86,.86],[-42,1],[0,1.16],[42,1],[86,.86],[130,.55]],q=[];L.forEach(([d,l],i)=>{const t=rad(a+d);q.push([x+Math.sin(t)*z*l,y-Math.cos(t)*z*l]);if(i<6){const u=rad(a+(d+L[i+1][0])/2);q.push([x+Math.sin(u)*z*.5,y-Math.cos(u)*z*.5])}});q.push([x-Math.sin(rad(a))*z*.2,y+Math.cos(rad(a))*z*.2]);return po(q,k)+br([[x,y],[x-Math.sin(rad(a+8))*z*.95,y+Math.cos(rad(a+8))*z*.95]],1.2,k,1,.6)};
+ w+=`<clipPath id="out"><rect x="0" y="0" width="${x1}" height="660"/></clipPath><linearGradient id="nt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560"><stop offset="0" stop-color="#132843"/><stop offset=".45" stop-color="#284d6b"/><stop offset="1" stop-color="#5d8a99"/></linearGradient><radialGradient id="mg"><stop offset=".3" stop-color="#a9bfb8" stop-opacity=".3"/><stop offset="1" stop-color="#a9bfb8" stop-opacity="0"/></radialGradient><g clip-path="url(#out)"><rect width="727" height="660" fill="url(#nt)"/>`;
+ sd=77;for(let i=0;i<24;i++)w+=E(f(rr(6,x1-6)),f(rr(90,330)),1,1,'#8fa9b2');
+ const mx=222,my=262;
+ w+=`<circle cx="${mx}" cy="${my}" r="130" fill="url(#mg)"/>`+E(mx,my,50,50,'#b4beb1')+sh([[mx-34,my-22],[mx-10,my-38],[mx+20,my-32],[mx+34,my-12],[mx+14,my],[mx-12,my-8]],'#a8b4ab');
+ w+=sh([[mx-104,my+24],[mx-50,my+16],[mx+4,my+22],[mx+60,my+14],[mx+112,my+22],[mx+62,my+30],[mx+4,my+33],[mx-50,my+28]],'#4a7187','opacity=".9"')+sh([[20,212],[70,205],[132,212],[80,219]],'#456c82','opacity=".55"');
+ [[118,238],[132,229],[148,221],[134,246],[152,254]].forEach(([x,y])=>w+=br([[x-8,y-3],[x-3,y-4.4],[x,y]],2.4,'#0e1c30',.5,.8)+br([[x,y],[x+3,y-4.6],[x+8.4,y-4]],2.4,'#0e1c30',.8,.4));
+ // hills and mist
+ w+=sh([[-30,470],[30,410],[90,384],[150,404],[220,430],[300,396],[380,374],[470,404],[560,420],[650,388],[760,410],[760,640],[-30,640]],'#416f87')+sh([[-30,470],[90,452],[230,462],[380,446],[560,460],[760,450],[760,486],[380,492],[-30,498]],'#7fa3a9','opacity=".5"')
+  +sh([[-30,520],[60,486],[150,480],[250,500],[340,482],[450,470],[570,494],[690,480],[760,488],[760,650],[-30,650]],'#2b536c')+sh([[-30,530],[140,522],[360,532],[560,522],[760,530],[760,556],[360,562],[-30,560]],'#6b939d','opacity=".34"')+sh([[-30,590],[100,572],[240,580],[380,570],[540,580],[760,570],[760,660],[-30,660]],'#19364e');
+ // grass at the edge of the floor
+ const G=[[14,650,14,-156,1.6],[38,650,20,-108,1.25]];
+ G.forEach(([x,y,dx,dy,z],i)=>{const X=x+dx,Y=y+dy,k=i%2?['#9d9276','#c0b48e']:['#827f72','#a39b82'],p=(a,b)=>[X+a*z,Y+b*z];w+=br([[x,y],[x+dx*.2,y+dy*.5],[X,Y],p(4,-10)],2.4,'#0f2136',1,.6)+sh([p(-1,2),p(1,-9),p(7,-18),p(16,-22),p(26,-18),p(33,-6),p(24,-9),p(17,-7),p(10,-2),p(4,3)],k[0])+[[2,-6,12,-15,29,-9],[1,-2,9,-9,22,-7],[4,-12,15,-20,30,-11],[1,1,6,-4,14,-3]].map(([a,b,c,d,e,g])=>br([p(a,b),p(c,d),p(e,g)],1.7*z,k[1],.4,.2)).join('')+[[13,-5,17,2],[20,-8,26,1],[7,0,9,6]].map(([a,b,c,d])=>br([p(a,b),p((a+c)/2+1,(b+d)/2-1),p(c,d)],1.6*z,k[0],.7,.2)).join('')});
+ for(const x of [4,26,50,76])w+=br([[x,650],[x+rr(-6,8),606],[x+rr(-26,26),568]],3.4,'#0f2136',1,.2);
+ // the maple
+ w+=br([[-10,196],[30,204],[64,222],[92,226]],8,'#1a1c28',1,.3)+br([[20,202],[52,190],[84,190],[108,198]],4.6,'#1a1c28',1,.3)+br([[36,206],[46,240],[60,264]],4.4,'#1a1c28',1,.3);
+ const K=['#8e4336','#a5683a','#7a3a34','#b28448'];[[12,184,17,-20],[34,176,15,30],[58,178,17,10],[82,176,14,-30],[106,204,15,140],[92,238,16,170],[72,240,14,210],[48,226,16,30],[24,226,16,190],[38,254,15,220],[62,276,16,160],[14,250,13,170],[78,206,15,100],[4,214,15,240]].forEach(([x,y,z,a],i)=>w+=leaf(x,y,z,a,K[i%4]));
+ w+=leaf(96,322,11,70,'#8e4336');return w+'</g>'}
 /**
  * One moment of the work, in the order it is painted: what lies behind the steel, the steel, the smith, the tongues of fire of a blow, the fox
  * spirit, the sparks. `pose` is hers, `tap` how far the small hammer is down, `ts` and `sp` how old the sparks of the small and of the large
@@ -93,22 +82,22 @@ function opening(){const [x0,y0,x1,y1,xs]=[92,179,322,335,178],FR='#43383b',FL='
  * With `done` the work is over: the finished sword stands upright on the block between them, his hands lie in his lap and she rests her hammer on the floor.
  */
 function forge(A={},share=0){A={pose:'A',tap:0,sp:-1,ts:-1,fi:0,hit:0,...Object.fromEntries(Object.entries(A).filter(([,v])=>v!==undefined))};const PZ=PO[A.pose],WM='#efd6a2',GL=[1,1,.85,.72][A.sp]??.62,wm=(p,o=1)=>sh(p,WM,`opacity="${f(GL*o*10)/10}"`);const SH='#1b324c',FL='#0f1828';let s=`<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="330" cy="625" r="640"><stop offset="0" stop-color="#8db2b3"/><stop offset=".24" stop-color="#5c8896"/><stop offset=".55" stop-color="#386079"/><stop offset=".86" stop-color="#2a4f6c"/><stop offset="1" stop-color="#1f415e"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#w)"/>`;
- // the wall of the forge: one post, a rail, upright boards below
- s+=po([[0,556],[727,549],[727,642],[0,642]],'#1b3a55','opacity=".3"');for(const x of [70,128,186,246,304,362,440,498,556,616,674])s+=br([[x,556-x*.01],[x+1,642]],1.5,'#35586f',1,1);s+=po([[0,548],[727,541],[727,551],[0,558]],'#2c4c66')+po([[366,0],[383,0],[384,642],[365,642]],'#2c4c66')+br([[371,60],[372,300],[371,540]],1.3,'#3d627b',1,1);
+ // the wall of the forge: a rail, upright boards below
+ s+=po([[0,556],[727,549],[727,642],[0,642]],'#1b3a55','opacity=".3"');for(const x of [70,128,186,246,304,362,440,498,556,616,674])s+=br([[x,556-x*.01],[x+1,642]],1.5,'#35586f',1,1);s+=po([[0,548],[727,541],[727,551],[0,558]],'#2c4c66');
  {const [,,hx,hy,an]=PZ;s+=`<g opacity=".52" transform="${TB} translate(348 612) scale(1.115) translate(-348 -612)"><g transform="translate(${f(hx+36)} ${f(hy)}) rotate(${an})">`+hammer('#0f2740')+'</g></g>'}
  // the shadow on the wall tells the truth: thin nose, cheek fur, full tail
  s+=`<g transform="${TB} translate(${-20-PZ[1]*1.2} ${PZ[1]}) rotate(${PZ[0]*.34} 590 660)">`+`<g transform="rotate(${-PZ[0]*.2-PZ[7]*.25} 650 640)">`
   +'</g>'
   +`<path d="M424 243C421 238 423 233 429 231C449 224 474 211 494 196C505 187 512 176 521 164C523 130 531 92 547 58C562 82 574 110 581 141C587 140 593 141 598 143C606 114 620 88 640 66C648 96 650 132 645 166C657 184 662 204 661 226C668 236 673 249 675 264C669 262 664 262 660 264C668 282 671 300 670 318C664 312 659 310 654 311C664 380 662 470 660 560C660 600 662 630 666 660H500C496 610 500 560 508 510C514 460 516 410 526 372C520 374 514 379 509 386C508 366 512 348 521 333C513 333 506 336 499 342C500 326 506 311 517 299C510 297 503 298 496 301C499 290 505 281 512 274C494 272 474 266 458 260C446 256 434 252 428 249z" fill="${SH}"/><path d="M517 208C523 201 533 198 543 200C537 206 527 210 517 208z" fill="#8fb0b8"/><path d="M541 88C548 104 554 122 557 141C549 143 543 147 539 152C536 130 537 108 541 88z" fill="#28455f"/></g>`;
- // the smith's own shadow is only a man's
- {const Z='#0f2740',q=(d)=>`<path d="${d}" fill="${Z}"/>`;s+=`<g opacity=".48" transform="${TA} translate(348 612) scale(1.2) translate(-348 -612)">`+q("M146 444C138 414 130 380 136 346C146 336 168 336 180 346C190 372 197 404 199 436C206 450 206 456 213 467C208 471 208 484 202 491C198 497 190 498 188 498L212 516L264 548C262 566 252 584 240 604C236 616 236 640 238 690H92L88 590L98 548L118 520L150 494C146 480 143 462 146 444z")+(A.done?'':`<g transform="translate(${A.tap*27} ${A.tap*3}) rotate(${A.tap*51-(A.hit?14:0)} 258 556)">`+br([[250,560],[274,549]],13,Z,1,1)+br([[264,565],[296,530],[327,491]],5.5,Z,1,1)+`<g transform="translate(320 499) rotate(40)"><rect x="-18" y="-10" width="36" height="20" fill="${Z}"/></g></g>`)+'</g>'}
- s+=opening();
+ // the open side, the edge of the floor and the corner post, in front of the wall
+ s+=outside()+po([[0,628],[346,622],[346,642],[0,646]],'#3a3238')+po([[0,628],[346,622],[346,626],[0,632]],'#5f4e4a')+po([[336,0],[359,0],[361,642],[336,642]],'#33283a')+po([[336,0],[341,0],[340,642],[336,642]],'#6b5750');
  // floor
  s+=po([[0,640],[727,628],[727,836],[0,836]],FL)+br([[-10,706],[300,700],[740,692]],2.2,'#27384f',1,1)+br([[-10,790],[340,782],[740,770]],2.6,'#27384f',1,1)+br([[212,640],[150,740],[96,836]],2,'#27384f',1,1)+br([[566,632],[610,730],[664,836]],2,'#27384f',1,1);
- // bellows box, then the low clay hearth with its mouth between him and the anvil
+ // bellows box, then the low clay hearth it blows into, with its mouth between him and the anvil
  s+='<g transform="translate(0 -15)">'+br([[30,617],[52,616]],3.6,'#6b4630',1,1)+br([[30,607],[30,628]],5,'#6b4630',1,1)+po([[50,594],[206,589],[206,654],[50,660]],'#443a3e')+po([[50,594],[62,583],[206,579],[206,589]],'#5e4e4a')+br([[52,626],[204,621]],1.3,'#352d33',1,1)+br([[74,594],[75,658]],1.3,'#352d33',1,1);
- s+=po([[188,590],[338,585],[342,656],[188,662]],'#2f475d')+po([[188,590],[200,577],[330,573],[338,585]],'#496278')+br([[190,590.5],[262,588],[337,585.5]],1.4,'#64808f',1,1)+sh([[250,658],[251,622],[260,606],[288,599],[314,605],[324,620],[327,656]],'#5a4a49')+sh([[257,658],[258,625],[266,612],[288,606],[308,611],[317,623],[320,656]],'#151b28')
-  +`<g transform="translate(0 652) skewX(${[0,-6,5][A.fi]}) scale(1 ${[.92,1.06,.84][A.fi]+(A.jump??A.hit)*.14}) translate(0 -652)">`+sh([[262,654],[266,636],[274,626],[280,615],[287,628],[296,618],[302,630],[309,627],[315,654],[288,658]],'#5f3838')+sh([[270,655],[275,640],[283,628],[290,640],[298,632],[305,654],[288,658]],'#8f4830')+sh([[280,655],[285,643],[290,650],[296,644],[298,655],[288,657]],'#bb6a3a')+'</g>'+[[262,654],[275,658],[289,655],[303,659],[316,654]].map(([a,b])=>sh([[a-8,b],[a,b-5.5],[a+8,b],[a,b+5]],'#232634')).join('')+sh([[246,664],[288,660],[332,662],[322,670],[288,673],[256,671]],'#5b4140','opacity=".45"')+'</g>';
+ // the hearth keeps clear of the wooden post, and its mouth of his hands
+ s+=po([[176,590],[321,585],[325,656],[176,662]],'#2f475d')+po([[176,590],[188,577],[313,573],[321,585]],'#496278')+br([[178,590.5],[250,588],[320,585.5]],1.4,'#64808f',1,1)+'<g transform="translate(290 0) scale(.66 1) translate(-288 0)">'+sh([[250,658],[251,622],[260,606],[288,599],[314,605],[324,620],[327,656]],'#5a4a49')+sh([[257,658],[258,625],[266,612],[288,606],[308,611],[317,623],[320,656]],'#151b28')
+  +`<g transform="translate(0 652) skewX(${[0,-6,5][A.fi]}) scale(1 ${[.92,1.06,.84][A.fi]+(A.jump??A.hit)*.14}) translate(0 -652)">`+sh([[262,654],[266,636],[274,626],[280,615],[287,628],[296,618],[302,630],[309,627],[315,654],[288,658]],'#5f3838')+sh([[270,655],[275,640],[283,628],[290,640],[298,632],[305,654],[288,658]],'#8f4830')+sh([[280,655],[285,643],[290,650],[296,644],[298,655],[288,657]],'#bb6a3a')+'</g>'+[[262,654],[275,658],[289,655],[303,659],[316,654]].map(([a,b])=>sh([[a-8,b],[a,b-5.5],[a+8,b],[a,b+5]],'#232634')).join('')+sh([[246,664],[288,660],[332,662],[322,670],[288,673],[256,671]],'#5b4140','opacity=".45"')+'</g></g>';
  s+=sh([[14,684],[44,678],[72,683],[68,712],[42,717],[18,712]],'#6d664f')+[24,34,44,54,62].map(x=>br([[x,684],[x+(44-x)*.12,714]],1.1,'#514b3b',1,1)).join('')+br([[16,697],[43,701],[70,696]],1.2,'#514b3b',1,1)+[[24,682],[36,677],[50,679],[62,682],[43,684]].map(([a,b],i)=>po([[a-8,b+2],[a-5,b-5],[a+6,b-6],[a+8,b+1],[a,b+4]],i%2?'#262b3a':'#1c212f')).join('');
  // rope and paper strips
  const rp=[[-10,34],[130,70],[290,78],[430,54],[560,22],[740,-14]];s+=br(rp,11,PAPER,1,1);const rc=cr(rp,false,12);for(let i=2;i<rc.length-1;i+=2)s+=br([[rc[i][0]-4,rc[i][1]-5],[rc[i][0]+4,rc[i][1]+5]],1.6,'#8a6a3e',.7,.7);for(const [x,y] of [[86,62],[214,79],[352,71],[470,45]]){s+=po([[x-2,y],[x+2,y],[x+2,y+8],[x-2,y+8]],PAPER);[[-10,6],[-1,24],[-10,42],[-1,60]].forEach(([a,b],i)=>{s+=po([[x+a,y+b],[x+a+14,y+b-3],[x+a+14,y+b+17],[x+a,y+b+20]],i%2?'#b9bda9':'#ece2c0')+br([[x+a,y+b+20],[x+a+14,y+b+17]],1,'#5c7280',.8,.8)})}

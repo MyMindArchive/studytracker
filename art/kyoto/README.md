@@ -59,7 +59,7 @@ and `over`, what stands in front of the steel. A cell holds only what differs fr
   after its name it also writes the pairs to `work/forge/put*.png`, to compare by eye.
 * It prints two things to copy: the places of the strips for `src/index.css`, and `BLOW` for `src/lib/kyoto.ts`. `src/test/kyoto.test.ts` fails when they
   no longer follow the drawing.
-* `opening()` is the window: a paper screen half open, with the shadow of the maple on it, and the night of the harvest moon beside it.
+* `outside()` is the open side of the forge, up to the corner post, on the night of the harvest moon. The wall begins behind the post, because her shadow needs one.
 * `forge(DONE)` is the end of the session: the sword stands upright on a wooden stand on the block, its point to the ceiling and at nobody, his hands are in his lap and
   her hammer stands on the floor. `forge-done.webp` holds only what differs from the still picture.
 * The scene has its own frame, so a change to the veranda does not reach it. The boards, the tray and the signs are those of the garden.
