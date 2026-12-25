@@ -192,7 +192,8 @@ cycle.ts    cycleBlocks: the work and breaks of one cycle in the order the timer
 days.ts     what the Paris inbox shows: openDays and dayAxis, runs (a cycle is sorted in one go), guesses (the tasks worked on
             closest to a session, with the reason), placeDay (blocks, their rows and the names under them)
 near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
-kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), posts (labels on the garden path that
+kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useForge (an autumn night: the timer is the forge),
+            BLOW (one blow there, moment by moment, printed by art/kyoto/forge.py), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
@@ -275,7 +276,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden) of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on autumn nights kyoto/Forge), of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
                            all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
@@ -321,7 +322,7 @@ walk/GreenRoom.tsx         Dashboard: finished projects at the end of the page (
 walk/Workbench.tsx         Settings: a tool for every section, a click goes there (.workbench). A new section needs a
                            tool of the same title; walk.test.ts fails without
 kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboard), Avenue (a table row), Chest (Tree), GardenPath
-                           (Focus), StoneGarden (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
+                           (Focus), StoneGarden and Forge (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
                            a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud is what the
                            foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
 halong/                    the same for the Ha Long Bay skin: Bay (dashboard), Convoy (Focus), Junk (Timer), Adrift (Inbox), DaySail (menu).
@@ -354,7 +355,8 @@ timer.test.ts              the count-up's goal: rings once, keeps running, is re
 chart.test.ts              the bars of the study chart, a skin's pictures, dates
 walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs and lines that never cross, which painting a
                            project gets, the green room, a tool for every section, contrast in both themes
-kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, parcels, shelves, stamps
+kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, the forge (its styles, times and files follow
+                           the drawing), the characters of the signs, parcels, shelves, stamps
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
                            the water levels
                            and the pace charts

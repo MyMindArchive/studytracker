@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type { Season } from "../types";
 import { roomier } from "./walk";
 
@@ -22,6 +23,36 @@ export function seasonOf(on: Date): Season {
   const month = on.getMonth() + 1;
   return month <= 2 ? "winter" : month <= 5 ? "spring" : month <= 9 ? "summer" : "autumn";
 }
+
+/** The timer's picture on an autumn night is the forge. applyTheme() writes season and theme on <html>, also when the system changes its own. */
+export function useForge(): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const watch = new MutationObserver(changed);
+      watch.observe(document.documentElement, { attributeFilter: ["class", "data-season"] });
+      return () => watch.disconnect();
+    },
+    () => isForge(document.documentElement.dataset.season, document.documentElement.classList.contains("dark")),
+    () => false,
+  );
+}
+export const isForge = (season: string | undefined, dark: boolean): boolean => season === "autumn" && dark;
+
+/** How many pictures of the steel there are, from the bar to the blade. */
+export const STEELS = 26;
+
+/**
+ * One blow in the forge, moment by moment: how many milliseconds it lasts, and which cell of its strip the fire, the fox
+ * spirit, the smith, what stands before the steel, and the sparks show. art/kyoto/forge.py prints it.
+ */
+export const BLOW: [ms: number, ...cells: number[]][] = [
+  [500, 0, 0, 0, 0, 0], [500, 1, 0, 0, 0, 0], [500, 2, 0, 0, 0, 0], [500, 0, 0, 0, 0, 0], [500, 1, 0, 0, 0, 0],
+  [500, 2, 0, 0, 0, 0], [500, 0, 0, 0, 0, 0], [500, 1, 0, 0, 0, 0], [70, 1, 1, 1, 1, 0], [90, 1, 1, 2, 2, 1],
+  [90, 2, 1, 3, 3, 2], [90, 2, 0, 4, 4, 3], [170, 0, 0, 0, 0, 4], [190, 1, 2, 0, 5, 0], [60, 1, 3, 0, 6, 0],
+  [60, 2, 4, 0, 7, 0], [90, 3, 5, 5, 8, 5], [90, 3, 5, 5, 8, 6], [90, 4, 6, 6, 9, 7], [90, 1, 7, 7, 10, 8],
+  [90, 2, 8, 0, 11, 9], [90, 0, 9, 0, 12, 10], [100, 1, 10, 0, 13, 11], [100, 2, 11, 0, 14, 12], [110, 0, 1, 0, 15, 13],
+  [260, 1, 0, 0, 0, 14],
+];
 
 export interface Post {
   /** its place in the list that came in */

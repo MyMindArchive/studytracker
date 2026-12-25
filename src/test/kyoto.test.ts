@@ -5,13 +5,14 @@ import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { Avenue } from "../components/kyoto/Avenue";
 import { Chest } from "../components/kyoto/Chest";
+import { Forge } from "../components/kyoto/Forge";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
 import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, chestSteps, cloth, pages, parcel, PARCELS, posts, seasonOf, shelve } from "../lib/kyoto";
+import { AVENUES, BLOW, chestSteps, cloth, isForge, pages, parcel, PARCELS, posts, seasonOf, shelve, STEELS } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -175,6 +176,63 @@ describe("the stone garden", () => {
     expect(html).toContain("garden-round");
     expect(html).toContain("30%");
     expect(renderToStaticMarkup(createElement(StoneGarden, { share: 0.3, round: 0.3 }))).not.toMatch(/garden-round|garden-label/);
+  });
+});
+
+describe("the forge", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  type Drawn = Record<"back" | "steel" | "man" | "fire" | "fox" | "sparks", string>;
+  const art = createRequire(import.meta.url)("../../art/kyoto/forge.cjs") as {
+    forge: (at: object, share: number) => Drawn;
+    FRAMES: { ms: number }[];
+    STEEL: number;
+    cells: Record<string, unknown[]>;
+    plan: Record<string, number[]>;
+  };
+
+  it("is there on an autumn night and at no other time", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(isForge(season, dark)).toBe(season === "autumn" && dark);
+    expect(isForge(undefined, true)).toBe(false);
+  });
+
+  it("draws the steel out as far as the session is, and strikes only while the clock runs", () => {
+    const html = (share: number, busy: boolean, label?: string) => renderToStaticMarkup(createElement(Forge, { share, busy, label }));
+    expect(html(0, false)).toContain("--cell:0");
+    expect(html(0.44, true, "of 25 min")).toContain("--cell:11");
+    expect(html(1, true, "of 25 min")).toContain(`--cell:${STEELS - 1}`);
+    expect(html(0.44, true, "of 25 min")).toContain("44%");
+    expect(html(0, false)).not.toContain("garden-label");
+    expect(html(0.44, false, "of 25 min")).toContain('data-busy="false"');
+// what moves is not even loaded before
+    for (const part of ["fire", "fox", "smith", "sparks"]) expect([...css.matchAll(new RegExp(`(\\S+ \\S+) \\{ background-image: var\\(--k-forge-${part}\\); \\}`, "g"))].map((m) => m[1])).toEqual([`.forge[data-busy="true"] .forge-${part}`]);
+  });
+
+  it("changes nothing but the steel with the session", () => {
+    const [start, end] = [art.forge({}, 0), art.forge({}, 1)];
+    for (const part of ["back", "man", "fire", "fox", "sparks"] as const) expect(end[part]).toBe(start[part]);
+    const right = (svg: string) => Math.max(...[...svg.matchAll(/[ML]([\d.]+) /g)].map((m) => +m[1]));
+    expect(right(end.steel)).toBeGreaterThan(right(start.steel) + 40);
+  });
+
+  it("has cells, times and files that follow the drawing", () => {
+    /** how high a WebP with a clear ground is, from its header */
+    const height = (name: string) => readFileSync(new URL(`../assets/kyoto/${name}.webp`, import.meta.url)).readUIntLE(27, 3) + 1;
+    expect(BLOW).toEqual(art.FRAMES.map((frame, i) => [frame.ms, ...["fire", "fox", "smith", "over", "sparks"].map((part) => art.plan[part][i])]));
+    expect(art.STEEL).toBe(STEELS);
+    for (const [part, cells] of [["steel", STEELS] as const, ...Object.entries(art.cells).map(([part, c]) => [part, c.length] as const)]) {
+      expect(css, part).toMatch(new RegExp(`\\.forge-${part} \\{ left: [^}]* --cells: ${cells}; \\}`));
+      expect(height(`forge-${part}`) % cells, part).toBe(0);
+    }
+  });
+});
+
+describe("the signs", () => {
+  it("have every one of their characters in the skin's own font", () => {
+    const known = readFileSync(new URL("../../art/kyoto/kanji.py", import.meta.url), "utf8").match(/^T='(.+)'$/m)![1];
+    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
+    const used = files.flatMap((f) => [...readFileSync(new URL(f, import.meta.url), "utf8")].filter((c) => /\p{Script=Han}|\p{Script=Hiragana}/u.test(c)));
+    expect(new Set(used).size).toBeGreaterThan(20);
+    expect([...new Set(used)].filter((c) => !known.includes(c))).toEqual([]);
   });
 });
 

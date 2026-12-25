@@ -319,6 +319,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
   * *Timer, the stone garden*: the gravel is raked as far as the session is. In the dark theme the gardener carries an oil lamp.
+    On autumn nights it is *the forge*: a smith and a fox spirit beat a bar of steel into a sword, one blow every six seconds while the clock runs.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.
   * *Dashboard, the folding screen*, and at the end of the page a stamp book for finished projects, with the date and the hours.
   * *Settings, the shelves*: a thing for every section. Click one to go there.
@@ -326,7 +327,8 @@ Four skins restyle the whole app without touching layout or data, each in light 
   Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and
   February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
   that late. It changes the pictures, from the sky to the food on the tray, and no number. A summer's day is the
-  brightest of the year, and in the dark theme a summer's night has fireflies and fireworks over the river.
+  brightest of the year, and in the dark theme a summer's night has fireflies and fireworks over the river,
+  and an autumn night has the forge in the timer.
   Today's hours are a paper window at the foot of the menu that lights up from below.
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of

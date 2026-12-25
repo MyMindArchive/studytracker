@@ -15,6 +15,7 @@ import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
 import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
+import { Forge } from "../kyoto/Forge";
 import { StoneGarden } from "../kyoto/StoneGarden";
 import { Junk } from "../halong/Junk";
 import { Lanterns } from "../vietnam/Lanterns";
@@ -28,6 +29,7 @@ import { LogTimeDialog } from "../time/LogTimeDialog";
 import { timerFinding } from "../../lib/findings";
 import { sessionsToday } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
+import { useForge } from "../../lib/kyoto";
 import { sessionShare } from "../../lib/measure";
 
 /** Where today's ring starts and stops in the dial's 400 unit box: as wide as the countdown's, and clear of it. */
@@ -48,6 +50,7 @@ export function TimerView() {
   const goal = useApp((s) => s.settings.countup_goal_hours);
   const sessions = useApp((s) => s.sessions);
   const blocksToday = useMemo(() => sessionsToday(sessions).length, [sessions]);
+  const forge = useForge();
   const [logOpen, setLogOpen] = useState(false);
   /** the same number as in the navigation */
   const { hours: today, target: dailyTarget, measure: todayRing } = useToday();
@@ -133,7 +136,11 @@ export function TimerView() {
                 <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
               </Worn>
               <Worn by="kyoto">
-                <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+                {forge ? (
+                  <Forge share={Math.floor(lit * 200) / 200} busy={running && !isBreak} label={idle ? undefined : litOf} />
+                ) : (
+                  <StoneGarden share={Math.floor(lit * 200) / 200} round={round} label={idle ? undefined : litOf} />
+                )}
               </Worn>
               <Worn by="halong">
                 <Junk share={Math.floor(lit * 200) / 200} round={round} color={color} label={idle ? undefined : litOf} />
