@@ -183,7 +183,8 @@ data to show: they are the table of contents of that page.
       The hearth has the bellows on one side and the anvil on the other, and stands clear of the wooden post and of his hands.
     * *One blow in six seconds.* The small hammer shows the place, the large one falls, the sparks fly low and wide, and for the next four seconds only the
       fire moves. They strike while the clock runs. In a break, in a pause and for whoever has asked the system for less motion the picture is still. (Edwards)
-    * *At the end there is a sword.* It stands on the block with its point to the ceiling, the hammer is on the floor and nobody strikes, also when a count-up runs on past its
+    * *At the end there is a sword.* Then the hot steel gives no more light, so the wall and the two of them get darker, and the blade is the brightest thing in the room; before, the moon and her
+      tails were. It stands on the block with its point to the ceiling, the hammer is on the floor and nobody strikes, also when a count-up runs on past its
       goal. The picture stays after the clock has stopped, until the next session begins: it used to jump back to a cold start in the moment of success. (Norman)
     * *Timer on a summer night, the river festival.* The same two have the night off. They sit on a deck over the river with things from the stalls, and the session opens
       one firework after the other, each in its own colour and with its light on the water: small and plain ones low in the sky first, then the higher and rarer. The middle stays empty, a
