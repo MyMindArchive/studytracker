@@ -11,8 +11,9 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `night.cjs` | turns the inks of the day into those of the night |
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
 | `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
+| `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
-| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 32 characters on the signs |
+| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 37 characters on the signs |
 
 To change a picture, run this in this folder. A name can end in `*`; without a name all of them are drawn.
 
@@ -58,4 +59,21 @@ and `over`, what stands in front of the steel. A cell holds only what differs fr
   after its name it also writes the pairs to `work/forge/put*.png`, to compare by eye.
 * It prints two things to copy: the places of the strips for `src/index.css`, and `BLOW` for `src/lib/kyoto.ts`. `src/test/kyoto.test.ts` fails when they
   no longer follow the drawing.
+* `outside()` is the open side of the forge, up to the corner post, on the night of the harvest moon. The wall begins behind the post, because her shadow needs one.
+* `forge(DONE)` is the end of the session: the sword stands upright on a wooden stand on the block, its point to the ceiling and at nobody, his hands are in his lap and
+  her hammer stands on the floor. `forge-done.webp` holds only what differs from the still picture.
 * The scene has its own frame, so a change to the veranda does not reach it. The boards, the tray and the signs are those of the garden.
+
+## The river festival
+
+```
+node forge.cjs            # festival.py needs its frame
+node festival.cjs         # draws every part into work/forge
+python3 festival.py       # packs them into src/assets/kyoto and prints the lines for src/index.css and SHOW for src/lib/kyoto.ts
+```
+
+* `festival(share)` is the whole picture at any share of the session. The app never loads that: it has the night at rest, the light on the two of them, and
+  one sheet with seven fireworks and their light on the water. The glows are a quarter of the size, because a glow has no edges.
+* `festival.py` puts the parts together again at four shares and stops when they differ from the whole picture.
+* `SHOW` says when each firework goes up, from small to large, and the largest only at the goal. `festival(1, 0)` is the moment it has opened, `festival(1)` the willow it sinks into.
+  Of each rocket there is the whole trail, and the app shows a piece of it. The tests compare `SHOW` with the one in `src/lib/kyoto.ts`. Her tails are those of the forge, from the same function.

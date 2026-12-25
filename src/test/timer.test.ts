@@ -82,6 +82,26 @@ describe("counting up to a goal", () => {
     await vi.waitFor(() => expect(useApp.getState().sessions).toMatchObject([{ actual_seconds: 5400, ended_reason: "completed" }]));
   });
 
+  it("is finished once the goal is behind it, until the next session starts", () => {
+    vi.advanceTimersByTime(30 * MINUTE);
+    timer().finish();
+    expect(timer().finished).toBe(false);
+    timer().start();
+    vi.advanceTimersByTime(61 * MINUTE);
+    timer().finish();
+    expect(timer()).toMatchObject({ phase: "idle", finished: true });
+    useTimer.setState({ mode: "single", singleMinutes: 25 });
+    timer().start();
+    expect(timer().finished).toBe(false);
+    vi.advanceTimersByTime(26 * MINUTE);
+    expect(timer()).toMatchObject({ phase: "idle", finished: true });
+    timer().start();
+    vi.advanceTimersByTime(5 * MINUTE);
+    timer().requestAbort();
+    timer().confirmAbort(true);
+    expect(timer().finished).toBe(false);
+  });
+
   it("goes on after \"Keep going\", but only if it was running", () => {
     vi.advanceTimersByTime(10 * MINUTE);
     timer().requestAbort();

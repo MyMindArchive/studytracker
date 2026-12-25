@@ -33,7 +33,7 @@ def part(n):
 DISC=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 over=lambda a,b:b+a*(1-b[...,3:])
 MX,MY,T=block();F=read('frame');P=json.load(open('work/forge/plan.json'));N=P['cells']
-WHOLE=['still']+[f'{k}{i}' for k in ('fire','fox','smith') for i in range(1,N[k])]
+WHOLE=['still','done']+[f'{k}{i}' for k in ('fire','fox','smith') for i in range(1,N[k])]
 def box(m):
     ys,xs=np.where(m);p=4;return [max(0,int(xs.min())-p)//8*8,max(0,int(ys.min())-p)//8*8,min(w,-(-(int(xs.max())+p+1)//8)*8),min(h,-(-(int(ys.max())+p+1)//8)*8)]
 def outward(a):
@@ -56,19 +56,20 @@ def save(n,cells,q,steps=0,size=1):
     if size<1:z=cv2.resize(z,(cells[0].shape[1],sum(c.shape[0] for c in cells)),interpolation=cv2.INTER_LINEAR)
     return np.split(z,len(cells))
 if __name__=='__main__':
-    cv2.setNumThreads(1);names=['still']+WHOLE[1:]+[f'over{i}' for i in range(N['over'])]+[f'{k}{i}' for i in range(1,N['sparks']) for k in ('sparks','burst') if k=='sparks' or i in (P['plan']['sparks'][q] for q in (16,17,18))]+[f'steel{i}' for i in range(P['steel'])]+[f'all{i}' for i in range(len(P['ms']))]
+    cv2.setNumThreads(1);names=WHOLE+[f'over{i}' for i in range(N['over'])]+[f'{k}{i}' for i in range(1,N['sparks']) for k in ('sparks','burst') if k=='sparks' or i in (P['plan']['sparks'][q] for q in (16,17,18))]+[f'steel{i}' for i in range(P['steel'])]+[f'all{i}' for i in range(len(P['ms']))]
     with Pool(4) as p:D=dict(zip(names,p.map(part,names,chunksize=2)))
     still=D['still'];foot=round(760*Z);strips={}
     for k in ('fire','fox','smith'):strips[k]=[np.zeros((h,w,4),np.float32)]+[np.dstack([D[f'{k}{i}'][...,:3],cut(D[f'{k}{i}'],still)]) for i in range(1,N[k])]
+    strips['done']=[np.dstack([D['done'][...,:3],cut(D['done'],still)])] # what is different when the sword is finished
     strips['sparks']=[np.zeros((h,w,4),np.float32)]+[over(D[f'burst{i}'],D[f'sparks{i}']) if f'burst{i}' in D else D[f'sparks{i}'] for i in range(1,N['sparks'])]
     strips['steel']=[D[f'steel{i}'] for i in range(P['steel'])]
     # who stands in front of the steel, but only along it: the cells must not end in the middle of a hammer
     along=cv2.GaussianBlur(cv2.dilate((np.max([a[...,3] for a in strips['steel']],0)>.01).astype(np.float32),DISC(7)),(0,0),1)[...,None]
     strips['over']=[D[f'over{i}']*along for i in range(N['over'])]
     boxes={k:box(np.max([a[...,3] for a in L],0)>.01) for k,L in strips.items()};boxes['over']=boxes['steel']=box(along[...,0]>.01)
-    crop=lambda a,b:a[b[1]:b[3],b[0]:b[2]];Q=dict(fire=(78,),fox=(62,),smith=(76,),over=(80,15),steel=(80,15),sparks=(75,8,.75))
+    crop=lambda a,b:a[b[1]:b[3],b[0]:b[2]];Q=dict(fire=(78,),fox=(62,),smith=(76,),done=(78,),over=(80,15),steel=(80,15),sparks=(75,8,.75))
     back={'still':save('forge',[still[:foot]],80)[0][...,:3]}
-    for k,L in strips.items():back[k]=save('forge-'+k,[crop(a if k in ('fire','fox','smith') else np.dstack([outward(a),a[...,3]]),boxes[k]) for a in L],*Q[k])
+    for k,L in strips.items():back[k]=save('forge-'+k,[crop(a if k in ('fire','fox','smith','done') else np.dstack([outward(a),a[...,3]]),boxes[k]) for a in L],*Q[k])
     # put together again from the finished files, every moment of the blow
     worst=0
     for i in range(len(P['ms'])):
@@ -80,7 +81,7 @@ if __name__=='__main__':
         e=cv2.GaussianBlur(np.abs(im-D[f'all{i}'][:foot,:,:3]).max(-1),(0,0),2);worst=max(worst,e.max());print(i,'%.3f %.4f'%(e.max(),e.mean()),np.unravel_index(e.argmax(),e.shape)[::-1])
         if len(sys.argv)>1:cv2.imwrite(f'work/forge/put{i}.png',(np.hstack([im,D[f"all{i}"][:foot,:,:3]])[...,::-1]*255).astype(np.uint8))
     pc=lambda v,n:f'{v/n*100:.3f}'.rstrip('0').rstrip('.')+'%'
-    for k,b in boxes.items():print(f'.forge-{k} {{ left: {pc(b[0],w)}; top: {pc(b[1],h)}; width: {pc(b[2]-b[0],w)}; height: {pc(b[3]-b[1],h)}; --cells: {len(strips[k])}; }}')
+    for k,b in boxes.items():print(f'.forge-{k} {{ left: {pc(b[0],w)}; top: {pc(b[1],h)}; width: {pc(b[2]-b[0],w)}; height: {pc(b[3]-b[1],h)};'+(f' --cells: {len(strips[k])};' if len(strips[k])>1 else '')+' }')
     print('BLOW',json.dumps([[t]+[P['plan'][k][i] for k in ('fire','fox','smith','over','sparks')] for i,t in enumerate(P['ms'])]))
     if worst>.16: # thin sparks lose that much in a small file; a part that is missing or stands still is far above it
         sys.exit(f'the parts do not fit together: {worst:.3f}')

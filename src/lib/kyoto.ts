@@ -24,19 +24,43 @@ export function seasonOf(on: Date): Season {
   return month <= 2 ? "winter" : month <= 5 ? "spring" : month <= 9 ? "summer" : "autumn";
 }
 
-/** The timer's picture on an autumn night is the forge. applyTheme() writes season and theme on <html>, also when the system changes its own. */
-export function useForge(): boolean {
+/** The nights on which the timer shows the smith and the fox spirit: at the river festival in summer, at the forge in autumn. */
+export type Night = "festival" | "forge";
+export const nightOf = (season: string | undefined, dark: boolean): Night | null => (!dark ? null : season === "summer" ? "festival" : season === "autumn" ? "forge" : null);
+
+/** Which of these nights it is, if any. applyTheme() writes season and theme on <html>, also when the system changes its own. */
+export function useNight(): Night | null {
   return useSyncExternalStore(
     (changed) => {
       const watch = new MutationObserver(changed);
       watch.observe(document.documentElement, { attributeFilter: ["class", "data-season"] });
       return () => watch.disconnect();
     },
-    () => isForge(document.documentElement.dataset.season, document.documentElement.classList.contains("dark")),
-    () => false,
+    () => nightOf(document.documentElement.dataset.season, document.documentElement.classList.contains("dark")),
+    () => null,
   );
 }
-export const isForge = (season: string | undefined, dark: boolean): boolean => season === "autumn" && dark;
+
+/** The fireworks of the river festival: at which share of the session each goes up, and how long it takes to open. art/kyoto/festival.py prints it. */
+export const SHOW: [at: number, span: number][] = [[0.03, 0.13], [0.17, 0.13], [0.32, 0.13], [0.47, 0.13], [0.62, 0.13], [0.77, 0.13], [1, 0]];
+/** The largest one, for whoever gets to the end: it opens at the goal and at no share before it. */
+export const LARGEST = SHOW.length - 1;
+/** From this share on its rocket climbs. */
+const RISE = 0.92;
+const between = (x: number) => Math.max(0, Math.min(1, x));
+/**
+ * What the sky shows at `share` of the session, 0 to 1 each: how far every firework is open, how high the first and the last
+ * rocket have climbed, and the light on the two who watch, which is full only under the largest.
+ */
+export function sky(share: number): { open: number[]; rocket: number; rise: number; lit: number } {
+  const done = share >= 1;
+  return {
+    open: SHOW.map(([at, span]) => (span ? 1 - (1 - between((share - at) / span)) ** 2.4 : Number(share >= at))),
+    rocket: share < SHOW[0][0] ? share / SHOW[0][0] : 0,
+    rise: done ? 0 : between((share - RISE) / (1 - RISE)),
+    lit: done ? 1 : 0.7 * share ** 0.8,
+  };
+}
 
 /** How many pictures of the steel there are, from the bar to the blade. */
 export const STEELS = 26;
