@@ -155,6 +155,7 @@ data to show: they are the table of contents of that page.
     by museums (see below); the hills without outline are our own judgement.
   * *The words stand on the picture.* Clouds lay under them once, as on a folding screen, and hid the season. Without them the picture has to leave
     room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
+    Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
@@ -172,6 +173,12 @@ data to show: they are the table of contents of that page.
     * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. At night the gardener
       carries an oil lamp, so the light is where the work is. It is
       quieter than the clock on purpose. (Edwards)
+    * *Timer on an autumn night, the forge.* A smith and a fox spirit beat a sword together, as in the old play Kokaji. The session draws the steel
+      out from a short thick bar to a blade. That is a small difference, so the number stands beside it. The scene is drawn flat, in the blues of the night, and one
+      thing in it is bright: the hot steel, where the hammers land. What a smith would look for is right: the far end is hot and the tongs hold the
+      cold one, the block is plain iron, the fire is next to him with the bellows behind it. Her shadow on the wall is a fox.
+    * *One blow in six seconds.* The small hammer shows the place, the large one falls, the sparks fly low and wide, and for the next four seconds only the
+      fire moves. They strike while the clock runs. In a break, in a pause and for whoever has asked the system for less motion the picture is still. (Edwards)
     * *Inbox, the entrance.* A session without a task is a parcel in its wrapping cloth: nobody knows yet what is in it. It is as wide as it was long
       in time. An empty shelf is the goal. (Norman)
     * *Dashboard, the folding screen, and the stamp book under it.* Temples stamp a page for whoever has been there. A finished project
@@ -195,8 +202,8 @@ data to show: they are the table of contents of that page.
     spring, and `src/test/kyoto.test.ts` keeps it so. People carry parasols of oiled paper, held straight up against the sun, as they do in
     a Japanese summer. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
     for the leaves.
-  * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open over the
-    decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
+  * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open between
+    the pagoda and the decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
     share of all work, beside the next steps. In the garden they open in the gap between two trees, and from the veranda they are seen over the wall. Every
     tree stands in front of them. They took the place of a cloud, and there are fewer fireflies than before, so that one thing leads. They do not move. (Hiroshige)
   * *Nothing grows in the river.* A hydrangea stood in its bend, because the large bushes were placed by hand and only the wild ones were checked. Now whatever grows,

@@ -2346,6 +2346,9 @@ html[data-season="autumn"] {
 html[data-season="autumn"].dark {
   --k-city: url("./assets/kyoto/city-autumn-night.webp"); --k-city-near: url("./assets/kyoto/city-near-autumn-night.webp"); --k-garden: url("./assets/kyoto/garden-autumn-night.webp");
   --k-view: url("./assets/kyoto/veranda-autumn-night.webp"); --k-tray: url("./assets/kyoto/tray-autumn-night.webp"); --k-ground: url("./assets/kyoto/ground-autumn-night.webp");
+  /* the timer of this one night: see .forge */
+  --k-forge: url("./assets/kyoto/forge.webp"); --k-forge-fire: url("./assets/kyoto/forge-fire.webp"); --k-forge-fox: url("./assets/kyoto/forge-fox.webp"); --k-forge-smith: url("./assets/kyoto/forge-smith.webp");
+  --k-forge-steel: url("./assets/kyoto/forge-steel.webp"); --k-forge-over: url("./assets/kyoto/forge-over.webp"); --k-forge-sparks: url("./assets/kyoto/forge-sparks.webp");
 }
 html[data-season="winter"] {
   --k-leaf: #f6f7f4;
@@ -2455,7 +2458,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the dashboard: the city from above */
   html[data-skin="kyoto"] .card.outlook {
-    --side: 21rem; --view: 20.5rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
+    --side: 21rem; --view: 24.1875rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; padding: 0; border: 20px solid transparent; border-image: var(--k-frame) 12.5% / 20px round; border-radius: 0;
     background: var(--k-paper) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box;
     grid-template: "head . next" minmax(var(--view), auto) "projects projects projects" auto / minmax(0, 27rem) minmax(0, 1fr) var(--side);
@@ -2469,12 +2472,12 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .outlook-stage { grid-area: 1 / 1 / 2 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
   html[data-skin="kyoto"] .city { display: block; }
   .city { container-type: inline-size; position: relative; overflow: hidden; }
-  .city-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 40px), var(--k-city) repeat-x calc(var(--x) - 1200px) 100% / 2400px 400px, var(--k-sky); }
-  .city-pine { position: absolute; left: -22px; bottom: 0; width: 220px; height: 210px; background: var(--k-city-pine) 0 0 / 100% 100%; }
-  .city-near { position: absolute; right: -10px; bottom: 0; width: 130px; height: 170px; background: var(--k-city-near) 0 0 / 100% 100%; }
-  .city .k-slip { top: 10px; left: calc(var(--x) - 150px); }
-  .city .pagoda { position: absolute; bottom: 4px; left: calc(var(--x) - 82px); width: 164px; }
-  .city-share { position: absolute; top: 84px; left: calc(var(--x) + 108px); margin: 0; padding: 0.375rem 0 0; white-space: nowrap; color: var(--k-ink); }
+  .city-land { position: absolute; inset: 0; background: linear-gradient(var(--k-sky-top), transparent 40px), var(--k-city) repeat-x calc(var(--x) - 1416px) 100% / 2832px 472px, var(--k-sky); }
+  .city-pine { position: absolute; left: -26px; bottom: 0; width: 260px; height: 248px; background: var(--k-city-pine) 0 0 / 100% 100%; }
+  .city-near { position: absolute; right: -12px; bottom: 0; width: 154px; height: 201px; background: var(--k-city-near) 0 0 / 100% 100%; }
+  .city .k-slip { top: 10px; left: calc(var(--x) - 177px); }
+  .city .pagoda { position: absolute; bottom: 5px; left: calc(var(--x) - 97px); width: 194px; }
+  .city-share { position: absolute; top: 100px; left: calc(var(--x) + 112px); margin: 0; padding: 0.375rem 0 0; white-space: nowrap; color: var(--k-ink); }
 
   html[data-skin="kyoto"] .pagoda { display: block; }
   .pagoda { position: relative; aspect-ratio: 164 / 300; }
@@ -2530,7 +2533,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-clear > i { mask-position: var(--from) 100%; }
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-end { scale: 0.8; transform-origin: 50% 100%; }
   @container dash (width < 72rem) {
-    html[data-skin="kyoto"] .card.outlook { --side: 19rem; --view: 22rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
+    html[data-skin="kyoto"] .card.outlook { --side: 19rem; --view: 26rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
     .city .k-slip { visibility: hidden; }
   }
   /* no room for three: the next steps go under the table, and the pagoda to the right */
@@ -2546,7 +2549,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     /* and the picture stands above the words */
     html[data-skin="kyoto"] .card.outlook { --x: 50cqw; grid-template: "." var(--view) "head" auto "projects" auto "next" auto / minmax(0, 1fr); }
     html[data-skin="kyoto"] .outlook-head { padding: 1rem 1.25rem 0.5rem; }
-    .city-pine { left: -110px; }
+    .city-pine { left: -130px; }
   }
 
   /* ------------------------------------------------ the tree: a step chest */
@@ -2651,6 +2654,26 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .round-btn:not(:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--edge); }
   html[data-skin="kyoto"] .round-btn[data-primary]:not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4px var(--accent-fg), inset 0 0 0 6px var(--accent), inset 0 0 0 7px var(--accent-fg); }
   html[data-skin="kyoto"] .round-dot { border-radius: 999px; }
+
+  /* ------------------------------------------------ the timer on an autumn night: a sword to forge */
+  /* The still picture, and over it one strip of cells for each part that moves. The first cell of a strip is empty: there the still picture is
+     right, and there it stays until the clock runs. art/kyoto/forge.py prints the places. */
+  .forge .garden-picture { background: var(--k-forge) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
+  .forge [class^="forge-"] { position: absolute; background-repeat: no-repeat; background-position: 0 calc(var(--cell, 0) * 100% / (var(--cells) - 1)); background-size: 100% calc(var(--cells) * 100%); }
+  .forge-fire { left: 35.77%; top: 69.357%; width: 8.942%; height: 7.773%; --cells: 5; }
+  .forge-fox { left: 35.77%; top: 20.329%; width: 62.597%; height: 66.368%; --cells: 12; }
+  .forge-smith { left: 12.382%; top: 57.399%; width: 46.776%; height: 29.895%; --cells: 8; }
+  .forge-sparks { left: 2.064%; top: 49.626%; width: 96.303%; height: 38.864%; --cells: 15; }
+  .forge-steel { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 26; }
+  .forge-over { left: 38.521%; top: 72.347%; width: 26.827%; height: 5.381%; --cells: 16; }
+  .forge-steel { background-image: var(--k-forge-steel); } .forge-over { background-image: var(--k-forge-over); }
+  /* most of the weight, and not needed before somebody starts the clock; the first four seconds of a blow are quiet, so it is there in time */
+  .forge[data-busy="true"] .forge-fire { background-image: var(--k-forge-fire); }
+  .forge[data-busy="true"] .forge-fox { background-image: var(--k-forge-fox); }
+  .forge[data-busy="true"] .forge-smith { background-image: var(--k-forge-smith); }
+  .forge[data-busy="true"] .forge-sparks { background-image: var(--k-forge-sparks); }
+  .forge .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
+  .forge .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
 
   /* ------------------------------------------------ the inbox: parcels in the entrance */
   html[data-skin="kyoto"] .entrance { display: block; }

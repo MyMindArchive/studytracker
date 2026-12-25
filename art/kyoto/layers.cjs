@@ -21,7 +21,7 @@ const inRiver=(x,y)=>{const p=[...LB,...RB.slice().reverse()];let r=false;for(le
  *  a step to spare. A place in the water is a mistake in a list below, so nothing is drawn at all then; src/test/kyoto.test.ts looks at every season. */
 const dry=(list,foot,what)=>{for(const q of list)for(const u of [-1,-.5,0,.5,1])for(const v of [-2,0,2])if(inRiver(q[0]+u*(foot(q)+3),Math.min(331.9,q[1]+v)))throw new Error(`${what} at ${q[0]}, ${q[1]} stands in the river`);return list};
 const NEAR=[[150,318,190,66,0],[340,318,150,78,1],[505,322,120,80,0],[745,322,130,86,1],[870,322,90,72,0],[1090,318,130,60,1],[1205,318,110,70,0]];
-for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
+for(const k of SE.NAMES)add('city-'+k,{s:1.8,q:60},()=>{const W=2400,H=400,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
  if(N)s+=stars(W,240,winter?60:170,3)+(k==='autumn'?moon(578+CX,140,22):moon(592+CX,150,17));
  // towers of cloud stand over the hills by day; by night that place belongs to the fireworks
  if(sun)s+=wide([[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
@@ -42,7 +42,7 @@ for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN
  if(k==='summer')r+=more(SE.deck(870,309,36,1),SE.steps(879,310.5,5),SE.plank(829,318,852,318.5),SE.deck(846,322,42,4),SE.heron(965,316,.5),SE.heron(980,324,.55,-1),sun?SE.punt(906,325):SE.glints([[897,316,14],[918,320,20],[904,325,26],[930,314,12],[926,328,22],[952,319,10]]));if(winter&&!N)r+=more(SE.gull(925,315,.4),SE.gull(950,311,.36,-1),SE.gull(985,322,.32));
  s+=t(CX,CY)+r+'</g>';
  // the fireworks open over the decks, below the share of all work and beside the next steps, so that no word stands on them; every tree stands in front of them
- if(k==='summer'&&N)s+=more(SE.hanabi(832+CX,176+CY,46,7,SE.GOLD),SE.hanabi(778+CX,214+CY,21,9,SE.BLUE),SE.rocket(934+CX,306+CY,62));
+ if(k==='summer'&&N)s+=more(SE.hanabi(806+CX,176+CY,46,7,SE.GOLD),SE.hanabi(752+CX,214+CY,21,9,SE.BLUE),SE.rocket(934+CX,306+CY,62));
  srand(5);const tr=[];for(const [x,y,q] of dry(wide([[238,292,1.5],[264,285,1.1],[430,283,1.3],[454,274,.95],[556,262,.7],[572,264,.6],[738,283,1.3],[766,274,1],[824,262,.7],[1120,264,.7],[1136,268,.6],[1058,288,1.35],[1038,280,1]],600,1232),q=>q[2]*4,'a pine'))tr.push([y,SE.pine(x+CX,y+CY,q,k)]);tr.sort((a,b)=>a[0]-b[0]);s+=tr.map(a=>a[1]).join('');
  const tm=temple(446+CX,315+CY,92);s+=winter?tm.replace('#8a6b4c',SE.SNOW).replace(/#5a4230/g,'#a9bbc6'):tm;srand(9);let n=0;s+=SE.withInks(winter?{board:['#f4f7f5','#e9eff0','#fbfcfa','#e4ecee']}:{},()=>[[548,317,34],[584,317,30],[712,317,34],[748,317,32],[782,317,34],[-150,318,34],[-114,318,30],[-80,318,34],[1330,318,34],[1366,318,32],[1400,318,34],[1436,318,30]].map(([x,y,w])=>{const q=town(x+CX,y+CY,w,1.05,'#2f5b88',n++);return winter?q.replace(/#5d4631/g,'#b4c4cd').replace(/#8d8a80/g,'#dfe7ea'):q}).join(''));
  const P=(x,y,q)=>SE.pine(x+CX,y+CY,q,k);s+=P(538,325,1.15)+P(694,326,1.2)+P(823,320,1)+P(-40,326,1.3)+P(1312,326,1.3);
@@ -51,7 +51,7 @@ for(const k of SE.NAMES)add('city-'+k,{s:1.5,q:76},()=>{const W=2400,H=400,N=isN
  if(k==='autumn'){srand(45);s+=more(dry([[352,318,1.35],[1036,312,1.3]],()=>5,'a persimmon').map(([x,y,q])=>SE.persimmon(x+CX,y+CY,q)).join(''))+dry([[388,328,.8],[1076,328,.8],[250,330,.85],[1036,331,.7],[-100,330,.8],[1300,330,.8]],q=>q[2]*9,'pampas grass').map(([x,y,q])=>SE.susuki(x+CX,y+CY,q)).join('')}
  [[516,329],[562,327],[586,329],[606,326],[676,329],[706,328],[736,326],[760,329],[784,327],[808,328],[-140,328],[-104,330],[-60,327],[1340,329],[1384,327],[1420,330]].forEach(([x,y],i)=>{dry([[x,y]],()=>3,'somebody');const j=winter?i*6+4+(i%2):i;s+=sun&&i%5!==1&&i%5!==4?SE.parasol(x+CX,y+CY-1,1.22,j):man(x+CX,y+CY-2,1.05,j);/* who is out at night carries a light */if(N&&i%3===1){const X=x+CX+(j%2?-5:5),Y=y+CY-5;s+=rg(X,Y,10,'#FFCF72',.6)+cl(`M${X} ${Y-3.5}v1.5`,'#C99A62',.8)+g(O(X,Y,1.9,2.3),'#FFD98A',.6)}});
  if(k==='spring')s+=(N?'':more(SE.swallow(700+CX,96+CY,.8,-12),SE.swallow(560+CX,112+CY,.62,10),SE.swallow(500+CX,150+CY,.6,-20)))+SE.petals(W,150,380,190,61,I.leaf,2.1);
- if(k==='autumn')s+=more(SE.geese(850+CX,58+CY,1),SE.geese(425+CX,167+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
+ if(k==='autumn')s+=more(SE.geese(818+CX,48+CY,1),SE.geese(425+CX,167+CY,.7,5))+SE.petals(W,190,380,70,62,M.leaf,2.3);
  // hydrangeas are to summer what the cherry is to spring
  if(k==='summer'){srand(92);s+=dry([[60,302,17,14,1],[152,293,15,13,0],[1126,293,16,13,2],[352,303,17,14,3],[486,329,13,11,2],[214,331,27,23,0],[258,330,17,14,3],[343,332,31,26,1],[389,330,15,13,0],[1062,331,24,20,1],[1098,329,17,15,0],[-64,331,28,24,0],[1292,331,30,25,3],[1332,330,17,14,1]],q=>q[2]*1.2,'a hydrangea').map(([x,y,w,h,n])=>SE.hydrangea(x+CX,y+CY,w,h,n)).join('')}
  if(sun)s+=more(dry([[176,329,2],[296,330,1],[312,328,3],[1130,330,4]],()=>5,'somebody').map(([x,y,j])=>SE.parasol(x+CX,y+CY,1.5,j)).join(''));
