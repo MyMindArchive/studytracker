@@ -13,7 +13,8 @@ import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, BLOW, chestSteps, cloth, LARGEST, nightOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS } from "../lib/kyoto";
+import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS } from "../lib/kyoto";
+import forge from "../lib/forge.json";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Session } from "../types";
@@ -199,14 +200,21 @@ describe("the forge", () => {
 
   it("draws the steel out as far as the session is, and strikes only while the clock runs", () => {
     const html = (share: number, busy: boolean, label?: string) => renderToStaticMarkup(createElement(Forge, { share, busy, label }));
-    expect(html(0, false)).toContain("--cell:0");
-    expect(html(0.44, true, "of 25 min")).toContain("--cell:11");
+    const steel = (cell: number) => `background-position:${FORGE_CELLS.steel[cell].backgroundPosition};clip-path:${FORGE_CELLS.steel[cell].clipPath}`;
+    expect(html(0, false)).toContain(steel(0));
+    expect(html(0.44, true, "of 25 min")).toContain(steel(11));
     expect(html(0.44, true, "of 25 min")).toContain("44%");
-    expect(html(0.995, true, "of 25 min")).toContain(`--cell:${STEELS - 1}`);
+    expect(html(0.995, true, "of 25 min")).toContain(steel(STEELS - 1));
     expect(html(0, false)).not.toContain("garden-label");
     expect(html(0.44, false, "of 25 min")).toContain('data-busy="false"');
 // what moves is not even loaded before
     for (const part of ["fire", "fox", "smith", "sparks"]) expect([...css.matchAll(new RegExp(`(\\S+ \\S+) \\{ background-image: var\\(--k-forge-${part}\\); \\}`, "g"))].map((m) => m[1])).toEqual([`.forge[data-busy="true"] .forge-${part}`]);
+  });
+
+  it("lets no spark cross a face", () => {
+    // the sparks are drawn in the box of the fox spirit or of the smith, which lie 32 points apart; both faces are above 526 in either
+    for (const frame of art.FRAMES)
+      for (const [, x, y] of art.forge(frame, 0.5).sparks.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) if (Number(x) > 452 || Number(x) < 230) expect(Number(y)).toBeGreaterThan(526);
   });
 
   it("has a finished sword at the end, and nobody strikes it any more", () => {
@@ -226,13 +234,17 @@ describe("the forge", () => {
   });
 
   it("has cells, times and files that follow the drawing", () => {
-    /** how high a WebP with a clear ground is, from its header */
-    const height = (name: string) => readFileSync(new URL(`../assets/kyoto/${name}.webp`, import.meta.url)).readUIntLE(27, 3) + 1;
+    /** how wide and high a WebP with a clear ground is, from its header */
+    const size = (name: string) => { const file = readFileSync(new URL(`../assets/kyoto/${name}.webp`, import.meta.url)); return [file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1]; };
     expect(BLOW).toEqual(art.FRAMES.map((frame, i) => [frame.ms, ...["fire", "fox", "smith", "over", "sparks"].map((part) => art.plan[part][i])]));
     expect(art.STEEL).toBe(STEELS);
     for (const [part, cells] of [["steel", STEELS] as const, ...Object.entries(art.cells).map(([part, c]) => [part, c.length] as const)]) {
-      expect(css, part).toMatch(new RegExp(`\\.forge-${part} \\{ left: [^}]* --cells: ${cells}; \\}`));
-      expect(height(`forge-${part}`) % cells, part).toBe(0);
+      const { sheet, cells: places } = (forge.parts as Record<string, { sheet: number[]; cells: number[][] }>)[part];
+      expect(places.length, part).toBe(cells);
+      expect(size(`forge-${part}`), part).toEqual(sheet);
+      // a graphics chip takes no picture larger than this, and unpacked it is four bytes a point
+      expect(Math.max(...sheet), part).toBeLessThanOrEqual(4096);
+      for (const [, , w, h, x, y] of places) expect(x + w <= sheet[0] && y + h <= sheet[1], part).toBe(true);
     }
   });
 });

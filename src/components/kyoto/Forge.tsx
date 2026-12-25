@@ -1,17 +1,23 @@
 import { memo, useEffect, useRef } from "react";
-import { BLOW, STEELS } from "../../lib/kyoto";
+import { BLOW, FORGE_CELLS, forgeBox, STEELS } from "../../lib/kyoto";
 import { Slip } from "./Slip";
 
 /** The parts that move, in the order of BLOW. */
 const PARTS = ["fire", "fox", "smith", "over", "sparks"];
 
 /**
- * Shows one moment of the blow after the other, over and over. A CSS animation in steps would have the browser style the
- * page sixty times a second, for hours, for a picture that changes four times.
+ * Shows one moment of the blow after the other, over and over, and touches only the parts that change. A CSS animation in
+ * steps would have the browser style the page sixty times a second, for hours, for a picture that changes four times.
  */
 function strike(room: HTMLElement): () => void {
   const strips = PARTS.map((part) => room.querySelector<HTMLElement>(`.forge-${part}`));
-  const show = (cells: number[]) => strips.forEach((strip, i) => strip?.style.setProperty("--cell", String(cells[i])));
+  const seen = PARTS.map(() => 0);
+  const show = (cells: number[]) =>
+    strips.forEach((strip, i) => {
+      if (!strip || seen[i] === cells[i]) return;
+      seen[i] = cells[i];
+      Object.assign(strip.style, FORGE_CELLS[PARTS[i]][cells[i]]);
+    });
   let timer = 0;
   let at = 0;
   const next = () => {
@@ -27,10 +33,12 @@ function strike(room: HTMLElement): () => void {
   };
 }
 
+const cell = (part: string, i = 0) => <i className={`forge-${part}`} style={{ ...forgeBox(part), ...FORGE_CELLS[part][i] }} />;
+
 /**
  * The forge from the veranda, on autumn nights: the session draws a short bar of steel out into a sword. The smith and
  * the fox spirit strike it while they are `busy` and rest with the clock. The one at the side says the same in numbers.
- * Every part is a strip of small pictures over the still one, and `--cell` says which of them is seen. At the end the
+ * Every part is a sheet of small pictures over the still one, of which one is seen. At the end the
  * sword stands finished on the block, and nobody strikes any more, also when a count-up runs on past its goal.
  */
 export const Forge = memo(function Forge({ share, busy, label }: { share: number; busy: boolean; label?: string }) {
@@ -44,15 +52,15 @@ export const Forge = memo(function Forge({ share, busy, label }: { share: number
     <div className="garden forge" data-busy={strikes} ref={room}>
       <div className="garden-picture">
         {done ? (
-          <i className="forge-done" />
+          cell("done")
         ) : (
           <>
-            <i className="forge-fire" />
-            <i className="forge-fox" />
-            <i className="forge-smith" />
-            <i className="forge-steel" style={{ "--cell": Math.round(share * (STEELS - 1)) } as React.CSSProperties} />
-            <i className="forge-over" />
-            <i className="forge-sparks" />
+            {cell("fire")}
+            {cell("fox")}
+            {cell("smith")}
+            {cell("steel", Math.round(share * (STEELS - 1)))}
+            {cell("over")}
+            {cell("sparks")}
           </>
         )}
         <i className="garden-tray" />

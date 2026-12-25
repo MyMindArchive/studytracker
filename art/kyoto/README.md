@@ -38,6 +38,7 @@ SciPy, and `kanji.py` needs fontTools with Brotli. The same drawing always gives
 * Summer has inks of its own for the day: `inks` in `seasons.cjs` gives the colours of a season for the time that is being drawn.
 * What stands on the ground of the city goes through `dry` in `layers.cjs`, which stops the drawing when a place lies in the river.
 * `LITE=1` before `node` draws the land of a season without its birds, its people's things and its food, to compare the two.
+* The measure for the size of a print is a 2K monitor (2560 by 1440, at 100% and 125%): there no picture may be shown larger than its file.
 * `s` is how many pixels of the file stand for one of the drawing. The city has 1.8, because the dashboard shows it 1.18 times as large as it is drawn.
 * A new character on a sign has to be added to `kanji.py` first, or it falls back to another font.
 
@@ -52,13 +53,15 @@ python3 forge.py
 ```
 
 `forge.cjs` draws the smith, the fox spirit and their workshop in layers and lists the 26 moments of one blow in `FRAMES`. `forge.py` prints them and
-writes `forge.webp`, the picture at rest, and one strip of cells for every part that moves: fire, fox, smith, sparks, the steel by the share of the session,
+writes `forge.webp`, the picture at rest, and one sheet of cells for every part that moves: fire, fox, smith, sparks, the steel by the share of the session,
 and `over`, what stands in front of the steel. A cell holds only what differs from the picture at rest, and the first one is empty.
 
 * It puts all moments together again from the finished files and stops when one does not match the whole drawing. With any word
   after its name it also writes the pairs to `work/forge/put*.png`, to compare by eye.
-* It prints two things to copy: the places of the strips for `src/index.css`, and `BLOW` for `src/lib/kyoto.ts`. `src/test/kyoto.test.ts` fails when they
+* It writes where the cells lie to `src/lib/forge.json`, and prints `BLOW` to copy to `src/lib/kyoto.ts`. `src/test/kyoto.test.ts` fails when they
   no longer follow the drawing.
+* `low()` keeps the sparks off the faces: one that would rise in front of her or of him flies lower, and only between the two do they climb.
+* A browser unpacks a sheet whole, four bytes a point, so each cell is cut as tight as it goes. None is printed smaller than the still picture: it would look blurred beside it.
 * `outside()` is the open side of the forge, up to the corner post, on the night of the harvest moon. The wall begins behind the post, because her shadow needs one.
 * `forge(DONE)` is the end of the session: the sword stands upright on a wooden stand on the block, its point to the ceiling and at nobody, his hands are in his lap and
   her hammer stands on the floor. `forge-done.webp` holds only what differs from the still picture.
@@ -73,7 +76,7 @@ python3 festival.py       # packs them into src/assets/kyoto and prints the line
 ```
 
 * `festival(share)` is the whole picture at any share of the session. The app never loads that: it has the night at rest, the light on the two of them, and
-  one sheet with seven fireworks and their light on the water. The glows are a quarter of the size, because a glow has no edges.
+  a sheet with the fireworks and their light on the water. The largest and its rocket have a second one, `festival-last.webp`, which loads when that rocket climbs. The glows are a quarter of the size, because a glow has no edges.
 * `festival.py` puts the parts together again at four shares and stops when they differ from the whole picture.
 * `SHOW` says when each firework goes up, from small to large, and the largest only at the goal. `festival(1, 0)` is the moment it has opened, `festival(1)` the willow it sinks into.
   Of each rocket there is the whole trail, and the app shows a piece of it. The tests compare `SHOW` with the one in `src/lib/kyoto.ts`. Her tails are those of the forge, from the same function.

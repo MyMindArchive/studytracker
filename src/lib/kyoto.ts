@@ -1,3 +1,4 @@
+import forge from "./forge.json";
 import { useSyncExternalStore } from "react";
 import type { Season } from "../types";
 import { roomier } from "./walk";
@@ -64,6 +65,33 @@ export function sky(share: number): { open: number[]; rocket: number; rise: numb
 
 /** How many pictures of the steel there are, from the bar to the blade. */
 export const STEELS = 26;
+
+/** Where the cells of the forge lie, in points of the picture and of their sheets. art/kyoto/forge.py writes it. */
+type Sheet = { box: number[]; sheet: number[]; cells: number[][] };
+const [WIDE, HIGH] = forge.size;
+const SHEETS: Record<string, Sheet> = forge.parts;
+const share = (part: number, whole: number) => `${Math.round((part / whole) * 1e5) / 1e3}%`;
+/** So many points of the picture, across and down, as lengths: --w is how wide the picture is shown, and it is 727 by 836. */
+const across = (points: number) => `calc(var(--w) * ${Math.round((points / WIDE) * 1e5) / 1e5})`;
+const down = (points: number) => `calc(var(--w) * ${Math.round(((points / HIGH) * 836 * 1e5) / 727) / 1e5})`;
+/** The box of a part of the forge. It stays as it is from cell to cell, so nothing has to be laid out again during a blow. */
+export function forgeBox(part: string) {
+  const { box: [x, y, w, h], sheet } = SHEETS[part];
+  return { left: share(x, WIDE), top: share(y, HIGH), width: share(w, WIDE), height: share(h, HIGH), backgroundSize: `${across(sheet[0])} ${down(sheet[1])}` };
+}
+/**
+ * What shows one cell of a part: its sheet, moved so that the cell lies where it belongs, and cut off around it. In lengths,
+ * because a position in percent does nothing to a sheet that is as wide as its box.
+ */
+export const FORGE_CELLS: Record<string, { backgroundPosition: string; clipPath: string }[]> = Object.fromEntries(
+  Object.entries(SHEETS).map(([part, { box: [x, y, w, h], cells }]) => [
+    part,
+    cells.map(([cx, cy, cw, ch, sx, sy]) => ({
+      backgroundPosition: `${across(cx - x - sx)} ${down(cy - y - sy)}`,
+      clipPath: `inset(${share(cy - y, h)} ${share(x + w - cx - cw, w)} ${share(y + h - cy - ch, h)} ${share(cx - x, w)})`,
+    })),
+  ]),
+);
 
 /**
  * One blow in the forge, moment by moment: how many milliseconds it lasts, and which cell of its strip the fire, the fox
