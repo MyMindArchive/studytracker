@@ -461,7 +461,7 @@ describe("the flowers and the lanterns of the Vietnam skin", () => {
     const html = renderToStaticMarkup(createElement(Street, { fleet, overall: 0.48, active: "b", night: false }));
     expect(count(html, 'class="v-bike')).toBe(3);
     expect(steps(html)).toBe(48 + 0 + 4 + 10);
-    for (const words of ["a", "b", "44%", "c", "100%", "48%", "of all work", "One tuft opens"]) expect(html).toContain(words);
+    for (const words of ["a", "b", "44%", "c", "100%", "48%", "of all work", "One tuft for each 1%"]) expect(html).toContain(words);
   });
 
   it("has a ring of lilies for every project by night", () => {
