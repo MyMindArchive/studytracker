@@ -224,6 +224,7 @@ data to show: they are the table of contents of that page.
   * *Snow falls and petals drift.* Both were printed into the pictures and hung in the air. Now the prints of winter and spring have a clear air, and what falls is a layer over them: on the dashboard, in both
     gardens and outside the round window. Snow has three depths, the far one fine and slow, the near one larger and faster. A petal turns, and swings twice on its way down. It is slow, small and lies under the words,
     because it stands beside a clock for hours. (Edwards)
+    It moves thirty times a second. In Safari and the Mac app it moves smoothly instead, because there a movement in steps is work for the processor and not for the graphics chip.
     Petals start at the height of the trees and not in the sky. Snow comes out from under the blind and is gone behind the edge of the veranda, and it stops at the frame of the round window.
     There it ends at the goal, because the two then sit in front of the window, and it would fall in the room.
     It costs the page next to nothing: only the graphics chip works, thirty times a second and not sixty or more, and not at all while the picture is out of sight. Whoever has asked the system for less motion sees a
