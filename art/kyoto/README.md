@@ -79,10 +79,10 @@ python3 festival.py       # packs them into src/assets/kyoto and prints the line
 ```
 
 * `festival(share)` is the whole picture at any share of the session. The app never loads that: it has the night at rest, the light on the two of them, and
-  a sheet with the fireworks and their light on the water. The largest and its rocket have a second one, `festival-last.webp`, which loads when that rocket climbs. The glows are a quarter of the size, because a glow has no edges.
+  a sheet with the fireworks and their light on the water. The largest and its rocket have a second one, `festival-last.webp`, which loads shortly before the goal. The glows are a quarter of the size, because a glow has no edges.
 * `festival.py` puts the parts together again at four shares and stops when they differ from the whole picture.
 * `SHOW` says when each firework goes up, from small to large, and the largest only at the goal. `festival(1, 0)` is the moment it has opened, `festival(1)` the willow it sinks into.
-  Of each rocket there is the whole trail, and the app shows a piece of it. The tests compare `SHOW` with the one in `src/lib/kyoto.ts`. Her tails are those of the forge, from the same function.
+  Of each rocket there is the whole trail, and the app lets a piece of it climb in two seconds, at the start and at the goal. The tests compare `SHOW` with the one in `src/lib/kyoto.ts`. Her tails are those of the forge, from the same function.
 
 ## The round window
 

@@ -232,6 +232,7 @@ describe("the forge", () => {
     expect(html).toContain('data-busy="false"');
     expect(html).not.toMatch(/forge-(steel|sparks|smith|fox)/);
     expect(renderToStaticMarkup(createElement(Forge, { share: 0.995, busy: true }))).not.toContain("forge-done");
+    expect(renderToStaticMarkup(createElement(Forge, { share: 0.6, clock: 0.4, busy: true, label: "of 40 min" }))).toContain("40%");
     expect(art.forge(art.DONE, 1).steel).toBe("");
   });
 
@@ -240,6 +241,8 @@ describe("the forge", () => {
     for (const part of ["back", "man", "fire", "fox", "sparks"] as const) expect(end[part]).toBe(start[part]);
     const right = (svg: string) => Math.max(...[...svg.matchAll(/[ML]([\d.]+) /g)].map((m) => +m[1]));
     expect(right(end.steel)).toBeGreaterThan(right(start.steel) + 40);
+    // the hot tip stays clear of her robe
+    expect(right(end.steel)).toBeLessThan(498);
   });
 
   it("has cells, times and files that follow the drawing", () => {
@@ -269,14 +272,22 @@ describe("the river festival", () => {
 
   it("opens one firework after the other, and loads none before the clock starts", () => {
     expect(html(0)).not.toContain("festival-");
-    expect(html(0.01, "of 25 min")).toContain("festival-rocket");
+    // a rocket takes two seconds and not a share of the session, so none hangs there for whoever comes in between
+    expect(html(0.01)).not.toContain("festival-rocket");
+    expect(sky(0.005).open[0]).toBeGreaterThan(0.3);
     const lit = (share: number) => [...html(share).matchAll(/festival-ripples/g)].length;
-    expect([0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8, 0.995, 1].map(lit)).toEqual([0, 1, 2, 3, 4, 5, 6, 6, 7]);
+    expect([0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8, 0.995, 1].map(lit)).toEqual([0, 1, 2, 3, 4, 5, 5, 6, 7]);
     expect(html(0.44, "of 25 min")).toContain("44%");
   });
 
-  it("keeps the largest for the goal, with a rocket on its way there", () => {
-    expect(html(0.995)).toContain("festival-rise");
+  it("goes by the work in the sky and by the clock in the number, which goes back when minutes are added", () => {
+    const added = renderToStaticMarkup(createElement(Festival, { share: 0.6, clock: 0.4, label: "of 40 min" }));
+    expect(added).toContain("40%");
+    expect([...added.matchAll(/festival-ripples/g)]).toHaveLength(4);
+  });
+
+  it("keeps the largest for the goal, and its rocket for whoever is there then", () => {
+    expect(html(0.995)).not.toContain("festival-rise");
     // and no 100% before it is there
     expect(html(0.995, "of 25 min")).toContain("99%");
     expect(html(0.29, "of 25 min")).toContain("29%");

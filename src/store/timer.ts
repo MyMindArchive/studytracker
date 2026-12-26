@@ -55,6 +55,8 @@ interface TimerState {
   askedTagThisRun: boolean;
   /** the last run went all the way, and no other has begun since, a break after it included: the timer's picture shows what came of it */
   finished: boolean;
+  /** how far a count-up was, 0 to 1, that was ended before its goal: the picture stays there until the next session begins */
+  reached: number;
 
   abortPrompt: boolean;
   /** the clock was running when the abort was asked for, so "Keep going" has to start it again */
@@ -184,6 +186,7 @@ export const useTimer = create<TimerState>((set, get) => {
       elapsedBefore: 0,
       runningSince: now,
       finished,
+      reached: 0,
     });
     startTicker();
   };
@@ -252,10 +255,10 @@ export const useTimer = create<TimerState>((set, get) => {
     notify(title, body);
   };
 
-  const goIdle = (finished = false) => {
+  const goIdle = (finished = false, reached = 0) => {
     clearTicker();
     dropClock(get().blockStartedAt);
-    set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work", finished });
+    set({ phase: "idle", endsAt: null, runningSince: null, elapsedBefore: 0, remainingAtPause: 0, blockStartedAt: null, cycleId: null, round: 0, blockKind: "work", finished, reached });
     if (heldCheckIn) set({ checkIn: heldCheckIn });
     heldCheckIn = null;
   };
@@ -321,6 +324,7 @@ export const useTimer = create<TimerState>((set, get) => {
     round: 0,
     askedTagThisRun: false,
     finished: false,
+    reached: 0,
     abortPrompt: false,
     resumeAfterPrompt: false,
     tagPrompt: null,
@@ -501,7 +505,8 @@ export const useTimer = create<TimerState>((set, get) => {
       clearTicker();
       // Nothing is written until now; under a second is a stray click, not a session.
       if (counted >= 1) finishSession(buildSession("completed", counted));
-      goIdle(counted >= useApp.getState().settings.countup_goal_hours * 3600);
+      const share = counted / (useApp.getState().settings.countup_goal_hours * 3600);
+      goIdle(share >= 1, Math.min(1, share));
     },
 
     resolveTagPrompt(nodeId) {
