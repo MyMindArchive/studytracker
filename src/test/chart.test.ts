@@ -52,7 +52,7 @@ describe("the chart of the hours studied", () => {
 describe("a picture that belongs to one skin", () => {
   it("is in the page only while that skin is worn", () => {
     const worn = useApp.getInitialState().settings.skin;
-    for (const by of ["louvre", "kyoto", "paris", "halong", "vietnam"] as const) expect(renderToStaticMarkup(createElement(Worn, { by, children: "here" }))).toBe(by === worn ? "here" : "");
+    for (const by of ["louvre", "kyoto", "paris", "vietnam"] as const) expect(renderToStaticMarkup(createElement(Worn, { by, children: "here" }))).toBe(by === worn ? "here" : "");
   });
 });
 

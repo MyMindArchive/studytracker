@@ -11,8 +11,7 @@ import { EmptyFigure } from "../ui/EmptyFigure";
 import { ViewHeader } from "../layout/ViewHeader";
 import { Store } from "../walk/Store";
 import { Parcels } from "../kyoto/Parcels";
-import { Adrift } from "../halong/Adrift";
-import { Market } from "../vietnam/Market";
+import { Porch } from "../vietnam/Porch";
 import { Worn } from "../ui/Worn";
 import { Days, DAYS_MIN } from "./Days";
 
@@ -89,11 +88,8 @@ export function InboxView() {
           <Worn by="kyoto">
             <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
           </Worn>
-          <Worn by="halong">
-            <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
-          </Worn>
           <Worn by="vietnam">
-            <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+            <Porch sessions={unassigned} ticked={selected} onTick={toggle} />
           </Worn>
           <h2 className="h1 text-2xl text-fg">Nothing left to sort</h2>
           <p>Every logged minute belongs to a task.</p>
@@ -108,11 +104,8 @@ export function InboxView() {
           <Worn by="kyoto">
             <Parcels sessions={unassigned} ticked={selected} onTick={toggle} />
           </Worn>
-          <Worn by="halong">
-            <Adrift sessions={unassigned} ticked={selected} onTick={toggle} />
-          </Worn>
           <Worn by="vietnam">
-            <Market sessions={unassigned} ticked={selected} onTick={toggle} />
+            <Porch sessions={unassigned} ticked={selected} onTick={toggle} />
           </Worn>
           {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
           <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">

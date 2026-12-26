@@ -19,8 +19,7 @@ import { Festival } from "../kyoto/Festival";
 import { Forge } from "../kyoto/Forge";
 import { RoundWindow } from "../kyoto/RoundWindow";
 import { StoneGarden } from "../kyoto/StoneGarden";
-import { Junk } from "../halong/Junk";
-import { Lanterns } from "../vietnam/Lanterns";
+import { Stall } from "../vietnam/Stall";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
 import { Seine } from "../ui/Seine";
@@ -159,11 +158,8 @@ export function TimerView() {
                   <StoneGarden share={step} round={round} label={litOf} />
                 )}
               </Worn>
-              <Worn by="halong">
-                <Junk share={step} round={round} color={t.finished ? projectColor(subject?.color) : color} label={litOf} />
-              </Worn>
               <Worn by="vietnam">
-                <Lanterns share={step} round={round} label={litOf} />
+                <Stall share={step} label={litOf} />
               </Worn>
             </div>
             <div className="timer-dial">

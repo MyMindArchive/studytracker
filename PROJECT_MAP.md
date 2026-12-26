@@ -40,9 +40,8 @@ DATABASE.md                the database rules, the book behind each, what is kep
 DESIGN.md                  the design rules, the book behind each, and where the app follows it
 art/kyoto/                 the code that draws the pictures of the Kyoto skin into src/assets/kyoto; the app never runs it.
                            Its README.md says how
-art/halong/                the same for the Ha Long Bay skin, into src/assets/halong. Its README says how to draw one again.
 art/skins/                 shoots the small pictures of the skins for Settings, into src/assets/skins (see its README)
-art/vietnam/               the same for the Vietnam skin, into src/assets/vietnam: drawn with the tools of art/halong and laid in thread
+art/vietnam/               the same for the Vietnam skin, into src/assets/vietnam, and the numbers in src/lib/vietnam.json. Its README says how
 INSTALL.txt                note shipped next to release/StudyTracker-mac.zip (Gatekeeper steps)
 dist/                      build output (gitignored; `npm run build` recreates it)
 release/                   packaged zips: StudyTracker-mac.zip, StudyTracker-web.zip,
@@ -201,9 +200,6 @@ kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), u
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
 dice.ts     the same "random" numbers every time, for leaves, clouds and strokes
 water.ts    how high water stands in a circle when it covers a share of the area
-halong.ts   what the Ha Long Bay skin shows: sail (a clip-path that dyes a sail up to a share of its cloth), CUTS and LARGE
-            (the drawn boats), moor / QUEUE / ADRIFT (where boats lie on the dashboard, in Focus and in the inbox).
-            The curves of the sails are those of art/halong/layers.py: redraw both together
 time.ts     date-fns helpers; WEEK_STARTS_ON = 1 (Monday); day/week/month keys,
             fmtHours/fmtDuration/fmtClock, relativeDue (today / in 3d / 2d overdue),
             streak, listWeekStarts
@@ -235,9 +231,11 @@ xlsx.ts     the workbook for the export (frozen headers, autofit): its XML parts
             Only writes; nothing in the app reads .xlsx files
 track.ts    tracksOf: which lines pass, start or end beside each row of the tree, from the depths alone
 projectColor.ts  the colour a project is drawn in: a skin's own tone of a swatch, or the stored one
-vietnam.ts  what the Vietnam skin shows: plant (height and stage of a lotus), nearly (the carp) and risen (the dragon), raised (pagoda), planted and
-            ground (the terraces), lit (the lanterns), MARKET. The numbers are those of art/vietnam/layers.py
-skins.ts    SKINS registry: louvre | kyoto | paris | halong | vietnam (label, blurb, swatch); the first is the default
+vietnam.ts  what the Vietnam skin shows: opened (how many of a number of things a share of the work opens), stepsOf (where each of them lies on its
+            picture and on its sheet), shine (light on the river), petals (a mask for a ring of lilies), laneOf, bulk. The places come from
+            vietnam.json, which art/vietnam/press.py writes
+useDark.ts  whether the page is dark now, for the skin whose day and night are different pictures
+skins.ts    SKINS registry: louvre | kyoto | paris | vietnam (label, blurb, swatch); the first is the default
             plus SKIN_IDS, which sanitizeSettings validates against — never
             re-list the ids anywhere else.
             RETIRED_SKINS maps a removed skin to its successor
@@ -279,7 +277,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on summer nights kyoto/Festival, on autumn nights kyoto/Forge, on winter nights kyoto/RoundWindow), of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on summer nights kyoto/Festival, on autumn nights kyoto/Forge, on winter nights kyoto/RoundWindow) and of Vietnam (vietnam/Stall),
                            all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
@@ -290,9 +288,9 @@ timer/CheckIn.tsx          card after a tagged run: how far is the task now, plu
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
 inbox/Days.tsx             Inbox in the Paris skin: the days with something to sort on one axis of hours, and the question about
                            the dark one (lib/days). The list is behind "Show as a list" and in narrow windows
-dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine, the bay or the pond (one
-                           shown per skin), deadline table with a PaceBar (.pace-bar, Ha Long
-                           Bay and Vietnam only) and an Avenue (.avenue, Kyoto only) in each row, do next
+dashboard/Outlook.tsx      top of the dashboard: the red gallery, the city, the Seine or the street (one
+                           shown per skin), deadline table with a PaceBar (.pace-bar,
+                           Vietnam only) and an Avenue (.avenue, Kyoto only) in each row, do next
 dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study time,
                            and under Look back (localStorage studytracker.look_back) hours,
                            estimates, sessions with a heatmap
@@ -328,10 +326,8 @@ kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboa
                            (Focus), StoneGarden, Festival and Forge (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
                            a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud is what the
                            foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
-halong/                    the same for the Ha Long Bay skin: Bay (dashboard), Convoy (Focus), Junk (Timer), Adrift (Inbox), DaySail (menu).
-                           Boat puts one boat together from its layers and dyes its sails, Scenery is sky, sea and rocks
-vietnam/                   the same for the Vietnam skin: Pond (dashboard, a Lotus for each project), Terraces (Focus), Lanterns (Timer),
-                           Market (Inbox), DayLotus (menu)
+vietnam/                   the same for the Vietnam skin: Street (dashboard, a Seller for each project), Pass (Focus), Stall (Timer), Porch (Inbox),
+                           DayBasket (menu). Steps lays what has opened over a picture in which everything is still closed
 ui/Visitors.tsx            the people in those rooms and the parquet; they stand for nothing. Only on the stairs do people stand for tasks
 ui/Strollers.tsx           the few people and animals beside the Seine; they stand for nothing
 ui/Basin.tsx               the water inside the timer's dial, for skins with water (.basin)
@@ -366,7 +362,7 @@ figures.test.ts            the dashboard headline, the measures, the rings, the 
 database.test.ts           the rules of DATABASE.md: constraints, undo, restore, upgrades from
                            broken data, two tabs on one file
 design.test.ts             the five text sizes of DESIGN.md are the only ones in use; contrast of
-                           every skin's inks and project colours; every picture of the Kyoto, Ha Long Bay and Vietnam skins is there
+                           every skin's inks and project colours; every picture of the Kyoto and Vietnam skins is there
 ```
 
 ## src-tauri/ — desktop shell (Rust)

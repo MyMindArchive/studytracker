@@ -1,7 +1,7 @@
 # The pictures of the skins in Settings
 
 `shoot.cjs` opens the dev server, fills an empty database with made-up projects, photographs the dashboard of every skin by day and by
-night, and writes ten small WebP files into `src/assets/skins`. The app never runs it.
+night, and writes eight small WebP files into `src/assets/skins`. The app never runs it.
 
 Shoot them again when a dashboard has changed so much that its picture no longer looks like it, or when a skin is added:
 

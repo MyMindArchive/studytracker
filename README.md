@@ -253,8 +253,8 @@ inherited by everything beneath it.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting. Assigning and deleting can be undone.
-* **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine
-  or on Ha Long Bay, or lotus in a pond, depending on the skin) per project with what is done and, lighter, where the pace lands
+* **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine,
+  or the bicycle of a flower seller, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: open tasks that
   need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -350,24 +350,20 @@ Four skins restyle the whole app without touching layout or data, each in light 
   The inbox shows every day with something to sort from morning to evening, with all you did on it, and asks what the dark session was.
   Press one of the three tasks you worked on closest to it, or pick another; it goes on to the next one. Click any dashed session to ask
   about that one, and **Show as a list** for many at once. A narrow window has the list.
-* **Ha Long Bay**: the bay in Vietnamese lacquer, gold leaf by day, black lacquer and a gold moon at night, headings in
-  Phudu. Every project is a boat, and its sail takes the project's colour from the foot up as the work gets done; a
-  finished one flies a red pennant. In Focus the first tasks sail in a line, the nearest is what to do next. The timer is one
-  large sail in four panels that fills up to the goal. In the inbox a session without a task is a boat whose sail has no
-  colour yet. The rocks are the Trong Mai pair, laid in eggshell as lacquer painters do for white.
-* **Vietnam**: the country in silk embroidery, on ivory silk by day and on indigo at night, in Be Vietnam Pro. One rule on
-  every screen: what is done is laid in thread, what is left is only pencilled on the silk. On the dashboard every project is a
-  lotus that rises and opens as the work gets done, and the One Pillar Pagoda is stitched from the foot up as far as all work
-  together is. A carp leaps beside a project from 90%, and with the first finished one the dragon it turns into rises to the sun. Focus is rice terraces,
-  planted as far as each task is done. The timer is four lanterns over the river of Hoi An, a quarter of the goal each. The inbox is
-  a floating market with a boat for every session that has no task.
+* **Vietnam**: painted in gouache with a flat brush, flowers and sun by day, lanterns and light on dark water by night, with headings in
+  Paytone One and text in Be Vietnam Pro. Day and night are two different pictures on every screen, with one rule: a picture has a fixed number
+  of things in it, and as many of them are open or lit as the share of the work that is done. On the dashboard every project is the bicycle of a
+  flower seller, or a boat in a ring of water lilies, in the project's own colour, and the bougainvillea over the door or the great ring of
+  lilies is all work together, one flower for each percent. Focus is the road over the Hai Van pass, with a motorbike for each of the first five
+  tasks; the crossing is 100%. The timer is a bicycle with 25 bunches of flowers or a boat with 25 lanterns on the river of Hoi An, one for each
+  4%. In the inbox a session without a task is a bucket of flowers in front of the hydrangeas of Da Lat, or a basket boat that is still out.
 
 At the foot of the menu each skin shows today against the daily target as its own symbol: the pyramid,
-the window, the tower, the sail or a lotus.
+the window, the tower, or a basket of flowers that is a boat with lanterns at night.
 
-The canvases, the avenues, the boats and the lotus are charts of the same numbers. Only the one of the skin
-you wear is drawn. Someone whose saved skin no longer exists gets the default, or its successor: Ha Long Bay took
-the place of Mont-Saint-Michel.
+The canvases, the avenues, the boats and the bicycles are charts of the same numbers. Only the one of the skin
+you wear is drawn. Someone whose saved skin no longer exists gets the default, or its successor: the Vietnam of today took
+the place of Mont-Saint-Michel, of Ha Long Bay and of an older Vietnam in silk embroidery.
 
 A skin is pure CSS: `src/index.css` defines the design tokens (colours, fonts, radii,
 border widths, shadows) on `:root`, a set of semantic component classes

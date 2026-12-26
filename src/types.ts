@@ -206,7 +206,7 @@ export interface CycleDefaults {
   longBreakMinutes: number;
 }
 
-export type SkinId = "louvre" | "kyoto" | "paris" | "halong" | "vietnam";
+export type SkinId = "louvre" | "kyoto" | "paris" | "vietnam";
 
 /** A user-supplied file kept inline as a data: URL so both runtimes can use it. */
 export interface MediaAsset {

@@ -18,8 +18,8 @@ cover, so where the book itself says otherwise, the book wins.
    of on top of each other. (Tufte)
 4. **The ink matches the number.** One lit pane of the pyramid is one percent, and a canvas in the Louvre is painted as high as its project is done. On its plan
    the coloured floor of a wing is the percent of the project, and one step of its stairs is five percent, as is one stone on the garden path in Kyoto. The water in the timer's basin covers its share
-   of the circle, not of its height, because a circle narrows towards the top, and so does a sail on Ha Long Bay. The Eiffel
-   Tower, the pagodas, a lotus on its stem and a lantern are read against a level line, so there it is the height that counts. (Tufte)
+   of the circle, not of its height, because a circle narrows towards the top. In Vietnam things are
+   counted: a bunch or a lantern is 4% of a session, a flower over the door is 1% of all work. The Eiffel Tower and the pagoda are read against a level line, so there it is the height that counts. (Tufte)
 5. **Always answer "compared to what".** Hours stand against a target, pace against the
    pace the deadline needs, hours spent against work done. (Tufte)
 6. **Pick the mark by the kind of data.** Length and position for amounts, light to dark
@@ -360,62 +360,32 @@ data to show: they are the table of contents of that page.
     * *The list stays.* It is one click away, for many sessions at once and for notes, and it is what a narrow window shows.
   * *Space instead of boxes.* Cards have no frame, only a strip of metal on top. (Wathan and
     Schoger)
-* **Ha Long Bay**: the bay in lacquer, by day on gold leaf and by night on black. It took the place of Mont-Saint-Michel.
-  * *A material, not a vector drawing.* The same bay was drawn in flat shapes first and looked made by a machine: smooth edges, even
-    gaps, one rock stamped twice. Lacquer has reasons to be uneven. Gold leaf is laid by hand and its sheets slip, eggshell breaks in
-    chips that lie close in the light and apart in the shade, and rings come out where the layers are sanded down. There is no
-    gradient and no grain laid over the picture. (Jones, Alexander)
-  * *Few inks, and each has a material.* Black, brown, vermilion, gold and the white of eggshell, and one cool colour, the sea. The strongest
-    contrast is the pale rock against the dark foot the tide has cut, so it stands at the far side of the words and balances them. (Itten, Poore)
-  * *The sail is the bar.* A project's sail is dyed from the foot up as far as it is done, along the battens and by area, because a sail narrows
-    to the top. A sail is good to see and hard to compare, so the exact comparison is the row of bars in the table, all on one scale:
-    full colour for done, pale to where the pace gets by the deadline. `src/test/figures.test.ts` checks the sails. (Tufte, Cleveland and McGill)
-  * *The words stand on the sky.* The picture keeps the left two thirds of the sky empty for them. The rocks lie by the horizon
-    and to the right, whatever the size of the window, and where it is too narrow for both the table comes first. (Few)
-  * *Six boats, drawn one by one.* They differ in lean, hull and sails, near and far take turns, and no two gaps are the same. A row of copies is what
-    gives a drawn fleet away. The name of each boat stands in the strip under it. (Edwards, Gombrich)
-  * *Night is another print, not a dimmed one.* The ground is black lacquer, the clouds are red, the sun becomes a gold moon, and only
-    then is leaf torn over the sky, never behind words. The dyes are mixed again so that each still shows. (Albers)
-  * *One bay, one meaning for each screen.*
-    * *Focus, a line of boats.* The first six tasks in the order of the list, the nearest and largest is what to do next. (Bertin)
-    * *Timer, one large sail.* Four panels, each a quarter of the way to the goal. In a cycle a faint dye runs ahead as far as the running round
-      will get. It can be read from across the room, so nobody has to watch the clock. (Edwards)
-    * *Inbox, sails without a colour.* A session without a task belongs to no project yet, so its sail is bare cloth. An empty bay is the goal. (Norman)
-    * *The menu, today.* The same four panels, up to the daily target.
-    * *Tree and Settings* are for working in a list, so they get plain ground and only a small view beside the title. In the tree a project's colour runs
-      down the edge of everything that belongs to it. (Few, Williams)
-  * *Red is for trouble, and for a pennant.* A missed deadline is red words by day and a filled label at night. The only other red
-    in the bay is the pennant of what is finished and the hills, which are brown enough to stay behind. (Pastoureau)
-  * *Neighbours belong together.* A gap in the menu parts planning (Tree, Focus), working (Timer, Inbox), looking back (Dashboard) and Settings. (Williams)
-  * *Letters.* Headings in Phudu, text in Be Vietnam Pro, both by Vietnamese designers, so the marks on the letters belong to the drawing and are not
-    added to it. (Lupton)
-  * *What it was drawn from.* The two rocks were traced from photographs of the bay on Wikimedia Commons. The boats and how a lacquer panel is built up
-    are from general knowledge.
-* **Vietnam**: the country in silk embroidery, by day on ivory and by night on indigo. It stands beside Ha Long Bay and does not replace it.
-  * *Done is thread, the rest is pencil.* An embroiderer draws the whole picture on the silk first and then covers it. That is what progress is,
-    so every screen uses it and nobody has to learn a second sign: the pagoda, the terraces, the lanterns and the lotus in the menu. (Norman, Tufte)
-  * *A material, not a filter.* Every stitch is laid by itself: it follows the shape it lies in, stops where the colour changes, has a lit and a
-    shaded side and shines by the way it lies. No two are the same length. (Jones, Alexander)
-  * *New colours, not the ones of the bay.* Jade, lotus pink and saffron on ivory, plum for the darkest thread. There is no black and no gold ground, so the two
-    Vietnamese skins cannot be taken for each other. (Itten, Albers)
-  * *A lotus for every project.* Its height is the percent, on one scale for all, and it opens in five steps from bud to full. The bars in the table give
-    the exact comparison. The colour of a project is laid under thread that was stitched without it, so any colour works. (Cleveland and McGill)
-  * *The pagoda is all of them.* The One Pillar Pagoda in Hanoi was built to look like a lotus that rises from its pond, so it belongs among them. It is
-    the largest thing in the picture and carries the only number in it. (Poore)
-  * *One wonder at a time.* In the old tale the carp that leaps over the gate becomes a dragon. A carp leaps from 90% on, and once a project is
-    finished the dragon rises to the sun, as in Thang Long, the rising dragon, the old name of Hanoi. At first every finished lotus had one, and
-    six in a row were a pattern on a curtain. Then one hung at the foot of the pagoda, where it was a knot of leaves and flowers. (Gombrich, Arnheim)
-  * *The day is measured on the flower.* The lotus in the menu has its leaves from the start. Counted in, they took the first half of the day, and
-    at 50% the flower was still empty. (Tufte)
+* **Vietnam**: gouache, flowers by day and lanterns by night. It took the place of two older skins, Ha Long Bay in lacquer and Vietnam in silk
+  embroidery, and of Mont-Saint-Michel before them.
+  * *Things you can count.* Each picture has a fixed number of bunches, lanterns or flowers, and as many are open as the share that is done. Nothing is
+    cut in half and nothing is dimmed to say "partly", so a look is enough and the number beside it says the same exactly. The last one waits for
+    100%. `src/test/figures.test.ts` checks the counts. (Tufte, Norman)
+  * *Day and night are two places.* A dark version of a sunny picture is only a worse picture. By day it is a yellow wall in the sun, the sea at the
+    Hai Van pass and the flowers of Da Lat; by night it is water with light on it. There are no lanterns by day. (Albers)
+  * *Light comes from what is done.* At night the river is dark until the first lantern burns, and each one throws its share of light on the water.
+    The strongest contrast in the picture is therefore the progress. (Itten, Arnheim)
+  * *A brush, not a filter.* Every stroke is laid by itself, with a dry edge and a tone of its own. Shadows are plain shapes in violet and ochre. There is no
+    glow, no gloss and no gradient, and few things on each screen, none of them stamped twice. (Edwards, Jones)
+  * *A flower in any colour.* The bunches and lilies of a project were painted once without a colour, and the app lays the project's own under
+    the paint. Comparing two projects is what the bars in the table are for, all on one scale: full for done, pale to where the pace gets by the
+    deadline. (Cleveland and McGill)
+  * *The words have a ground of their own.* On the dashboard they stand on the white wash of the wall by day and on the shore by night, never on the picture.
+    Where the window is too narrow for both, the picture goes under them. (Few)
   * *One country, one place for each screen.*
-    * *Focus, rice terraces.* The first five tasks, the nearest is what to do next. Each is planted from the left, and somebody stands where the work
-      has got to. The terraces are cut and never squeezed, so the full width is always 100%. (Bertin)
-    * *Timer, four lanterns over Hoi An.* One after the other is lit, each a quarter of the goal, and it can be read from across the room. (Edwards)
-    * *Inbox, the floating market.* A boat has goods nobody has sorted yet. An empty river is the goal. (Norman)
-    * *Tree and Settings* get plain silk and a small view beside the title, as on the bay. (Few)
-  * *Night has its lamps on.* The same drawing goes darker and bluer, but the moon, the windows and the lanterns are stitched in their own light. (Albers)
-  * *What it was drawn from.* General knowledge. No photograph of the pagoda, the houses of Hoi An or the boats was looked at for it, so look before
-    relying on a detail of them.
+    * *Focus, the road over the pass.* The first five tasks, each a motorbike with a load of its own, as far along as the task is done. (Bertin)
+    * *Timer, the bicycle and the boat.* One of 25 for each 4%, large enough to read from across the room, so nobody has to watch the clock. (Edwards)
+    * *Inbox, what nobody has fetched.* Buckets of flowers on the porch, or basket boats still out in the bay. The longer the session, the larger. An
+      empty porch or bay is the goal. (Norman)
+    * *The menu, today.* Eight bunches in a basket or eight lanterns in a boat, an eighth of the daily target each.
+    * *Tree and Settings* are for working in a list, so they get the wash alone and one corner of flowers or palm. (Few, Williams)
+  * *One red.* The room you are in is a brush stroke in red. Trouble is red words. (Pastoureau)
+  * *Letters.* Headings in Paytone One, round and heavy like a painted shop sign, text in Be Vietnam Pro. Both carry all Vietnamese marks. (Lupton)
+  * *What it was drawn from.* General knowledge of the places. No photograph was traced, so look before relying on a detail of them.
 
 ## Books and what was read about them
 
@@ -429,7 +399,7 @@ data to show: they are the table of contents of that page.
 | Michel Pastoureau, *Blue: The History of a Color* | [publisher's page](https://press.princeton.edu/isbn/9780691251356), [review excerpt](https://muse.jhu.edu/article/46397) |
 | John Berger, *Ways of Seeing* | [study notes](https://pzwiki.wdka.nl/mediadesign/John_Berger_-_Ways_of_Seeing), [overview](https://www.ebsco.com/research-starters/literature-and-writing/ways-seeing-john-berger) |
 | Adam Wathan and Steve Schoger, *Refactoring UI* | [the authors' chapter on labels](https://www.refactoringui.com/previews/labels-are-a-last-resort), [book summary](https://sglavoie-github-io.pages.dev/posts/2023/09/09/book-summary-refactoring-ui/) |
-| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Ha Long Bay skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
+| Edwards, McCloud, Norman, Krug, Williams, Lupton, Itten, Baxandall, Jones, Venturi, Cooper, Tidwell, Few, Arnheim, Kandinsky, Alexander, Simon, Wilkinson, and Gombrich's *The Sense of Order* | the reading list behind the Vietnam skin and rules 13 to 16. Used from general knowledge of their main ideas and not looked up for it, so check the book before quoting it |
 | E. H. Gombrich, *The Story of Art* | [introduction, edited by the publisher](https://www.phaidon.com/blogs/phaidon-archive/phaidon-s-15-minute-art-lesson-the-point-and-pitfalls-of-art-by-e-h-gombrich) |
 | John Thomas Smith, *Remarks on Rural Scenery* (1797) | [scan](https://ia800206.us.archive.org/13/items/remarksonruralsc00smit/remarksonruralsc00smit.pdf), [what he wrote on thirds](https://www.bhphotovideo.com/explora/photography/tips-and-solutions/who-wrote-the-rule-of-thirds). Read as passages in search results, not as a whole |
 | Henry Rankin Poore, *Pictorial Composition and the Critical Judgment of Pictures* (1903) | [the chapters on balance and on the figure in landscape](https://www.gutenberg.org/files/26638/26638-h/26638-h.html). Read as passages in search results |
