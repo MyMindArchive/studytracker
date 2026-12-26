@@ -94,12 +94,69 @@ describe("counting up to a goal", () => {
     timer().start();
     expect(timer().finished).toBe(false);
     vi.advanceTimersByTime(26 * MINUTE);
+    expect(timer()).toMatchObject({ phase: "running", blockKind: "break", finished: true });
+    vi.advanceTimersByTime(5 * MINUTE);
     expect(timer()).toMatchObject({ phase: "idle", finished: true });
     timer().start();
     vi.advanceTimersByTime(5 * MINUTE);
     timer().requestAbort();
     timer().confirmAbort(true);
     expect(timer().finished).toBe(false);
+  });
+
+  it("rests five minutes after a single countdown, with the end of it still up, and logs no break", async () => {
+    timer().confirmAbort(false);
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) });
+    useTimer.setState({ mode: "single", singleMinutes: 25 });
+    const inBreak = { phase: "running", blockKind: "break", plannedSeconds: 300, finished: true };
+    const run = () => {
+      timer().start();
+      vi.advanceTimersByTime(25 * MINUTE + 100);
+      expect(timer()).toMatchObject(inBreak);
+    };
+    run();
+    // a crash in the break has nothing to bring back
+    vi.advanceTimersByTime(MINUTE);
+    expect(store.get("studytracker.clock")).toBe("null");
+    // End keeps the picture, Skip goes straight on, and so does Start on another task
+    timer().requestAbort();
+    expect(timer()).toMatchObject({ phase: "idle", finished: true, abortPrompt: false });
+    run();
+    timer().skipBreak();
+    expect(timer()).toMatchObject({ phase: "running", blockKind: "work", plannedSeconds: 1500, finished: false });
+    vi.advanceTimersByTime(25 * MINUTE + 100);
+    timer().startFor("another");
+    expect(timer()).toMatchObject({ blockKind: "work", nodeId: "another", finished: false });
+    timer().requestAbort();
+    timer().confirmAbort(false);
+    // and with no minutes there is no break
+    await useApp.getState().updateSetting("single_break_minutes", 0);
+    timer().start();
+    vi.advanceTimersByTime(25 * MINUTE + 100);
+    expect(timer()).toMatchObject({ phase: "idle", finished: true });
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(useApp.getState().sessions.filter((s) => s.ended_reason === "completed").map((s) => s.actual_seconds)).toEqual([1500, 1500, 1500, 1500]));
+  });
+
+  it("never takes back what is built when minutes are added", () => {
+    timer().confirmAbort(false);
+    useTimer.setState({ mode: "single", singleMinutes: 25 });
+    timer().start();
+    vi.advanceTimersByTime(20 * MINUTE);
+    expect(timer().done()).toBeCloseTo(0.8, 2);
+    timer().extend(10);
+    expect(timer().done()).toBeCloseTo(0.8, 2);
+    vi.advanceTimersByTime(5 * MINUTE);
+    expect(timer().done()).toBeCloseTo(0.8 + 0.2 / 3, 2);
+    timer().extend(5);
+    expect(timer().done()).toBeCloseTo(0.8 + 0.2 / 3, 2);
+    vi.advanceTimersByTime(14.99 * MINUTE);
+    expect(timer().done()).toBeGreaterThan(0.99);
+    timer().requestAbort();
+    timer().confirmAbort(false);
+    timer().start();
+    expect(timer().done()).toBeLessThan(0.01);
   });
 
   it("goes on after \"Keep going\", but only if it was running", () => {

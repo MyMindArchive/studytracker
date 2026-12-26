@@ -136,10 +136,12 @@ app.ts    (555)  useApp — db handle, nodes/sessions/history/checklist/settings
                  setPct, move/duplicate, checklist, sessions, updateSetting,
                  exportXlsx, importNodes, buildBackup/exportBackup/restoreBackup, undo. Also applyTheme() (sets data-skin +
                  .dark on <html>). Debounced CSV mirror write after each mutation.
-timer.ts  (294)  useTimer — single vs cycle mode, phase idle/running/paused,
+timer.ts  (562)  useTimer: single vs cycle mode, phase idle/running/paused,
                  blockKind work/break/longbreak, wall-clock endsAt (survives throttling),
                  pause/resume/extend/abort(credit|discard)/skipBreak/stopCycle,
                  mode kept in settings.timer_mode,
+                 single: a break of settings.single_break_minutes after it, with `finished` kept true so
+                 the pictures stay; resting() tells that break; `added` keeps what is built when minutes are added,
                  count-up: rings once at settings.countup_goal_hours, stops at 12 h,
                  tag prompt for untagged sessions, startFor(id) (one-click start; refuses
                  to retag a running timer), checkIn. Writes sessions through useApp.
@@ -276,7 +278,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on summer nights kyoto/Festival, on autumn nights kyoto/Forge), of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on summer nights kyoto/Festival, on autumn nights kyoto/Forge, on winter nights kyoto/RoundWindow), of Ha Long Bay (halong/Junk) and of Vietnam (vietnam/Lanterns),
                            all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
