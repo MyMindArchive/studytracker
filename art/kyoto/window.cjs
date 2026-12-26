@@ -250,8 +250,8 @@ const cupIn=(x,y)=>po([[x-13,y-18],[x+13,y-18],[x+9.5,y+4],[x-9.5,y+4]],INK)+po(
 const circle=(x,y,r,n=40)=>[...Array(n+1)].map((_,i)=>[x+Math.cos(i/n*6.28319)*r,y+Math.sin(i/n*6.28319)*r]);
 // a line of light along the back of his cap, or black would stand on black
 const CAPLIGHT=g('translate(0 -210) rotate(5) translate(-176 -494)',br([[146,442],[137,396],[136,348],[152,339],[180,346]],2.2,'#7f98a8',.7,.4));
-/** The whole picture at `s` of the session. `gone` is the moment between the last two: nobody is outside any more, and nobody inside yet. */
-function room(s,gone=false){const X=364,Yc=322,RR=286,end=s>=1&&!gone;let q=`<rect width="${W}" height="${H}" fill="#162238"/>`;
+/** The whole picture at `s` of the session. `gone` is the moment between the last two: nobody is outside any more, and nobody inside yet. `front` is the two of them at the end and nothing else. */
+function room(s,gone=false,front=false){const X=364,Yc=322,RR=286,end=s>=1&&!gone;let q=`<rect width="${W}" height="${H}" fill="#162238"/>`;
  seed(4);for(let i=0;i<70;i++){const x=rr(0,727),y=rr(0,640);q+=br([[x,y],[x+rr(10,46),y+rr(-2,2)]],1.2,'#1f2f49',.2,.2)}
  let v=garden(s);
  v+=op(E(368,532,186,13,'#5d8299'),.5)+g('translate(364 560) scale(.9)',lit())+g('translate(366 532) scale(.86) translate(-356 -700)',pair(step(s)))+g('translate(364 560) scale(.86)',lamp());
@@ -269,10 +269,10 @@ function room(s,gone=false){const X=364,Yc=322,RR=286,end=s>=1&&!gone;let q=`<re
  q+=op(E(364,Y+4,66,10,'#1b2c36'),.7)+po([[318,Y-44],[410,Y-44],[402,Y+2],[326,Y+2]],INK)+po([[321,Y-41],[407,Y-41],[400,Y-1],[329,Y-1]],'#7a4f3e')+po([[321,Y-41],[407,Y-41],[405,Y-32],[323,Y-32]],'#a4775a')+E(364,Y-43,40,6,'#3a2a2c')+E(364,Y-43,27,3.8,'#e08038')
   +sh([[334,Y-54],[340,Y-78],[352,Y-88],[376,Y-88],[388,Y-78],[394,Y-54],[380,Y-46],[348,Y-46]],INK)+sh([[338,Y-56],[344,Y-76],[354,Y-85],[364,Y-85],[354,Y-70],[352,Y-52]],'#3d4f63')+po([[354,Y-93],[374,Y-93],[377,Y-86],[351,Y-86]],'#46586b')+br([[392,Y-66],[406,Y-74],[411,Y-84]],7,INK,1,.7)+br([[342,Y-82],[348,Y-112],[364,Y-120],[380,Y-112],[386,Y-82]],3.4,INK,1,1)
   +op(br([[411,Y-90],[404,Y-116],[418,Y-140],[408,Y-168]],9,'#c7d6da',.1,.1),.5);
- if(end)q+=g(`translate(124 ${Y-10}) scale(.86)`,sheKneel([92,-150],cupIn(100,-158)))+g(`translate(600 ${Y-10}) scale(-.86 .86)`,heKneel([92,-150],cupIn(100,-158))+CAPLIGHT);
+ if(end){const two=g(`translate(124 ${Y-10}) scale(.86)`,sheKneel([92,-150],cupIn(100,-158)))+g(`translate(600 ${Y-10}) scale(-.86 .86)`,heKneel([92,-150],cupIn(100,-158))+CAPLIGHT);if(front)return two;q+=two}
  else q+=cup(232,Y+2)+cup(496,Y+2);
  return q}
 module.exports={room,STEPS,at};
-if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+2).keys()],b=await chromium.launch();
+if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+3).keys()],b=await chromium.launch();
  await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const i=Q.shift();
-  await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(Math.min(1,i/STEPS),i>STEPS)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`})}}));await b.close()})();
+  await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(Math.min(1,i/STEPS),i===STEPS+1,i===STEPS+2)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`,omitBackground:true})}}));await b.close()})();

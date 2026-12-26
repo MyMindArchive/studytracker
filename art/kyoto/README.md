@@ -101,6 +101,7 @@ python3 window.py         # packs them into src/assets/kyoto and writes src/lib/
   Whatever changes outside that box makes every file larger, so the pine and the sky stay as they are.
 * `window-gone.webp` is the finished pair with nobody in the garden. It stands between the last step and the end.
 * `window-done.webp` is the end, with the two of them in the room. It has a box of its own.
+* `window-front.webp` is what of the two lies before the opening of the window, on a clear ground. The app lays it over the snow, which goes on falling at the end.
 * `window.py` puts every step together again from the finished files and stops when one does not match the whole drawing. With any word after its name it also writes
   them to `work/forge/window-put*.png`.
 * The scene has no veranda frame. The boards, the tray and the signs are those of the garden.

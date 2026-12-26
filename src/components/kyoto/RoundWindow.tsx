@@ -5,7 +5,7 @@ import { Weather } from "./Weather";
 
 /** Every step is a file of its own, so that a session loads each when its time comes. */
 const PRINTS = import.meta.glob<string>("../../assets/kyoto/window-*.webp", { eager: true, query: "?url", import: "default" });
-const print = (step: number | "gone") => PRINTS[`../../assets/kyoto/window-${step === WINDOW_STEPS ? "done" : String(step).padStart(2, "0")}.webp`];
+const print = (step: number | "gone" | "front") => PRINTS[`../../assets/kyoto/window-${step === WINDOW_STEPS ? "done" : String(step).padStart(2, "0")}.webp`];
 
 /**
  * The round window, on winter nights: from a dark room we see the smith and the fox spirit build a rooster and a fox of
@@ -21,18 +21,19 @@ export const RoundWindow = memo(function RoundWindow({ share, clock = share, lab
   if (now !== step) turn([step, now < WINDOW_STEPS ? now : 0, now < WINDOW_STEPS && now === still ? still : 0]);
   // the next step is loaded before it is needed, and none before the clock starts
   const next = share > 0 && step < WINDOW_STEPS ? print(step + 1) : null;
-  const gone = share > 0 && step === WINDOW_STEPS - 1 ? print("gone") : null;
+  const last = share > 0 && step === WINDOW_STEPS - 1;
   useEffect(() => {
-    for (const src of [next, gone]) if (src) new Image().src = src;
-  }, [next, gone]);
+    for (const src of [next, last && print("gone"), last && print("front")]) if (src) new Image().src = src;
+  }, [next, last]);
   return (
     <div className="garden round-window">
       <div className="garden-picture">
         {before !== 0 && <img key={before} className="window-step" data-live={before !== still} src={print(before)} style={windowBox(before)} alt="" />}
         {before !== 0 && step === WINDOW_STEPS && <img className="window-step window-gone" data-live src={print("gone")} style={windowBox(before)} alt="" />}
         {step !== 0 && <img key={step} className="window-step" data-live={step !== still} data-last={step === WINDOW_STEPS || undefined} src={print(step)} style={windowBox(step)} alt="" />}
-        {/* it has stopped by the time they sit inside, or it would fall in the room, in front of them */}
-        {still !== WINDOW_STEPS && <Weather season="winter" over={step === WINDOW_STEPS} />}
+        {/* it goes on at the goal and through the break. They sit inside then, so they are there once more, in front of it */}
+        <Weather season="winter" />
+        {step === WINDOW_STEPS && <img className="window-step" data-live={step !== still} data-last src={print("front")} style={windowBox("front")} alt="" />}
         <i className="garden-tray" />
         <Slip view="円窓雪見" />
         {label && (
