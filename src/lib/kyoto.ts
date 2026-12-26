@@ -34,18 +34,57 @@ export type Night = "festival" | "forge" | "window";
 const NIGHTS: Record<string, Night> = { summer: "festival", autumn: "forge", winter: "window" };
 export const nightOf = (season: string | undefined, dark: boolean): Night | null => (dark && season && NIGHTS[season]) || null;
 
+/** Tells of a change to what applyTheme() writes on <html>. */
+const onRoot = (...attributeFilter: string[]) => (changed: () => void) => {
+  const watch = new MutationObserver(changed);
+  watch.observe(document.documentElement, { attributeFilter });
+  return () => watch.disconnect();
+};
+const onNights = onRoot("class", "data-nights");
+const onSeason = onRoot("data-season");
+
 /** Which of these nights it is, if any. applyTheme() writes their season and the theme on <html>, also when the system changes its own. */
 export function useNight(): Night | null {
   return useSyncExternalStore(
-    (changed) => {
-      const watch = new MutationObserver(changed);
-      watch.observe(document.documentElement, { attributeFilter: ["class", "data-nights"] });
-      return () => watch.disconnect();
-    },
+    onNights,
     () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark")),
     () => null,
   );
 }
+
+/** The season the pictures are in, as applyTheme() writes it on <html>. */
+export function useSeason(): Season | null {
+  return useSyncExternalStore(onSeason, () => (document.documentElement.dataset.season as Season | undefined) ?? null, () => null);
+}
+
+/** How many pictures a second what falls through the air takes, and in how many pieces a petal comes down (@keyframes petal-fall). */
+const FALL_FPS = 30;
+const PETAL_PIECES = 16;
+/**
+ * The petals in the air. Each has a place, a size, a way to drift and an ink of its own, and all of them move on in the same
+ * moment, so the picture is put together only as often as one of them needs it. Spread out by the golden ratio and not by
+ * chance: no clumps, and the same petals every time.
+ */
+export const PETALS: Record<`--${string}`, string | number>[] = Array.from({ length: 26 }, (_, i) => {
+  const part = (step: number) => ((i + 1) * step) % 1;
+  const [across, when, some] = [part(0.61803), part(0.75488), part(0.56984)];
+  const pieces = 20 + Math.round(some * 14); // so many pictures for each piece of the way down: 11 to 18 seconds
+  const way = pieces * PETAL_PIECES;
+  return {
+    "--x": `${Math.round((4 + across * 104) * 10) / 10}%`,
+    "--from": `${Math.round(some * 34)}cqh`,
+    "--size": `${Math.round((0.72 + when * 0.5) * 100) / 100}`,
+    "--drift": `${-60 - Math.round(some * 110)}px`,
+    "--swing": `${10 + Math.round(across * 12)}px`,
+    "--ink": i % 3,
+    "--at": Math.round(when * 1000) / 1000,
+    "--pieces": pieces,
+    "--fall": `${way / FALL_FPS}s`,
+    "--turns": 2 + (i % 2),
+    "--late": `${-Math.round(when * way) / FALL_FPS}s`,
+    "--axis": ["1 0.5 0.3", "0.4 1 0.5", "0.7 -0.6 0.4"][i % 3],
+  };
+});
 
 /** The fireworks of the river festival: at which share of the session each begins, and how long it takes to open. One begins when the one before it is open. art/kyoto/festival.py prints it. */
 export const SHOW: [at: number, span: number][] = [[0, 0.16], [0.165, 0.16], [0.33, 0.16], [0.495, 0.16], [0.66, 0.16], [0.825, 0.16], [1, 0]];

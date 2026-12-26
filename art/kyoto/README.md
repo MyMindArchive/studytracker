@@ -6,13 +6,14 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | File | What it does |
 |---|---|
 | `layers.cjs` | every picture, cut into the layers the app puts together. Start here |
-| `seasons.cjs` | what the time of year changes: the inks of sky, hills and ground, snow, fireworks, flowers, birds, the trays |
+| `seasons.cjs` | what the time of year changes: the inks of sky, hills and ground, snow on what stands there, fireworks, flowers, birds, the trays |
 | `kit.cjs`, `pk.cjs`, `lib.cjs`, `tools.cjs`, `patterns.cjs` | what they are drawn with: trees, houses, stones, wood grain, skies, the things on the shelves, the cloth patterns |
 | `night.cjs` | turns the inks of the day into those of the night |
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
 | `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
+| `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
 | `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 41 characters on the signs |
 
@@ -103,3 +104,13 @@ python3 window.py         # packs them into src/assets/kyoto and writes src/lib/
 * `window.py` puts every step together again from the finished files and stops when one does not match the whole drawing. With any word after its name it also writes
   them to `work/forge/window-put*.png`.
 * The scene has no veranda frame. The boards, the tray and the signs are those of the garden.
+
+## Snow and petals
+
+```bash
+node weather.cjs
+```
+
+* It writes three sheets of snow, `snow-far.svg`, `snow-mid.svg` and `snow-near.svg`, and the petals in three inks, `petals-day.svg` and `petals-night.svg`. They need no print: a flake is four pixels wide.
+* A sheet runs on into itself on all four sides. `SHEETS` says how large it is before it repeats, and `.snow-far`, `.snow-mid` and `.snow-near` in `src/index.css` have the same numbers.
+* The app moves them, so no print of winter or spring may have snow or petals in the air. Petals that lie on the ground belong to the print.

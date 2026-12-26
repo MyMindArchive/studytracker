@@ -594,6 +594,11 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 @keyframes festival-more { from { opacity: 0.7; } }
 @keyframes festival-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes festival-out { from { opacity: 1; } to { opacity: 0; } }
+/* what falls through the air of the Kyoto skin (.weather). Every piece of the way has the same number of pictures, --pieces, so that all that falls moves on in the same moment */
+@keyframes snow-fall { 0% { translate: 0 calc(var(--tall) * 0); } 8.333% { translate: calc(var(--sway) * 0.5) calc(var(--tall) * 0.0833); } 16.667% { translate: calc(var(--sway) * 0.866) calc(var(--tall) * 0.1667); } 25% { translate: calc(var(--sway) * 1) calc(var(--tall) * 0.25); } 33.333% { translate: calc(var(--sway) * 0.866) calc(var(--tall) * 0.3333); } 41.667% { translate: calc(var(--sway) * 0.5) calc(var(--tall) * 0.4167); } 50% { translate: 0 calc(var(--tall) * 0.5); } 58.333% { translate: calc(var(--sway) * -0.5) calc(var(--tall) * 0.5833); } 66.667% { translate: calc(var(--sway) * -0.866) calc(var(--tall) * 0.6667); } 75% { translate: calc(var(--sway) * -1) calc(var(--tall) * 0.75); } 83.333% { translate: calc(var(--sway) * -0.866) calc(var(--tall) * 0.8333); } 91.667% { translate: calc(var(--sway) * -0.5) calc(var(--tall) * 0.9167); } 100% { translate: 0 calc(var(--tall) * 1); } }
+/* it swings twice on its way down, faster in the middle of a swing than at its ends. All of it is one animation, because with a second one for the turning Chrome would leave the work to the page */
+@keyframes petal-fall { 0% { translate: calc(var(--drift) * 0 + var(--swing) * 0) calc(var(--way) * 0); rotate: var(--axis) calc(var(--turns) * 0deg); opacity: 0; } 6.25% { translate: calc(var(--drift) * 0.0625 + var(--swing) * 0.7071) calc(var(--way) * 0.0844); rotate: var(--axis) calc(var(--turns) * 22.5deg); opacity: 1; } 12.5% { translate: calc(var(--drift) * 0.125 + var(--swing) * 1) calc(var(--way) * 0.125); rotate: var(--axis) calc(var(--turns) * 45deg); } 18.75% { translate: calc(var(--drift) * 0.1875 + var(--swing) * 0.7071) calc(var(--way) * 0.1656); rotate: var(--axis) calc(var(--turns) * 67.5deg); } 25% { translate: calc(var(--drift) * 0.25 + var(--swing) * 0) calc(var(--way) * 0.25); rotate: var(--axis) calc(var(--turns) * 90deg); } 31.25% { translate: calc(var(--drift) * 0.3125 + var(--swing) * -0.7071) calc(var(--way) * 0.3344); rotate: var(--axis) calc(var(--turns) * 112.5deg); } 37.5% { translate: calc(var(--drift) * 0.375 + var(--swing) * -1) calc(var(--way) * 0.375); rotate: var(--axis) calc(var(--turns) * 135deg); } 43.75% { translate: calc(var(--drift) * 0.4375 + var(--swing) * -0.7071) calc(var(--way) * 0.4156); rotate: var(--axis) calc(var(--turns) * 157.5deg); } 50% { translate: calc(var(--drift) * 0.5 + var(--swing) * 0) calc(var(--way) * 0.5); rotate: var(--axis) calc(var(--turns) * 180deg); } 56.25% { translate: calc(var(--drift) * 0.5625 + var(--swing) * 0.7071) calc(var(--way) * 0.5844); rotate: var(--axis) calc(var(--turns) * 202.5deg); } 62.5% { translate: calc(var(--drift) * 0.625 + var(--swing) * 1) calc(var(--way) * 0.625); rotate: var(--axis) calc(var(--turns) * 225deg); } 68.75% { translate: calc(var(--drift) * 0.6875 + var(--swing) * 0.7071) calc(var(--way) * 0.6656); rotate: var(--axis) calc(var(--turns) * 247.5deg); } 75% { translate: calc(var(--drift) * 0.75 + var(--swing) * 0) calc(var(--way) * 0.75); rotate: var(--axis) calc(var(--turns) * 270deg); } 81.25% { translate: calc(var(--drift) * 0.8125 + var(--swing) * -0.7071) calc(var(--way) * 0.8344); rotate: var(--axis) calc(var(--turns) * 292.5deg); } 87.5% { translate: calc(var(--drift) * 0.875 + var(--swing) * -1) calc(var(--way) * 0.875); rotate: var(--axis) calc(var(--turns) * 315deg); } 93.75% { translate: calc(var(--drift) * 0.9375 + var(--swing) * -0.7071) calc(var(--way) * 0.9156); rotate: var(--axis) calc(var(--turns) * 337.5deg); opacity: 1; } 100% { translate: calc(var(--drift) * 1 + var(--swing) * 0) calc(var(--way) * 1); rotate: var(--axis) calc(var(--turns) * 360deg); opacity: 0; } }
+@keyframes snow-over { to { opacity: 0; display: none; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Honour the system setting. Transitions become instant rather than disappearing,
@@ -2109,11 +2114,11 @@ html[data-season="winter"] { --k-weather: saturate(0.75); --k-street-worn: var(-
 html[data-season="spring"] {
   --k-leaf: #eeb4c0;
   --k-city: url("./assets/kyoto/city-spring-day.webp"); --k-city-near: url("./assets/kyoto/city-near-spring-day.webp"); --k-garden: url("./assets/kyoto/garden-spring-day.webp");
-  --k-view: url("./assets/kyoto/veranda-spring-day.webp"); --k-tray: url("./assets/kyoto/tray-spring-day.webp"); --k-ground: url("./assets/kyoto/ground-spring-day.webp");
+  --k-view: url("./assets/kyoto/veranda-spring-day.webp"); --k-tray: url("./assets/kyoto/tray-spring-day.webp"); --k-ground: url("./assets/kyoto/ground-spring-day.webp"); --k-petals: url("./assets/kyoto/petals-day.svg");
 }
 html[data-season="spring"].dark {
   --k-city: url("./assets/kyoto/city-spring-night.webp"); --k-city-near: url("./assets/kyoto/city-near-spring-night.webp"); --k-garden: url("./assets/kyoto/garden-spring-night.webp");
-  --k-view: url("./assets/kyoto/veranda-spring-night.webp"); --k-tray: url("./assets/kyoto/tray-spring-night.webp"); --k-ground: url("./assets/kyoto/ground-spring-night.webp");
+  --k-view: url("./assets/kyoto/veranda-spring-night.webp"); --k-tray: url("./assets/kyoto/tray-spring-night.webp"); --k-ground: url("./assets/kyoto/ground-spring-night.webp"); --k-petals: url("./assets/kyoto/petals-night.svg");
 }
 html[data-season="summer"] {
   --k-leaf: #8cc460;
@@ -2269,6 +2274,25 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .city .k-slip { top: 10px; left: calc(var(--x) - 162px); } /* clear of a long headline in the narrowest window that has it */
   .city .pagoda { position: absolute; bottom: 5px; left: calc(var(--x) - 97px); width: 194px; }
   .city-share { position: absolute; top: 100px; left: calc(var(--x) + 122px); /* the line across the pagoda ends 7px before it */ margin: 0; padding: 0.375rem 0 0; white-space: nowrap; color: var(--k-ink); }
+
+  /* Snow in winter and petals in spring, over the prints and under the words. Only translate, rotate and opacity change, so the graphics chip does it
+     alone. It takes thirty pictures a second and not the sixty or more of the screen: nobody sees it in something this slow, and some 40 percent of the work is
+     saved, for hours. Out of sight it stands still (content-visibility), and for whoever has asked the system for less motion it is a print again. */
+  .weather { position: absolute; inset: 0; overflow: hidden; container-type: size; content-visibility: auto; pointer-events: none; }
+  .weather[data-over] { animation: snow-over 1.4s ease-in-out both; }
+  .snow { position: absolute; inset: calc(var(--tall) * -1) -24px 0; background: var(--sheet) 0 0 / var(--wide) var(--tall); animation: snow-fall var(--fall) steps(var(--pieces)) infinite; }
+  .snow-far { --sheet: url("./assets/kyoto/snow-far.svg"); --wide: 383px; --tall: 300px; --sway: 7px; --pieces: 40; --fall: 16s; }
+  .snow-mid { --sheet: url("./assets/kyoto/snow-mid.svg"); --wide: 461px; --tall: 360px; --sway: -13px; --pieces: 30; --fall: 12s; }
+  .snow-near { --sheet: url("./assets/kyoto/snow-near.svg"); --wide: 557px; --tall: 440px; --sway: 20px; --pieces: 25; --fall: 10s; }
+  .dark .snow { opacity: 0.85; }
+  .petal { --way: calc(100cqh - var(--from)); position: absolute; left: var(--x); top: var(--from); width: calc(var(--petal, 12px) * var(--size)); aspect-ratio: 1; background: var(--k-petals) calc(var(--ink) * 50%) 0 / 300% 100%;
+    translate: calc(var(--drift) * var(--at)) calc(var(--way) * var(--at)); rotate: var(--axis) calc(var(--turns) * var(--at) * 360deg); animation: petal-fall var(--fall) steps(var(--pieces)) var(--late) infinite; }
+  html[data-season="spring"] .city .weather { top: 34%; } /* petals come from the trees and not out of the sky, and stay below the words */
+  html[data-season="winter"].dark .city .snow { opacity: 0.45; } /* the words on this sky are as light as the snow */
+  html[data-season="spring"] .path .weather { top: 16%; }
+  .garden .weather { inset: 9.8% 2.75% 17.7%; } /* from under the blind to the edge of the veranda */
+  html[data-season="spring"] .garden .weather { --petal: 15px; top: 13%; } /* here the trees stand near */
+  .round-window .weather.weather { inset: 4.306% 10.591% 27.273%; border-radius: 50%; } /* the opening of the window, on whose frame it stops */
 
   html[data-skin="kyoto"] .pagoda { display: block; }
   .pagoda { position: relative; aspect-ratio: 164 / 300; }
