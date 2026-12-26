@@ -140,8 +140,8 @@ export const FORGE_CELLS: Record<string, { backgroundPosition: string; clipPath:
 export const WINDOW_STEPS = view.steps;
 export const windowStep = (share: number): number => (share >= 1 ? WINDOW_STEPS : Math.min(WINDOW_STEPS - 1, Math.floor(share * WINDOW_STEPS + 1e-6)));
 /** Where the print of a step lies in the picture. art/kyoto/window.py writes it. */
-export function windowBox(step: number) {
-  const [x, y, w, h] = step < WINDOW_STEPS ? view.work : view.done;
+export function windowBox(step: number | "front") {
+  const [x, y, w, h] = step === "front" ? view.front : step < WINDOW_STEPS ? view.work : view.done;
   return { left: share(x, view.size[0]), top: share(y, view.size[1]), width: share(w, view.size[0]), height: share(h, view.size[1]) };
 }
 

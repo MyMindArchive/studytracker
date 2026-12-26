@@ -226,7 +226,7 @@ data to show: they are the table of contents of that page.
     because it stands beside a clock for hours. (Edwards)
     It moves thirty times a second. In Safari and the Mac app it moves smoothly instead, because there a movement in steps is work for the processor and not for the graphics chip.
     Petals start at the height of the trees and not in the sky. Snow comes out from under the blind and is gone behind the edge of the veranda, and it stops at the frame of the round window.
-    There it ends at the goal, because the two then sit in front of the window, and it would fall in the room.
+    There it goes on at the goal and through the break. The two then sit in front of the window, so they lie over the snow as a picture of their own, or it would fall in the room. (Arnheim)
     It costs the page next to nothing: only the graphics chip works, thirty times a second and not sixty or more, and not at all while the picture is out of sight. Whoever has asked the system for less motion sees a
     print with still flakes, as before.
   * *The river lies on the ground.* It comes from behind a hill in two bends, thin and pale far away, wide and deep blue in front. Before, it started at a

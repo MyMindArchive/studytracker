@@ -383,7 +383,7 @@ describe("the round window", () => {
 describe("what falls through the air", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
   const art = createRequire(import.meta.url)("../../art/kyoto/weather.cjs") as { SHEETS: Record<string, [w: number, h: number]>; snow: (sheet: string) => string; petals: (time: string) => string };
-  const html = (season: Season, over?: boolean) => renderToStaticMarkup(createElement(Weather, { season, over }));
+  const html = (season: Season) => renderToStaticMarkup(createElement(Weather, { season }));
 
   it("is snow in winter, petals in spring and nothing in the other seasons", () => {
     expect([...html("winter").matchAll(/class="snow /g)]).toHaveLength(3);
@@ -391,11 +391,13 @@ describe("what falls through the air", () => {
     expect(html("summer") + html("autumn")).toBe("");
   });
 
-  it("falls outside the round window while they build, and not in the room when they sit there", () => {
+  it("falls outside the round window all the time, and behind the two when they sit in the room", () => {
     const at = (share: number) => renderToStaticMarkup(createElement(RoundWindow, { share }));
-    expect(at(0.5)).toContain("snow-near");
-    expect(at(1)).not.toContain("weather");
-    expect(html("winter", true)).toContain("data-over");
+    for (const share of [0, 0.5, 1]) expect(at(share)).toContain("snow-near");
+    expect(at(0.95)).not.toContain("window-front");
+    const order = ["window-done", "snow-near", "window-front"].map((part) => at(1).lastIndexOf(part)); // the first ones may be in a preload
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it("changes only what the graphics chip does alone, and in one animation for each piece", () => {
