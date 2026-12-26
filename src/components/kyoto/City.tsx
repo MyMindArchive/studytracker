@@ -14,8 +14,9 @@ export const City = memo(function City({ overall, label }: { overall: number; la
       <Weather />
       <Slip view="屏風" />
       {label && (
-        <p className="city-share">
-          <span className="stat text-2xl">{Math.round(overall * 100)}%</span> <span className="text-xs">{label}</span>
+        <p className="city-share" style={{ "--share": Math.min(1, Math.max(0, overall)) } as React.CSSProperties}>
+          <span className="stat text-2xl">{Math.round(overall * 100)}%</span>
+          <span className="text-xs">{label}</span>
         </p>
       )}
     </div>

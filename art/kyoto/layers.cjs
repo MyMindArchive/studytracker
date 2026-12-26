@@ -21,13 +21,13 @@ const inRiver=(x,y)=>{const p=[...LB,...RB.slice().reverse()];let r=false;for(le
  *  a step to spare. A place in the water is a mistake in a list below, so nothing is drawn at all then; src/test/kyoto.test.ts looks at every season. */
 const dry=(list,foot,what)=>{for(const q of list)for(const u of [-1,-.5,0,.5,1])for(const v of [-2,0,2])if(inRiver(q[0]+u*(foot(q)+3),Math.min(331.9,q[1]+v)))throw new Error(`${what} at ${q[0]}, ${q[1]} stands in the river`);return list};
 const NEAR=[[150,318,190,66,0],[340,318,150,78,1],[505,322,120,80,0],[745,322,130,86,1],[870,322,90,72,0],[1090,318,130,60,1],[1205,318,110,70,0]];
-for(const k of SE.NAMES)add('city-'+k,{s:1.8,q:60},()=>{const W=2400,H=400,N=isN(),I=SE.inks(k),sun=SE.sunny(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
+for(const k of SE.NAMES)add('city-'+k,{s:1.8,q:60},()=>{const W=2400,H=400,N=isN(),I=SE.cityInks(k),sun=SE.sunny(k),winter=k==='winter',at=l=>l.map(q=>[q[0]+CX,q[1]+CY,...q.slice(2)]);let s=N?sky(0,0,W,H,'night'):vg(B(0,0,W,H),0,H,I.sky);
  if(N)s+=stars(W,240,winter?60:170,3)+(k==='autumn'?moon(578+CX,140,22):moon(592+CX,150,17));
  // towers of cloud stand over the hills by day; by night that place belongs to the fireworks
  if(sun)s+=wide([[528,300,112,150]],600,1232).map(([x,y,w,h],i)=>{srand(40+i);return SE.cumulus(x+CX,y+CY-20,w,h)}).join('');
- srand(31);s+=SE.hills(k,()=>wide([[70,300,190,96,2,'az'],[255,300,170,120,2,'mal'],[430,300,150,168,1,'az'],[560,300,130,122,1,'mal'],[800,300,170,196,1,'az'],[930,300,150,140,1,'mal'],[1090,300,170,118,2,'az'],[1215,300,120,96,2,'mal']],600,1232).map(([x,y,w,h,c,m])=>[m,mound(x+CX,y+CY,w,h,M[m][c],.95)]).sort((a,b)=>(a[0]==='mal')-(b[0]==='mal')).map(a=>a[1]).join(''));
+ srand(31);s+=SE.hills(k,()=>wide([[70,300,190,96,2,'az'],[255,300,170,120,2,'mal'],[430,300,150,168,1,'az'],[560,300,130,122,1,'mal'],[800,300,170,196,1,'az'],[930,300,150,140,1,'mal'],[1090,300,170,118,2,'az'],[1215,300,120,96,2,'mal']],600,1232).map(([x,y,w,h,c,m])=>[m,mound(x+CX,y+CY,w,h,M[m][c],.95)]).sort((a,b)=>(a[0]==='mal')-(b[0]==='mal')).map(a=>a[1]).join(''),I);
  if(k==='summer')s+=more(SE.dai(436+CX,188+CY,15));
- s+=vg(B(0,H-110,W,110),H-110,H,[[0,I.field[0],0],[.5,I.field[1],.95],[1,I.field[2],1]]);s+=SE.hills(k,()=>wide(NEAR,600,1232).map(([x,y,w,h,c])=>mound(x+CX,y+CY,w,h,M.mal[c])).join(''));
+ s+=vg(B(0,H-110,W,110),H-110,H,[[0,I.field[0],0],[.5,I.field[1],.95],[1,I.field[2],1]]);s+=SE.hills(k,()=>wide(NEAR,600,1232).map(([x,y,w,h,c])=>mound(x+CX,y+CY,w,h,M.mal[c])).join(''),I);
  // the hills run out into the field: without this the line of a slope went on over the flat ground and ended there like a stick
  s+=vg(B(0,336,W,64),336,H,[[0,I.field[1],0],[.55,I.field[1],.96],[1,I.field[2],1]]);
  srand(17);s+=SE.woods(at(wide(NEAR,600,1232)),k,19,9.6,free);s+=c(B(0,H-14,W,14),winter?'#dfe8ec':PK.shade(I.field[2],.95),'opacity=".6"');

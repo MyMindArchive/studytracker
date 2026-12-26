@@ -37,7 +37,7 @@ SciPy, and `kanji.py` needs fontTools with Brotli. The same drawing always gives
   the project or of the season.
 * The scenes are drawn whole for every season: `-spring`, `-summer`, `-autumn` and `-winter`. Smaller pieces have only a `-winter`
   of their own, with snow on them.
-* Summer has inks of its own for the day: `inks` in `seasons.cjs` gives the colours of a season for the time that is being drawn.
+* Summer has inks of its own for the day: `inks` in `seasons.cjs` gives the colours of a season for the time that is being drawn. `cityInks` is the same for the city, whose autumn nights have hills in moonlight.
 * What stands on the ground of the city goes through `dry` in `layers.cjs`, which stops the drawing when a place lies in the river.
 * `LITE=1` before `node` draws the land of a season without its birds, its people's things and its food, to compare the two.
 * The measure for the size of a print is a 2K monitor (2560 by 1440, at 100% and 125%): there no picture may be shown larger than its file.

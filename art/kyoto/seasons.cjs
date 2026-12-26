@@ -17,9 +17,12 @@ const SUN={mal:['#7cc070','#9dd27f','#c3e39a'],az:['#6db3d9','#97cbe3','#bfe0ec'
  sky:[[0,'#4fa9dd'],[.13,'#86cbec'],[.34,'#c3e8f4'],[.6,'#eefaf3'],[.82,'#fffbe2'],[1,'#fdf3c4']],moss:[[0,'#62a758'],[.10,'#92cb6d'],[.34,'#c4e38a'],[.6,'#b5da7e'],[.82,'#93c768'],[1,'#6eae57']]};
 /** by day summer has these inks; its night keeps the deep ones, under the fireworks */
 const sunny=k=>k==='summer'&&!isN(),inks=k=>sunny(k)?{...INKS[k],...SUN}:INKS[k];
+/** The ochre hills and fields of autumn turn to mud at night, and the city has a lot of them: there they lie in moonlight, and only the maples are warm. */
+const MOONLIT={mal:['#7393a0','#8ba6ab','#a6bab6'],az:['#5a7fa6','#7f9dba','#a4b6c4'],field:['#b3c0b2','#9db0a4','#8a9f98']};
+const cityInks=k=>k==='autumn'&&isN()?{...inks(k),...MOONLIT}:inks(k);
 /** Draw with other inks for hills and boards, and put the old ones back. */
 const withInks=(o,fn)=>{const was={};for(const k in o){was[k]=M[k];M[k]=o[k]}const s=fn();Object.assign(M,was);return s};
-const hills=(k,fn)=>withInks({mal:inks(k).mal,az:inks(k).az,...(k==='winter'?{paper:'#f8faf8'}:{})},fn);
+const hills=(k,fn,I=inks(k))=>withInks({mal:I.mal,az:I.az,...(k==='winter'?{paper:'#f8faf8'}:{})},fn);
 // ---------------------------------------------------------------- snow
 // a layer of snow on something round: x is its middle, y the foot of the curve, w half its width, h its height, t how thick it lies
 function cap(x,y,w,h,t,sw=.9){const n=Math.max(5,Math.round(w/(w>30?8:4)));let a='',b='';for(let i=0;i<=n;i++){const u=-1+2*i/n,X=x+u*w,Y=y-h*(1-u*u);a+=(i?'L':'M')+f(X)+' '+f(Y)}for(let i=n;i>0;i--){const u=-1+(2*i-1)/n,X=x+u*w,Y=y-h*(1-u*u)+t*(1-u*u*u*u)*rr(.75,1.25),v=-1+2*(i-1)/n;b+=`Q${f(X)} ${f(Y+t*.35)} ${f(x+v*w)} ${f(y-h*(1-v*v)+(i>1?t*.55*(1-v*v*v*v):0))}`}
@@ -143,4 +146,4 @@ function eaves(x,y,k){if(k==='summer'){return L(`M${x} ${y}v14M${x} ${y+37}v16`,
  if(k==='autumn'){let t='';for(const [a,n] of [[0,5],[19,4],[38,5]]){t+=pl(`M${x+a} ${y}v${n*17+4}`,'#c79a62',1.4,1);for(let i=0;i<n;i++){const X=x+a+(i%2?1.5:-1.5),Y=y+17+i*17;t+=g(`M${f(X-6.5)} ${Y-3}Q${f(X)} ${Y-8} ${f(X+6.5)} ${Y-3}Q${f(X+7)} ${Y+5} ${f(X)} ${Y+9}Q${f(X-7)} ${Y+5} ${f(X-6.500)} ${Y-3}z`,i%2?'#d9793a':'#e08f45',1.3)+cl(`M${f(X-3.5)} ${Y-4}h7`,'#6b5238',2)+cl(`M${f(X-3)} ${Y}q1 4 2 5`,'#f3c48a',1.1)}}return t}
  if(k==='winter'){let d='';srand(17);for(let i=0;i<18;i++){const X=26+i*39+rr(-9,9),h=rr(7,19);d+=`M${f(X-2.6)} ${y}h5.200l-2 ${f(h)}z`}return g(d,'#e6f0f3',1)}
  return ''}
-module.exports={NAMES,INKS,inks,sunny,hydrangea,nearHydrangea,hanabi,rocket,glints,GOLD,BLUE,parasol,punt,SNOW,SHADE,withInks,hills,cap,pine,bpine,ropes,bare,weeping,persimmon,tree,smallTree,shrub,woods,geese,swallow,gull,heron,petals,fallen,susuki,heads,FLOWERS,glories,iris,fireflies,cumulus,dai,deck,plank,steps,rack,flowers,tray,eaves};
+module.exports={NAMES,INKS,inks,cityInks,sunny,hydrangea,nearHydrangea,hanabi,rocket,glints,GOLD,BLUE,parasol,punt,SNOW,SHADE,withInks,hills,cap,pine,bpine,ropes,bare,weeping,persimmon,tree,smallTree,shrub,woods,geese,swallow,gull,heron,petals,fallen,susuki,heads,FLOWERS,glories,iris,fireflies,cumulus,dai,deck,plank,steps,rack,flowers,tray,eaves};

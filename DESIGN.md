@@ -156,13 +156,16 @@ data to show: they are the table of contents of that page.
   * *The words stand on the picture.* Clouds lay under them once, as on a folding screen, and hid the season. Without them the picture has to leave
     room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
     Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
-    That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the number and the two signs stand clear of the line and the headline.
+    That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the two signs stand clear of the headline.
+    The hills of an autumn night have inks of their own, in moonlight: turned down like all the others, their ochre was mud.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
     on the houses and the float has the project's colour. (Tufte, Bertin, Cleveland and McGill)
+    By night the three parts are three steps of light, or they ran into one another: the done houses are lit, the ones to come are only lines, and what is missing is black. (Itten)
   * *The pagoda is all work together.* It is printed in colour from the foot up to the share that is done, and above that only its outline is there. As
     with the tower of Paris the height counts, read against a line with its number. (Tufte)
+    The number is on a board at the end of that line and goes up with it. Beside the next steps it seemed to belong to them. (Williams)
   * *One town house, one room for each screen.* The menu is its wooden front, and every item says where it leads. (Tidwell, Norman)
     * *Tree, the chest.* Stairs and drawers in one. A step is a project, a drawer a task, as wide as it counts and dyed as far as
       it is done. The framed drawer is the open task, or else the next one. The drawers carry no names, which covered the colour and were
@@ -372,6 +375,8 @@ data to show: they are the table of contents of that page.
   * *Things you can count.* Each picture has a fixed number of bunches, lanterns or flowers, and as many are open as the share that is done. Nothing is
     cut in half and nothing is dimmed to say "partly", so a look is enough and the number beside it says the same exactly. The last one waits for
     100%. `src/test/figures.test.ts` checks the counts. (Tufte, Norman)
+  * *What is not done is a gap.* On the bicycle of a project the baskets fill first, up to 60%, and then the pile grows to its top at 100%. Closed bunches in the
+    gaps made a project at 43% look as full as a finished one, and beside green flowers nobody could tell them apart. (Tufte, Gombrich)
   * *Day and night are two places.* A dark version of a sunny picture is only a worse picture. By day it is a yellow wall in the sun, the sea at the
     Hai Van pass and the flowers of Da Lat; by night it is water with light on it. There are no lanterns by day. (Albers)
   * *Light comes from what is done.* At night the river is dark until the first lantern burns, and each one throws its share of light on the water.
