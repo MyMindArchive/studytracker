@@ -20,8 +20,7 @@ import { PANE, paneFit, useWidth } from "../../lib/resize";
 import { projectColor } from "../../lib/projectColor";
 import { Stairs } from "../walk/Stairs";
 import { GardenPath } from "../kyoto/GardenPath";
-import { Convoy } from "../halong/Convoy";
-import { Terraces } from "../vietnam/Terraces";
+import { Pass } from "../vietnam/Pass";
 import { DueLine } from "../walk/DueLine";
 import { Worn } from "../ui/Worn";
 
@@ -189,16 +188,13 @@ export function FocusView() {
             </>
           )}
         </section>
-        {/* the stairs stand beside the list, where the details need the room when they are open; the garden, the bay and the rice terraces lie under it */}
+        {/* the stairs stand beside the list, where the details need the room when they are open; the garden and the road over the pass lie under it */}
         <Worn by="louvre">{!(detail && paneW !== null) && <Stairs climbing={climbing} onOpen={select} />}</Worn>
         <Worn by="kyoto">
           <GardenPath climbing={climbing} onOpen={select} />
         </Worn>
-        <Worn by="halong">
-          <Convoy climbing={climbing} onOpen={select} />
-        </Worn>
         <Worn by="vietnam">
-          <Terraces climbing={climbing} onOpen={select} />
+          <Pass climbing={climbing} onOpen={select} />
         </Worn>
         {detail}
       </div>

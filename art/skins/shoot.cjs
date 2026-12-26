@@ -5,9 +5,11 @@ const path = require("path");
 
 const URL = process.argv[2] ?? "http://localhost:1420/";
 const OUT = path.join(__dirname, "../../src/assets/skins");
-const SKINS = ["louvre", "kyoto", "paris", "halong", "vietnam"];
+const SKINS = ["louvre", "kyoto", "paris", "vietnam"];
 /** twice as wide as the widest place they stand in */
 const WIDTH = 480;
+/** Vietnam has its picture beside the words only in a wider window. */
+const tall = (skin) => (skin === "vietnam" ? 900 : 750);
 
 /** Made-up projects, so a picture never shows somebody's own. */
 async function fill(page) {
@@ -51,7 +53,7 @@ async function fill(page) {
   const browser = await chromium.launch();
   await Promise.all(
     SKINS.map(async (skin) => {
-      const page = await browser.newPage({ viewport: { width: 1200, height: 750 } });
+      const page = await browser.newPage({ viewport: { width: 1.6 * tall(skin), height: tall(skin) } });
       await page.goto(URL);
       await page.waitForFunction(() => window.__app?.getState().db);
       await fill(page);

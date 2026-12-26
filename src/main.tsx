@@ -4,7 +4,7 @@ import App from "./App";
 import "@fontsource-variable/eb-garamond";
 import "@fontsource-variable/jost";
 import "@fontsource-variable/bricolage-grotesque/standard.css";
-import "@fontsource-variable/phudu";
+import "@fontsource/paytone-one";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";

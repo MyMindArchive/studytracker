@@ -36,16 +36,10 @@ export const SKINS: SkinDef[] = [
     blurb: "A fair day on the Seine. Projects sail to the pier, and the Eiffel Tower turns gold as the work gets done. Light or dark.",
   },
   {
-    id: "halong",
-    label: "Ha Long Bay",
-    line: "The bay in lacquer and gold leaf",
-    blurb: "The bay in lacquer: gold leaf by day, black lacquer and a gold moon at night. Every project is a boat, and its sail takes colour as the work gets done.",
-  },
-  {
     id: "vietnam",
     label: "Vietnam",
-    line: "The country in silk embroidery",
-    blurb: "The country in silk embroidery. Every project is a lotus that opens as the work gets done. By day or by lantern light.",
+    line: "Flowers by day, lanterns by night",
+    blurb: "Sunny streets full of flowers by day, the river at Hoi An by night. Bunches open and lanterns are lit as the work gets done.",
   },
 ];
 
@@ -53,4 +47,4 @@ export const SKINS: SkinDef[] = [
 export const SKIN_IDS: readonly SkinId[] = SKINS.map((s) => s.id);
 
 /** Skins that made way for another one. Settings and backups that still name them move on to the successor. */
-export const RETIRED_SKINS: Readonly<Record<string, SkinId>> = { mont: "halong" };
+export const RETIRED_SKINS: Readonly<Record<string, SkinId>> = { mont: "vietnam", halong: "vietnam" };

@@ -1118,8 +1118,8 @@ describe("skins", () => {
     expect(sanitizeSettings({ skin: "not-a-skin" }).skin).toBe(DEFAULT_SETTINGS.skin);
     // removed skins, still saved in someone's settings or backup
     for (const skin of ["rythme", "terminal", "soft", "press", "clean"]) expect(sanitizeSettings({ skin }).skin).toBe("louvre");
-    // one that has a successor
-    expect(sanitizeSettings({ skin: "mont" }).skin).toBe("halong");
+    // those that have a successor
+    for (const skin of ["mont", "halong"]) expect(sanitizeSettings({ skin }).skin).toBe("vietnam");
   });
 
   it("starts in the Louvre everywhere, and a skin somebody chose stays", async () => {
@@ -1129,9 +1129,11 @@ describe("skins", () => {
     expect((await loadSettings(db)).skin).toBe("louvre");
     await saveSetting(db, "skin", "paris");
     expect((await loadSettings(db)).skin).toBe("paris");
-    // chosen in an earlier version, before Ha Long Bay took its place
-    await db.execute("UPDATE settings SET value = ? WHERE key = 'skin'", [JSON.stringify("mont")]);
-    expect((await loadSettings(db)).skin).toBe("halong");
+    // chosen in an earlier version, before the new Vietnam took its place
+    for (const skin of ["mont", "halong"]) {
+      await db.execute("UPDATE settings SET value = ? WHERE key = 'skin'", [JSON.stringify(skin)]);
+      expect((await loadSettings(db)).skin).toBe("vietnam");
+    }
   });
 
   it("keeps the season somebody chose, and goes by the date until then", async () => {

@@ -13,15 +13,12 @@ import { reach } from "../lib/brush";
 import { between, brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
 import { circleLevel } from "../lib/water";
-import { ADRIFT, BOAT, CUTS, LARGE as JUNK, QUEUE, daySail, moor } from "../lib/halong";
-import { Bay } from "../components/halong/Bay";
-import { Boat } from "../components/halong/Boat";
-import { Convoy } from "../components/halong/Convoy";
-import { dayLotus, ground, LANTERNS, lit, MARKET, NAMES, nearly, plant, planted, raised, risen, STAGES, TERRACES } from "../lib/vietnam";
-import { Lanterns } from "../components/vietnam/Lanterns";
-import { Market } from "../components/vietnam/Market";
-import { Pond } from "../components/vietnam/Pond";
-import { Terraces } from "../components/vietnam/Terraces";
+import { BUNCHES, bulk, LANES, laneOf, LOAD, opened, petals, RINGS, shine, stepsOf, TUFTS, WAITING } from "../lib/vietnam";
+import { DayBasket } from "../components/vietnam/DayBasket";
+import { Pass } from "../components/vietnam/Pass";
+import { Porch } from "../components/vietnam/Porch";
+import { Stall } from "../components/vietnam/Stall";
+import { Street } from "../components/vietnam/Street";
 import { nodeWeeks } from "../lib/stats";
 import type { AgingRow, BiasRow, DeadlineOutlook, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "../lib/stats";
 
@@ -414,162 +411,103 @@ describe("the boats on the Seine", () => {
   });
 });
 
-describe("the bay", () => {
-  /** the heights in percent where the colour ends, at the front and at the back of the picture */
-  const ends = (clip: string) => [...clip.matchAll(/(-?[\d.]+)% ?(-?[\d.]+)?%?/g)].map((m) => Number(m[2] ?? m[1])).slice(0, 2);
-
-  it("leaves a sail bare at nothing, dyes all of it at the end, and never steps back between", () => {
-    for (const dye of [...CUTS.flatMap((c) => [c.main, c.fore]), JUNK.main, JUNK.fore, daySail].filter((d) => d !== null)) {
-      expect(dye(0)).toBe("inset(100% 0 0)");
-      expect(dye(1)).toBe("none");
-      const back = Array.from({ length: 99 }, (_, i) => ends(dye((i + 1) / 100))[1]);
-      for (let i = 1; i < 99; i++) expect(back[i]).toBeLessThan(back[i - 1]);
-    }
-  });
-
-  it("dyes by the cloth and not by the height, because a sail narrows to the top", () => {
-    // half way up the back edge of the main sail, in percent of the picture
-    const [, back] = ends(JUNK.main(0.5));
-    const foot = ((-5 - 14 - BOAT.y) / BOAT.h) * 100;
-    const top = ((-5 - 208 - BOAT.y) / BOAT.h) * 100;
-    expect(back).toBeGreaterThan((foot + top) / 2);
-  });
-
-  it("has a boat for every project over its name, and keeps them in the picture", () => {
-    for (const n of [1, 2, 6, 10]) {
-      const boats = moor(n);
-      expect(boats).toHaveLength(n);
-      boats.forEach((b, i) => {
-        expect(b.x).toBeGreaterThan(i / n);
-        expect(b.x).toBeLessThan((i + 1) / n);
-      });
-    }
-    // near is large, and in a line each one is farther than the one before
-    for (let i = 1; i < QUEUE.length; i++) for (const side of ["y", "k"] as const) expect(QUEUE[i][side]).toBeLessThan(QUEUE[i - 1][side]);
-    expect(ADRIFT[0].k).toBe(Math.max(...ADRIFT.map((b) => b.k)));
-  });
-
-  const v = (id: string, currentPct: number) => ({ subjectId: id, name: `Project ${id}`, color: "#0ea5e9", currentPct }) as unknown as VelocityRow;
+describe("the flowers and the lanterns of the Vietnam skin", () => {
   const count = (html: string, what: string) => html.split(what).length - 1;
+  const steps = (html: string) => count(html, 'class="v-step"');
 
-  it("shows the name and the percent of every boat, and a pennant on what is finished", () => {
-    const html = renderToStaticMarkup(createElement(Bay, { fleet: [v("a", 0), v("b", 43.6), v("c", 100)], active: null }));
-    expect(count(html, 'class="h-boat"')).toBe(3);
-    expect(count(html, "h-boat-dyed")).toBe(2);
-    expect(count(html, "h-boat-pennant")).toBe(1);
-    for (const words of ["Project a", "0%", "Project b", "44%", "Project c", "100%"]) expect(html).toContain(words);
+  it("opens as many as the share of the work, and the last one at the end", () => {
+    expect([0, 0.039, 0.04, 0.5, 0.999, 1, 1.4, -1].map((s) => opened(s, 25))).toEqual([0, 0, 1, 12, 24, 25, 25, 0]);
+    // 0.29 * 100 is a hair under 29 in a computer
+    for (let p = 0; p <= 100; p++) expect(opened(p / 100, TUFTS), `${p}%`).toBe(p);
   });
 
-  it("is an empty bay without projects", () => {
-    const html = renderToStaticMarkup(createElement(Bay, { fleet: [], active: null }));
-    expect(html).not.toContain('class="h-boat"');
-    expect(html).toContain("h-coast");
-  });
-
-  it("dyes a sail faintly as far as the round will get, and only while that is further", () => {
-    const boat = (share: number, round: number) => renderToStaticMarkup(createElement(Boat, { share, round, large: true }));
-    expect(boat(0.1, 0.25)).toContain("h-boat-round");
-    expect(boat(0.25, 0.25)).not.toContain("h-boat-round");
-  });
-
-  it("lines up no more boats in Focus than there are places", () => {
-    const climbing = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, name: `Task ${i}`, pct: 10, color: "#000000" }));
-    const html = renderToStaticMarkup(createElement(Convoy, { climbing, onOpen: () => {} }));
-    expect(count(html, "convoy-boat")).toBe(QUEUE.length);
-    // the first task is painted last, so it lies over the others
-    expect(html.lastIndexOf("Task 0")).toBeGreaterThan(html.lastIndexOf("Task 1"));
-  });
-});
-
-describe("the silk of the Vietnam skin", () => {
-  const count = (html: string, what: string) => html.split(what).length - 1;
-  /** how much a clip-path hides from the top, in percent */
-  const hidden = (clip: string) => (clip === "none" ? 0 : Number(clip.match(/inset\(([\d.]+)%/)![1]));
-
-  it("stitches the pagoda from the foot up, as far as all work together is done", () => {
-    expect(hidden(raised(0))).toBe(100);
-    expect(raised(1)).toBe("none");
-    const steps = [0.1, 0.3, 0.58, 0.9].map((s) => hidden(raised(s)));
-    expect(steps).toEqual([...steps].sort((a, b) => b - a));
-    expect(raised(1.4)).toBe("none");
-  });
-
-  it("measures every lotus by one scale, and opens it as the work gets done", () => {
-    const [a, b, c] = [0.2, 0.6, 1].map((s) => plant(s, 0, 3));
-    expect(b.y - a.y).toBeCloseTo(c.y - b.y);
-    expect([0, 0.24, 0.25, 0.5, 0.99, 1].map((s) => plant(s, 0, 1).stage)).toEqual([0, 0, 1, 2, 3, STAGES.length - 1]);
-  });
-
-  it("plants each lotus over its own name, for any number of projects", () => {
-    for (let n = 1; n <= 10; n++)
-      for (let i = 0; i < n; i++) {
-        const { x } = plant(0.5, i, n);
-        expect(Math.abs(x - (i + 0.5) / n) * n, `${i} of ${n}`).toBeLessThan(0.1);
+  it("has a place on the picture and on the sheet for every step", () => {
+    expect([TUFTS, BUNCHES, stepsOf("timer-night").length, stepsOf("bunch").length, stepsOf("today-day").length, stepsOf("today-night").length]).toEqual([100, 25, 25, 4 * LOAD, 8, 8]);
+    for (const name of ["timer-day", "timer-night", "today-day", "today-night", "door", "bunch"] as const)
+      for (const s of stepsOf(name)) {
+        const [left, top, width, height] = [s.left, s.top, s.width, s.height].map((v) => parseFloat(String(v)));
+        expect(left >= 0 && top >= 0 && left + width <= 100.01 && top + height <= 100.01, name).toBe(true);
+        for (const v of `${s["--at"]} ${s["--of"]}`.split(" ")) expect(parseFloat(v), name).toBeGreaterThanOrEqual(0);
       }
   });
 
-  it("sends a carp to who is nearly there, and one dragon to the sky when the first has arrived", () => {
-    expect([0.5, 0.89, 0.9, 0.99, 1].map(nearly)).toEqual([false, false, true, true, false]);
-    expect([risen([]), risen([0.5, 0.99]), risen([0.5, 1, 1])]).toEqual([false, false, true]);
-    const html = renderToStaticMarkup(createElement(Pond, { fleet: [row("a", 95, null), row("b", 100, null), row("c", 100, null)], overall: 0.98, active: null }));
-    expect(count(html, "lotus-carp")).toBe(1);
-    expect(html.match(/class="v-dragon"/g)).toHaveLength(1);
+  it("throws more light on the river with every lantern", () => {
+    expect([shine(0), shine(17), shine(25)]).toEqual([[0, 0], [1, 0], [1, 1]]);
+    for (let n = 1; n <= 22; n++) expect(shine(n)[0] + shine(n)[1]).toBeGreaterThan(shine(n - 1)[0] + shine(n - 1)[1]);
   });
 
-  it("measures the lotus of the day on its flower, the leaves are there from the start", () => {
-    const bare = (share: number) => parseFloat(dayLotus(share).slice(6));
-    expect(bare(0)).toBeCloseTo(54.3, 1);
-    expect(bare(0.5)).toBeCloseTo((54.3 + 6.6) / 2, 1);
-    expect(dayLotus(1)).toBe("none");
+  it("shows the lilies clockwise from the top, and none or all without a drawing", () => {
+    expect(petals("small", 0)).toContain("transparent");
+    expect(petals("small", RINGS.small.m)).toBe("none");
+    const arc = (open: number) => decodeURIComponent(petals("large", open)).match(/ 0 ([01]) 1 ([-\d.]+),([-\d.]+)Z/)!.slice(1).map(Number);
+    const [flag, x, y] = arc(25);
+    expect([flag, x > 262, Math.abs(y - 262) < 1]).toEqual([0, true, true]);
+    expect(arc(75)[0]).toBe(1);
+    expect(arc(75)[1]).toBeLessThan(262);
   });
 
-  it("shows a lotus and a name for every project, and the pagoda for all of them", () => {
-    const html = renderToStaticMarkup(createElement(Pond, { fleet: [row("a", 0, null), row("b", 44, null), row("c", 100, null)], overall: 0.48, active: "b" }));
-    expect(html.match(/class="lotus[ "]/g)).toHaveLength(3);
-    for (const words of ["a", "b", "44%", "c", "100%", "48%", "of all work"]) expect(html).toContain(words);
-    const empty = renderToStaticMarkup(createElement(Pond, { fleet: [], overall: 0, active: null }));
-    expect(empty).not.toContain('class="lotus');
-    expect(empty).not.toContain("of all work");
+  it("puts few riders in the middle of the road, and never two in one lane", () => {
+    expect([1, 2, 3, 5].map((n) => Array.from({ length: n }, (_, i) => laneOf(i, n)))).toEqual([[2], [1, 2], [1, 2, 3], [0, 1, 2, 3, 4]]);
   });
 
-  it("plants a terrace from the left, and never past its share by more than an ear of rice", () => {
-    expect(planted(0)).toBe("inset(0 100% 0 0)");
-    expect(planted(1)).toBe("none");
-    expect(planted(0.4).match(/calc\(40\.00% \+ -?\d+px\)/g)).toHaveLength(7);
-    for (const off of planted(0.4).matchAll(/\+ (-?\d+)px/g)) expect(Math.abs(Number(off[1]))).toBeLessThanOrEqual(6);
+  it("makes the longest session the largest, and a short one no dot", () => {
+    expect(bulk([3000, 1500, 0])).toEqual([1.16, 0.89, 0.62]);
+    expect(bulk([])).toEqual([]);
   });
 
-  it("has ground under every farmer, the nearest terrace lowest", () => {
-    for (const x of [-10, 0, 37, 812, 1600, 4000]) for (let t = 1; t < TERRACES; t++) expect(ground(t, x), `terrace ${t} at ${x}`).toBeGreaterThan(ground(t - 1, x));
-    expect(NAMES).toHaveLength(TERRACES);
+  const fleet = [row("a", 0, null), row("b", 44, null), row("c", 100, null)];
+
+  it("has a bicycle and a name for every project, and the door for all of them", () => {
+    const html = renderToStaticMarkup(createElement(Street, { fleet, overall: 0.48, active: "b", night: false }));
+    expect(count(html, 'class="v-bike')).toBe(3);
+    expect(steps(html)).toBe(48 + 0 + 4 + 10);
+    for (const words of ["a", "b", "44%", "c", "100%", "48%", "of all work", "One tuft opens"]) expect(html).toContain(words);
   });
 
-  it("gives the first tasks a terrace each, and the first one the nearest", () => {
+  it("has a ring of lilies for every project by night", () => {
+    const html = renderToStaticMarkup(createElement(Street, { fleet, overall: 0.48, active: null, night: true }));
+    expect([count(html, 'class="v-berth'), count(html, "v-lilies"), count(html, "v-bloom"), steps(html)]).toEqual([3, 2, 1, 0]);
+    expect(html).toContain("One flower for each 1%");
+  });
+
+  it("says so while there is no project", () => {
+    for (const night of [false, true]) {
+      const html = renderToStaticMarkup(createElement(Street, { fleet: [], overall: 0, active: null, night }));
+      expect(html).toContain("No projects yet");
+      expect(html).not.toMatch(/of all work|v-bike|v-berth/);
+    }
+  });
+
+  it("opens a bunch or lights a lantern for each 4% of the session", () => {
+    const html = (share: number, night: boolean) => renderToStaticMarkup(createElement(Stall, { share, label: "of it", night }));
+    for (const night of [false, true]) expect([0, 0.62, 1].map((s) => steps(html(s, night)))).toEqual([0, 15, 25]);
+    expect(html(0.62, false)).toContain("62%");
+    // light on the water comes from a lantern that burns
+    expect([0, 0.62, 1].map((s) => count(html(s, true), '<i class="v-glow'))).toEqual([0, 1, 2]);
+    expect(html(1, false)).not.toContain("v-glow");
+  });
+
+  it("opens an eighth of the basket for each eighth of the day", () => {
+    for (const night of [false, true]) expect([0, 0.52, 1, 2].map((share) => steps(renderToStaticMarkup(createElement(DayBasket, { share, night }))))).toEqual([0, 4, 8, 8]);
+  });
+
+  it("gives the first tasks a lane each, as far as they are done", () => {
     const climbing = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, name: `Task ${i}`, pct: i * 12, color: "#000000" }));
-    const html = renderToStaticMarkup(createElement(Terraces, { climbing, onOpen: () => {} }));
-    expect(count(html, 'class="terrace"')).toBe(TERRACES);
-    expect(html).toMatch(/data-row="4"[^>]*title="Task 0, 0%"/);
+    const html = renderToStaticMarkup(createElement(Pass, { climbing, onOpen: () => {} }));
+    expect(count(html, 'class="v-lane"')).toBe(LANES);
+    expect(html).toMatch(/--lane:4;--share:0.48;[^>]*title="Task 4, 48%"/);
     expect(html).not.toContain("Task 5");
   });
 
-  it("lights the lanterns one after the other, a quarter of the goal each", () => {
-    expect(LANTERNS.map((_, no) => lit(no, 0.5))).toEqual(["none", "none", "inset(100% 0 0)", "inset(100% 0 0)"]);
-    expect(hidden(lit(2, 0.6))).toBeGreaterThan(hidden(lit(2, 0.7)));
-    const html = (share: number, round = 0) => renderToStaticMarkup(createElement(Lanterns, { share, round, label: "of it" }));
-    expect(count(html(0), "lantern-lit")).toBe(0);
-    expect(count(html(0.62), "lantern-lit")).toBe(3);
-    expect(count(html(0.62), "lantern-plan")).toBe(4);
-    expect(count(html(0.1, 0.25), "lantern-round")).toBe(1);
-    expect(count(html(0.25, 0.25), "lantern-round")).toBe(0);
-  });
-
-  it("has a boat for a session without a task, and says how many more there are", () => {
+  it("has a bucket or a boat for a session without a task, and says how many more there are", () => {
     const sessions = Array.from({ length: 7 }, (_, i) => ({ id: `${i}`, actual_seconds: 1500, started_at: "2026-03-02T09:00:00Z", note: null })) as unknown as Session[];
-    const html = renderToStaticMarkup(createElement(Market, { sessions, ticked: new Set(["1"]), onTick: () => {} }));
-    expect(count(html, 'class="market-boat"')).toBe(MARKET.length);
-    expect(count(html, 'data-ticked="true"')).toBe(1);
-    expect(html).toContain("2 more in the list.");
-    expect(renderToStaticMarkup(createElement(Market, { sessions: [], ticked: new Set<string>(), onTick: () => {} }))).not.toMatch(/market-boat|<p/);
+    for (const [night, thing] of [[false, "v-bucket"], [true, "v-basket-boat"]] as const) {
+      const html = renderToStaticMarkup(createElement(Porch, { sessions, ticked: new Set(["1"]), onTick: () => {}, night }));
+      expect(count(html, `class="${thing}"`)).toBe(WAITING);
+      expect(count(html, 'data-ticked="true"')).toBe(1);
+      expect(html).toContain("2 more in the list.");
+      expect(renderToStaticMarkup(createElement(Porch, { sessions: [], ticked: new Set<string>(), onTick: () => {}, night }))).not.toMatch(/v-waiting|<p/);
+    }
   });
 });
 

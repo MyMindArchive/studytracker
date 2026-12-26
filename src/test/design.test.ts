@@ -3,7 +3,6 @@ import { WINDOW_STEPS } from "../lib/kyoto";
 import { readdirSync, readFileSync } from "node:fs";
 import { projectColor } from "../lib/projectColor";
 import { SKINS } from "../lib/skins";
-import { STAGES, TERRACES } from "../lib/vietnam";
 import { PRIORITY_LEVELS, SEASON_CHOICES, SUBJECT_COLORS } from "../types";
 
 // read from disk: the test runner hands out stylesheets empty
@@ -61,7 +60,7 @@ const light = (hex: string) => {
 const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
 
 describe("the project colours of the Paris skin", () => {
-  const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Ha Long Bay"));
+  const skin = css.slice(css.indexOf("Skin: Paris"), css.indexOf("Skin: Vietnam"));
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
   const [bg, bgDark] = token("bg");
@@ -121,73 +120,27 @@ describe("the project colours of the Paris skin", () => {
   });
 });
 
-describe("the inks of the Ha Long Bay skin", () => {
-  const skin = css.slice(css.indexOf("Skin: Ha Long Bay"), css.indexOf("Skin: Vietnam"));
-  /** a token's value, in the order the themes are written: light, then dark */
-  const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
-
-  it("can be read on gold leaf, on lacquer and in every field, by day and by night", () => {
-    for (const theme of [0, 1]) {
-      for (const ground of ["panel", "bg", "h-field", "h-head", "sel"])
-        for (const ink of ["fg", "muted", "danger", "ok", "warn"]) {
-          // the head of a screen writes its finding in the full ink
-          if (ground === "h-head" && ink === "ok") continue;
-          expect(contrast(token(ink)[theme], token(ground)[theme]), `${ink} on ${ground}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
-        }
-      expect(contrast(token("accent")[theme], token("accent-fg")[theme])).toBeGreaterThanOrEqual(4.5);
-      for (const ink of ["h-cream", "h-tan", "h-gold"]) for (const wood of ["h-black", "h-box"]) expect(contrast(token(ink)[theme] ?? token(ink)[0], token(wood)[theme]), `${ink} on ${wood}`).toBeGreaterThanOrEqual(4.5);
-    }
-    // on the dashboard a missed deadline is a filled label at night
-    expect(contrast(token("overdue")[0], token("danger")[1])).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("has two mixes of every project colour, for the day and for the night", () => {
-    const [bg, bgDark] = token("bg");
-    const [bar, barDark] = token("h-bar");
-    for (const c of SUBJECT_COLORS) {
-      const [day, night, ...more] = token(`project-${c.slice(1)}`);
-      expect(more).toEqual([]);
-      for (const [ink, ground] of [[day, bg], [day, bar], [night, bgDark], [night, barDark]]) expect(contrast(ink, ground), `${c} on ${ground}`).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it("has every picture it asks for, and asks for every picture it has", () => {
-    const asked = [...new Set([...skin.matchAll(/\.\/assets\/halong\/([\w-]+\.\w+)/g)].map((m) => m[1]))].sort();
-    expect(asked.length).toBeGreaterThan(60);
-    expect(asked).toEqual(readdirSync(new URL("../assets/halong", import.meta.url)).sort());
-  });
-
-  it("has all layers of every boat", () => {
-    for (const no of [0, 1, 2, 3, 4, 5, "large"])
-      for (const layer of ["plain", "dye", "main", "shine", ...(no === 3 ? [] : ["fore"])]) {
-        expect(skin).toMatch(new RegExp(`\\.h-boat\\[data-cut="${no}"\\] \\{[^}]*--${layer}: var\\(--h-${layer}-${no}\\)`));
-        expect(skin).toContain(`--h-${layer}-${no}: url(`);
-      }
-  });
-});
-
 describe("the inks of the Vietnam skin", () => {
   const skin = css.slice(css.indexOf("Skin: Vietnam"), css.indexOf("Skin: Kyoto"));
   /** a token's value, in the order the themes are written: light, then dark */
   const token = (name: string) => [...skin.matchAll(new RegExp(`--${name}: (#[0-9a-f]{6})`, "g"))].map((m) => m[1]);
 
-  it("can be read on silk, on panels and in every field, by day and by night", () => {
+  it("can be read on the wash, on panels and in every field, by day and by night", () => {
     for (const theme of [0, 1]) {
       for (const ground of ["panel", "bg", "h-field", "h-head", "sel"])
         for (const ink of ["fg", "muted", "danger", "ok", "warn"]) expect(contrast(token(ink)[theme], token(ground)[theme]), `${ink} on ${ground}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(token("accent")[theme], token("accent-fg")[theme])).toBeGreaterThanOrEqual(4.5);
-      for (const ink of ["h-cream", "h-tan"]) for (const silk of ["h-black", "h-box"]) expect(contrast(token(ink)[theme] ?? token(ink)[0], token(silk)[theme]), `${ink} on ${silk}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("h-ink")[theme], token("h-tag")[theme]), "a label in a picture").toBeGreaterThanOrEqual(4.5);
+      expect(contrast("#ffffff", token("h-here")[theme]), "the room you are in").toBeGreaterThanOrEqual(4.5);
+      for (const ink of ["h-cream", "h-tan"]) expect(contrast(token(ink)[theme] ?? token(ink)[0], token("h-black")[theme]), `${ink} on the menu`).toBeGreaterThanOrEqual(4.5);
       for (const prio of ["low", "medium", "high", "urgent", "emergency"]) {
         const words = theme ? (token(`prio-${prio}-fg`)[0] ?? "#ffffff") : "#ffffff";
         expect(contrast(token(`prio-${prio}`)[theme], words), `${prio}, theme ${theme}`).toBeGreaterThanOrEqual(4.5);
       }
     }
-    expect(contrast("#ffffff", token("v-rose")[0]), "the room you are in").toBeGreaterThanOrEqual(4.5);
-    // on the dashboard a missed deadline is a filled label at night
-    expect(contrast(token("overdue")[0], token("danger")[1])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("has two mixes of every project colour, for ivory and for indigo", () => {
+  it("has two mixes of every project colour, for the wash and for the night", () => {
     for (const c of SUBJECT_COLORS) {
       const [day, night, ...more] = token(`project-${c.slice(1)}`);
       expect(more).toEqual([]);
@@ -197,13 +150,8 @@ describe("the inks of the Vietnam skin", () => {
 
   it("has every picture it asks for, and asks for every picture it has", () => {
     const asked = [...new Set([...skin.matchAll(/\.\/assets\/vietnam\/([\w-]+\.\w+)/g)].map((m) => m[1]))].sort();
-    expect(asked.length).toBeGreaterThan(60);
+    expect(asked.length).toBeGreaterThan(30);
     expect(asked).toEqual(readdirSync(new URL("../assets/vietnam", import.meta.url)).sort());
-  });
-
-  it("has a thread and a shape for whatever takes a project's colour", () => {
-    const pairs = [...STAGES.map((_, i) => [`.lotus[data-stage="${i}"]`, `lotus-${i}`]), ...Array.from({ length: TERRACES }, (_, i) => [`.terrace[data-row="${i}"]`, `terrace-${i}`])];
-    for (const [rule, name] of pairs) expect(skin.split("\n").find((l) => l.includes(rule)), rule).toContain(`--thread: var(--v-${name}); --shape: var(--v-${name}-shape);`);
   });
 });
 

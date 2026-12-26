@@ -1,6 +1,6 @@
-import { Boat } from "../halong/Boat";
 import { Pagoda } from "../kyoto/Pagoda";
 import { Pyramid } from "./Pyramid";
+import { Seller } from "../vietnam/Seller";
 import { Tower } from "./Tower";
 import { Worn } from "./Worn";
 
@@ -14,11 +14,8 @@ export function EmptyFigure() {
       <Worn by="paris">
         <Tower share={0} className="tower empty-figure" />
       </Worn>
-      <Worn by="halong">
-        <Boat share={0} className="empty-figure" />
-      </Worn>
       <Worn by="vietnam">
-        <i className="lotus-plan empty-figure" aria-hidden />
+        <Seller no={1} share={0} className="empty-figure" />
       </Worn>
       <Worn by="kyoto">
         <Pagoda share={0} className="empty-figure" />
