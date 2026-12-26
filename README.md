@@ -332,7 +332,8 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
   Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and
   February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
-  that late. It changes the pictures, from the sky to the food on the tray, and no number. A summer's day is the
+  that late. It changes the pictures, from the sky to the food on the tray, and no number. In winter snow falls and in spring cherry petals drift past, on the dashboard, in the gardens
+  and outside the round window; they stand still if your system is set to less motion. A summer's day is the
   brightest of the year, and in the dark theme a summer's night has fireflies and fireworks over the river,
   with the festival in the timer, an autumn night has the forge there and a winter night the round window. By date, the timer has its winter
   nights from December on, one month before the other pictures.

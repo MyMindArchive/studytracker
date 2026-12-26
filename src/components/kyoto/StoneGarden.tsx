@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { Slip } from "./Slip";
+import { Weather } from "./Weather";
 
 /**
  * The dry garden from the veranda: the session rakes the gravel, from the left to as far as it is. In a cycle the lines
@@ -18,6 +19,7 @@ export const StoneGarden = memo(function StoneGarden({ share, round, label }: { 
           {label && <i className="garden-edge" />}
         </div>
         <i className="garden-man" />
+        <Weather />
         <Slip view="石庭" />
         {label && (
           <p className="garden-label">

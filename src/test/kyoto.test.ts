@@ -13,12 +13,13 @@ import { Parcels } from "../components/kyoto/Parcels";
 import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
+import { Weather } from "../components/kyoto/Weather";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, posts, seasonOf, shelve, SHOW, sky, STEELS, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
+import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, posts, seasonOf, shelve, SHOW, sky, STEELS, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
-import type { Session } from "../types";
+import type { Season, Session } from "../types";
 
 vi.mock("../lib/resize", async (real) => ({ ...(await real<typeof import("../lib/resize")>()), useWidth: () => [{ current: null }, 1200] }));
 
@@ -376,6 +377,49 @@ describe("the round window", () => {
       expect(parseFloat(windowBox(i).height)).toBeCloseTo((h / 1338) * 100, 1);
     }
     expect(css).toMatch(/html\[data-nights="winter"\]\.dark \{ --k-window:/);
+  });
+});
+
+describe("what falls through the air", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const art = createRequire(import.meta.url)("../../art/kyoto/weather.cjs") as { SHEETS: Record<string, [w: number, h: number]>; snow: (sheet: string) => string; petals: (time: string) => string };
+  const html = (season: Season, over?: boolean) => renderToStaticMarkup(createElement(Weather, { season, over }));
+
+  it("is snow in winter, petals in spring and nothing in the other seasons", () => {
+    expect([...html("winter").matchAll(/class="snow /g)]).toHaveLength(3);
+    expect([...html("spring").matchAll(/class="petal"/g)]).toHaveLength(PETALS.length);
+    expect(html("summer") + html("autumn")).toBe("");
+  });
+
+  it("falls outside the round window while they build, and not in the room when they sit there", () => {
+    const at = (share: number) => renderToStaticMarkup(createElement(RoundWindow, { share }));
+    expect(at(0.5)).toContain("snow-near");
+    expect(at(1)).not.toContain("weather");
+    expect(html("winter", true)).toContain("data-over");
+  });
+
+  it("changes only what the graphics chip does alone, and in one animation for each piece", () => {
+    for (const name of ["snow-fall", "petal-fall"]) {
+      const frames = css.match(new RegExp(`@keyframes ${name} \\{(.*)\\}`))![1];
+      expect(new Set([...frames.matchAll(/([a-z-]+): /g)].map((m) => m[1]).filter((p) => !["translate", "rotate", "opacity"].includes(p)))).toEqual(new Set());
+    }
+    for (const piece of ["snow", "petal"]) expect(css.match(new RegExp(`\\.${piece} \\{[^}]*animation: ([^;]+);`))![1]).not.toContain(",");
+  });
+
+  it("moves on in the same moment everywhere, thirty times a second", () => {
+    const sheets = [...css.matchAll(/\.snow-(\w+) \{.*--wide: (\d+)px; --tall: (\d+)px;.*--pieces: (\d+); --fall: ([\d.]+)s;/g)];
+    expect(sheets.map((m) => [m[1], +m[2], +m[3]])).toEqual(Object.entries(art.SHEETS).map(([name, [w, h]]) => [name, w, h]));
+    for (const [, , , , pieces, fall] of sheets) expect((+pieces * 12) / +fall).toBeCloseTo(30);
+    for (const petal of PETALS) {
+      expect((Number(petal["--pieces"]) * 16) / parseFloat(String(petal["--fall"]))).toBeCloseTo(30);
+      expect((parseFloat(String(petal["--late"])) * 30) % 1).toBeCloseTo(0);
+    }
+  });
+
+  it("has files that follow the drawing", () => {
+    const file = (name: string) => readFileSync(new URL(`../assets/kyoto/${name}.svg`, import.meta.url), "utf8").trim();
+    for (const sheet of Object.keys(art.SHEETS)) expect(file(`snow-${sheet}`)).toBe(art.snow(sheet));
+    for (const time of ["day", "night"]) expect(file(`petals-${time}`)).toBe(art.petals(time));
   });
 });
 

@@ -218,6 +218,13 @@ data to show: they are the table of contents of that page.
     hill, geese and drying persimmons, roped pines and snow on every roof. A tray with the food of the season stands on the veranda, on the chest and in
     the entrance. No number depends on the season, and the words, the buttons and the project colours stay the same all year. What moves in the air is
     small and stays out of the way of the labels; the rows in the gravel stay readable, so leaves gather round the stones.
+  * *Snow falls and petals drift.* Both were printed into the pictures and hung in the air. Now the prints of winter and spring have a clear air, and what falls is a layer over them: on the dashboard, in both
+    gardens and outside the round window. Snow has three depths, the far one fine and slow, the near one larger and faster. A petal turns, and swings twice on its way down. It is slow, small and lies under the words,
+    because it stands beside a clock for hours. (Edwards)
+    Petals start at the height of the trees and not in the sky. Snow comes out from under the blind and is gone behind the edge of the veranda, and it stops at the frame of the round window.
+    There it ends at the goal, because the two then sit in front of the window, and it would fall in the room.
+    It costs the page next to nothing: only the graphics chip works, thirty times a second and not sixty or more, and not at all while the picture is out of sight. Whoever has asked the system for less motion sees a
+    print with still flakes, as before.
   * *The river lies on the ground.* It comes from behind a hill in two bends, thin and pale far away, wide and deep blue in front. Before, it started at a
     flat cut in front of the hill, widened fast and had lines from top to bottom, so it stood up like a slide. Short broken waves
     have replaced the lines. On the summer decks a walkway leads to the bank, and at night the poles and cords are pale, because in ink the lanterns hung on nothing.

@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { WINDOW_STEPS, windowBox, windowStep } from "../../lib/kyoto";
 import { Slip } from "./Slip";
+import { Weather } from "./Weather";
 
 /** Every step is a file of its own, so that a session loads each when its time comes. */
 const PRINTS = import.meta.glob<string>("../../assets/kyoto/window-*.webp", { eager: true, query: "?url", import: "default" });
@@ -10,7 +11,7 @@ const print = (step: number | "gone") => PRINTS[`../../assets/kyoto/window-${ste
  * The round window, on winter nights: from a dark room we see the smith and the fox spirit build a rooster and a fox of
  * snow, while two cushions wait by the kettle. At the goal both leave the garden and then sit inside with their tea, so that
  * nobody is seen in two places. `share` is how far the work is and never goes back; `clock` says how far the clock is, which
- * is less once minutes were added. A new step comes up over the one before it, and nothing else moves by itself.
+ * is less once minutes were added. A new step comes up over the one before it, and nothing else moves by itself but the snow.
  */
 export const RoundWindow = memo(function RoundWindow({ share, clock = share, label }: { share: number; clock?: number; label?: string }) {
   const step = windowStep(share);
@@ -30,6 +31,8 @@ export const RoundWindow = memo(function RoundWindow({ share, clock = share, lab
         {before !== 0 && <img key={before} className="window-step" data-live={before !== still} src={print(before)} style={windowBox(before)} alt="" />}
         {before !== 0 && step === WINDOW_STEPS && <img className="window-step window-gone" data-live src={print("gone")} style={windowBox(before)} alt="" />}
         {step !== 0 && <img key={step} className="window-step" data-live={step !== still} data-last={step === WINDOW_STEPS || undefined} src={print(step)} style={windowBox(step)} alt="" />}
+        {/* it has stopped by the time they sit inside, or it would fall in the room, in front of them */}
+        {still !== WINDOW_STEPS && <Weather season="winter" over={step === WINDOW_STEPS} />}
         <i className="garden-tray" />
         <Slip view="円窓雪見" />
         {label && (
