@@ -2292,6 +2292,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .dark .snow { opacity: 0.85; }
   .petal { --way: calc(100cqh - var(--from)); position: absolute; left: var(--x); top: var(--from); width: calc(var(--petal, 12px) * var(--size)); aspect-ratio: 1; background: var(--k-petals) calc(var(--ink) * 50%) 0 / 300% 100%;
     translate: calc(var(--drift) * var(--at)) calc(var(--way) * var(--at)); rotate: var(--axis) calc(var(--turns) * var(--at) * 360deg); animation: petal-fall var(--fall) steps(var(--pieces)) var(--late) infinite; }
+  /* Safari and the Mac app leave an animation in steps to the page, which then works for as long as it snows. There it runs smoothly, and the graphics chip has it again. */
+  @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal) { animation-timing-function: linear; } }
   html[data-season="spring"] .city .weather { top: 34%; } /* petals come from the trees and not out of the sky, and stay below the words */
   html[data-season="winter"].dark .city .snow { opacity: 0.45; } /* the words on this sky are as light as the snow */
   html[data-season="spring"] .path .weather { top: 16%; }

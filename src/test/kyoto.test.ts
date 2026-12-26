@@ -404,6 +404,8 @@ describe("what falls through the air", () => {
       expect(new Set([...frames.matchAll(/([a-z-]+): /g)].map((m) => m[1]).filter((p) => !["translate", "rotate", "opacity"].includes(p)))).toEqual(new Set());
     }
     for (const piece of ["snow", "petal"]) expect(css.match(new RegExp(`\\.${piece} \\{[^}]*animation: ([^;]+);`))![1]).not.toContain(",");
+    // Safari and the Mac app give the graphics chip no animation in steps
+    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal) { animation-timing-function: linear; } }");
   });
 
   it("moves on in the same moment everywhere, thirty times a second", () => {
