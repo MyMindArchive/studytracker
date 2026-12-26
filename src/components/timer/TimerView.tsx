@@ -87,12 +87,14 @@ export function TimerView() {
   const progress = countUp ? 1 - elapsed / (goal * 3600) : idle ? 0 : 1 - remaining / Math.max(1, t.plannedSeconds);
 
   /** what the large picture beside the clock shows, in the skin that has one */
-  /** its end stays up through the break after it and until the next session begins */
-  const lit = t.finished ? 1 : idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
+  /** it stays where the session ended, through the break after it and until the next one begins */
+  const lit = t.finished ? 1 : idle ? t.reached : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
   /** the same in steps of half a percent: a picture that moves every second is painted again every second, for a change nobody sees */
   const step = Math.floor(lit * 200) / 200;
-  /** how far the snow behind the round window is: the same, but what is built stays built when minutes are added */
+  /** how far the work in the nights with a story is: the same, but steel does not grow back, nor a firework or snow, when minutes are added */
   const built = t.added && t.mode !== "countup" && !isBreak && !idle ? Math.floor(sessionShare({ mode: t.mode, elapsed, goalSeconds: 1, remaining: 1 - t.done(), plannedSeconds: 1, round: t.round, rounds: t.cycle.rounds, isBreak }) * 200) / 200 : step;
+  /** and the end of the story waits until the question in front of it is answered */
+  const asked = t.tagPrompt ? Math.min(built, 0.995) : built;
   /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
   const wall = useMemo(() => wallOf(nodes), [nodes]);
   const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : step;
@@ -136,7 +138,7 @@ export function TimerView() {
         {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
         <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
           <div className="timer-layout">
-            <div className="timer-scene" role="img" aria-label={t.finished ? "The session is finished" : idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
+            <div className="timer-scene" role="img" aria-label={t.finished ? "The session is finished" : idle && lit > 0 ? `The last session got to ${Math.round(lit * 100)}% of the goal` : idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
               <Worn by="paris">
                 <Seine lanes={NO_LANES} overall={lit} label={litOf} active={null} quiet />
               </Worn>
@@ -145,13 +147,14 @@ export function TimerView() {
               </Worn>
               <Worn by="kyoto">
                 {night === "forge" ? (
-                  <Forge share={step} busy={running && !isBreak} label={litOf} />
+                  // the sword is taken off the block when the question in front of it is answered
+                  <Forge share={asked} clock={step} busy={running && !isBreak} label={litOf} />
                 ) : night === "festival" ? (
                   // the last firework waits until the question in front of it is answered
-                  <Festival share={t.tagPrompt ? Math.min(step, 0.995) : step} label={litOf} />
+                  <Festival share={asked} clock={step} busy={running && !isBreak} label={litOf} />
                 ) : night === "window" ? (
                   // and here nobody comes in before that
-                  <RoundWindow share={t.tagPrompt ? Math.min(built, 0.995) : built} clock={step} label={litOf} />
+                  <RoundWindow share={asked} clock={step} label={litOf} />
                 ) : (
                   <StoneGarden share={step} round={round} label={litOf} />
                 )}

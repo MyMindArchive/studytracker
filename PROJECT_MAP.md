@@ -142,6 +142,7 @@ timer.ts  (562)  useTimer: single vs cycle mode, phase idle/running/paused,
                  mode kept in settings.timer_mode,
                  single: a break of settings.single_break_minutes after it, with `finished` kept true so
                  the pictures stay; resting() tells that break; `added` keeps what is built when minutes are added,
+                 `reached` keeps how far a count-up got that was ended before its goal,
                  count-up: rings once at settings.countup_goal_hours, stops at 12 h,
                  tag prompt for untagged sessions, startFor(id) (one-click start; refuses
                  to retag a running timer), checkIn. Writes sessions through useApp.

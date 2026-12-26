@@ -590,6 +590,9 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 /* the last firework of the festival (.festival): how far it is open, as a number, so that it can grow */
 @property --on { syntax: "<number>"; inherits: false; initial-value: 0; }
 @keyframes festival-open { from { --on: 0; } to { --on: 1; } }
+@keyframes festival-climb { from { --on: 0; } to { --on: 1.45; } }
+@keyframes festival-wait { from { opacity: 0; } }
+@keyframes festival-more { from { opacity: 0.7; } }
 @keyframes festival-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes festival-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -2670,7 +2673,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
      and there it stays until the clock runs. Where the cells lie is in src/lib/forge.json, which art/kyoto/forge.py writes. */
   .forge .garden-picture { background: var(--k-forge) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
   .forge [class^="forge-"] { position: absolute; background-repeat: no-repeat; }
-  .forge-done { background-image: var(--k-forge-done); } /* instead of all the others, when the session is over */
+  .forge-done { background-image: var(--k-forge-done); } /* over all the others, when the session is over */
+  .forge[data-done="true"] :is(.forge-steel, .forge-over) { opacity: 0; }
+  /* the hot steel goes and the sword comes, after the last blow */
+  @media (prefers-reduced-motion: no-preference) {
+    .forge[data-done="true"] :is(.forge-steel, .forge-over) { animation: festival-out 1.6s ease-in-out both; }
+    .forge[data-done="true"] .forge-steel ~ .forge-done { animation: festival-in 2.2s ease-in-out both; }
+  }
   .forge-steel { background-image: var(--k-forge-steel); } .forge-over { background-image: var(--k-forge-over); }
   /* most of the weight, and not needed before somebody starts the clock; the first four seconds of a blow are quiet, so it is there in time */
   .forge[data-busy="true"] .forge-fire { background-image: var(--k-forge-fire); }
@@ -2704,14 +2713,18 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .festival .festival-lit { background: var(--k-festival-lit) 0 0 / 100% 100%; }
   /* what is seen only near the goal has a sheet of its own, which loads with the last rocket and not at the start */
   .festival :is(.festival-rise, .festival-burst6, .festival-ripples6, .festival-willow) { background-image: var(--k-festival-last); }
-  /* a rocket is a short piece of its trail, at the height it has reached */
-  .festival .festival-rocket, .festival .festival-rise { opacity: 1; mask-image: linear-gradient(to top, transparent calc(var(--on) * 100% - 45%), #000 calc(var(--on) * 100% - 4%), #000 calc(var(--on) * 100%), transparent calc(var(--on) * 100% + 1%)); }
-  /* the largest, at the goal: it opens, stays a moment and sinks into a willow. Without motion the willow is there at once */
+  /* a rocket is a short piece of its trail, higher and higher, until the trail has run out at the top. It takes no longer than a real one, and what it
+     carries opens as it gets there. Without motion there is none, and the willow is there at once */
+  .festival :is(.festival-rocket, .festival-rise) { display: none; opacity: 1; mask-image: linear-gradient(to top, transparent calc(var(--on) * 100% - 45%), #000 calc(var(--on) * 100% - 4%), #000 calc(var(--on) * 100%), transparent calc(var(--on) * 100% + 1%)); }
   .festival .festival-burst6 { display: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .festival .festival-burst6 { display: block; animation: festival-open 1.8s cubic-bezier(0.1, 0.8, 0.3, 1) both, festival-out 2.4s ease-in-out 5.4s forwards; }
-    .festival[data-live="true"] .festival-willow { animation: festival-in 2.4s ease-in-out 4s both; }
-    .festival[data-live="true"] :is(.festival-glow6, .festival-ripples6) { animation: festival-in 1.4s ease-out both; }
+    .festival :is(.festival-rocket, .festival-rise) { display: block; animation: festival-climb 2s cubic-bezier(0.2, 0.5, 0.6, 0.9) both; }
+    .festival[data-begun="true"] :is(.festival-burst0, .festival-glow0, .festival-ripples0) { animation: festival-wait 0.8s ease-out 1.3s backwards; }
+    /* the largest, at the goal: it opens, stays a moment and sinks into a willow */
+    .festival .festival-burst6 { display: block; animation: festival-open 1.8s cubic-bezier(0.1, 0.8, 0.3, 1) 1.3s both, festival-out 2.4s ease-in-out 6.7s forwards; }
+    .festival[data-live="true"] .festival-willow { animation: festival-in 2.4s ease-in-out 5.3s both; }
+    .festival[data-live="true"] :is(.festival-glow6, .festival-ripples6) { animation: festival-in 1.4s ease-out 1.3s both; }
+    .festival[data-live="true"][data-done="true"] .festival-lit { animation: festival-more 1.4s ease-out 1.3s backwards; }
   }
   .festival-lit { left: 2.064%; top: 5.381%; width: 94.927%; height: 84.903%; }
   .festival-burst0 { left: 81.857%; top: 36.472%; width: 11.006%; height: 8.969%; background-position: 89.394% 90.909%; background-size: 512.5% 540%; --x: 51.625%; --y: 48.032%; }

@@ -47,24 +47,23 @@ export function useNight(): Night | null {
   );
 }
 
-/** The fireworks of the river festival: at which share of the session each goes up, and how long it takes to open. art/kyoto/festival.py prints it. */
-export const SHOW: [at: number, span: number][] = [[0.03, 0.13], [0.17, 0.13], [0.32, 0.13], [0.47, 0.13], [0.62, 0.13], [0.77, 0.13], [1, 0]];
+/** The fireworks of the river festival: at which share of the session each begins, and how long it takes to open. One begins when the one before it is open. art/kyoto/festival.py prints it. */
+export const SHOW: [at: number, span: number][] = [[0, 0.16], [0.165, 0.16], [0.33, 0.16], [0.495, 0.16], [0.66, 0.16], [0.825, 0.16], [1, 0]];
 /** The largest one, for whoever gets to the end: it opens at the goal and at no share before it. */
 export const LARGEST = SHOW.length - 1;
-/** From this share on its rocket climbs. */
-const RISE = 0.92;
 const between = (x: number) => Math.max(0, Math.min(1, x));
 /**
- * What the sky shows at `share` of the session, 0 to 1 each: how far every firework is open, how high the first and the last
- * rocket have climbed, and the light on the two who watch, which is full only under the largest.
+ * What the sky shows at `share` of the session, 0 to 1 each: how far every firework is open, and the light on the two who
+ * watch, which is full only under the largest.
  */
-export function sky(share: number): { open: number[]; rocket: number; rise: number; lit: number } {
-  const done = share >= 1;
+export function sky(share: number): { open: number[]; lit: number } {
   return {
-    open: SHOW.map(([at, span]) => (span ? 1 - (1 - between((share - at) / span)) ** 2.4 : Number(share >= at))),
-    rocket: share < SHOW[0][0] ? share / SHOW[0][0] : 0,
-    rise: done ? 0 : between((share - RISE) / (1 - RISE)),
-    lit: done ? 1 : 0.7 * share ** 0.8,
+    open: SHOW.map(([at, span], i) => {
+      const open = span ? 1 - (1 - between((share - at) / span)) ** 2.4 : Number(share >= at);
+      // a rocket has just brought the first one, so it opens a good piece at once
+      return i === 0 && share > 0 ? 0.35 + 0.65 * open : open;
+    }),
+    lit: share >= 1 ? 1 : 0.7 * share ** 0.8,
   };
 }
 

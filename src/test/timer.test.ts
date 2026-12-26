@@ -85,8 +85,10 @@ describe("counting up to a goal", () => {
   it("is finished once the goal is behind it, until the next session starts", () => {
     vi.advanceTimersByTime(30 * MINUTE);
     timer().finish();
-    expect(timer().finished).toBe(false);
+    // half of the goal: the picture stays there until the next session, and does not go back to an empty one
+    expect(timer()).toMatchObject({ phase: "idle", finished: false, reached: 0.5 });
     timer().start();
+    expect(timer().reached).toBe(0);
     vi.advanceTimersByTime(61 * MINUTE);
     timer().finish();
     expect(timer()).toMatchObject({ phase: "idle", finished: true });

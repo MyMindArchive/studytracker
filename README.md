@@ -235,7 +235,7 @@ inherited by everything beneath it.
   setting. Once round the ring is the goal, and past it the ring stays full; the dial says at what
   time the goal is reached. The skin's figure fills up to it as well. In the Louvre, Kyoto and Paris it is a
   large picture with the clock small beside it, and there it also fills through a Single or a Cycle. Reaching
-  the goal rings once and the clock goes on. The session is written when you press Finish, and at 12 h it stops by itself
+  the goal rings once and the clock goes on. If you finish before it, the picture stays as far as you got until the next session. The session is written when you press Finish, and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
   After a Single comes a break of 5 minutes (0 to 60, set under the presets; 0 for none). The skin keeps its finished
@@ -321,9 +321,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
   * *Timer, the stone garden*: the gravel is raked as far as the session is. In the dark theme the gardener carries an oil lamp.
-    On autumn nights it is *the forge*: a smith and a fox spirit beat a bar of steel into a sword, one blow every six seconds while the clock runs. At the end the finished sword stands on the block.
+    On autumn nights it is *the forge*: a smith and a fox spirit beat a bar of steel into a sword, one blow every six seconds while the clock runs. After the last blow the finished sword stands on the block.
     On summer nights it is *the river festival*: the same two watch from a deck over the river, and the session opens one
-    firework after the other, from small to large. The largest opens when the goal is reached.
+    firework after the other, from small to large. A rocket climbs at the start, and another at the goal, where the largest opens.
     On winter nights it is *the round window*: from a dark room you watch the two build a rooster and a fox of snow, first in bamboo, then in snow from the ground up,
     while the windows of the town light up. At the goal they come in for tea.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.

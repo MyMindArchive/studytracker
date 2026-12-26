@@ -29,13 +29,13 @@ const KIND={
  star:(x,y,q,[a,b,c,t],sd,z=1)=>{let o=crown(x,y,q*.62,16,.3,1,3*z,b,2.2*z,t,sd,.05)+crown(x,y,q*.62,9,.1,.5,3*z,a,0,0,sd+1,.03,.5)+heart(x,y,q*.18);for(let i=0;i<30;i++){const A=i/30*Math.PI*2,X=Math.cos(A)*q*1.08,Y=Math.sin(A)*q*.36,[u,v]=[X*.94+Y*.34,-X*.34+Y*.94];if(Math.sin(A)<0&&Math.abs(X)<q*.56)continue;o+=sh([[x+u,y+v-3.2*z],[x+u+2.7*z,y+v],[x+u,y+v+3.2*z],[x+u-2.7*z,y+v]],i%2?c:t)}return o}};
 // From small and plain to large and rare, low before high, left and right in turn. The largest is for whoever gets to the end: it opens at the goal and at no share before it
 //        opens at, x, y, radius, kind, [heart, middle, outside, tip], glow, seed, stroke
-const SHOW=[[.03,650,336,30,'peony',['#fff','#f3b0a8','#e5768c','#ffe3da'],'#c2566c',81,.8],
- [.17,62,304,42,'peony',['#fff','#c9e39a','#74c08d','#eef6c4'],'#4f9a70',41,1],
- [.32,192,326,46,'palm',['#fff','#e58a3e','#f0bb58','#fff0c2'],'#c4783a',71,.8],
- [.47,541,306,59,'kiku',['#e8f5ee','#5aa5cb','#8fcbdc','#e6f6ee'],'#3f8fb4',31,.85],
- [.62,130,156,71,'kiku',['#ffd9a8','#e0563f','#ef7f5c','#ffd3b4'],'#c4503c',21,.95],
- [.77,508,122,60,'star',['#f6d8f0','#a98be0','#dd8fc2','#ffdcef'],'#8a66c0',61,.95],
- [1,342,212,122,'kiku',['#ffb27a','#e58a3e','#f0bb58','#fff0c2'],'#d08a3c',5,1.12]].map(([at,x,y,q,kind,k,glow,sd,z])=>({at,x,y,q,kind,k,glow,sd,z,span:q>100?0:.13}));
+const SHOW=[[0,650,336,30,'peony',['#fff','#f3b0a8','#e5768c','#ffe3da'],'#c2566c',81,.8],
+ [.165,62,304,42,'peony',['#fff','#c9e39a','#74c08d','#eef6c4'],'#4f9a70',41,1],
+ [.33,192,326,46,'palm',['#fff','#e58a3e','#f0bb58','#fff0c2'],'#c4783a',71,.8],
+ [.495,541,306,59,'kiku',['#e8f5ee','#5aa5cb','#8fcbdc','#e6f6ee'],'#3f8fb4',31,.85],
+ [.66,130,156,71,'kiku',['#ffd9a8','#e0563f','#ef7f5c','#ffd3b4'],'#c4503c',21,.95],
+ [.825,508,122,60,'star',['#f6d8f0','#a98be0','#dd8fc2','#ffdcef'],'#8a66c0',61,.95],
+ [1,342,212,122,'kiku',['#ffb27a','#e58a3e','#f0bb58','#fff0c2'],'#d08a3c',5,1.12]].map(([at,x,y,q,kind,k,glow,sd,z])=>({at,x,y,q,kind,k,glow,sd,z,span:q>100?0:.16}));
 /** How far a firework is open at `share` of the session, how much light falls on the two of them, and whether the large one hangs down like a willow, as it does once it has opened. */
 const openOf=(o,share)=>o.span?cl((share-o.at)/o.span):+(share>=o.at),lightOf=share=>share<1?.7*Math.pow(share,.8):1,willow=share=>+(share>=1);
 const HX=344,HY=236,DY=652,SKY=[[0,0],[727,0],[727,424],[0,424]],WATER=[[-5,430],[732,430],[732,668],[-5,668]];
@@ -43,7 +43,7 @@ const HX=344,HY=236,DY=652,SKY=[[0,0],[727,0],[727,424],[0,424]],WATER=[[-5,430]
 const burst=(o,wi=0)=>clip(SKY,KIND[o.kind](o.x,o.y,o.q,o.k,o.sd,o.z,wi));
 const glow=o=>halo(o.x,o.y,f(o.q*2.5),o.glow,.62),shine=o=>clip(WATER,halo(o.x,436,f(o.q*1.7),o.glow,.6,f(o.q*1.3)));
 const ripples=o=>{let q='';seed(o.sd+200);const big=o.q>100,m=Math.round(mix(7,17,cl(o.q/110)));for(let j=0;j<m;j++){const u=j/(big?17:15),y=440+Math.pow(u,1.15)*(big?212:mix(120,190,cl(o.q/80))),w=o.q*mix(.7,big?1.5:1.05,u);for(let h=0;h<(o.q>60?3:2);h++){const l=Math.max(13,w*rr(.24,.62)),x=o.x+(HX-o.x)*.08*u+(rr(-.5,.5)+rr(-.5,.5))*.62*w;q+=op(br([[x-l/2,y+h*3],[x-l*.1,y+h*3-1.3],[x+l/2,y+h*3+.8]],mix(1.9,4.3,u),[o.k[2],o.k[1],o.k[3]][(j+h)%3],.2,.12),mix(.95,.4,j/m))}}return clip(WATER,q)};
-/** The trail of a rocket on its way to where it opens. The app shows a short piece of it, higher and higher. */
+/** The trail of a rocket on its way to where it opens. The app lets a short piece of it climb, for two seconds. */
 const rocket=({x,y})=>br([[x+(x<HX?14:-12),408],[x+(x<HX?6:-5),mix(408,y,.45)],[x,y]],3.4,V.gold,.5,.9);
 // ---- the night itself. `lit` is how much light falls on the two of them
 const far=lit=>{let s=`<linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1730"/><stop offset=".3" stop-color="#142c4c"/><stop offset=".55" stop-color="#2a5472"/><stop offset=".62" stop-color="#386a82"/><stop offset="1" stop-color="#132a42"/></linearGradient><rect width="${W}" height="${H}" fill="url(#nt)"/>`+op(stars(60,330,51),1-.45*lit);return s};
