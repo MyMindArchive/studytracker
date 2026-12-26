@@ -571,6 +571,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     timer_presets: presets.length ? presets : d.timer_presets,
     timer_mode: oneOf(raw.timer_mode, ["single", "cycle", "countup"] as const, d.timer_mode),
     countup_goal_hours: Math.min(12, finiteOr(raw.countup_goal_hours, d.countup_goal_hours, 0.25)),
+    single_break_minutes: Math.min(60, finiteOr(raw.single_break_minutes, d.single_break_minutes)),
     cycle_defaults: {
       workMinutes: finiteOr(cd.workMinutes, d.cycle_defaults.workMinutes, 1),
       breakMinutes: finiteOr(cd.breakMinutes, d.cycle_defaults.breakMinutes),

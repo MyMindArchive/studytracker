@@ -304,7 +304,7 @@ describe("the river festival", () => {
 
 describe("the round window", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-  const art = createRequire(import.meta.url)("../../art/kyoto/window.cjs") as { room: (share: number) => string; STEPS: number; at: (share: number) => { face: boolean; done: boolean } };
+  const art = createRequire(import.meta.url)("../../art/kyoto/window.cjs") as { room: (share: number, gone?: boolean) => string; STEPS: number; at: (share: number) => { canes: number[]; snow: boolean; white: boolean; hen: boolean; fox: boolean } };
   const html = (share: number, label?: string) => renderToStaticMarkup(createElement(RoundWindow, { share, label }));
   const steps = (share: number) => [...html(share).matchAll(/<img[^>]*window-(\d\d|done)/g)].map((m) => m[1]);
 
@@ -328,7 +328,27 @@ describe("the round window", () => {
     expect(steps(0.995)).toEqual([String(WINDOW_STEPS - 1)]);
     expect(html(0.995, "of 25 min")).toContain("99%");
     expect(steps(1)).toEqual(["done"]);
-    expect([0.85, 0.9, 0.95].map((s) => art.at(s))).toMatchObject([{ face: false }, { face: true, done: false }, { done: true }]);
+    expect([0.85, 0.9, 0.95].map((s) => art.at(s))).toMatchObject([{ hen: false }, { hen: true, fox: false }, { fox: true }]);
+  });
+
+  it("is built in the order one would build it: nothing stands before the clock starts, then the whole frame, then snow, then the faces", () => {
+    const steps = Array.from({ length: WINDOW_STEPS }, (_, i) => art.at(i / WINDOW_STEPS));
+    expect(steps[0].canes).toEqual([0, 0]);
+    steps.forEach((s, i) => {
+      if (!i) return;
+      s.canes.forEach((n, k) => expect(n).toBeGreaterThanOrEqual(steps[i - 1].canes[k]));
+      for (const k of ["snow", "white", "hen", "fox"] as const) if (steps[i - 1][k]) expect(s[k], `${k} at ${i}`).toBe(true);
+      if (s.snow) expect(s.canes).toEqual(steps[WINDOW_STEPS - 1].canes);
+      if (s.hen) expect(s.white).toBe(true);
+    });
+  });
+
+  it("shows the number of the clock beside what is built, and has a garden without anybody for the moment before the tea", () => {
+    const later = renderToStaticMarkup(createElement(RoundWindow, { share: 0.83, clock: 0.59, label: "of 35 min" }));
+    expect(later).toContain("window-16");
+    expect(later).toContain("59%");
+    expect(existsSync(new URL("../assets/kyoto/window-gone.webp", import.meta.url))).toBe(true);
+    expect(art.room(1, true)).not.toBe(art.room(1));
   });
 
   it("has steps, files and places that follow the drawing", () => {

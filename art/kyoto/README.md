@@ -93,8 +93,12 @@ python3 window.py         # packs them into src/assets/kyoto and writes src/lib/
 ```
 
 * `room(share)` is the whole picture at any share of the session, and `at(share)` says how far the frame, the snow and the faces are.
+* The order of the work stands in tables at the top of the pair: `FOX` and `HEN` (canes per step), `FOXUP` and `HENUP` (height of the snow), `ON` (the step in which a part is there), `HIS` and `HERS`
+  (what the two do in each step), `CANES` and `SNOW` (what is left on the heap and in the basket). Hands are placed with `onFox` and `onHen`, in the measures of the figure they work on, so they move with it.
+  Whoever moves a part has to move the hands of that step.
 * The app shows it in `STEPS` steps. `window.webp` is the room before the clock starts; a step holds only the part of the window that changes, the same box for all of them.
   Whatever changes outside that box makes every file larger, so the pine and the sky stay as they are.
+* `window-gone.webp` is the finished pair with nobody in the garden. It stands between the last step and the end.
 * `window-done.webp` is the end, with the two of them in the room. It has a box of its own.
 * `window.py` puts every step together again from the finished files and stops when one does not match the whole drawing. With any word after its name it also writes
   them to `work/forge/window-put*.png`.

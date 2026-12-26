@@ -238,6 +238,8 @@ inherited by everything beneath it.
   the goal rings once and the clock goes on. The session is written when you press Finish, and at 12 h it stops by itself
   and logs the 12 h. It is stored as a single block whose planned time equals the time
   counted, since the sessions table only knows single and cycle.
+  After a Single comes a break of 5 minutes (0 to 60, set under the presets; 0 for none). The skin keeps its finished
+  picture through it. Skip starts the next countdown, End goes back to the clock, and a Start button cuts it short.
   A running Count up or Single is noted every ten seconds: after a crash or a closed window it is
   back, paused, at the time last noted. Cycles are not.
   Untagged sessions trigger one skippable tag prompt per run.
@@ -322,7 +324,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
     On autumn nights it is *the forge*: a smith and a fox spirit beat a bar of steel into a sword, one blow every six seconds while the clock runs. At the end the finished sword stands on the block.
     On summer nights it is *the river festival*: the same two watch from a deck over the river, and the session opens one
     firework after the other, from small to large. The largest opens when the goal is reached.
-    On winter nights it is *the round window*: from a dark room you watch the two build a rooster and a fox of snow, first in bamboo, then in snow,
+    On winter nights it is *the round window*: from a dark room you watch the two build a rooster and a fox of snow, first in bamboo, then in snow from the ground up,
     while the windows of the town light up. At the goal they come in for tea.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.
   * *Dashboard, the folding screen*, and at the end of the page a stamp book for finished projects, with the date and the hours.

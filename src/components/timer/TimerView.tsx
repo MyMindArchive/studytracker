@@ -50,6 +50,8 @@ export function TimerView() {
   const tone = useApp((s) => s.settings.timer_overlay_tone);
   const nodes = useApp((s) => s.nodes);
   const goal = useApp((s) => s.settings.countup_goal_hours);
+  const rest = useApp((s) => s.settings.single_break_minutes);
+  const update = useApp((s) => s.updateSetting);
   const sessions = useApp((s) => s.sessions);
   const blocksToday = useMemo(() => sessionsToday(sessions).length, [sessions]);
   const night = useNight();
@@ -85,15 +87,16 @@ export function TimerView() {
   const progress = countUp ? 1 - elapsed / (goal * 3600) : idle ? 0 : 1 - remaining / Math.max(1, t.plannedSeconds);
 
   /** what the large picture beside the clock shows, in the skin that has one */
-  const lit = idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
+  /** its end stays up through the break after it and until the next session begins */
+  const lit = t.finished ? 1 : idle ? 0 : sessionShare({ mode: t.mode, elapsed, goalSeconds: goal * 3600, remaining, plannedSeconds: t.plannedSeconds, round: t.round, rounds: t.cycle.rounds, isBreak });
   /** the same in steps of half a percent: a picture that moves every second is painted again every second, for a change nobody sees */
   const step = Math.floor(lit * 200) / 200;
-  /** on the nights with a story its end stays up until the next session begins: the finished sword, the largest firework, the tea */
-  const told = idle && t.finished ? 1 : step;
+  /** how far the snow behind the round window is: the same, but what is built stays built when minutes are added */
+  const built = t.added && t.mode !== "countup" && !isBreak && !idle ? Math.floor(sessionShare({ mode: t.mode, elapsed, goalSeconds: 1, remaining: 1 - t.done(), plannedSeconds: 1, round: t.round, rounds: t.cycle.rounds, isBreak }) * 200) / 200 : step;
   /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
   const wall = useMemo(() => wallOf(nodes), [nodes]);
   const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : step;
-  const litOf = countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
+  const litOf = idle || t.finished ? undefined : countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
 
@@ -133,31 +136,31 @@ export function TimerView() {
         {bgUrl && <div className="timer-stage-bg" style={{ backgroundImage: `url("${bgUrl}")` }} aria-hidden />}
         <div className="timer-stage-content h-full overflow-y-auto px-6 py-6">
           <div className="timer-layout">
-            <div className="timer-scene" role="img" aria-label={idle ? (t.finished ? "The session is finished" : "This session has not started yet") : `${Math.round(lit * 100)}% ${litOf}`}>
+            <div className="timer-scene" role="img" aria-label={t.finished ? "The session is finished" : idle ? "This session has not started yet" : `${Math.round(lit * 100)}% ${litOf}`}>
               <Worn by="paris">
-                <Seine lanes={NO_LANES} overall={lit} label={idle ? undefined : litOf} active={null} quiet />
+                <Seine lanes={NO_LANES} overall={lit} label={litOf} active={null} quiet />
               </Worn>
               <Worn by="louvre">
-                <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={step} round={round} label={idle ? undefined : litOf} />
+                <Easel painting={subject ? (wall.get(subject.id) ?? 0) : null} share={step} round={round} label={litOf} />
               </Worn>
               <Worn by="kyoto">
                 {night === "forge" ? (
-                  <Forge share={told} busy={running && !isBreak} label={idle ? undefined : litOf} />
+                  <Forge share={step} busy={running && !isBreak} label={litOf} />
                 ) : night === "festival" ? (
                   // the last firework waits until the question in front of it is answered
-                  <Festival share={t.tagPrompt ? Math.min(told, 0.995) : told} label={idle ? undefined : litOf} />
+                  <Festival share={t.tagPrompt ? Math.min(step, 0.995) : step} label={litOf} />
                 ) : night === "window" ? (
                   // and here nobody comes in before that
-                  <RoundWindow share={t.tagPrompt ? Math.min(told, 0.995) : told} label={idle ? undefined : litOf} />
+                  <RoundWindow share={t.tagPrompt ? Math.min(built, 0.995) : built} clock={step} label={litOf} />
                 ) : (
-                  <StoneGarden share={step} round={round} label={idle ? undefined : litOf} />
+                  <StoneGarden share={step} round={round} label={litOf} />
                 )}
               </Worn>
               <Worn by="halong">
-                <Junk share={step} round={round} color={color} label={idle ? undefined : litOf} />
+                <Junk share={step} round={round} color={t.finished ? projectColor(subject?.color) : color} label={litOf} />
               </Worn>
               <Worn by="vietnam">
-                <Lanterns share={step} round={round} label={idle ? undefined : litOf} />
+                <Lanterns share={step} round={round} label={litOf} />
               </Worn>
             </div>
             <div className="timer-dial">
@@ -279,6 +282,11 @@ export function TimerView() {
                     aria-label="Minutes"
                   />
                   <span className="text-sm text-muted">min</span>
+                  <span className="flex basis-full items-center gap-2 text-sm text-muted">
+                    then a break of
+                    <NumberInput value={rest} min={0} max={60} step={1} className="input w-16 text-right" ariaLabel="Break after it, in minutes" onChange={(v) => update("single_break_minutes", v ?? 0)} />
+                    min
+                  </span>
                 </div>
               )}
               {idle && t.mode === "cycle" && (

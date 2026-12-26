@@ -1,5 +1,5 @@
 // The timer on a winter night: we sit in a dark room, and through its round window we see the smith and the fox spirit build a rooster and a fox of snow.
-// He builds the fox, she the rooster: first a frame of bamboo, then snow from the ground up, then the faces. At the goal the two come in for tea.
+// He builds the fox, she the rooster: first a frame of bamboo, then snow, one part after the other from the ground up, then the faces. At the goal the two come in for tea.
 // `node window.cjs` draws every step into work/forge, for window.py. Tests take STEPS from here.
 const {brush}=require('./forge.cjs'),{W,H,f,R,rr,seed,INK,cr,P,sh,po,br,T,E,tail,face,calm,SKIN}=brush;
 /** In how many steps the work goes on; the end is a picture of its own. */
@@ -23,6 +23,9 @@ const furs=(t,k)=>g(t,brush.TAILS.map((p,i)=>tail(p,20-i*.5,0,k)).join(''));
 const FUR=['#c4d0cd','#93aab2','#ece7d3'];
 const shade=(x,y,rx,ry=9,o=.5)=>op(E(f(x),f(y),rx,ry,'#2a4b66'),o);
 // ---- the two of them on their feet and on their knees, looking right; 0,0 is the ground under them
+/** An arm that reaches up from the shoulder `S`: the wide sleeve slides back and hangs down, and the forearm is bare. */
+const raised=([sx,sy],[hx,hy],k,cuff,line,skin)=>{const h=Math.hypot(hx-sx,hy-sy),u=[(hx-sx)/h,(hy-sy)/h],n=[u[1],-u[0]],at=(q,d)=>[sx+u[0]*h*q+n[0]*d,sy+u[1]*h*q+n[1]*d],C0=at(.66,13),C1=at(.62,-13),b=[C1[0]+3,C1[1]+52],e=[C1[0]-24,C1[1]+60];
+ return br([at(.5,0),[hx,hy]],13,skin,1,.85)+sh([at(-.12,14),at(.2,19),at(.45,17),C0,C1,[C1[0]+4,C1[1]+26],b,e,[mix(sx,C1[0],.45),sy+58],[sx-6,sy+62],[sx-22,sy+30]],k)+sh([C0,C1,[C1[0]+4,C1[1]+26],b,[b[0]-9,b[1]+4],[C1[0]-6,C1[1]+26],[C1[0]-8,C1[1]-3]],cuff)+br([at(-.12,14),at(.2,19),at(.45,17),C0],2.4,line)+br([C0,C1,[C1[0]+4,C1[1]+26],b],1.8,line)+br([b,e,[mix(sx,C1[0],.45),sy+58],[sx-6,sy+62]],2.4,line)};
 const herWalk=(o={})=>{const [hx,hy]=o.hand||[88,-236],lit=o.lit??1;let s='';
  s+=furs('translate(-34 -170) scale(-.74 .7) translate(-556 -554)',FUR);
  s+=sh([[30,-16],[58,-20],[72,-8],[74,2],[32,3]],C.straw)+br([[34,-7],[54,-9],[70,-5]],1.4,C.strawd,1,1)+br([[30,3],[54,4],[75,2]],2.2)+sh([[-54,-20],[-28,-18],[-20,-6],[-20,1],[-56,0]],C.strawd)+br([[-57,1],[-38,2],[-19,1]],2.2);
@@ -35,10 +38,11 @@ const herWalk=(o={})=>{const [hx,hy]=o.hand||[88,-236],lit=o.lit??1;let s='';
  s+=sh([[-30,-222],[-52,-234],[-66,-222],[-60,-200],[-42,-194],[-56,-170],[-58,-146],[-44,-146],[-32,-176]],C.in)+br([[-34,-212],[-50,-220],[-62,-214]],1.4)+po(cr([[-38,-228],[0,-222],[35,-230],[35,-196],[0,-188],[-36,-196]],true,6),C.in)+br([[-37,-211],[0,-204],[35,-212]],3.6,C.go,1,1)+[-22,-6,14].map(x=>po([[x,-222],[x+3.6,-217],[x,-212],[x-3.6,-217]],C.ln)).join('');
  // near arm in its wide sleeve, then the rope and the hand
  const ex=mix(6,hx,.5)-6,ey=mix(-284,hy,.5)+22,cu=[hx-15,hy+3];
- s+=br([[ex,ey],[hx,hy]],13,C.skin,1,.8)+(o.rope||'')+fist(hx,hy,o.turn??20);
+ if(hy<-262)s+=raised([8,-272],[hx,hy],C.ro,C.ln,INK,C.skin)+(o.rope||'')+fist(hx,hy,o.turn??-30);
+ else{s+=br([[ex,ey],[hx,hy]],13,C.skin,1,.8)+(o.rope||'')+fist(hx,hy,o.turn??20);
  s+=sh([[-14,-294],[14,-292],[ex+10,ey-22],[cu[0],cu[1]-12],[cu[0]+2,cu[1]+12],[cu[0]-2,cu[1]+58],[cu[0]-12,cu[1]+84],[cu[0]-36,cu[1]+82],[cu[0]-42,cu[1]+50],[ex-14,ey+18],[-6,-240],[-18,-264]],C.ro)+sh([[cu[0],cu[1]-12],[cu[0]+2,cu[1]+12],[cu[0]-2,cu[1]+58],[cu[0]-12,cu[1]+84],[cu[0]-20,cu[1]+82],[cu[0]-10,cu[1]+54],[cu[0]-7,cu[1]+10]],C.ln)+sh([[cu[0]-36,cu[1]+82],[cu[0]-42,cu[1]+50],[ex-14,ey+18],[ex+2,ey+14],[cu[0]-32,cu[1]+48]],C.rd);
  s+=br([[12,-292],[ex+10,ey-22],[cu[0],cu[1]-12]],2.4)+br([[-16,-272],[-6,-240],[ex-14,ey+18],[cu[0]-42,cu[1]+50],[cu[0]-36,cu[1]+82],[cu[0]-12,cu[1]+85]],2.4)+br([[cu[0]+2,cu[1]+10],[cu[0]-2,cu[1]+58],[cu[0]-12,cu[1]+84]],1.6);
- s+=ear(cu[0]-26,cu[1]+46,.5,6,C.in);
+ s+=ear(cu[0]-26,cu[1]+46,.5,6,C.in)}
  return s+g('translate(4 -304)',herHead(-1,o.nod||0)+g('translate(0 0)',scarf('#e2dcc6','#a4473a')))};
 const hisWalk=(o={})=>{let s='';const CO='#2b4a68',CD='#1f3850';
  s+=sh([[34,-18],[64,-22],[80,-9],[82,2],[36,3]],C.straw)+br([[38,-7],[60,-9],[78,-5]],1.4,C.strawd,1,1)+br([[34,3],[60,4],[83,2]],2.2)+sh([[-68,-20],[-40,-18],[-32,-6],[-32,1],[-70,0]],C.strawd)+br([[-71,1],[-52,2],[-31,1]],2.2);
@@ -72,7 +76,7 @@ const builder=(a,load,[hx,hy]=[98,-232])=>{const r=a*Math.PI/180,q=u=>[hx+Math.c
 const BB='#cdbb7e';
 const BB2='#8c8158';
 const cane=(p,w=4.6,k=BB)=>br(p,w+2.6,INK,1,1)+br(p,w,k,1,1);
-const arm=(X,Y,k,d)=>sh([[-10,-330],[20,-326],[50,mix(-300,Y-30,.4)],[X-14,Y-12],[X-10,Y+12],[X-18,Y+50],[X-40,Y+56],[38,mix(-244,Y+10,.5)],[6,-244],[-6,-280]],k)+sh([[X-14,Y-12],[X-10,Y+12],[X-18,Y+50],[X-27,Y+53],[X-21,Y+10]],d)+br([[16,-327],[50,mix(-300,Y-30,.4)],[X-14,Y-12]],2.3)+br([[X-10,Y+12],[X-18,Y+50],[X-40,Y+56],[38,mix(-244,Y+10,.5)],[6,-244],[-6,-280]],2.4);
+const arm=(X,Y,k,d)=>Y<-296?raised([22,-304],[X+6,Y],k,'#b3c1bf',INK,SKIN):sh([[-10,-330],[20,-326],[50,mix(-300,Y-30,.4)],[X-14,Y-12],[X-10,Y+12],[X-18,Y+50],[X-40,Y+56],[38,mix(-244,Y+10,.5)],[6,-244],[-6,-280]],k)+sh([[X-14,Y-12],[X-10,Y+12],[X-18,Y+50],[X-27,Y+53],[X-21,Y+10]],d)+br([[16,-327],[50,mix(-300,Y-30,.4)],[X-14,Y-12]],2.3)+br([[X-10,Y+12],[X-18,Y+50],[X-40,Y+56],[38,mix(-244,Y+10,.5)],[6,-244],[-6,-280]],2.4);
 const his=(x,y,fx,lean,h1,h2,o={},hold='')=>shade(x,YY+2,56,9,.6)+g(`translate(${f(x)} ${y}) scale(${.6*fx} .6) rotate(${lean})`,(()=>{return hisWalk({bare:1,nod:o.nod||0})+arm(h2[0]-6,h2[1],CD,'#182c40')+fist(h2[0],h2[1],o.t??60,1,SKIN)+hold+arm(h1[0]-6,h1[1],CO,CD)+fist(h1[0],h1[1],o.t??60,1,SKIN)})());
 const hers=(x,y,fx,lean,hand,rope='',nod=0)=>shade(x,YY+2,50,9,.6)+g(`translate(${f(x)} ${y}) scale(${.6*fx} .6) rotate(${lean})`,herWalk({hand,rope,lit:0,nod}));
 const box=(x,h)=>op(E(x,YY+2,52,9,'#2a4b66'),.6)+po([[x-46,YY-h],[x+48,YY-h],[x+48,YY+2],[x-46,YY+2]],INK)+po([[x-44,YY-h+2],[x+46,YY-h+2],[x+46,YY],[x-44,YY]],'#7a5a47')+po([[x-44,YY-h+2],[x+46,YY-h+2],[x+46,YY-h+9],[x-44,YY-h+9]],'#a67a58')+br([[x-44,YY-20],[x+46,YY-21]],1.8,'#4a3b41',1,1);
@@ -87,24 +91,28 @@ const FHD=[[0,-298],[-38,-292],[-62,-268],[-80,-228],[-48,-212],[-22,-186],[0,-1
 const EA=[[-60,-266],[-66,-318],[-54,-358],[-28,-322],[-12,-292]];
 const EI=[[-52,-276],[-56,-314],[-51,-338],[-34,-314],[-24,-292]];
 const FT2=x=>g('rotate(-8 0 -190)',x);
-const foxF=()=>{let q=CT.map((p,i)=>tail(CT[2-i],24+i,0,[L,M,'#eaf0ea'])).join('');
- q+=sh(FB,L)+clip(cr(FB,true,7),sh([[30,-200],[34,-120],[50,-70],[44,10],[110,10],[110,-200]],M)+sh([[64,-120],[70,-50],[62,10],[110,10],[110,-120]],D)+sh([[-5,-104],[5,-104],[8,-50],[5,4],[-5,4],[-8,-50]],M))+ol([...FB,FB[0]],2.6);
- q+=ol([[-40,-104],[-38,-50],[-41,-12]],2)+ol([[40,-104],[38,-50],[41,-12]],2)+ol([[-80,-46],[-58,-54],[-46,-30],[-46,2]],2.2)+ol([[80,-46],[58,-54],[46,-30],[46,2]],2.2)+[-1,1].map(d=>sh([[d*42,6],[d*44,-10],[d*24,-18],[d*5,-10],[d*4,6]],d<0?L:'#c6d7db')+ol([[d*42,6],[d*44,-10],[d*24,-18],[d*5,-10],[d*4,6]],2)+ol([[d*30,4],[d*30,-6]],1.4)+ol([[d*17,4],[d*17,-6]],1.4)).join('');
- let h=[EA,mir(EA)].map((p,i)=>sh(p,i?M:L)+ol(p,2.4)).join('')+[EI,mir(EI)].map(p=>sh(p,D)).join('');
- h+=sh(FHD,L)+clip(cr(FHD,true,7),sh([[34,-300],[46,-250],[30,-214],[10,-176],[90,-176],[90,-300]],M))+ol([...FHD,FHD[0]],2.6);
- return q+FT2(h)};
-const foxFace=()=>FT2([-1,1].map(d=>br([[d*44,-238],[d*36,-247],[d*25,-247],[d*17,-239]],4,INK,.45,.4)+sh([[d*46,-250],[d*51,-262],[d*60,-269],[d*58,-256],[d*52,-247]],RED)).join('')+sh([[0,-284],[6,-274],[0,-262],[-6,-274]],RED)+sh([[-8,-209],[0,-212],[8,-209],[0,-200]],INK)+br([[-16,-198],[-8,-194],[0,-200]],2.2,O,.4,.6)+br([[16,-198],[8,-194],[0,-200]],2.2,O,.4,.6)+ear(56,-292,.95,24,C.go)+ear(64,-282,.8,56,C.go));
+const foxTails=n=>CT.slice(0,n).map((p,i)=>tail(p,24+2-i,0,[L,M,'#eaf0ea'])).join('');
+const foxBody=()=>sh(FB,L)+clip(cr(FB,true,7),sh([[30,-200],[34,-120],[50,-70],[44,10],[110,10],[110,-200]],M)+sh([[64,-120],[70,-50],[62,10],[110,10],[110,-120]],D)+sh([[-5,-104],[5,-104],[8,-50],[5,4],[-5,4],[-8,-50]],M))+ol([...FB,FB[0]],2.6)
+ +ol([[-40,-104],[-38,-50],[-41,-12]],2)+ol([[40,-104],[38,-50],[41,-12]],2)+ol([[-80,-46],[-58,-54],[-46,-30],[-46,2]],2.2)+ol([[80,-46],[58,-54],[46,-30],[46,2]],2.2)+[-1,1].map(d=>sh([[d*42,6],[d*44,-10],[d*24,-18],[d*5,-10],[d*4,6]],d<0?L:'#c6d7db')+ol([[d*42,6],[d*44,-10],[d*24,-18],[d*5,-10],[d*4,6]],2)+ol([[d*30,4],[d*30,-6]],1.4)+ol([[d*17,4],[d*17,-6]],1.4)).join('')+warmF();
+const foxEars=()=>[EA,mir(EA)].map((p,i)=>sh(p,i?M:L)+ol(p,2.4)).join('')+[EI,mir(EI)].map(p=>sh(p,D)).join('');
+const foxHead=()=>sh(FHD,L)+clip(cr(FHD,true,7),sh([[34,-300],[46,-250],[30,-214],[10,-176],[90,-176],[90,-300]],M))+ol([...FHD,FHD[0]],2.6);
+const foxEyes=()=>[-1,1].map(d=>br([[d*44,-238],[d*36,-247],[d*25,-247],[d*17,-239]],4,INK,.45,.4)).join('')+sh([[-8,-209],[0,-212],[8,-209],[0,-200]],INK)+br([[-16,-198],[-8,-194],[0,-200]],2.2,O,.4,.6)+br([[16,-198],[8,-194],[0,-200]],2.2,O,.4,.6);
+const foxRed=()=>[-1,1].map(d=>sh([[d*46,-250],[d*51,-262],[d*60,-269],[d*58,-256],[d*52,-247]],RED)).join('')+sh([[0,-284],[6,-274],[0,-262],[-6,-274]],RED);
+const foxRice=()=>ear(56,-292,.95,24,C.go)+ear(64,-282,.8,56,C.go);
 const bibF=()=>sh([[-50,-186],[0,-172],[50,-186],[62,-150],[38,-110],[0,-99],[-38,-110],[-62,-150]],RED)+sh([[34,-180],[50,-186],[62,-150],[38,-110],[10,-101],[30,-140]],'#7d3436')+br([[-50,-186],[-62,-150],[-38,-110],[0,-99],[38,-110],[62,-150],[50,-186]],2)+br([[-52,-187],[0,-171],[52,-187]],6,'#e2dcc6',1,1)+T(0,-138,1.2,sh([[0,-14],[9,0],[8,8],[0,13],[-8,8],[-9,0]],C.go)+br([[-8,3],[0,6],[8,3]],1.6,'#7a5326'));
 const warmF=()=>sh([[-68,-52],[-72,-24],[-62,2],[-48,3],[-50,-22],[-58,-44]],WA)+sh([[-42,4],[-43,-9],[-30,-15],[-32,-5],[-28,5]],WB);
 const HB=[[0,6],[-50,5],[-78,-14],[-88,-52],[-74,-98],[-44,-128],[-36,-166],[0,-196],[36,-166],[44,-128],[74,-98],[88,-52],[78,-14],[50,5]];
 const HF=[[[-20,-116],[-34,-168],[-58,-206],[-88,-218],[-82,-190],[-68,-150],[-46,-100]],[[-36,-98],[-62,-144],[-92,-170],[-118,-170],[-106,-146],[-88,-118],[-60,-80]],[[-52,-78],[-84,-106],[-110,-116],[-128,-104],[-108,-90],[-84,-74],[-66,-56]]];
 const WI=[[-66,-104],[-90,-64],[-88,-26],[-70,-10],[-54,-30],[-50,-66]];
-const henF=()=>HF.map((p,i)=>sh(p,[L,L,'#c6d7db'][i])+clip(cr(p,true,7),sh(p.map(([x,y])=>[x+12,y+13]),M))+ol([...p,p[0]],2.4)).join('')+sh(HB,L)+clip(cr(HB,true,7),sh([[18,-200],[22,-140],[46,-90],[52,-40],[30,10],[110,10],[110,-200]],M)+sh([[66,-110],[72,-50],[50,10],[110,10],[110,-110]],D))+ol([...HB,HB[0]],2.6)+[WI,mir(WI)].map((p,i)=>sh(p,i?'#b4cad2':'#c9d9dc')+ol(p,2.4)).join('')+[-1,1].map(d=>ol([[d*84,-58],[d*73,-50],[d*60,-56]],1.8)+ol([[d*82,-40],[d*71,-32],[d*59,-37]],1.8)).join('')+[[-22,-44],[0,-36],[22,-44],[-11,-24],[11,-24]].map(([x,y])=>ol([[x-8,y],[x,y+5],[x+8,y]],1.8)).join('');
-const henFaceF=look=>sh([[-27,-176],[-31,-206],[-25,-236],[0,-246],[25,-236],[31,-206],[27,-176],[0,-188]],INK)+sh([[-24,-180],[-28,-206],[-22,-233],[0,-242],[22,-233],[28,-206],[24,-180],[0,-191]],'#1b2b45')+br([[-23,-222],[0,-229],[23,-222]],1.5,'#5a6270')+br([[0,-229],[3,-212],[1,-200]],1.4,'#5a6270')
- +sh([[-17,-180],[-21,-200],[-10,-194],[0,-212],[10,-194],[21,-200],[17,-180],[0,-186]],RED)+br([[-17,-180],[-21,-200],[-10,-194],[0,-212],[10,-194],[21,-200],[17,-180]],2)
- +g(look?'translate(7 -1)':'',[-1,1].map(d=>(look?E(d*19+2,-161,5.2,6.2,INK)+E(d*19+4.2,-163.6,1.8,2.1,'#f2f5ee'):br([[d*28,-157],[d*21,-164],[d*12,-157]],3.8,INK,.45,.4))+sh([[d*2,-138],[d*10,-134],[d*9,-120],[d*3,-122]],RED)+br([[d*2,-138],[d*10,-134],[d*9,-120],[d*3,-122]],1.6)).join('')+po([[-13,-148],[0,-157],[13,-148],[0,-132]],INK)+po([[-10,-148],[0,-154.5],[10,-148],[0,-146]],'#e8bd62')+po([[-9.5,-146.5],[0,-144],[9.5,-146.5],[0,-135]],'#b98a3c'))
- +sh([[-47,-124],[0,-108],[47,-124],[62,-96],[36,-64],[0,-54],[-36,-64],[-62,-96]],'#2b4a68')+sh([[32,-118],[47,-124],[62,-96],[36,-64],[10,-56],[28,-84]],'#1f3850')+br([[-47,-124],[-62,-96],[-36,-64],[0,-54],[36,-64],[62,-96],[47,-124]],2)+br([[-49,-125],[0,-107],[49,-125]],5.6,'#e2dcc6',1,1)+g('translate(0 -80) rotate(38)',po([[-2,-8],[2,-8],[3,20],[-3,20]],'#b08a5a')+po([[-14,-16],[8,-17],[14,-12],[8,-5],[-14,-6]],'#d3dfdf'));
-const warmH=()=>sh([[70,-46],[56,-36],[42,-18],[30,5],[62,6],[76,-14]],WA);
+const henTail=k=>{const p=HF[k];return sh(p,[L,L,'#c6d7db'][k])+clip(cr(p,true,7),sh(p.map(([x,y])=>[x+12,y+13]),M))+ol([...p,p[0]],2.4)};
+const henBody=()=>sh(HB,L)+clip(cr(HB,true,7),sh([[18,-200],[22,-140],[46,-90],[52,-40],[30,10],[110,10],[110,-200]],M)+sh([[66,-110],[72,-50],[50,10],[110,10],[110,-110]],D))+ol([...HB,HB[0]],2.6)+warmH();
+const henWings=()=>[WI,mir(WI)].map((p,i)=>sh(p,i?'#b4cad2':'#c9d9dc')+ol(p,2.4)).join('')+[-1,1].map(d=>ol([[d*84,-58],[d*73,-50],[d*60,-56]],1.8)+ol([[d*82,-40],[d*71,-32],[d*59,-37]],1.8)).join('');
+const henDown=()=>[[-22,-44],[0,-36],[22,-44],[-11,-24],[11,-24]].map(([x,y])=>ol([[x-8,y],[x,y+5],[x+8,y]],1.8)).join('');
+const henCap=()=>sh([[-27,-176],[-31,-206],[-25,-236],[0,-246],[25,-236],[31,-206],[27,-176],[0,-188]],INK)+sh([[-24,-180],[-28,-206],[-22,-233],[0,-242],[22,-233],[28,-206],[24,-180],[0,-191]],'#1b2b45')+br([[-23,-222],[0,-229],[23,-222]],1.5,'#5a6270')+br([[0,-229],[3,-212],[1,-200]],1.4,'#5a6270');
+const henFace=()=>sh([[-17,-180],[-21,-200],[-10,-194],[0,-212],[10,-194],[21,-200],[17,-180],[0,-186]],RED)+br([[-17,-180],[-21,-200],[-10,-194],[0,-212],[10,-194],[21,-200],[17,-180]],2)
+ +[-1,1].map(d=>br([[d*28,-157],[d*21,-164],[d*12,-157]],3.8,INK,.45,.4)+sh([[d*2,-138],[d*10,-134],[d*9,-120],[d*3,-122]],RED)+br([[d*2,-138],[d*10,-134],[d*9,-120],[d*3,-122]],1.6)).join('')+po([[-13,-148],[0,-157],[13,-148],[0,-132]],INK)+po([[-10,-148],[0,-154.5],[10,-148],[0,-146]],'#e8bd62')+po([[-9.5,-146.5],[0,-144],[9.5,-146.5],[0,-135]],'#b98a3c');
+const henBib=()=>sh([[-47,-124],[0,-108],[47,-124],[62,-96],[36,-64],[0,-54],[-36,-64],[-62,-96]],'#2b4a68')+sh([[32,-118],[47,-124],[62,-96],[36,-64],[10,-56],[28,-84]],'#1f3850')+br([[-47,-124],[-62,-96],[-36,-64],[0,-54],[36,-64],[62,-96],[47,-124]],2)+br([[-49,-125],[0,-107],[49,-125]],5.6,'#e2dcc6',1,1)+g('translate(0 -80) rotate(38)',po([[-2,-8],[2,-8],[3,20],[-3,20]],'#b08a5a')+po([[-14,-16],[8,-17],[14,-12],[8,-5],[-14,-6]],'#d3dfdf'));
+const warmH=()=>op(sh([[73,-34],[62,-27],[52,-14],[46,5],[62,5],[77,-13]],WA),.8);
 const hoop=(y,a,w=4)=>br([[-a,y],[0,y-10],[a,y]],3.2,BB2,1,1)+cane([[-a,y],[0,y+9],[a,y]],w-.4);
 const leaf=(p,wd)=>{const c=cr(p,false,8),n=c.length,w=u=>u<.62?wd*(.3+.7*Math.sin(u/.62*Math.PI/2)):wd*Math.pow(Math.max(0,Math.cos((u-.62)/.38*Math.PI/2)),.72),at=(i,d)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(n-1,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1,z=w(i/(n-1))*d;return [c[i][0]-(b[1]-a[1])/h*z,c[i][1]+(b[0]-a[0])/h*z]},side=d=>[0,.18,.36,.54,.7,.84,.94,1].map(u=>at(Math.round(u*(n-1)),d));return cane(side(1),3.2,'#a0955f')+cane(side(-1),3.2,'#a0955f')+[.46,.74].map(u=>{const i=Math.round(u*(n-1));return cane([at(i,1),[c[i][0],c[i][1]+4],at(i,-1)],2.4,'#857c55')}).join('')};
 const both=f=>()=>f(1)+f(-1);
@@ -118,29 +126,99 @@ const filled=(yc,q)=>{const e=[[-240,yc+4],[-160,yc-5],[-90,yc+6],[-30,yc-5],[30
 // ---- the lantern, the only light
 const lit=()=>sh([[-92,4],[-58,-10],[-6,-14],[52,-10],[88,3],[60,17],[4,23],[-56,18]],WB)+sh([[-54,4],[-26,-6],[6,-8],[38,-4],[54,4],[30,12],[-2,15],[-34,12]],WA);
 const lamp=()=>(E(0,3,24,5,'#8d8f86')+po([[-21,3],[-18,-66],[18,-66],[21,3]],'#2b2430')+po([[-16.5,-5],[-14.5,-60],[-1.6,-60],[-1.8,-5]],'#f0cf86')+po([[1.8,-5],[1.6,-60],[14.5,-60],[16.5,-5]],'#e2b565')+sh([[-9,-8],[-10,-26],[-5,-40],[0,-46],[6,-38],[10,-24],[9,-8]],'#f9e9bd')+po([[-1.6,-5],[-1.4,-60],[1.4,-60],[1.6,-5]],'#2b2430')+br([[-17,-34],[17,-34]],2.2,'#2b2430',1,1)+po([[-23,-64],[-19,-71],[19,-71],[23,-64]],'#2b2430')+sh([[-22,-69],[-14,-78],[0,-81],[13,-78],[22,-69],[8,-68],[-9,-68]],'#dfe7e2'));
-// ---- how far they are at `s` of the session, drawn round 356,700
-const at=s=>({frame:part(s,-.05,.34),fill:part(s,.36,.92),face:s>=.88,done:s>=.95}),FX=438,FZ=.9,HX=278,HZ=1.13;
-const foxTop=u=>mix(12,-372,u),henTop=u=>mix(12,-206,u); // how high the snow stands in each
-/** The rooster is ready first and gets its face first, so that the last stretch is not without one. */
-function pair(s){const {frame,fill,face,done}=at(s),yf=foxTop(fill),yh=henTop(fill);let a='',b='';
+// ---- the work, step by step, drawn round 356,700. Whatever stands in a row below is what the picture shows at that step
+const FX=438,FZ=.9,HX=278,HZ=1.13;
+/** How many canes of FR and HR2 stand: first a ring on the ground, then what stands on it, then what ties it together, from the bottom up. */
+const FOX=[0,1,3,5,7,8,10,12,15],HEN=[0,1,3,5,7,8,10,11,11],LAST=FOX.length-1;
+/** From LAST on: how high the snow stands in the bodies. Each is packed whole before the next part begins. */
+const FOXUP=[12,-46,-96,-146,-206],HENUP=[12,-36,-72,-106,-140,-172,-206],up=(L,i)=>L[Math.max(0,Math.min(L.length-1,i-LAST))];
+/** From which step on a part is of snow, and what is put on it at the end. */
+const ON={head:13,headUp:14,ears:15,tails:16,henTails:[16,15,15],wings:15,henFace:17,foxEyes:17,henCap:18,henBib:18,foxRed:18,foxBib:19,foxRice:19};
+const step=s=>Math.round(s*STEPS);
+const at=s=>{const i=step(s);return {canes:[FOX,HEN].map(L=>L[Math.min(LAST,i)]),snow:i>LAST,white:i>=ON.tails,hen:i>=ON.henBib,fox:i>=ON.foxRice}};
+function pair(i){const {canes:[nf,nh]}=at(i/STEPS),yf=up(FOXUP,i),yh=up(HENUP,i),has=k=>i>=ON[k];
+ const bars=(R,n,a,b)=>R.slice(a,Math.max(a,Math.min(n,b))).map(q=>q()).join(''),tie=([x,y])=>po([[x-4,y-3],[x+3,y-5],[x+5,y+3],[x-3,y+5]],'#6b3f39'),ties=p=>i<LAST?'':p.flatMap(([x,y])=>[[-x,y],[x,y]]).map(tie).join('');
  // the tails stand behind the rest
- const bars=R=>{const n=Math.round(frame*R.length),t=R.length-3;return [...Array(R.length).keys()].sort((x,y)=>(y>=t)-(x>=t)).filter(i=>i<n).map(i=>R[i]()).join('')},tie=([x,y])=>po([[x-4,y-3],[x+3,y-5],[x+5,y+3],[x-3,y+5]],'#6b3f39'),ties=p=>frame<1?'':p.flatMap(([x,y])=>[[-x,y],[x,y]]).map(tie).join('');
- if(done)a=foxF()+warmF()+bibF()+foxFace();else a=bars(FR)+ties([[84,-42],[76,-88],[62,-134],[29,-81],[27,-126],[30,-33]])+(fill>0?filled(yf,foxF()+warmF())+rim(FT4,yf):'');
- if(face)b=henF()+warmH()+henFaceF();else b=bars(HR2)+ties([[86,-42],[78,-88],[44,-128],[26,-81],[29,-33]])+(fill>0?filled(yh,henF()+warmH())+rim(HT4,yh):'');
+ let a=has('tails')?foxTails(3):bars(FR,nf,12,15);
+ a+=yf<-200?foxBody():bars(FR,nf,0,8)+ties([[84,-42],[76,-88],[62,-134],[29,-81],[27,-126],[30,-33]])+(yf<0?filled(yf,foxBody())+rim(FT4,yf):'');
+ a+=has('ears')?FT2(foxEars()):bars(FR,nf,10,12);
+ a+=has('headUp')?FT2(foxHead()):bars(FR,nf,8,10)+(has('head')?FT2(filled(-238,foxHead())+rim(FT4,-238)):'');
+ if(has('foxBib'))a+=bibF();
+ a+=FT2((has('foxEyes')?foxEyes():'')+(has('foxRed')?foxRed():'')+(has('foxRice')?foxRice():''));
+ let b=[0,1,2].map(k=>i>=ON.henTails[k]?henTail(k):bars(HR2,nh,8+k,9+k)).join('');
+ b+=yh<-200?henBody():bars(HR2,nh,0,8)+ties([[86,-42],[78,-88],[44,-128],[26,-81],[29,-33]])+(yh<0?filled(yh,henBody())+rim(HT4,yh):'');
+ b+=(has('wings')?henWings():'')+(has('henFace')?henDown():'')+(has('henCap')?henCap():'')+(has('henFace')?henFace():'')+(has('henBib')?henBib():'');
  return g(`translate(${FX} ${Y}) scale(${FZ}) rotate(-5)`,a)+g(`translate(${HX} ${Y+6}) scale(${HZ}) rotate(6)`,b)}
-/** The two at work: he on the right, she on the left. */
-function crew(s){const {frame,fill,face,done}=at(s),HE=592,SHE=136,m=Math.round(frame*FR.length),k=Math.round(frame*HR2.length);let q='';
- const lump=(x,y)=>T(x,y,1.1,sh([[-14,4],[-10,-10],[2,-14],[13,-7],[14,6],[0,10]],L)+ol([[-14,4],[-10,-10],[2,-14],[13,-7]],2));
- // first what lies ready on the ground: canes, then a basket of snow
- if(fill<=0)q+=g('translate(236 748) rotate(-3)',[0,1,2,3].slice(0,Math.max(1,4-Math.floor(frame*3.4))).map(i=>cane([[-58+i*5,-i*7],[52-i*4,-i*7+2]],5,i%2?'#a89a66':BB)).join(''));
- else if(!done)q+=T(222,YY+11,.8,op(E(0,2,36,7,'#4b7089'),.6)+sh([[-27,-34],[-18,-50],[2,-56],[20,-49],[28,-34],[0,-28]],L)+sh([[8,-54],[20,-49],[28,-34],[6,-30]],M)+sh([[-30,-36],[30,-36],[25,-6],[14,2],[-14,2],[-25,-6]],'#8c7a52')+br([[-31,-36],[0,-32],[31,-36]],5,'#b3a06c',1,1)+[-18,-7,5,16].map(a=>br([[a*1.2,-33],[a,0]],1.6,'#5e5136',1,1)).join('')+[-24,-13].map(a=>br([[-28,a],[0,a+4],[28,a]],1.6,'#5e5136',1,1)).join('')+br([[-31,-36],[0,-32],[31,-36],[25,-6],[14,2]],2));
- if(fill<=0){const up=m>7&&m<14?46:0,c=up?[136,-300]:[128,-150],h=k>6?-250:-140;if(up)q+=box(HE,up);
-  q+=g(up?`translate(0 ${-up})`:'',his(HE,YY,-1,3,c,[c[0]-10,c[1]+16],{nod:up?-8:12},cane(up?[[140,-250],[148,-310],[182,-352],[220,-362]]:[[96,-132],[150,-150],[196,-196],[214,-250]],7)))+hers(SHE,YY,1,3,[104,h],cane([[80,h+30],[104,h],[138,h-26],[160,h-66]],6),k>6?-3:5)}
- else if(!done){const up=fill>.5?46:0,h=-Math.min(286,Math.max(110,(YY-(Y+henTop(fill)))/.6*.92));if(up)q+=box(HE,up);
-  q+=shade(HE,YY+2,52,9,.6)+g(`translate(${HE} ${YY-up}) scale(-.6 .6)`,builder(up?-58:-20,1,[84,up?-280:-240]))+(face?hers(SHE,YY,1,2,[72,-226],'',-3):hers(SHE,YY,1,3,[104,h],lump(114,h-14),h<-200?-4:5))}
- // all is done, they look at it
- else q+=g(`translate(${HE} 742) scale(-.6 .6)`,g('translate(100 6) rotate(92) translate(-222 0)',shovel())+hisWalk({rest:1,nod:-6}))+hers(SHE,YY,1,2,[72,-226],'',-3);
+// where a point of the fox or of the rooster lies for the two who build them, so that their hands are where the work is
+const turned=([x,y],a)=>{const r=a*Math.PI/180;return [x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)]};
+const seen=([x,y])=>[(366+.86*(x-356)-364)/.82+364,(532+.86*(y-700)-574)/.82+744];
+const onFox=(x,y)=>{if(y<-190){const [u,v]=turned([x,y+190],-8);x=u;y=v-190}const [u,v]=turned([x,y],-5);return seen([FX+u*FZ,Y+v*FZ])};
+const onHen=(x,y)=>{const [u,v]=turned([x,y],6);return seen([HX+u*HZ,Y+6+v*HZ])};
+const lump=(x,y,z=1.1)=>T(x,y,z,sh([[-14,4],[-10,-10],[2,-14],[13,-7],[14,6],[0,10]],L)+ol([[-14,4],[-10,-10],[2,-14],[13,-7]],2));
+/** A basket, `full` of snow from 0 to 1. */
+const basket=full=>(full?sh([[-27,-34],[-18,-36-14*full],[2,-38-18*full],[20,-37-12*full],[28,-34],[0,-28]],L)+sh([[8,-37-17*full],[20,-37-12*full],[28,-34],[6,-30]],M):E(0,-36,28,4.5,'#5e5136'))+sh([[-30,-36],[0,-31],[30,-36],[25,-6],[14,2],[-14,2],[-25,-6]],'#8c7a52')+br([[-31,-36],[0,-32],[31,-36]],5,'#b3a06c',1,1)+[-18,-7,5,16].map(a=>br([[a*1.2,-33],[a,0]],1.6,'#5e5136',1,1)).join('')+[-24,-13].map(a=>br([[-28,a],[0,a+4],[28,a]],1.6,'#5e5136',1,1)).join('')+br([[-31,-36],[25*-1,-6],[-14,2],[14,2],[25,-6],[31,-36]],2);
+const brushOf=(a,k)=>g(`rotate(${a})`,br([[-30,0],[84,0]],7,INK,1,1)+br([[-29,0],[83,0]],4.4,'#a98a55',1,1)+sh([[82,-5],[96,-6],[112,0],[96,6],[82,5]],k)+br([[82,-5],[96,-6],[112,0],[96,6],[82,5]],1.6));
+const BOX=46;
+/** He at his work, his hand on `t`. `on` is how high he stands, `x` where, when it is not an arm's length away. */
+const heAt=(t,{on=0,x=t[0]+70,nod=0,hold='',low=34,grip=60}={})=>{const h=[(x-t[0])/.6,(t[1]-(YY-on))/.6];return (on?box(x,on):'')+his(x,YY-on,-1,0,h,[h[0]-14,h[1]+low],{nod,t:grip},hold&&g(`translate(${f(h[0])} ${f(h[1])})`,hold))};
+const heDown=(t,x=t[0]+64)=>shade(x,YY+2,60,9,.6)+g(`translate(${f(x)} ${YY}) scale(-.6 .6)`,heKneel([(x-t[0])/.6,(t[1]-YY)/.6],''));
+/** With the shovel: its blade is over `t`, and tilts as much as that takes. */
+const heDigs=(t,{on=0,x=t[0]+150,load=1}={})=>{const X=(x-t[0])/.6,V=(t[1]-(YY-on))/.6,hx=92,c=Math.min(1,(X-hx)/184),w=184*Math.sqrt(1-c*c),hy=[V+w,V-w].sort((p,q)=>Math.abs(p+235)-Math.abs(q+235))[0];
+ return (on?box(x,on):'')+shade(x,YY+2,52,9,.6)+g(`translate(${f(x)} ${YY-on}) scale(-.6 .6)`,builder(Math.atan2(V-hy,X-hx)*180/Math.PI,load,[hx,hy]))};
+const sheAt=(t,{on=0,x=t[0]-66,nod=0,hold=''}={})=>{const h=[(t[0]-x)/.6,(t[1]-(YY-on))/.6];return (on?box(x,on):'')+hers(x,YY-on,1,0,h,hold&&hold(...h),nod)};
+const sheDown=(t,{x=t[0]-62,prop=''}={})=>shade(x,YY+2,60,9,.6)+g(`translate(${f(x)} ${YY}) scale(.6)`,sheKneel([(t[0]-x)/.6,(t[1]-YY)/.6],prop&&prop((t[0]-x)/.6,(t[1]-YY)/.6)));
+const patting=(x,y)=>lump(x+12,y-6,1.5);
+/** The two at work: he on the right at the fox, she on the left at the rooster. */
+const HIS=[
+ ()=>his(592,YY,-1,3,[128,-150],[118,-134],{nod:4},cane([[96,-132],[150,-150],[196,-196],[214,-250]],7)),
+ ()=>heDown(onFox(80,-2)),
+ ()=>heAt(onFox(56,-160),{x:580}),
+ ()=>heDown(onFox(83,-44)),
+ ()=>heAt(onFox(62,-134)),
+ ()=>heAt(onFox(47,-178)),
+ ()=>heAt(onFox(76,-226),{on:BOX,nod:-3}),
+ ()=>heAt(onFox(60,-268),{on:BOX,nod:-6}),
+ ()=>heAt(onFox(122,-120),{x:606,nod:4}),
+ ()=>heDown(onFox(74,-40)),
+ ()=>heDigs(onFox(14,-114)),
+ ()=>heDigs(onFox(14,-164)),
+ ()=>heDigs(onFox(10,-214)),
+ ()=>heDigs(onFox(14,-258),{on:BOX}),
+ ()=>heAt(onFox(72,-236),{on:BOX,nod:-3}),
+ ()=>heAt(onFox(58,-296),{on:BOX,nod:-8}),
+ ()=>heAt(onFox(122,-120),{x:606,nod:4}),
+ ()=>heAt(onFox(88,-206),{on:BOX,nod:-3,x:578,hold:brushOf(-8,INK)}),
+ ()=>heAt(onFox(106,-232),{on:BOX,nod:-4,x:582,hold:brushOf(-22,RED)}),
+ ()=>shade(592,YY+2,52,9,.6)+g(`translate(592 742) scale(-.6 .6)`,g('translate(100 6) rotate(92) translate(-222 0)',shovel())+hisWalk({rest:1,nod:-6}))];
+const HERS=[
+ ()=>hers(136,YY,1,3,[104,-140],cane([[80,-110],[104,-140],[138,-166],[160,-206]],6),5),
+ ()=>sheDown(onHen(-74,-2)),
+ ()=>sheAt(onHen(-60,-114)),
+ ()=>sheDown(onHen(-86,-42)),
+ ()=>sheAt(onHen(-46,-126)),
+ ()=>sheAt(onHen(-37,-162),{nod:-3}),
+ ()=>sheAt(onHen(-90,-122),{x:136}),
+ ()=>sheAt(onHen(-78,-88)),
+ ()=>sheAt([198,612],{x:140,nod:5,hold:(x,y)=>T(x+22,y+26,1.5,basket(1))}),
+ ()=>sheDown(onHen(-74,-44),{prop:patting}),
+ ()=>sheDown(onHen(-70,-80),{prop:patting}),
+ ()=>sheAt(onHen(-58,-112),{hold:patting,nod:5}),
+ ()=>sheAt(onHen(-38,-146),{hold:patting}),
+ ()=>sheAt(onHen(-26,-178),{hold:patting,nod:-3}),
+ ()=>sheAt(onHen(-22,-196),{on:BOX,hold:patting}),
+ ()=>sheAt(onHen(-92,-92),{x:134,nod:3}),
+ ()=>sheAt(onHen(-78,-196),{x:138,nod:-8}),
+ ()=>sheAt(onHen(-30,-150),{on:BOX,nod:4}),
+ ()=>sheAt(onHen(-29,-204),{on:BOX}),
+ ()=>hers(136,YY,1,2,[72,-226],'',-3)];
+/** What lies ready on the ground gets less while they work: canes, then two baskets of snow. The shovel lies there until he takes it. */
+const CANES=[12,11,10,8,6,5,3,1,0],SNOW=[1,.8,.55,.3,1,.8,.5,.2,0,0,0,0];
+function ground(i){let q='';
+ if(i<LAST)q+=g('translate(236 748) rotate(-3)',[...Array(CANES[i]).keys()].map(k=>cane([[-58+(k*7)%11,-Math.floor(k/3)*7-(k%3)*4+4],[50-(k*5)%9,-Math.floor(k/3)*7-(k%3)*4+6]],5,k%2?'#a89a66':BB)).join(''));
+ if(i>LAST)q+=T(278,YY+13,.8,op(E(0,2,36,7,'#4b7089'),.6)+basket(SNOW[Math.min(SNOW.length-1,i-LAST-1)]));
+ if((i<10||i>13)&&i!==19)q+=op(E(442,YY+13,54,5,'#4b7089'),.5)+g(`translate(396 ${YY+9}) rotate(2) scale(.45 .34)`,shovel());
  return q}
+const crew=i=>ground(i)+(i<STEPS?HIS[i]()+HERS[i]():'');
 const garden=s=>{let v=sky('#0c1c37','#1f4766','#6f9bad',400);
  v+=sh([[330,330],[420,292],[500,262],[560,250],[620,262],[727,240],[727,460],[330,460]],'#3c6a85');
  v+=sh([[-20,300],[50,268],[104,238],[160,221],[214,219],[262,233],[302,254],[344,262],[396,270],[452,296],[540,318],[640,322],[727,316],[727,480],[-20,480]],'#1d425f');
@@ -173,15 +251,15 @@ const cupIn=(x,y)=>po([[x-13,y-18],[x+13,y-18],[x+9.5,y+4],[x-9.5,y+4]],INK)+po(
 const circle=(x,y,r,n=40)=>[...Array(n+1)].map((_,i)=>[x+Math.cos(i/n*6.28319)*r,y+Math.sin(i/n*6.28319)*r]);
 // a line of light along the back of his cap, or black would stand on black
 const CAPLIGHT=g('translate(0 -210) rotate(5) translate(-176 -494)',br([[146,442],[137,396],[136,348],[152,339],[180,346]],2.2,'#7f98a8',.7,.4));
-/** The whole picture at `s` of the session. */
-function room(s){const X=364,Yc=322,RR=286,end=s>=1;let q=`<rect width="${W}" height="${H}" fill="#162238"/>`;
+/** The whole picture at `s` of the session. `gone` is the moment between the last two: nobody is outside any more, and nobody inside yet. */
+function room(s,gone=false){const X=364,Yc=322,RR=286,end=s>=1&&!gone;let q=`<rect width="${W}" height="${H}" fill="#162238"/>`;
  seed(4);for(let i=0;i<70;i++){const x=rr(0,727),y=rr(0,640);q+=br([[x,y],[x+rr(10,46),y+rr(-2,2)]],1.2,'#1f2f49',.2,.2)}
  let v=garden(s);
- v+=op(E(368,532,186,13,'#5d8299'),.5)+g('translate(364 560) scale(.9)',lit())+g('translate(366 532) scale(.86) translate(-356 -700)',pair(s))+g('translate(364 560) scale(.86)',lamp());
- if(!end)v+=g('translate(364 574) scale(.82) translate(-364 -744)',crew(s));
+ v+=op(E(368,532,186,13,'#5d8299'),.5)+g('translate(364 560) scale(.9)',lit())+g('translate(366 532) scale(.86) translate(-356 -700)',pair(step(s)))+g('translate(364 560) scale(.86)',lamp());
+ v+=g('translate(364 574) scale(.82) translate(-364 -744)',crew(step(s)));
  // a pine branch from above, heavier with snow the longer it snows
  v+=pine();
- v+=flakes(170,90210,[[290,400,70],[430,370,90],[366,480,110]],640,1.05);
+ v+=flakes(170,90210,[[290,400,70],[430,370,90],[366,480,110],[186,390,46],[544,362,52]],640,1.05);
  q+=E(X,Yc,RR+17,RR+17,INK)+E(X,Yc,RR+14,RR+14,'#5a4043')+E(X-2,Yc-3,RR+6,RR+6,'#7a5a50')+clip(circle(X,Yc,RR),v)+br(circle(X,Yc,RR),4,INK,1,1);
  // floor: straw mats, the light of the snow lying on them
  q+=po([[0,622],[727,620],[727,640],[0,642]],'#43313a')+po([[0,622],[727,620],[727,625],[0,627]],'#6a5050')+po([[0,641],[727,639],[727,836],[0,836]],'#33484f')+sh([[150,672],[260,652],[364,648],[470,652],[580,672],[640,720],[600,770],[364,784],[130,770],[90,720]],'#55707a')+sh([[210,682],[364,664],[520,682],[560,722],[500,760],[364,768],[230,760],[168,722]],'#637e86');
@@ -197,6 +275,6 @@ function room(s){const X=364,Yc=322,RR=286,end=s>=1;let q=`<rect width="${W}" he
  else q+=cup(232,Y+2)+cup(496,Y+2);
  return q}
 module.exports={room,STEPS,at};
-if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+1).keys()],b=await chromium.launch();
+if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+2).keys()],b=await chromium.launch();
  await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const i=Q.shift();
-  await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(i/STEPS)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`})}}));await b.close()})();
+  await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(Math.min(1,i/STEPS),i>STEPS)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`})}}));await b.close()})();

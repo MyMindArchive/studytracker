@@ -105,7 +105,8 @@ function hanabi(x,y,r,sd,[glow,line,heart]){srand(sd);const n=Math.round(14+r*.2
  for(let i=0,m=Math.round(n*.5);i<m;i++){const a=(i+.5)/m*6.283;core+=`M${at(a,r*.13)}L${at(a,r*rr(.27,.33))}`}
  const w=Math.max(.9,r*.028);return rg(x,y+r*.06,r*1.45,line,.34)+cl(far,line,w,'opacity=".8"')+cl(near,glow,w)+cl(core,heart,w*1.5)+cl(mid,heart,w*2.1)+cl(tip,glow,w*2.5)}
 /** one on its way up, and what the water gives back of the light */
-const rocket=(x,y,h)=>cl(`M${x} ${y}q${f(h*.05)} ${f(-h*.3)} ${f(-h*.02)} ${f(-h*.55)}t${f(-h*.03)} ${f(-h*.38)}`,'#C98F4E',1,'opacity=".75"')+rg(x-h*.05,y-h*.95,7,'#FFCF72',.8)+cl(`M${f(x-h*.05)} ${f(y-h*.95)}h.1`,'#FFF3D0',2.4);
+// a rocket that has climbed `h`, and drifted `lean` to the left on its way
+const rocket=(x,y,h,lean=h*.05)=>cl(`M${x} ${y}Q${f(x-lean*.2)} ${f(y-h*.55)} ${f(x-lean)} ${f(y-h*.95)}`,'#C98F4E',1,'opacity=".75"')+rg(x-lean,y-h*.95,7,'#FFCF72',.8)+cl(`M${f(x-lean)} ${f(y-h*.95)}h.1`,'#FFF3D0',2.4);
 const glints=list=>cl(list.map(([x,y,w])=>`M${x} ${y}q${f(w/4)} -1.2 ${f(w/2)} 0t${f(w/2)} 0`).join(''),'#FFD98A',1.1,'opacity=".85"');
 const GOLD=['#FFE9B0','#F7B75E','#F0785A'],BLUE=['#DCE6FF','#8FA9E8','#FFD98A'];
 const OILED=[['#c9742f','#efb468'],['#2f5f8f','#8fb6d2'],['#d6a13c','#f3d793'],['#efe2bd','#c79a62'],['#7a5a96','#c5b0d8']];

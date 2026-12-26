@@ -43,6 +43,8 @@ interface TimerState {
   /** wall clock ms at which the current block ends (running only) */
   endsAt: number | null;
   remainingAtPause: number;
+  /** minutes were added to this block: how far its picture was then, and the seconds that were left after it */
+  added: { share: number; left: number } | null;
   blockStartedAt: string | null;
   /** seconds accumulated in previous run segments of this block */
   elapsedBefore: number;
@@ -51,7 +53,7 @@ interface TimerState {
   cycleId: string | null;
   round: number;
   askedTagThisRun: boolean;
-  /** the last run went all the way, and no other has begun since: the timer's picture may show what came of it */
+  /** the last run went all the way, and no other has begun since, a break after it included: the timer's picture shows what came of it */
   finished: boolean;
 
   abortPrompt: boolean;
@@ -98,7 +100,12 @@ interface TimerState {
   elapsed(): number;
   /** seconds the clock face shows: time left, or time counted for a count-up */
   shown(): number;
+  /** how far the work of this block is, 0 to 1. More minutes make it slower from here on, and never take back what is done */
+  done(): number;
 }
+
+/** The break after a single countdown: the session is saved, so whatever comes next may cut it short. */
+const resting = (s: Pick<TimerState, "mode" | "blockKind">) => s.mode === "single" && s.blockKind !== "work";
 
 let beat: ReturnType<typeof setTimeout> | null = null;
 
@@ -108,10 +115,10 @@ export const useTimer = create<TimerState>((set, get) => {
     beat = null;
   };
 
-  /** Cycles are left out: a round is short, and half a cycle cannot be picked up again. */
+  /** Cycles are left out: a round is short, and half a cycle cannot be picked up again. So are breaks: there is nothing to log. */
   const noteClock = () => {
     const s = get();
-    if (s.phase === "idle" || s.mode === "cycle" || s.blockStartedAt === null) return;
+    if (s.phase === "idle" || s.mode === "cycle" || s.blockKind !== "work" || s.blockStartedAt === null) return;
     keepClock({ startedAt: s.blockStartedAt, mode: s.mode, nodeId: s.nodeId, plannedSeconds: s.plannedSeconds, elapsed: s.elapsed() });
   };
 
@@ -159,11 +166,12 @@ export const useTimer = create<TimerState>((set, get) => {
   let heldCheckIn: Session | null = null;
   const askHowFar = (saved: Session) => {
     if (saved.node_id === null || saved.actual_seconds < 1) return;
-    if (get().phase === "idle") set({ checkIn: saved });
-    else if (get().mode === "cycle") heldCheckIn = saved;
+    const s = get();
+    if (s.phase === "idle" || resting(s)) set({ checkIn: saved });
+    else if (s.mode === "cycle") heldCheckIn = saved;
   };
 
-  const beginBlock = (kind: BlockKind, seconds: number) => {
+  const beginBlock = (kind: BlockKind, seconds: number, finished = false) => {
     const now = Date.now();
     set({
       phase: "running",
@@ -171,10 +179,11 @@ export const useTimer = create<TimerState>((set, get) => {
       plannedSeconds: seconds,
       endsAt: now + seconds * 1000,
       remainingAtPause: 0,
+      added: null,
       blockStartedAt: new Date(now).toISOString(),
       elapsedBefore: 0,
       runningSince: now,
-      finished: false,
+      finished,
     });
     startTicker();
   };
@@ -263,8 +272,11 @@ export const useTimer = create<TimerState>((set, get) => {
         return;
       }
       if (s.mode === "single") {
-        alertUser("Session complete", `${Math.round(s.plannedSeconds / 60)} minutes logged.`);
-        goIdle(true);
+        const rest = useApp.getState().settings.single_break_minutes;
+        alertUser("Session complete", `${Math.round(s.plannedSeconds / 60)} minutes logged.${rest > 0 ? ` Break: ${rest} min` : ""}`);
+        if (rest <= 0) return goIdle(true);
+        dropClock(s.blockStartedAt);
+        beginBlock("break", rest * 60, true);
         return;
       }
       // cycle: break or finish
@@ -277,6 +289,11 @@ export const useTimer = create<TimerState>((set, get) => {
       const mins = isLong ? s.cycle.longBreakMinutes : s.cycle.breakMinutes;
       alertUser("Work block done", isLong ? `Long break: ${mins} min` : `Break: ${mins} min`);
       beginBlock(isLong ? "longbreak" : "break", Math.max(1, Math.round(mins * 60)));
+      return;
+    }
+    if (s.mode === "single") {
+      alertUser("Break over", "Ready for the next session.");
+      goIdle(true);
       return;
     }
     // break finished -> next work round
@@ -296,6 +313,7 @@ export const useTimer = create<TimerState>((set, get) => {
     plannedSeconds: 25 * 60,
     endsAt: null,
     remainingAtPause: 0,
+    added: null,
     blockStartedAt: null,
     elapsedBefore: 0,
     runningSince: null,
@@ -350,6 +368,7 @@ export const useTimer = create<TimerState>((set, get) => {
           blockStartedAt: r.startedAt,
           elapsedBefore: r.elapsed,
           remainingAtPause: Math.max(0, r.plannedSeconds - r.elapsed),
+          added: null,
           endsAt: null,
           runningSince: null,
           askedTagThisRun: false,
@@ -378,7 +397,8 @@ export const useTimer = create<TimerState>((set, get) => {
     startFor(nodeId) {
       const s = get();
       const app = useApp.getState();
-      if (s.phase === "idle") {
+      if (s.phase === "idle" || resting(s)) {
+        if (s.phase !== "idle") goIdle(true);
         set({ nodeId, untagged: false });
         get().start();
       } else if (s.nodeId !== nodeId) {
@@ -425,6 +445,7 @@ export const useTimer = create<TimerState>((set, get) => {
       const s = get();
       if (s.phase === "idle" || s.mode === "countup") return;
       const add = minutes * 60;
+      set({ added: { share: s.done(), left: s.remaining() + add } });
       if (s.phase === "running" && s.endsAt !== null) set({ endsAt: s.endsAt + add * 1000, plannedSeconds: s.plannedSeconds + add });
       else set({ remainingAtPause: s.remainingAtPause + add, plannedSeconds: s.plannedSeconds + add });
     },
@@ -434,8 +455,8 @@ export const useTimer = create<TimerState>((set, get) => {
       stopAlarm();
       if (s.phase === "idle") return;
       if (s.blockKind !== "work") {
-        // aborting a break just ends the cycle; nothing to credit
-        goIdle();
+        // aborting a break just ends the cycle, or the rest after a countdown; nothing to credit
+        goIdle(s.finished);
         return;
       }
       if (s.phase === "running") get().pause();
@@ -459,6 +480,10 @@ export const useTimer = create<TimerState>((set, get) => {
       const s = get();
       stopAlarm();
       if (s.blockKind === "work") return;
+      if (s.mode === "single") {
+        goIdle(true);
+        return get().start();
+      }
       clearTicker();
       set({ round: s.round + 1 });
       beginBlock("work", Math.max(1, Math.round(s.cycle.workMinutes * 60)));
@@ -515,6 +540,12 @@ export const useTimer = create<TimerState>((set, get) => {
       return s.elapsedBefore;
     },
 
+    done() {
+      const s = get();
+      const { share, left } = s.added ?? { share: 0, left: s.plannedSeconds };
+      return Math.min(1, Math.max(0, 1 - (1 - share) * (s.remaining() / Math.max(1, left))));
+    },
+
     shown() {
       const s = get();
       return s.mode === "countup" ? Math.min(COUNTUP_MAX_SECONDS, s.elapsed()) : s.remaining();
@@ -525,6 +556,7 @@ export const useTimer = create<TimerState>((set, get) => {
 if (typeof window !== "undefined") {
   // A running clock lives in this page only, so leaving it asks first.
   window.addEventListener("beforeunload", (e) => {
-    if (useTimer.getState().phase !== "idle") e.preventDefault();
+    const s = useTimer.getState();
+    if (s.phase !== "idle" && !resting(s)) e.preventDefault();
   });
 }

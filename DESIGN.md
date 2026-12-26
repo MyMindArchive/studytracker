@@ -156,6 +156,7 @@ data to show: they are the table of contents of that page.
   * *The words stand on the picture.* Clouds lay under them once, as on a folding screen, and hid the season. Without them the picture has to leave
     room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
     Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
+    That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the number and the two signs stand clear of the line and the headline.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
@@ -187,19 +188,23 @@ data to show: they are the table of contents of that page.
     * *At the end there is a sword.* Then the hot steel gives no more light, so the wall and the two of them get darker, and the blade is the brightest thing in the room; before, the moon and her
       tails were. It stands on the block with its point to the ceiling, the hammer is on the floor and nobody strikes, also when a count-up runs on past its
       goal. The picture stays after the clock has stopped, until the next session begins: it used to jump back to a cold start in the moment of success. (Norman)
+      A countdown now has a break of five minutes after it, and all skins keep the finished picture through it. The bell says stop, and the picture is what there is to look at while you do.
     * *Timer on a summer night, the river festival.* The same two have the night off. They sit on a deck over the river with things from the stalls, and the session opens
       one firework after the other, each in its own colour and with its light on the water: small and plain ones low in the sky first, then the higher and rarer. The middle stays empty, a
       rocket climbs into it from 92 percent on, and the largest opens at the goal, in front of whoever got there, and hangs down like a willow. It waits until the
       question about the task is answered. Nothing moves in between, because fireworks that went off all the time would pull the eye from the work. She has three tails in both scenes: seen from behind they are
       still three clear shapes, and more of them ran together. (Arnheim, Edwards)
     * *Timer on a winter night, the round window.* We sit in a dark room with a kettle and two empty cushions, and look out through a round window, as in the temple Genko-an.
-      Outside the same two build a rooster and a fox of snow, side by side. The rooster is him, with his cap and his hammer, and the fox is her. The session is the building: a frame of
-      bamboo, snow from the ground up, the face of the rooster at 90 percent, that of the fox at 95. At the goal they come in from the cold and drink tea in front of what they made. The end is
-      the one moment in which the room changes, so nothing has to flash. (Norman)
+      Outside the same two build a rooster and a fox of snow, side by side. The rooster is him, with his cap and his hammer, and the fox is her. At the goal they come in from the cold and drink tea in front of what they made: first the garden is
+      empty, then they sit in the room, so there are never four of them. The end is the one moment in which the room changes, so nothing has to flash. (Norman)
+    * *A thing is built from the ground up, and somebody builds it.* Before the clock starts nothing stands there but a heap of canes. The frame is up at 40 percent, and the heap gets smaller by what
+      stands. Then comes the snow, and a part is packed whole before the next one begins: body, head, ears and wings, tails. The faces come at 85 percent, the cap and the bib at 90, the bib of the fox
+      at 95. In every step the hands of the two are on the part that is new, and what they need for it, the basket with snow or the brush, is with them. In the first version the snow rose like water in a glass, and
+      ears, face and red marks were there all at once. Minutes added to a running session take back nothing that stands.
     * *The pair leads, and the view behind it helps.* A garden wall, the town, a pagoda and a wooded hill, each layer calmer than the one before it. The wall is dark, so that the snow stands out. The windows
       of the town light up with the session, but behind the bamboo only once the snow has covered it. In the drafts the hill carried the large character of Mount Daimonji: it was
       the only sign in the picture, and the eye went there and not to the pair. (Arnheim)
-    * *Twenty steps, and still in between.* A new step comes up in two seconds over the one before it. Each is a file of its own that loads one step ahead, so the first look costs the room alone.
+    * *Twenty steps, and still in between.* A new step comes up in less than two seconds over the one before it, which stays until the new one is there. Each is a file of its own that loads one step ahead, so the first look costs the room alone.
     * *Inbox, the entrance.* A session without a task is a parcel in its wrapping cloth: nobody knows yet what is in it. It is as wide as it was long
       in time. An empty shelf is the goal. (Norman)
     * *Dashboard, the folding screen, and the stamp book under it.* Temples stamp a page for whoever has been there. A finished project
@@ -224,7 +229,7 @@ data to show: they are the table of contents of that page.
     a Japanese summer. Hydrangeas are to it what the cherry is to spring. One bush has one colour, and its heads leave room
     for the leaves.
   * *Fireworks on a summer's night.* They belong to summer in Japan, so no other season has them. On the dashboard they go up from the river and open between
-    the pagoda and the decks, where the guests sit and look, and the water gives back a little of the gold. That is the one place where no word stands at any width: under the
+    the pagoda and the decks, where the guests sit and look, and the water right below them gives back a little of the gold. The rocket climbs from the river beside the decks towards the other two. That is the one place where no word stands at any width: under the
     share of all work, beside the next steps. In the garden they open in the gap between two trees, and from the veranda they are seen over the wall. Every
     tree stands in front of them. They took the place of a cloud, and there are fewer fireflies than before, so that one thing leads. They do not move. (Hiroshige)
   * *Nothing grows in the river.* A hydrangea stood in its bend, because the large bushes were placed by hand and only the wild ones were checked. Now whatever grows,

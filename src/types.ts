@@ -234,6 +234,8 @@ export interface Settings {
   timer_mode: TimerMode;
   /** hours a count-up runs towards; reaching it rings once and stops nothing */
   countup_goal_hours: number;
+  /** the break after a single countdown, in minutes; 0 is none */
+  single_break_minutes: number;
   cycle_defaults: CycleDefaults;
   theme: "system" | "light" | "dark";
   skin: SkinId;
@@ -263,6 +265,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timer_presets: [25, 50, 90],
   timer_mode: "countup",
   countup_goal_hours: 2,
+  single_break_minutes: 5,
   cycle_defaults: {
     workMinutes: 25,
     breakMinutes: 5,
