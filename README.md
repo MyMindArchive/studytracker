@@ -316,7 +316,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   Today's hours are a glass pyramid of 100 panes at the foot of the menu, one lit pane for each percent. Priority runs from light to dark slate.
 * **Kyoto**: the city as a woodblock print, in Prussian blue, straw and moss on paper, by day or by night, headings in Noto Serif. Each
   project is an avenue: clear with its shops and people as far as it is done, misty as far as the pace gets it by the
-  deadline, under a cloud where something is still missing then. The festival float stands where the work is. The pagoda is all work
+  deadline, under a cloud where something is still missing then; at night lit, only outlined, and black. The festival float stands where the work is. The pagoda is all work
   together, printed in colour up to the share that is done. The menu leads through one house, a place for every screen:
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
@@ -354,7 +354,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 * **Vietnam**: painted in gouache with a flat brush, flowers and sun by day, lanterns and light on dark water by night, with headings in
   Paytone One and text in Be Vietnam Pro. Day and night are two different pictures on every screen, with one rule: a picture has a fixed number
   of things in it, and as many of them are open or lit as the share of the work that is done. On the dashboard every project is the bicycle of a
-  flower seller, or a boat in a ring of water lilies, in the project's own colour, and the bougainvillea over the door or the great ring of
+  flower seller with a bunch for each 10%, or a boat in a ring of water lilies, in the project's own colour, and the bougainvillea over the door or the great ring of
   lilies is all work together, one flower for each percent. Focus is the road over the Hai Van pass, with a motorbike for each of the first five
   tasks; the crossing is 100%. The timer is a bicycle with 25 bunches of flowers or a boat with 25 lanterns on the river of Hoi An, one for each
   4%. In the inbox a session without a task is a bucket of flowers in front of the hydrangeas of Da Lat, or a basket boat that is still out.

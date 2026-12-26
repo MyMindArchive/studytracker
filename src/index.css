@@ -1876,6 +1876,9 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
     .v-lime { inset-block-end: calc(var(--foot) + var(--u) * 500); mask: none; width: 100%; }
     .v-land { inset-block-end: calc(var(--foot) + var(--u) * 512); width: 100%; }
     .v-shore-side { display: none; }
+    /* the sign is small here and holds the number alone; the words above say of what */
+    .v-door > .v-share :is(small, span + span) { display: none; }
+    .v-door > .v-share b { font-size: var(--text-2xl) !important; }
     .v-shore-foot { left: auto; right: 0; bottom: calc(var(--foot) + var(--u) * 378); width: max(100%, var(--u) * 1104); }
     html[data-skin="vietnam"] :is(.outlook-head, .outlook-projects, .outlook-next) { padding-right: var(--edge); }
     .v-names .truncate { flex-shrink: 1; }
@@ -2093,7 +2096,7 @@ html[data-skin="kyoto"].dark {
   --k-sky: #0a1019; --k-sky-top: #050910; --k-dim: rgba(14, 22, 36, 0.42);
   --k-trees: brightness(0.55) saturate(0.75);
   --k-sand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M-6 3a6 3 0 0 1 12 0a6 3 0 0 1 12 0M0 6a6 3 0 0 1 12 0' fill='none' stroke='%2350647d' stroke-width='.8'/%3E%3C/svg%3E");
-  --k-cloud-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cpath d='M26 0H15q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8h10z' fill='%231f2c40'/%3E%3Cpath d='M15 0q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%236f8fb0' stroke-width='1.300'/%3E%3C/svg%3E");
+  --k-cloud-end: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cpath d='M26 0H15q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8h10z' fill='%230b111c'/%3E%3Cpath d='M15 0q-7 1-7 7t6 7H9q-8 1-8 8t8 8h6q-6 1-6 8t7 8' fill='none' stroke='%236f8fb0' stroke-width='1.300'/%3E%3C/svg%3E");
   --k-boards: url("./assets/kyoto/boards-night.webp"); --k-bonsai: url("./assets/kyoto/bonsai-night.webp"); --k-cat: url("./assets/kyoto/cat-night.webp");
   --k-chest: url("./assets/kyoto/chest-night.webp"); --k-city-pine: url("./assets/kyoto/city-pine-night.webp");
   --k-drawer: url("./assets/kyoto/drawer-night.webp"); --k-entrance: url("./assets/kyoto/entrance-night.webp"); --k-float: url("./assets/kyoto/float-night.webp");
@@ -2273,7 +2276,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .city-near { position: absolute; right: -12px; bottom: 0; width: 154px; height: 201px; background: var(--k-city-near) 0 0 / 100% 100%; }
   .city .k-slip { top: 10px; left: calc(var(--x) - 162px); } /* clear of a long headline in the narrowest window that has it */
   .city .pagoda { position: absolute; bottom: 5px; left: calc(var(--x) - 97px); width: 194px; }
-  .city-share { position: absolute; top: 100px; left: calc(var(--x) + 122px); /* the line across the pagoda ends 7px before it */ margin: 0; padding: 0.375rem 0 0; white-space: nowrap; color: var(--k-ink); }
+  /* a board that stands on the end of the line, as high as the work is, and clear of the next steps */
+  .city-share { --board: 3.125rem; position: absolute; bottom: min(100% - var(--board) - 10px, 7.4px + 344.2px * var(--share)); left: calc(var(--x) + 108px); display: grid; align-content: center; height: var(--board); margin: 0; padding: 0 0.625rem; border: 1.5px solid var(--k-key); background: var(--panel); white-space: nowrap; color: var(--k-ink); }
+  .city-share .stat { line-height: 1.625rem; }
 
   /* Snow in winter and petals in spring, over the prints and under the words. Only translate, rotate and opacity change, so the graphics chip does it
      alone. It takes thirty pictures a second and not the sixty or more of the screen: nobody sees it in something this slow, and some 40 percent of the work is
@@ -2301,7 +2306,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .pagoda-done { background: var(--k-pagoda) 0 0 / 100% 100%; clip-path: inset(calc((298 - 291 * var(--share)) / 300 * 100%) 0 0); transition: clip-path 300ms; }
   .pagoda > .pagoda-line { inset: calc((298 - 291 * var(--share)) / 300 * 100%) 0 auto; height: 1.5px; background: var(--k-ink); }
   .pagoda-line::before { content: ""; position: absolute; left: -7px; top: -4px; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: var(--k-ink); }
-  .city .pagoda-line { margin-inline: -1px -18px; }
+  .city .pagoda-line { margin-inline: -1px -12px; }
 
   /* Every row of the table has its avenue between the number for now and the one for the deadline. */
   html[data-skin="kyoto"] .outlook-table, html[data-skin="kyoto"] .outlook-table :is(thead, tbody) { display: block; }
@@ -2333,6 +2338,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .avenue-clear > .avenue-leaf { background: var(--k-leaf); mask-image: var(--k-street-worn); filter: var(--k-trees); }
   .avenue-clear > .avenue-cloth { background: var(--way); mask-image: var(--k-street-cloth); }
   .avenue-street > .avenue-cloud { inset: 0 0 0 calc(var(--lands) * 100% - 8px); background: var(--k-cloud-end) no-repeat 0 0 / 26px 46px, linear-gradient(var(--btn), var(--btn)) no-repeat 25px 0 / 100% 100%; }
+  /* by night the finished houses are in lamplight, the ones to come are only drawn in the dark, and what is missing is empty */
+  html[data-skin="kyoto"].dark .avenue-street { --btn: #0b111c; background: var(--btn); }
+  html[data-skin="kyoto"].dark .avenue-clear { filter: var(--k-weather) brightness(1.22) contrast(1.1) saturate(1.1); }
+  html[data-skin="kyoto"].dark .avenue-mist { filter: brightness(0.72); }
+  html[data-skin="kyoto"].dark .crossing-key-done::before { filter: brightness(1.22) contrast(1.1) saturate(1.1); }
+  html[data-skin="kyoto"].dark .crossing-key-steps { --sample: linear-gradient(#0b111c70 0 0), var(--k-street-mist) -150px -18px / 1400px 36px; }
+  html[data-skin="kyoto"].dark .crossing-key > :last-child { --sample: #0b111c; }
   .avenue-float { position: absolute; bottom: 0; left: calc(var(--now) * (100% - var(--end))); width: 38px; height: 50px; margin-left: -19px; background: var(--k-float) 0 0 / 100% 100%; }
   .avenue-float > i { position: absolute; inset: 0; background: var(--way); mask: var(--k-float-cloth) 0 0 / 100% 100%; }
   .avenue-end { position: absolute; right: 0; bottom: -2px; width: 60px; height: 56px; background: var(--k-landmarks) calc(var(--no) * -60px) 0 / 600px 56px; }

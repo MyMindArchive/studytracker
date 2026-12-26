@@ -28,8 +28,9 @@ function door(n){let o='';
 // ------------------------------------------------ a seller's bicycle for each project, drawn three times as large
 const KINDS=[[daisy,14],[rose,15],[paperK,14],[sun,22]];
 const FR=[['#7a1f2e','#c93a3f','#f59a86'],['#0d3f66','#1f6fa8','#7cc4e2'],['#0f4f4f','#1f8a83','#7fdcc6'],['#4a4f5c','#dfe3df','#ffffff'],['#7a1f4a','#d2437f','#ffa9c6']];
-const SM=[[132,420,86],[292,424,86],[592,404,80],[212,330,90],[70,470,62],[368,474,60],[536,336,62],[648,336,62],[138,268,66],[276,262,70]];
-const bike=(kind,frame,n,color='#fff')=>ride(SM.map(([x,y,r],i)=>{const[draw,size]=KINDS[i<n?kind:0];return[x,y,r,[draw,color,size]]}),n,{hat:0,frame:FR[frame],bud:'#a9cf7a'});
+// ten bunches in the order in which they are loaded: the back tray fills from the wheel up, the front basket after each layer. What is not done is a gap
+const SM=[[66,434,66],[164,440,66],[262,436,66],[358,442,64],[546,418,62],[650,420,62],[214,336,66],[116,332,66],[312,334,66],[212,232,66]];
+const bike=(kind,frame,n,color='#fff')=>{const[draw,size]=KINDS[kind];return ride(SM.slice(0,n).map(([x,y,r])=>[x,y,r,[draw,color,size]]),n,{hat:0,frame:FR[frame]})};
 // ------------------------------------------------ the inbox
 const BK=[{k:[['p',-.62,.06,.60],['w',.60,.10,.58],['r',0,-.42,.66],['y',-.10,.34,.60],['m',.56,-.50,.44],['v',-.62,-.56,.42]],c:['#0d4f86','#2478b8','#8fd0ea']},{k:[['y',-.52,-.06,.62],['m',.56,.06,.60],['w',.04,-.52,.62],['o',.02,.36,.58]],c:['#8f1f2c','#d8433f','#ffab94']},{k:[['v',-.50,0,.64],['p',.52,-.02,.62],['w',0,-.52,.58],['r',0,.36,.52]],c:['#0f5c4f','#23938a','#9fe6cf']}];
 // the hydrangea fields of the highland, seen from a porch

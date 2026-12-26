@@ -172,8 +172,8 @@ def bikes():
             now = [raw(f"bunch-{kind}-{n}-{c}") for c in ("black", "white")]
             m = np.maximum(changed(before[0], now[0]), changed(before[1], now[1]))
             x0, y0, x1, y1 = boxof(m)
-            over, _ = dyed(*[a[y0:y1, x0:x1] for a in now])
-            parts.append(((x0, y0), over, m[y0:y1, x0:x1, None]))
+            over, solid = dyed(*[a[y0:y1, x0:x1] for a in now])
+            parts.append(((x0, y0), over, m[y0:y1, x0:x1, None] * solid))
             before = now
     (over, form), steps["bunch"] = pack(parts, k, 900)
     save("bunch", over, 66)

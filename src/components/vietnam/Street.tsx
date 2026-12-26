@@ -21,7 +21,7 @@ export const Street = memo(function Street({ fleet, overall, active, night }: { 
   ) : (
     <p className="v-share text-xs">
       <span>
-        <b className="stat text-4xl">{percent}%</b> of all work
+        <b className="stat text-4xl">{percent}%</b> <small className="text-xs">of all work</small>
       </span>
       <span>{late ? "One flower for each 1%" : "One tuft opens for each 1%"}</span>
     </p>

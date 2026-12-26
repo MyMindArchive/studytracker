@@ -5,8 +5,8 @@ import { useDark } from "../../lib/useDark";
 import { Steps } from "./Steps";
 
 /**
- * A project: by day the bicycle of a flower seller with ten bunches on it, by night a boat in a ring of forty lilies. They
- * open in the colour of the project. The flowers were drawn without it, so any colour can lie under them.
+ * A project: by day the bicycle of a flower seller with a bunch for each 10%, and room for the rest, by night a boat in a ring of forty
+ * lilies. They have the colour of the project. The flowers were drawn without it, so any colour can lie under them.
  */
 export function Seller({ no, share, color, night, className, style }: { no: number; share: number; color?: string; night?: boolean; className?: string; style?: CSSProperties }) {
   const dark = useDark();

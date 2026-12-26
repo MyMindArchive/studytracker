@@ -33,6 +33,7 @@ always gives the same file.
 * *Steps.* A picture is drawn with nothing open, then with one bunch or lantern open, then with two, and so on. `press.py` compares
   each drawing with the one before, cuts out what has changed and puts all of these pieces side by side on one sheet (`-steps`). The app lays the first so
   many over the closed picture. `vietnam.json` says where each piece belongs.
+* *The bicycles of the projects* begin with empty baskets. `SM` in `street.cjs` lists the ten bunches in the order in which they are loaded.
 * *Glow.* Light on the water is a layer of its own, and the app shows as much of it as lanterns burn.
 * *Dyed.* What takes the colour of a project is two files: the paint without a colour, and `-shape`, where the colour goes under it.
 * The rings of lilies are cut by the app. `RINGS` in `src/lib/vietnam.ts` has the same numbers as `lilies.cjs`: change both together.
