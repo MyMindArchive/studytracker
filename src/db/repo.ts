@@ -584,6 +584,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     // to SKINS but missed here was silently reverted to the default on save.
     skin: oneOf(RETIRED_SKINS[String(raw.skin)] ?? raw.skin, SKIN_IDS, d.skin),
     season: oneOf(raw.season, SEASON_CHOICES, d.season),
+    falling: typeof raw.falling === "boolean" ? raw.falling : d.falling,
     sound: typeof raw.sound === "boolean" ? raw.sound : d.sound,
     unassigned_badge_threshold_hours: finiteOr(raw.unassigned_badge_threshold_hours, d.unassigned_badge_threshold_hours),
     csv_mirror: typeof raw.csv_mirror === "boolean" ? raw.csv_mirror : d.csv_mirror,

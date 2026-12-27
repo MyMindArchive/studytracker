@@ -2299,6 +2299,12 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     translate: calc(var(--drift) * var(--at)) calc(var(--way) * var(--at)); rotate: var(--axis) calc(var(--turns) * var(--at) * 360deg); animation: petal-fall var(--fall) steps(var(--pieces)) var(--late) infinite; }
   /* Safari and the Mac app leave an animation in steps to the page, which then works for as long as it snows. There it runs smoothly, and the graphics chip has it again. */
   @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal) { animation-timing-function: linear; } }
+  /* Held still by hand they stop where they are, and go on from there. The button stands at the edge of the picture, where nothing is to be read. */
+  html[data-air="still"] :is(.snow, .petal) { animation-play-state: paused; }
+  .hold-air { position: absolute; left: 0.75rem; top: 0.75rem; }
+  .city .hold-air { top: auto; bottom: 0.75rem; }
+  .timer-layout > .hold-air { position: sticky; top: 0.75rem; grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: start; margin: 0.75rem; }
+  @media (prefers-reduced-motion: reduce) { html .hold-air, html[data-skin] .air-field { display: none; } } /* nothing falls there, so there is nothing to hold */
   html[data-season="spring"] .city .weather { top: 34%; } /* petals come from the trees and not out of the sky, and stay below the words */
   html[data-season="winter"].dark .city .snow { opacity: 0.45; } /* the words on this sky are as light as the snow */
   html[data-season="spring"] .path .weather { top: 16%; }

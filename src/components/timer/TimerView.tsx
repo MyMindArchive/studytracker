@@ -19,6 +19,7 @@ import { Festival } from "../kyoto/Festival";
 import { Forge } from "../kyoto/Forge";
 import { RoundWindow } from "../kyoto/RoundWindow";
 import { StoneGarden } from "../kyoto/StoneGarden";
+import { HoldAir } from "../kyoto/Weather";
 import { Stall } from "../vietnam/Stall";
 import { Basin } from "../ui/Basin";
 import { Disc } from "../ui/Disc";
@@ -162,6 +163,10 @@ export function TimerView() {
                 <Stall share={step} label={litOf} />
               </Worn>
             </div>
+            {/* beside the picture, which is one image to a screen reader */}
+            <Worn by="kyoto">
+              <HoldAir season={night === "window" ? "winter" : undefined} />
+            </Worn>
             <div className="timer-dial">
               <div className="dial-wrap">
                 <Dial progress={progress} color={color} interactive={idle && t.mode === "single"} minutes={t.singleMinutes} onMinutes={(m) => t.setSingleMinutes(m)} />

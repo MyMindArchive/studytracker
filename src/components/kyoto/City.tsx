@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Pagoda } from "./Pagoda";
 import { Slip } from "./Slip";
-import { Weather } from "./Weather";
+import { HoldAir, Weather } from "./Weather";
 
 /** The view over the city behind the opening of the dashboard. The pagoda is all work together; the rest stands for nothing. */
 export const City = memo(function City({ overall, label }: { overall: number; label?: string }) {
@@ -19,6 +19,7 @@ export const City = memo(function City({ overall, label }: { overall: number; la
           <span className="text-xs">{label}</span>
         </p>
       )}
+      <HoldAir />
     </div>
   );
 });

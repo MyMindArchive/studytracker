@@ -682,8 +682,8 @@ let mediaBound = false;
  * of its styling lives in CSS. Unknown skin ids (e.g. one that was removed)
  * fall back to the first skin.
  */
-export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season">) {
-  const { theme, skin, season } = settings;
+export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season" | "falling">) {
+  const { theme, skin, season, falling } = settings;
   const root = document.documentElement;
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const def = SKINS.find((s) => s.id === skin) ?? SKINS[0];
@@ -692,6 +692,7 @@ export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season">
   root.dataset.skin = def.id;
   root.dataset.season = season === "auto" ? seasonOf(new Date()) : season; // for the skin with trees
   root.dataset.nights = season === "auto" ? nightSeasonOf(new Date()) : season; // and for its timer in the dark
+  root.dataset.air = falling ? "falling" : "still"; // its snow and petals
   if (!mediaBound) {
     mediaBound = true;
     mq.addEventListener("change", () => {
