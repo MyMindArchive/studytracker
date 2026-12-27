@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DbNode } from "../types";
 import { childrenOf, computeRollup } from "../lib/rollup";
 import { effectiveDeadlines, effectivePriorities, sortSiblings, urgencyScore } from "../lib/treeSort";
-import { relativeDue } from "../lib/time";
+import { relativeDue, wasDue } from "../lib/time";
 
 const TODAY = new Date(2026, 8, 18); // 2026-09-18 local
 
@@ -156,5 +156,10 @@ describe("relativeDue", () => {
     expect(relativeDue("2026-10-30", TODAY)).toMatchObject({ label: "Oct 30", tone: "normal" });
     expect(relativeDue("2027-01-05", TODAY)).toMatchObject({ label: "Jan 5, 2027", tone: "normal" });
     expect(relativeDue("nonsense", TODAY)).toMatchObject({ label: "nonsense", tone: "normal" });
+  });
+
+  it("does not call finished work overdue", () => {
+    expect(wasDue("2026-09-16", TODAY)).toBe("was due Sep 16");
+    expect(wasDue("2025-12-07", TODAY)).toBe("was due Dec 2025");
   });
 });

@@ -60,6 +60,8 @@ cover, so where the book itself says otherwise, the book wins.
     come after that, and the cards about the past are folded into one, which still says what each
     of them found. In the same way Settings opens with what is changed often and ends with the
     storage. (Tidwell, Few)
+    * *One page, one verdict.* The card of what needs attention counts a project as behind by the same rule as the headline. It looked at single tasks alone
+      once, and said that all was well under a headline that said it was not. (Tufte)
 16. **The largest words name the thing.** In the details pane that is the task, so the sections
     under it step back one size. A control stands beside what it changes: blocking a task beside
     its status, assigning the ticked sessions in the row above them, and only while there is
@@ -157,6 +159,7 @@ data to show: they are the table of contents of that page.
     room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
     Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
     That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the two signs stand clear of the headline.
+    In a narrow window the pagoda moves to the right and the headline stays in the sky. The picture goes above the words only where the two no longer fit side by side.
     The hills of an autumn night have inks of their own, in moonlight: turned down like all the others, their ochre was mud.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the

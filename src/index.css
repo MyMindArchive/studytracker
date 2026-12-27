@@ -473,6 +473,8 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
   .due[data-tone="today"] { color: var(--warn); font-weight: 500; }
   .due[data-tone="soon"] { color: var(--warn); }
   .due[data-tone="done"] { text-decoration: line-through; }
+  /* "was due Nov 22" is wider than its column in some skins, and the room is on its left */
+  .due[data-tone="past"] { display: flex; justify-content: flex-end; }
   /* Italics alone say it is inherited: fading 12px text puts it under 4.5:1. A slanted
      last letter leans out of its box; without the room "3d" reads "3a". */
   .due[data-inherited="true"] { font-style: italic; padding-right: 0.2em; }
@@ -1878,6 +1880,8 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
     /* the sign is small here and holds the number alone; the words above say of what */
     .v-door > .v-share :is(small, span + span) { display: none; }
     .v-door > .v-share b { font-size: var(--text-2xl) !important; }
+    /* and by night the wreath is too small for the words, so they lie on the open water beside it */
+    .v-pond > .v-share { left: calc(var(--d) * -86); top: calc(var(--d) * 226); }
     .v-shore-foot { left: auto; right: 0; bottom: calc(var(--foot) + var(--u) * 378); width: max(100%, var(--u) * 1104); }
     html[data-skin="vietnam"] :is(.outlook-head, .outlook-projects, .outlook-next) { padding-right: var(--edge); }
     .v-names .truncate { flex-shrink: 1; }
@@ -1937,6 +1941,9 @@ html[data-skin="vietnam"] .timer-stage[data-tone] { --h-field: var(--panel); --h
   .v-words { position: absolute; top: 1.25rem; left: 1.5rem; max-width: 9.5rem; color: var(--h-ink); text-wrap: balance; }
   @container (width >= 26rem) { .v-words { max-width: none; } }
   html[data-skin="vietnam"].dark .v-words { text-shadow: 0 0 5px #0a1730, 0 0 5px #0a1730; }
+  /* a lantern drifts by behind the words, so the water under them is darker */
+  html[data-skin="vietnam"].dark .v-words::before { content: ""; position: absolute; z-index: -1; inset: -1.25rem -2.5rem -1.25rem -1.5rem; background: linear-gradient(90deg, #0a1730e6 70%, transparent); mask: linear-gradient(transparent, #000 25% 70%, transparent); }
+  html[data-skin="vietnam"] .v-words { isolation: isolate; }
 
   /* ------------------------------------------------ the inbox: flowers that wait on the porch, or boats that are still out */
   html[data-skin="vietnam"] :is(.list-pane, .inbox-empty):has(> .v-porch) { display: flex; flex-direction: column; }
@@ -2373,10 +2380,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     html[data-skin="kyoto"] .outlook-table tbody tr { grid-template: "name now by date" auto "way way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; padding-block: 0.375rem; row-gap: 0.25rem; }
     html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by date" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; }
     .avenue { margin-left: 0; }
-    /* and the picture stands above the words */
+    html[data-skin="kyoto"] .card.outlook { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
+    .city-pine { left: -130px; }
+  }
+  /* no room for the headline beside the pagoda: the picture stands above the words */
+  @container dash (width < 47rem) {
     html[data-skin="kyoto"] .card.outlook { --x: 50cqw; grid-template: "." var(--view) "head" auto "projects" auto "next" auto / minmax(0, 1fr); }
     html[data-skin="kyoto"] .outlook-head { padding: 1rem 1.25rem 0.5rem; }
-    .city-pine { left: -130px; }
   }
 
   /* ------------------------------------------------ the tree: a step chest */

@@ -174,7 +174,8 @@ focus.ts    Focus list: focusItems (deepest open node with its own priority or
 dueLine.ts  the line above the Focus list in the Paris skin: dueLine (tasks by the day they are due), weekAhead (its header:
             hours due in seven days against the daily target), fitting (which slanted names have room)
 outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
-            deadline of their own, worst first; byOutlook puts all projects in that order
+            deadline of their own, worst first; byOutlook puts all projects in that order;
+            behindProjects: those the headline counts as behind, with the work left in them
 findings.ts the words after the title of each screen and dashboard card: what it found
 pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)
 measure.ts  Measure = one thing from 0 to 1 as coloured parts: projectMeasures (done, then

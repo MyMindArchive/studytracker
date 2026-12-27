@@ -1,4 +1,10 @@
+import type { DbNode } from "../types";
+import { childrenOf, hoursPerUnit } from "./rollup";
 import type { VelocityRow } from "./stats";
+import { relativeDue } from "./time";
+
+/** Whether the headline counts a project as behind: past its own deadline, or not done by then at its pace. */
+const isBehind = (v: VelocityRow): boolean => v.outlook !== null && !v.outlook.inherited && (v.outlook.verdict === "behind" || v.outlook.verdict === "overdue");
 
 export interface OutlookSummary {
   title: string;
@@ -21,7 +27,7 @@ export function outlookSummary(velocity: VelocityRow[]): OutlookSummary {
   if (rows.length === 0) {
     return { rows, title: "No open project deadlines", detail: "Give a project a deadline and this says whether your pace will make it." };
   }
-  const behind = rows.filter((v) => v.outlook!.verdict === "behind" || v.outlook!.verdict === "overdue");
+  const behind = rows.filter(isBehind);
   const tight = rows.filter((v) => v.outlook!.verdict === "tight");
   if (behind.length > 0) {
     const worst = behind[0];
@@ -55,4 +61,47 @@ export function byOutlook(velocity: VelocityRow[]): VelocityRow[] {
   const { rows } = outlookSummary(velocity);
   const rest = velocity.filter((v) => !rows.includes(v));
   return [...rows, ...rest.filter((v) => v.status !== "done"), ...rest.filter((v) => v.status === "done")];
+}
+
+export interface BehindRow {
+  id: string;
+  name: string;
+  color: string | null;
+  /** "2d overdue", or how much is missing at the deadline: "33 points short by the deadline" */
+  why: string;
+  /** hours in its open tasks; null when none has an estimate that converts to hours */
+  hoursLeft: number | null;
+  /** its open tasks, the one with the most work left first; empty when the project has no tasks */
+  open: { name: string; hoursLeft: number | null }[];
+}
+
+/** The projects the headline counts as behind, worst first, with the work that is left in them. */
+export function behindProjects(velocity: VelocityRow[], nodes: DbNode[], now = new Date()): BehindRow[] {
+  const kids = childrenOf(nodes);
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const leavesOf = (n: DbNode): DbNode[] => {
+    const below = kids.get(n.id) ?? [];
+    return below.length === 0 ? [n] : below.flatMap(leavesOf);
+  };
+  return outlookSummary(velocity)
+    .rows.filter(isBehind)
+    .flatMap((v) => {
+      const project = byId.get(v.subjectId);
+      if (!project) return [];
+      const unit = hoursPerUnit(project);
+      const open = leavesOf(project)
+        .filter((n) => n.pct_complete < 100)
+        .map((n) => ({ id: n.id, name: n.name, hoursLeft: unit === null || n.est_effort === null ? null : n.est_effort * unit * (1 - n.pct_complete / 100) }))
+        .sort((a, b) => (b.hoursLeft ?? -1) - (a.hoursLeft ?? -1));
+      const known = open.flatMap((t) => t.hoursLeft ?? []);
+      const short = Math.max(1, 100 - Math.round(v.outlook!.projectedPct));
+      return {
+        id: v.subjectId,
+        name: v.name,
+        color: v.color,
+        why: v.outlook!.verdict === "overdue" && project.deadline ? relativeDue(project.deadline, now).label : `${short} ${short === 1 ? "point" : "points"} short by the deadline`,
+        hoursLeft: known.length > 0 ? known.reduce((a, h) => a + h, 0) : null,
+        open: open.filter((t) => t.id !== project.id).map(({ name, hoursLeft }) => ({ name, hoursLeft })),
+      };
+    });
 }

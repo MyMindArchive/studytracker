@@ -24,6 +24,7 @@ import {
   estimateFinding,
   FLAG_LABEL,
   hoursFinding,
+  leftFinding,
   lookBackFinding,
   paceFinding,
   sessionFinding,
@@ -31,7 +32,7 @@ import {
   studyFinding,
   weekFinding,
 } from "../../lib/findings";
-import { byOutlook } from "../../lib/outlook";
+import { behindProjects, byOutlook, type BehindRow } from "../../lib/outlook";
 import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
 import { cn } from "../../lib/cn";
@@ -50,6 +51,8 @@ import { seriesColor, StudyChart } from "./StudyChart";
 
 /** As many tasks as stand beside this week without making the row taller. */
 const AGING_SHOWN = 5;
+/** Projects that are behind stand above those tasks and take their room, up to this many. */
+const BEHIND_SHOWN = 3;
 /** Whether the cards about the past are open; it belongs to the screen, not to the study data. */
 const LOOK_BACK_KEY = "studytracker.look_back";
 
@@ -79,11 +82,20 @@ export function DashboardView() {
   const vel = useMemo(() => byOutlook(velocity(nodes, history, sessions, now, undefined, undefined, periodDays)), [nodes, history, sessions, periodDays]); // eslint-disable-line react-hooks/exhaustive-deps
   const stats = useMemo(() => sessionStats(sessions, now), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
+  const behindNow = useMemo(() => behindProjects(vel, nodes, now), [vel, nodes]); // eslint-disable-line react-hooks/exhaustive-deps
   const bias = useMemo(() => estimateBias(nodes, sessions), [nodes, sessions]);
   const rework = useMemo(() => reworkRate(nodes, history), [nodes, history]);
 
   const finished = useMemo(() => finishedWorks(nodes, rollup, history, sessions), [nodes, rollup, history, sessions]);
   const wall = useMemo(() => wallOf(nodes), [nodes]);
+
+  const late = allAging ? behindNow : behindNow.slice(0, BEHIND_SHOWN);
+  const flagged = allAging ? aging : aging.slice(0, AGING_SHOWN - late.length);
+  const attention = behindNow.length + aging.length;
+  const openInTree = (id: string) => {
+    select(id);
+    setView("tree");
+  };
 
   const reworkTotal = rework[0];
   const behind = week.filter((w) => w.behindTwoWeeks);
@@ -110,22 +122,13 @@ export function DashboardView() {
         <Outlook velocity={vel} />
 
         <section className="card col-span-12 xl:col-span-7">
-          <CardTitle finding={attentionFinding(aging)}>Needs attention</CardTitle>
-          {aging.length === 0 ? (
-            <Empty>No single task is overdue, blocked, running long or gone quiet.</Empty>
-          ) : (
-            <AgingTable
-              rows={allAging ? aging : aging.slice(0, AGING_SHOWN)}
-              now={now}
-              onOpen={(id) => {
-                select(id);
-                setView("tree");
-              }}
-            />
-          )}
-          {aging.length > AGING_SHOWN && (
+          <CardTitle finding={attentionFinding(aging, behindNow.length)}>Needs attention</CardTitle>
+          {attention === 0 && <Empty>No project is behind, and no single task is overdue, blocked, running long or gone quiet.</Empty>}
+          {late.length > 0 && <BehindList rows={late} onOpen={openInTree} />}
+          {flagged.length > 0 && <AgingTable rows={flagged} now={now} onOpen={openInTree} />}
+          {(behindNow.length > BEHIND_SHOWN || attention > AGING_SHOWN) && (
             <button className="btn btn-sm mt-3" onClick={() => setAllAging(!allAging)} aria-expanded={allAging}>
-              {allAging ? `Show the first ${AGING_SHOWN}` : `Show all ${aging.length}`}
+              {allAging ? "Show fewer" : `Show all ${attention}`}
             </button>
           )}
         </section>
@@ -344,6 +347,28 @@ function fmtDays(d: number | null): string {
   if (n < 1) return "today";
   const [value, unit] = n < 14 ? [n, "day"] : n < 60 ? [n / 7, "week"] : [n / 30.44, "month"];
   return `${Math.round(value)} ${unit}${Math.round(value) === 1 ? "" : "s"}`;
+}
+
+/** The projects the headline counts as behind, with what is left to do in each. */
+function BehindList({ rows, onOpen }: { rows: BehindRow[]; onOpen: (id: string) => void }) {
+  return (
+    <ul className="mt-3 grid gap-3 text-sm">
+      {rows.map((r) => (
+        <li key={r.id}>
+          <button className="group flex w-full items-start gap-3 text-left" onClick={() => onOpen(r.id)} title={`Show ${r.name} in the tree`}>
+            <span className="dot mt-1 h-3 w-3 shrink-0" style={{ background: projectColor(r.color) }} />
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="min-w-0 truncate font-medium group-hover:underline">{r.name}</span>
+                <span className="font-medium text-danger">{r.why}</span>
+              </span>
+              <span className="line-clamp-2 text-muted">{leftFinding(r)}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /**

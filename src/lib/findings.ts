@@ -1,4 +1,5 @@
 import type { AgingFlag, AgingRow, BiasRow, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "./stats";
+import type { BehindRow } from "./outlook";
 import { ownDeadline } from "./pace";
 import type { RootTotals } from "./rollup";
 import { fmtHours } from "./time";
@@ -51,14 +52,23 @@ export const FLAG_LABEL: Record<AgingFlag, string> = {
   "not-started": "not started",
 };
 
-/** Every task once, under its most serious flag. */
-export function attentionFinding(rows: AgingRow[]): string {
+/** The projects that are behind, then every task once, under its most serious flag. */
+export function attentionFinding(rows: AgingRow[], behind = 0): string {
   const by = new Map<AgingFlag, number>();
   for (const r of rows) by.set(r.flags[0], (by.get(r.flags[0]) ?? 0) + 1);
-  return (Object.keys(FLAG_LABEL) as AgingFlag[])
+  const tasks = (Object.keys(FLAG_LABEL) as AgingFlag[])
     .filter((f) => by.has(f))
-    .map((f) => `${by.get(f)} ${FLAG_LABEL[f]}`)
-    .join(", ");
+    // after the projects, the first number has to say that it counts tasks
+    .map((f, i) => `${behind > 0 && i === 0 ? count(by.get(f)!, "task") : by.get(f)} ${FLAG_LABEL[f]}`);
+  return [...(behind > 0 ? [`${count(behind, "project")} behind`] : []), ...tasks].join(", ");
+}
+
+/** What is left in a project that is behind: "12.9h of work left: Paper 9h, Problem set 3.9h". */
+export function leftFinding({ hoursLeft, open }: Pick<BehindRow, "hoursLeft" | "open">, named = 2): string {
+  const tasks = open.slice(0, named).map((t) => (t.hoursLeft === null ? t.name : `${t.name} ${shortHours(t.hoursLeft)}`));
+  if (open.length > named) tasks.push(`${open.length - named} more`);
+  const lead = hoursLeft === null ? "Still open" : `${shortHours(hoursLeft)} of work left`;
+  return tasks.length > 0 ? `${lead}: ${tasks.join(", ")}` : lead;
 }
 
 export function paceFinding(rows: VelocityRow[]): string {

@@ -26,6 +26,15 @@ describe("the chart of the hours studied", () => {
     expect(html).not.toMatch(/NaN|undefined/);
   });
 
+  it("names the target beside the bars and never on one", () => {
+    const html = draw(1000);
+    const at = Number(html.match(/class="target-label" x="([\d.]+)"/)![1]);
+    expect(at).toBeGreaterThan(Math.max(...bars(html).map(([x, , wide]) => x + wide)));
+    expect(at + "target 4h".length * 6.6).toBeLessThanOrEqual(1000);
+    // without a target the bars take the whole width
+    expect(Math.max(...bars(draw(1000, null)).map(([x]) => x))).toBeGreaterThan(Math.max(...bars(html).map(([x]) => x)));
+  });
+
   it("stacks the projects of a day without a gap", () => {
     const columns = new Map<number, number[][]>();
     for (const b of bars(draw(1000))) columns.set(b[0], [...(columns.get(b[0]) ?? []), b]);

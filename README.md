@@ -191,7 +191,7 @@ inherited by everything beneath it.
   for add child / start timer / rename / duplicate / delete. A new project or task opens with its
   name ready to type over. A **Due** column shows each
   row's deadline relative to today (today / in 3d / 2d overdue; finished work is struck
-  through); a parent without its own date shows, in italics, the earliest deadline among
+  through, or says "was due Dec 7" once that day is over); a parent without its own date shows, in italics, the earliest deadline among
   its open tasks. Each row can carry a **priority** — Low, Medium, High, Urgent or
   Emergency — set from the detail panel or the row's right-click menu, and shown as a
   coloured chip on the name (in the Paris skin its first letter, stronger in colour and form with every level); a group with no priority of its own shows, hollow
@@ -256,8 +256,8 @@ inherited by everything beneath it.
 * **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine,
   or the bicycle of a flower seller, depending on the skin) per project with what is done and, lighter, where the pace lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
-  Start button. Every card below names its subject and then what it found: open tasks that
-  need attention, drawn from the day they were started, pale since they went quiet, the first
+  Start button. Every card below names its subject and then what it found: the projects that
+  are behind with the hours and the largest tasks left in them, and open tasks that need attention, drawn from the day they were started, pale since they went quiet, the first
   five with a button for the rest; this week's hours against each weekly target; pace, one small
   chart per project; study time by day, week or month against the target. **Look back** says in a
   line each what the last three cards found and opens them: hours spent against planned, with a
