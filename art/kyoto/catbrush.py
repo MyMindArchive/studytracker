@@ -5,6 +5,10 @@ class Sheet:
     def __init__(s,w,h,ox,oy,seed=3):
         s.W,s.H=int(w*Z),int(h*Z);s.o=np.array([ox,oy],np.float32);s.r=np.random.default_rng(seed);s.rgb=np.zeros((s.H,s.W,3),np.float32);s.a=np.zeros((s.H,s.W),np.float32)
         s.low=s.noise(38);s.mid=s.noise(9);s.fine=s.noise(1.6);s.streak=s.noise(2.2,34)
+        s.layers=[]
+    def cut(s,part,move=None):
+        """What was painted since the last cut becomes a layer of its own."""
+        s.layers.append((part,move,s.rgb,s.a));s.rgb=np.zeros_like(s.rgb);s.a=np.zeros_like(s.a)
     def noise(s,x,y=None):
         y=y or x;z=s.r.standard_normal((int(s.H/x)+4,int(s.W/y)+4)).astype(np.float32);z=cv2.resize(z,(s.W,s.H),interpolation=cv2.INTER_CUBIC);return (z-z.mean())/z.std()
     def px(s,p):return (np.asarray(p,np.float32)+s.o)*Z
@@ -37,5 +41,3 @@ class Sheet:
             for j in range(n-1):
                 if on[j]:cv2.line(m,tuple(np.round(b[j]*16).astype(int).tolist()),tuple(np.round(b[j+1]*16).astype(int).tolist()),1.,th,cv2.LINE_AA,4)
         m=np.clip(cv2.GaussianBlur(m,(0,0),.8)*1.25,0,1);s.lay(m,k,inside);return m
-    def png(s,f):
-        o=np.dstack([s.rgb[...,::-1],s.a]);cv2.imwrite(f,(np.clip(o,0,1)*255+.5).astype(np.uint8))

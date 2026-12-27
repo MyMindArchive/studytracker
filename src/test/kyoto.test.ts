@@ -446,12 +446,12 @@ describe("the pond", () => {
 
 describe("the cat on the veranda", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-  const art = createRequire(import.meta.url)("../../art/kyoto/cat.cjs") as { layers: () => { pose: string; name: string; move: string | null; night: boolean }[] };
+  const layers = Object.entries(catPlaces as unknown as Record<string, [string, string | null, number[]][]>);
   const nights = ["pond", "festival", "forge", "window"] as const;
   const html = (share: number, at: (typeof nights)[number] | null) => renderToStaticMarkup(createElement(Cat, { share, at }));
 
   it("does one thing in every picture, and sits up at the goal and not before", () => {
-    expect(nights.map((at) => catPose(0.4, at))).toEqual(["watch", "lick", "stare", "sleep"]);
+    expect(nights.map((at) => catPose(0.4, at))).toEqual(["watch", "steal", "flop", "sleep"]);
     expect([0, 0.49, 0.5, 0.995, 1].map((share) => catPose(share, null))).toEqual(["loaf", "loaf", "nap", "nap", "glad"]);
     for (const at of nights) expect([catPose(0, at), catPose(0.995, at), catPose(1, at)]).toEqual([catPose(0.4, at), catPose(0.4, at), "goal"]);
     // the one who comes back to the page finds one cat, already there
@@ -459,23 +459,28 @@ describe("the cat on the veranda", () => {
     expect(html(1, "window")).toContain('data-live="false"');
   });
 
-  it("has the layers of the drawing, by night in the light of the night", () => {
-    expect(Object.entries(catPlaces).flatMap(([pose, layers]) => layers.map(([part, move]) => [`${pose}-${part}`, move]))).toEqual(art.layers().map(({ name, move }) => [name, move]));
-    for (const { pose, night } of art.layers()) expect(night).toBe(!["loaf", "nap", "glad"].includes(pose));
+  it("has every pose he takes, on the floor and in one piece", () => {
+    expect(layers.map(([pose]) => pose).sort()).toEqual([...new Set([...nights, null].flatMap((at) => [0, 0.6, 1].map((share) => catPose(share, at))))].sort());
+    for (const [pose, parts] of layers) {
+      expect(parts[0][0], pose).toBe("floor");
+      expect(new Set(parts.map(([part]) => part)).size).toBe(parts.length);
+    }
   });
 
   it("keeps clear of the tray and of the label with the share", () => {
-    for (const [pose, layers] of Object.entries(catPlaces)) for (const [, , [x, , w]] of layers as [string, string | null, number[]][]) {
+    for (const [pose, parts] of layers) for (const [, , [x, , w]] of parts) {
       expect(x + w, pose).toBeLessThan(530);
-      if (!["lick", "sleep"].includes(pose)) expect(x, pose).toBeGreaterThan(225);
+      if (!["steal", "sleep"].includes(pose)) expect(x, pose).toBeGreaterThan(225);
     }
   });
 
   it("moves on the graphics chip alone, rests most of the time, and is held by the button in every season", () => {
-    for (const move of new Set(art.layers().flatMap(({ move }) => move ?? []))) {
+    for (const move of new Set(layers.flatMap(([, parts]) => parts.flatMap(([, move]) => move ?? [])))) {
       const frames = css.match(new RegExp(`@keyframes cat-${move} \\{(.*)\\}`))![1];
       for (const [, property] of frames.matchAll(/([a-z-]+): /g)) expect(["rotate", "transform", "opacity"]).toContain(property);
-      expect(css).toMatch(new RegExp(`\\.cat-${move} \\{[^}]*animation: cat-${move} [\\d.]+s steps\\(1\\) infinite;`));
+      // once each time he stirs, and over before he rests again: an animation that goes on costs the Mac app a third of a core, even while nothing moves
+      const [, time, late] = css.match(new RegExp(`:where\\(\\.cat\\[data-act[^\\]]*\\]\\) \\.cat-${move} \\{ animation: cat-${move} ([\\d.]+)s steps\\(1\\)(?: ([\\d.]+)s)?; \\}`))!;
+      expect(+time + +(late ?? 0)).toBeLessThan(4);
     }
     const button = (season: Season) => renderToStaticMarkup(createElement(HoldAir, { season, cat: true }));
     expect(button("summer")).toMatch(/title="Hold the cat still".*<\/span> moving<\/button>/);
@@ -523,7 +528,7 @@ describe("what falls through the air", () => {
     }
     for (const piece of ["snow", "petal"]) expect(css.match(new RegExp(`\\.${piece} \\{[^}]*animation: ([^;]+);`))![1]).not.toContain(",");
     // Safari and the Mac app give the graphics chip no animation in steps
-    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-timing-function: linear; } }");
+    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { html :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-timing-function: linear; } }");
   });
 
   it("moves on in the same moment everywhere, thirty times a second", () => {

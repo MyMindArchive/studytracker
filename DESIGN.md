@@ -218,6 +218,11 @@ data to show: they are the table of contents of that page.
     * *The water moves, and everything that moves has one button.* Three sheets of current with petals on them pass at different speeds, the near one fastest. The reflection swings behind two sets of
       lenses that go against each other, and four boughs lean by less than a degree. The petals on the water gather while the work goes on. All of it stops where it is with *still*, together with the falling petals.
       Petals fall behind the two, so none crosses a face.
+    * *The cat.* He is drawn after a real one, for his manner and not as a portrait: unimpressed, very large ears, a blaze that is not in the middle, a silver paw on his collar.
+      Clean outlines and flat shapes made a sticker of him. Now every stroke is made of bristles that run dry, the colour lies a little off the line, and his head is turned, so he sits in the prints around him.
+      He is small and stays clear of the tray and the label. He does one thing for as long as the work goes on, stirs for four seconds in every thirteen, and rests in between, because what moves beside the work pulls the eye.
+      In those rests there is no animation at all: one that only waits cost a third of a processor core. The button that holds the petals holds him too, and so it stands on the timer in every season.
+      The end of a night waits for the question about the task, and so does his.
     * *Timer on a winter night, the round window.* We sit in a dark room with a kettle and two empty cushions, and look out through a round window, as in the temple Genko-an.
       Outside the same two build a rooster and a fox of snow, side by side. The rooster is him, with his cap and his hammer, and the fox is her. At the goal they come in from the cold and drink tea in front of what they made: first the garden is
       empty, then they sit in the room, so there are never four of them. The end is the one moment in which the room changes, so nothing has to flash. (Norman)

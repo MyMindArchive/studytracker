@@ -94,8 +94,8 @@ export function TimerView() {
   const step = Math.floor(lit * 200) / 200;
   /** how far the work in the nights with a story is: the same, but steel does not grow back, nor a firework or snow, when minutes are added */
   const built = t.added && t.mode !== "countup" && !isBreak && !idle ? Math.floor(sessionShare({ mode: t.mode, elapsed, goalSeconds: 1, remaining: 1 - t.done(), plannedSeconds: 1, round: t.round, rounds: t.cycle.rounds, isBreak }) * 200) / 200 : step;
-  /** and the end of the story waits until the question in front of it is answered */
-  const asked = t.tagPrompt ? Math.min(built, 0.995) : built;
+  /** and the end of the story waits until the question in front of it is answered. */
+  const asked = t.tagPrompt || t.tagSoon ? Math.min(built, 0.995) : built;
   /** the picture on the easel: the one that belongs to the project, and in a cycle how far this round will get */
   const wall = useMemo(() => wallOf(nodes), [nodes]);
   const round = !idle && t.mode === "cycle" && !isBreak ? t.round / Math.max(1, t.cycle.rounds) : step;

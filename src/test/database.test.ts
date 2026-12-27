@@ -213,7 +213,9 @@ describe("what gets written", () => {
     useTimer.getState().pause();
     useTimer.setState({ elapsedBefore: 1500 });
     useTimer.getState().confirmAbort(true);
-    await vi.waitFor(() => expect(useTimer.getState().tagPrompt).not.toBeNull());
+    // the pictures of the timer hold their ending back from here on, and not only once the question is open
+    expect(useTimer.getState()).toMatchObject({ tagPrompt: null, tagSoon: true });
+    await vi.waitFor(() => expect(useTimer.getState()).toMatchObject({ tagPrompt: { node_id: null }, tagSoon: false }));
     expect(app().sessions).toMatchObject([{ actual_seconds: 1500, node_id: null }]);
     useTimer.getState().resolveTagPrompt(t.id);
     await vi.waitFor(() => expect(useTimer.getState().checkIn).not.toBeNull());

@@ -63,6 +63,8 @@ interface TimerState {
   resumeAfterPrompt: boolean;
   /** a session already saved to the inbox, waiting for "which task was that?" */
   tagPrompt: Session | null;
+  /** the session is being written, and the question about its task comes as soon as it is */
+  tagSoon: boolean;
   /** the session just saved, waiting for "how far are you now?" */
   checkIn: Session | null;
   tick: number;
@@ -197,12 +199,15 @@ export const useTimer = create<TimerState>((set, get) => {
    */
   const finishSession = (session: PendingSession) => {
     const askTask = session.node_id === null && !get().askedTagThisRun;
-    if (askTask) set({ askedTagThisRun: true });
+    if (askTask) set({ askedTagThisRun: true, tagSoon: true });
     useApp
       .getState()
       .logSession(session)
-      .then((saved) => (askTask ? set({ tagPrompt: saved }) : askHowFar(saved)))
-      .catch((e) => useApp.getState().toast(`Failed to save session: ${e}`));
+      .then((saved) => (askTask ? set({ tagPrompt: saved, tagSoon: false }) : askHowFar(saved)))
+      .catch((e) => {
+        set({ tagSoon: false });
+        useApp.getState().toast(`Failed to save session: ${e}`);
+      });
   };
 
   const buildSession = (reason: Session["ended_reason"], actual: number): PendingSession => {
@@ -328,6 +333,7 @@ export const useTimer = create<TimerState>((set, get) => {
     abortPrompt: false,
     resumeAfterPrompt: false,
     tagPrompt: null,
+    tagSoon: false,
     checkIn: null,
     tick: 0,
     alarmPlaying: false,

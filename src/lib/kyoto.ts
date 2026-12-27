@@ -167,11 +167,11 @@ export const POND_FLOWS = Object.entries(pond.flows).map(([name, [, y, , h]]) =>
 export const pondCrop = { clipPath: `inset(0 0 ${share(pond.size[1] - pond.water, pond.size[1])})` };
 
 /** What the cat on the veranda does in each picture. By day he lies there, and from half of the session on he is asleep. */
-const CAT: Record<Night, string> = { pond: "watch", festival: "lick", forge: "stare", window: "sleep" };
+const CAT: Record<Night, string> = { pond: "watch", festival: "steal", forge: "flop", window: "sleep" };
 export const catPose = (share: number, at: Night | null): string => (share >= 1 ? (at ? "goal" : "glad") : at ? CAT[at] : share < 0.5 ? "loaf" : "nap");
 const LAYERS = cat as unknown as Record<string, [part: string, moves: string | null, place: number[]][]>;
 export const catLayers = (pose: string) => LAYERS[pose];
-/** Where a layer of him lies in the picture. art/kyoto/cat.py writes it. */
+/** Where a layer of him lies in the picture. art/kyoto/catpaint.py writes it. */
 export const catBox = (pose: string, part: string) => {
   const [x, y, w, h] = LAYERS[pose].find(([name]) => name === part)![2];
   return { left: share(x, 727), top: share(y, 836), width: share(w, 727), height: share(h, 836) };
