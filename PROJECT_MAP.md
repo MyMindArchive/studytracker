@@ -199,6 +199,7 @@ near.ts     useNear: draw what lies far down the dashboard only when it is about
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the pond on a spring night, the river festival on a summer night, the forge on an autumn night),
             useSeason, PETALS (where each cherry petal starts, how it drifts and turns; kyoto/Weather lets snow and petals fall over the pictures, and its HoldAir is the button that holds them still),
             pondStation (which lanterns burn and where the two are), strands and blossoms (how far the light has come through the cherry), pondBox (from pond.json, written by art/kyoto/pond.py),
+            catPose (what the cat does at a share of the session), catLayers and catBox (from cat.json, written by art/kyoto/catpaint.py; kyoto/Cat puts him into every picture of the timer),
             BLOW (one blow in the forge, moment by moment, printed by art/kyoto/forge.py), SHOW and sky (the fireworks at a share of the session), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs

@@ -209,7 +209,7 @@ export function SettingsView() {
                 {settings.season === "auto" && <span className="text-xs text-muted">The date says {seasonOf(new Date())}.</span>}
               </div>
               <div className="season-field air-field">
-                <Options label="Snow and petals" of={["falling", "still"]} value={settings.falling ? "falling" : "still"} name={(a) => a} onPick={(a) => update("falling", a === "falling")} shown />
+                <Options label="Snow, petals and the cat" of={["falling", "still"]} value={settings.falling ? "falling" : "still"} name={(a) => a} onPick={(a) => update("falling", a === "falling")} shown />
               </div>
             </div>
           </Section>

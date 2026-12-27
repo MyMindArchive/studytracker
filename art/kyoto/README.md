@@ -14,6 +14,7 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
 | `pond.cjs`, `pond.py` | the timer on a spring night: the temple pond. The two are drawn with the hands of `window.cjs`. See below |
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
+| `catpaint.py`, `catbrush.py` | the cat in every picture of the timer, painted with a brush made of bristles. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
 | `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 44 characters on the signs |
@@ -116,6 +117,17 @@ node weather.cjs
 * It writes three sheets of snow, `snow-far.svg`, `snow-mid.svg` and `snow-near.svg`, and the petals in three inks, `petals-day.svg` and `petals-night.svg`. They need no print: a flake is four pixels wide.
 * A sheet runs on into itself on all four sides. `SHEETS` says how large it is before it repeats, and `.snow-far`, `.snow-mid` and `.snow-near` in `src/index.css` have the same numbers.
 * The app moves them, so no print of winter or spring may have snow or petals in the air. Petals that lie on the ground belong to the print.
+
+## The cat
+
+```
+python3 catpaint.py       # paints every pose, cuts it into layers in src/assets/kyoto and writes src/lib/cat.json
+```
+
+* `catbrush.py` is the brush: `stroke` is a bundle of bristles that run out of ink, `fill` is a flat colour with a torn edge that lies a little off the line. The same drawing always gives the same file.
+* `cut(part, move)` ends a layer. `move` is one of `tail`, `reach`, `blink`, `look` and `breath`, and has its keyframes in `src/index.css`.
+* `AT` says where he is in each picture, how large, and whether it is night. His places are for a picture of 727 x 836.
+* The eyes are a layer of their own that lies over the face for a moment: shut over open ones, or open over shut ones at the goal.
 
 ## The pond
 

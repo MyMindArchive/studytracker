@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import { WINDOW_STEPS, windowBox, windowStep } from "../../lib/kyoto";
+import { Cat } from "./Cat";
 import { Slip } from "./Slip";
 import { Weather } from "./Weather";
 
@@ -35,6 +36,7 @@ export const RoundWindow = memo(function RoundWindow({ share, clock = share, lab
         <Weather season="winter" />
         {step === WINDOW_STEPS && <img className="window-step" data-live={step !== still} data-last src={print("front")} style={windowBox("front")} alt="" />}
         <i className="garden-tray" />
+        <Cat share={share} at="window" />
         <Slip view="円窓雪見" />
         {label && (
           <p className="garden-label">
