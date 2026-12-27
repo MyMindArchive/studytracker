@@ -8,7 +8,7 @@
 .phone-date, .phone-only { display: none; }
 
 @media (width <= 40rem) {
-  html .phone-date { display: block; }
+  html .phone-date { display: block; white-space: nowrap; }
   html .phone-only { display: inline-flex; }
 
   /* ---- the frame: the page, and under it the menu */
@@ -146,8 +146,10 @@
   html .gallery-row > .gallery-key { position: sticky; left: 0; grid-column: 1 / span 2; justify-self: start; justify-content: flex-start; width: auto; max-width: 100%; }
 
   html[data-skin="kyoto"] .card.outlook { grid-template: "head" auto "pic" auto "projects" auto "next" auto / minmax(0, 1fr); }
-  html[data-skin="kyoto"] .outlook-stage { grid-area: pic; }
-  html[data-skin="kyoto"] .city { --x: min(46cqw, 100cqw - 13rem); height: var(--view); zoom: 0.72; }
+  /* the view, smaller as a whole. Not with zoom: WebKit leaves lengths in rem as they are in there, and the sky ended below its frame */
+  html[data-skin="kyoto"] .outlook-stage { --small: 0.72; grid-area: pic; height: calc(var(--view) * var(--small)); overflow: hidden; }
+  html[data-skin="kyoto"] .city { --x: min(46cqw, 100cqw - 17rem); width: calc(100% / var(--small)); height: var(--view); scale: var(--small); transform-origin: 0 0; }
+  html[data-skin="kyoto"] .city-share { bottom: min(100% - 5rem, 7.4px + 344.2px * var(--share)); scale: calc(1 / var(--small)); transform-origin: 0 100%; } /* its words keep their size */
   html[data-skin="kyoto"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 3rem 5.5rem; }
   html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 3rem 5.5rem; }
 
@@ -165,4 +167,9 @@
   html[data-skin="vietnam"] .v-names .truncate { min-width: 0; max-width: 100%; }
   /* the wall has no free place this wide, so the words get the label of the other pictures */
   html[data-skin="vietnam"]:not(.dark) .v-words { top: 0.75rem; left: 0.75rem; padding: 0.25rem 0.5rem; background: var(--h-tag); }
+}
+
+/* the narrowest of them: the sign of the avenue gives its place to the name */
+@media (width <= 22.5rem) {
+  html[data-skin="kyoto"] .outlook-table .avenue-sign { display: none; }
 }

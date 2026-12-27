@@ -225,10 +225,10 @@ describe("a phone", () => {
 
   it("has rules that no desktop window reaches, but for what only a phone shows", () => {
     expect(before.trim()).toBe(".phone-date, .phone-only { display: none; }");
-    // one block, and nothing after it
+    // after that block only one for phones that are narrower still
     let depth = 1;
     const end = [...inside].findIndex((c) => (depth += c === "{" ? 1 : c === "}" ? -1 : 0) === 0);
-    expect(inside.slice(end + 1).trim()).toBe("");
+    expect(inside.slice(end + 1).trim()).toMatch(/^@media \(width <= 22\.5rem\) \{[^@]*\}$/);
   });
 
   it("uses the five text sizes", () => {
@@ -241,6 +241,11 @@ describe("a phone", () => {
     const named = new Set([...phone.matchAll(/\.((?:row|focus|inbox|phone)-[a-z]+)/g)].map((m) => m[1]));
     expect(named.size).toBeGreaterThan(15);
     for (const name of named) expect(markup, name).toContain(name);
+  });
+
+  it("makes nothing smaller with zoom, which WebKit and Chrome read differently", () => {
+    expect(phone).not.toMatch(/\bzoom:/);
+    expect(css).not.toMatch(/\bzoom:/);
   });
 });
 
