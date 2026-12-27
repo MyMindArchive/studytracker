@@ -1,3 +1,4 @@
+import cat from "../lib/cat.json";
 import pond from "../lib/pond.json";
 import { describe, expect, it } from "vitest";
 import { WINDOW_STEPS } from "../lib/kyoto";
@@ -187,8 +188,9 @@ describe("the inks of the Kyoto skin", () => {
     // the steps behind the round window are asked for one by one, by RoundWindow
     const steps = [...Array.from({ length: WINDOW_STEPS - 1 }, (_, i) => String(i + 1).padStart(2, "0")), "gone", "done", "front"].map((n) => `window-${n}.webp`);
     // and so are the parts of the pond, by Pond
+    const cats = Object.entries(cat).flatMap(([pose, layers]) => layers.map(([part]) => `cat-${pose}-${part}.webp`));
     const parts = Object.keys(pond.parts).flatMap((p) => (p === "still" ? [] : p.startsWith("bough") ? [`pond-${p}-dark.webp`, `pond-${p}-lit.webp`] : [`pond-${p}.webp`]));
-    const asked = [...new Set([...[...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]), ...steps, ...parts])].sort();
+    const asked = [...new Set([...[...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]), ...steps, ...parts, ...cats])].sort();
     expect(asked.length).toBeGreaterThan(90);
     expect(asked).toEqual(readdirSync(new URL("../assets/kyoto", import.meta.url)).sort());
   });

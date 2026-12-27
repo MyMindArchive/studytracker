@@ -169,7 +169,7 @@ export function TimerView() {
             </div>
             {/* beside the picture, which is one image to a screen reader */}
             <Worn by="kyoto">
-              <HoldAir season={night === "window" ? "winter" : undefined} water={night === "pond"} />
+              <HoldAir season={night === "window" ? "winter" : undefined} water={night === "pond"} cat />
             </Worn>
             <div className="timer-dial">
               <div className="dial-wrap">

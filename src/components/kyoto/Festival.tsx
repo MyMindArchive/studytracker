@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from "react";
 import fire from "../../assets/kyoto/festival-fire.webp";
 import last from "../../assets/kyoto/festival-last.webp";
 import { LARGEST, sky } from "../../lib/kyoto";
+import { Cat } from "./Cat";
 import { Slip } from "./Slip";
 
 const part = (name: string, on: number) => (on > 0 ? <i key={name} className={`festival-${name}`} style={{ "--on": Math.round(on * 1000) / 1000 } as React.CSSProperties} /> : null);
@@ -38,6 +39,7 @@ export const Festival = memo(function Festival({ share, clock = share, busy = fa
         {live && part(`burst${LARGEST}`, open[LARGEST])}
         {open.map((on, i) => i !== LARGEST && part(`burst${i}`, on))}
         <i className="garden-tray" />
+        <Cat share={share} at="festival" />
         <Slip view="川床花火" />
         {label && (
           <p className="garden-label">

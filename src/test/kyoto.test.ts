@@ -15,9 +15,11 @@ import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { HoldAir, Weather } from "../components/kyoto/Weather";
 import { sectionId } from "../components/walk/Workbench";
+import catPlaces from "../lib/cat.json";
 import pond from "../lib/pond.json";
+import { Cat } from "../components/kyoto/Cat";
 import { Pond } from "../components/kyoto/Pond";
-import { AVENUES, blossoms, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
+import { AVENUES, blossoms, BLOW, catPose, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
@@ -442,6 +444,46 @@ describe("the pond", () => {
   });
 });
 
+describe("the cat on the veranda", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const art = createRequire(import.meta.url)("../../art/kyoto/cat.cjs") as { layers: () => { pose: string; name: string; move: string | null; night: boolean }[] };
+  const nights = ["pond", "festival", "forge", "window"] as const;
+  const html = (share: number, at: (typeof nights)[number] | null) => renderToStaticMarkup(createElement(Cat, { share, at }));
+
+  it("does one thing in every picture, and sits up at the goal and not before", () => {
+    expect(nights.map((at) => catPose(0.4, at))).toEqual(["watch", "lick", "stare", "sleep"]);
+    expect([0, 0.49, 0.5, 0.995, 1].map((share) => catPose(share, null))).toEqual(["loaf", "loaf", "nap", "nap", "glad"]);
+    for (const at of nights) expect([catPose(0, at), catPose(0.995, at), catPose(1, at)]).toEqual([catPose(0.4, at), catPose(0.4, at), "goal"]);
+    // the one who comes back to the page finds one cat, already there
+    for (const at of [...nights, null]) expect(html(1, at).match(/class="cat"/g)).toHaveLength(1);
+    expect(html(1, "window")).toContain('data-live="false"');
+  });
+
+  it("has the layers of the drawing, by night in the light of the night", () => {
+    expect(Object.entries(catPlaces).flatMap(([pose, layers]) => layers.map(([part, move]) => [`${pose}-${part}`, move]))).toEqual(art.layers().map(({ name, move }) => [name, move]));
+    for (const { pose, night } of art.layers()) expect(night).toBe(!["loaf", "nap", "glad"].includes(pose));
+  });
+
+  it("keeps clear of the tray and of the label with the share", () => {
+    for (const [pose, layers] of Object.entries(catPlaces)) for (const [, , [x, , w]] of layers as [string, string | null, number[]][]) {
+      expect(x + w, pose).toBeLessThan(530);
+      if (!["lick", "sleep"].includes(pose)) expect(x, pose).toBeGreaterThan(225);
+    }
+  });
+
+  it("moves on the graphics chip alone, rests most of the time, and is held by the button in every season", () => {
+    for (const move of new Set(art.layers().flatMap(({ move }) => move ?? []))) {
+      const frames = css.match(new RegExp(`@keyframes cat-${move} \\{(.*)\\}`))![1];
+      for (const [, property] of frames.matchAll(/([a-z-]+): /g)) expect(["rotate", "transform", "opacity"]).toContain(property);
+      expect(css).toMatch(new RegExp(`\\.cat-${move} \\{[^}]*animation: cat-${move} [\\d.]+s steps\\(1\\) infinite;`));
+    }
+    const button = (season: Season) => renderToStaticMarkup(createElement(HoldAir, { season, cat: true }));
+    expect(button("summer")).toMatch(/title="Hold the cat still".*<\/span> moving<\/button>/);
+    expect(button("winter")).toContain('title="Hold the snow and the cat still"');
+    expect(renderToStaticMarkup(createElement(HoldAir, { season: "spring", water: true, cat: true }))).toContain('title="Hold the petals, the water and the cat still"');
+  });
+});
+
 describe("what falls through the air", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
   const art = createRequire(import.meta.url)("../../art/kyoto/weather.cjs") as { SHEETS: Record<string, [w: number, h: number]>; snow: (sheet: string) => string; petals: (time: string) => string };
@@ -468,7 +510,7 @@ describe("what falls through the air", () => {
     expect(button("spring")).toContain('title="Hold the petals still"');
     expect(button("summer") + button("autumn")).toBe("");
     // where they are, so not by taking the animation away
-    expect(css).toContain('html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-play-state: paused; }');
+    expect(css).toContain('html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-play-state: paused; }');
     // a button inside a hidden picture could be reached and not be heard
     const path = renderToStaticMarkup(createElement(GardenPath, { climbing: [], onOpen: () => {} }));
     expect(path).toMatch(/^<div class="path"><div class="path-view" aria-hidden="true">/);
@@ -481,7 +523,7 @@ describe("what falls through the air", () => {
     }
     for (const piece of ["snow", "petal"]) expect(css.match(new RegExp(`\\.${piece} \\{[^}]*animation: ([^;]+);`))![1]).not.toContain(",");
     // Safari and the Mac app give the graphics chip no animation in steps
-    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-timing-function: linear; } }");
+    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-timing-function: linear; } }");
   });
 
   it("moves on in the same moment everywhere, thirty times a second", () => {

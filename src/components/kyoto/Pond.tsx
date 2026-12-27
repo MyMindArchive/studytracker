@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import { blossoms, POND_BOUGHS, POND_ENDS, POND_FLOWS, POND_LAMPS, pondBox, pondCrop, pondStation } from "../../lib/kyoto";
+import { Cat } from "./Cat";
 import { Slip } from "./Slip";
 import { Weather } from "./Weather";
 
@@ -75,6 +76,7 @@ export const Pond = memo(function Pond({ share, clock = share, label }: { share:
           {folk}
         </div>
         <i className="garden-tray" />
+        <Cat share={share} at="pond" />
         <Slip view="池夜桜" />
         {label && (
           <p className="garden-label">

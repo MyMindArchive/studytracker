@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import sword from "../../assets/kyoto/forge-done.webp";
 import { BLOW, FORGE_CELLS, forgeBox, STEELS } from "../../lib/kyoto";
+import { Cat } from "./Cat";
 import { Slip } from "./Slip";
 
 /** The parts that move, in the order of BLOW. */
@@ -107,6 +108,7 @@ export const Forge = memo(function Forge({ share, clock = share, busy, label }: 
         )}
         {done && cell("done")}
         <i className="garden-tray" />
+        <Cat share={share} at="forge" />
         <Slip view="小鍛冶" />
         {label && (
           <p className="garden-label">

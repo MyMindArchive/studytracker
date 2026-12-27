@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { Cat } from "./Cat";
 import { Slip } from "./Slip";
 import { Weather } from "./Weather";
 
@@ -19,6 +20,7 @@ export const StoneGarden = memo(function StoneGarden({ share, round, label }: { 
           {label && <i className="garden-edge" />}
         </div>
         <i className="garden-man" />
+        <Cat share={share} at={null} />
         <Weather />
         <Slip view="石庭" />
         {label && (

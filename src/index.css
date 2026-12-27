@@ -604,6 +604,11 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 @keyframes pond-flow { to { translate: -50% 0; } }
 @keyframes pond-bough { 0% { transform: skewX(calc(var(--lean) * 0)) } 8.333% { transform: skewX(calc(var(--lean) * 0.5)) } 16.667% { transform: skewX(calc(var(--lean) * 0.866)) } 25% { transform: skewX(calc(var(--lean) * 1)) } 33.333% { transform: skewX(calc(var(--lean) * 0.866)) } 41.667% { transform: skewX(calc(var(--lean) * 0.5)) } 50% { transform: skewX(calc(var(--lean) * 0)) } 58.333% { transform: skewX(calc(var(--lean) * -0.5)) } 66.667% { transform: skewX(calc(var(--lean) * -0.866)) } 75% { transform: skewX(calc(var(--lean) * -1)) } 83.333% { transform: skewX(calc(var(--lean) * -0.866)) } 91.667% { transform: skewX(calc(var(--lean) * -0.5)) } 100% { transform: skewX(calc(var(--lean) * -0)) } }
 @keyframes pond-lens { 0% { translate: calc(var(--far) * 0) 0 } 8.333% { translate: calc(var(--far) * 0.5) 0 } 16.667% { translate: calc(var(--far) * 0.866) 0 } 25% { translate: calc(var(--far) * 1) 0 } 33.333% { translate: calc(var(--far) * 0.866) 0 } 41.667% { translate: calc(var(--far) * 0.5) 0 } 50% { translate: calc(var(--far) * 0) 0 } 58.333% { translate: calc(var(--far) * -0.5) 0 } 66.667% { translate: calc(var(--far) * -0.866) 0 } 75% { translate: calc(var(--far) * -1) 0 } 83.333% { translate: calc(var(--far) * -0.866) 0 } 91.667% { translate: calc(var(--far) * -0.5) 0 } 100% { translate: calc(var(--far) * -0) 0 } }
+/* the cat of the timer. He mostly does nothing, as cats do: a picture stays until the next one, so nothing is drawn while he rests */
+@keyframes cat-tail { 0%, 62% { rotate: 0deg; } 63.4% { rotate: -3deg; } 64.8% { rotate: -7deg; } 66.2% { rotate: -10deg; } 67.6% { rotate: -11deg; } 69% { rotate: -9deg; } 70.4% { rotate: -4deg; } 71.8% { rotate: 3deg; } 73.2% { rotate: 8deg; } 74.6% { rotate: 11deg; } 76% { rotate: 11deg; } 77.4% { rotate: 8deg; } 78.8% { rotate: 3deg; } 80.2% { rotate: -3deg; } 81.6% { rotate: -7deg; } 83% { rotate: -8deg; } 84.4% { rotate: -6deg; } 85.8% { rotate: -3deg; } 87.2% { rotate: -1deg; } 88.6% { rotate: 1deg; } 90% { rotate: 2deg; } 91.4% { rotate: 1deg; } 92.8% { rotate: 0deg; } 100% { rotate: 0deg; } }
+@keyframes cat-lick { 0%, 55% { transform: rotate(0deg); } 56.6% { transform: rotate(2deg); } 58.2% { transform: rotate(4deg); } 59.8% { transform: rotate(5deg); } 61.4% { transform: rotate(5deg); } 63% { transform: rotate(3deg); } 64.6% { transform: rotate(1deg); } 66.2% { transform: rotate(0deg); } 67.8% { transform: rotate(0deg); } 69.4% { transform: rotate(2deg); } 71% { transform: rotate(4deg); } 72.6% { transform: rotate(5deg); } 74.2% { transform: rotate(5deg); } 75.8% { transform: rotate(3deg); } 77.4% { transform: rotate(1deg); } 79% { transform: rotate(0deg); } 80.6% { transform: rotate(0deg); } 82.2% { transform: rotate(2deg); } 83.8% { transform: rotate(4deg); } 85.4% { transform: rotate(5deg); } 87% { transform: rotate(5deg); } 88.6% { transform: rotate(3deg); } 90.2% { transform: rotate(1deg); } 91.8% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+@keyframes cat-lids { 0%, 58% { opacity: 0; } 58.1%, 60% { opacity: 1; } 60.1%, 96% { opacity: 0; } 96.1%, 98% { opacity: 1; } 98.1%, 100% { opacity: 0; } }
+@keyframes cat-breath { 0% { transform: scaleY(1.0180) } 6.25% { transform: scaleY(1.0249) } 12.5% { transform: scaleY(1.0307) } 18.75% { transform: scaleY(1.0346) } 25% { transform: scaleY(1.0360) } 31.25% { transform: scaleY(1.0346) } 37.5% { transform: scaleY(1.0307) } 43.75% { transform: scaleY(1.0249) } 50% { transform: scaleY(1.0180) } 56.25% { transform: scaleY(1.0111) } 62.5% { transform: scaleY(1.0053) } 68.75% { transform: scaleY(1.0014) } 75% { transform: scaleY(1.0000) } 81.25% { transform: scaleY(1.0014) } 87.5% { transform: scaleY(1.0053) } 93.75% { transform: scaleY(1.0111) } 100% { transform: scaleY(1.0180) } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Honour the system setting. Transitions become instant rather than disappearing,
@@ -2308,9 +2313,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .petal { --way: calc(100cqh - var(--from)); position: absolute; left: var(--x); top: var(--from); width: calc(var(--petal, 12px) * var(--size)); aspect-ratio: 1; background: var(--k-petals) calc(var(--ink) * 50%) 0 / 300% 100%;
     translate: calc(var(--drift) * var(--at)) calc(var(--way) * var(--at)); rotate: var(--axis) calc(var(--turns) * var(--at) * 360deg); animation: petal-fall var(--fall) steps(var(--pieces)) var(--late) infinite; }
   /* Safari and the Mac app leave an animation in steps to the page, which then works for as long as it snows. There it runs smoothly, and the graphics chip has it again. */
-  @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-timing-function: linear; } }
+  @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-timing-function: linear; } }
   /* Held still by hand they stop where they are, and go on from there. The button stands at the edge of the picture, where nothing is to be read. */
-  html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-play-state: paused; }
+  html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-play-state: paused; }
   .hold-air { position: absolute; left: 0.75rem; top: 0.75rem; }
   .city .hold-air { top: auto; bottom: 0.75rem; }
   .timer-layout > .hold-air { position: sticky; top: 0.75rem; grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: start; margin: 0.75rem; }
@@ -2542,6 +2547,21 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
     .window-step[data-live="true"] { animation: festival-in 1.4s ease-in-out both; }
     .window-step[data-live="true"][data-last="true"] { animation: festival-in 2s ease-in-out 1.8s both; } /* first they are gone from the garden, then they sit inside */
   }
+
+  /* ------------------------------------------------ the cat on the veranda of the timer. art/kyoto/cat.py writes his places */
+  .cat, .cat-part { position: absolute; pointer-events: none; }
+  .cat { inset: 0; }
+  .cat-part { max-width: none; }
+  .cat[data-gone="true"], .cat-lids { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cat[data-gone="true"] { animation: festival-out 0.8s ease-in-out both; }
+    .cat[data-live="true"] { animation: festival-in 1s ease-in-out 0.8s both; }
+  }
+  .cat-tail { transform-origin: 8% 88%; animation: cat-tail 11s steps(1) infinite; }
+  .cat-lick { transform-origin: 70% 92%; animation: cat-lick 7s steps(1) infinite; }
+  .cat-lids { animation: cat-lids 13s steps(1) infinite; }
+  .cat-breath { transform-origin: 50% 96%; animation: cat-breath 4.8s steps(1) infinite; }
+  html[data-air="still"] .cat-lids { animation: none; } /* or he could be held with his eyes shut */
 
   /* ------------------------------------------------ the timer on a spring night: the temple pond */
   /* The picture before the first lantern, and over it what changes or moves. art/kyoto/pond.py writes the places; the numbers of the water's edge here are the same. Whatever moves for
