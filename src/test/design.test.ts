@@ -1,3 +1,4 @@
+import pond from "../lib/pond.json";
 import { describe, expect, it } from "vitest";
 import { WINDOW_STEPS } from "../lib/kyoto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -185,7 +186,9 @@ describe("the inks of the Kyoto skin", () => {
   it("has every picture it asks for, and asks for every picture it has", () => {
     // the steps behind the round window are asked for one by one, by RoundWindow
     const steps = [...Array.from({ length: WINDOW_STEPS - 1 }, (_, i) => String(i + 1).padStart(2, "0")), "gone", "done", "front"].map((n) => `window-${n}.webp`);
-    const asked = [...new Set([...[...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]), ...steps])].sort();
+    // and so are the parts of the pond, by Pond
+    const parts = Object.keys(pond.parts).flatMap((p) => (p === "still" ? [] : p.startsWith("bough") ? [`pond-${p}-dark.webp`, `pond-${p}-lit.webp`] : [`pond-${p}.webp`]));
+    const asked = [...new Set([...[...skin.matchAll(/\.\/assets\/kyoto\/([\w-]+\.\w+)/g)].map((m) => m[1]), ...steps, ...parts])].sort();
     expect(asked.length).toBeGreaterThan(90);
     expect(asked).toEqual(readdirSync(new URL("../assets/kyoto", import.meta.url)).sort());
   });

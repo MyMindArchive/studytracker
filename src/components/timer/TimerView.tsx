@@ -17,6 +17,7 @@ import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
 import { Festival } from "../kyoto/Festival";
 import { Forge } from "../kyoto/Forge";
+import { Pond } from "../kyoto/Pond";
 import { RoundWindow } from "../kyoto/RoundWindow";
 import { StoneGarden } from "../kyoto/StoneGarden";
 import { HoldAir } from "../kyoto/Weather";
@@ -155,6 +156,9 @@ export function TimerView() {
                 ) : night === "window" ? (
                   // and here nobody comes in before that
                   <RoundWindow share={asked} clock={step} label={litOf} />
+                ) : night === "pond" ? (
+                  // nor does anybody sit down to tea
+                  <Pond share={asked} clock={step} label={litOf} />
                 ) : (
                   <StoneGarden share={step} round={round} label={litOf} />
                 )}
@@ -165,7 +169,7 @@ export function TimerView() {
             </div>
             {/* beside the picture, which is one image to a screen reader */}
             <Worn by="kyoto">
-              <HoldAir season={night === "window" ? "winter" : undefined} />
+              <HoldAir season={night === "window" ? "winter" : undefined} water={night === "pond"} />
             </Worn>
             <div className="timer-dial">
               <div className="dial-wrap">

@@ -1,4 +1,5 @@
 import forge from "./forge.json";
+import pond from "./pond.json";
 import view from "./window.json";
 import { useSyncExternalStore } from "react";
 import type { Season } from "../types";
@@ -29,9 +30,9 @@ export function seasonOf(on: Date): Season {
 /** The season of the timer's nights: snow falls there from December on, while the maples outside are still red. */
 export const nightSeasonOf = (on: Date): Season => (on.getMonth() === 11 ? "winter" : seasonOf(on));
 
-/** The nights on which the timer shows the smith and the fox spirit: at the river festival in summer, at the forge in autumn, behind the round window in winter. */
-export type Night = "festival" | "forge" | "window";
-const NIGHTS: Record<string, Night> = { summer: "festival", autumn: "forge", winter: "window" };
+/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, at the forge in autumn, behind the round window in winter. */
+export type Night = "pond" | "festival" | "forge" | "window";
+const NIGHTS: Record<string, Night> = { spring: "pond", summer: "festival", autumn: "forge", winter: "window" };
 export const nightOf = (season: string | undefined, dark: boolean): Night | null => (dark && season && NIGHTS[season]) || null;
 
 /** Tells of a change to what applyTheme() writes on <html>. */
@@ -143,6 +144,48 @@ export const windowStep = (share: number): number => (share >= 1 ? WINDOW_STEPS 
 export function windowBox(step: number | "front") {
   const [x, y, w, h] = step === "front" ? view.front : step < WINDOW_STEPS ? view.work : view.done;
   return { left: share(x, view.size[0]), top: share(y, view.size[1]), width: share(w, view.size[0]), height: share(h, view.size[1]) };
+}
+
+/** The five lanterns by the pond, one for every fifth of the session. */
+export const POND_LAMPS = pond.lamps;
+/** The picture of the two at the goal. Before it there is one for each lantern, and one for the moment before the first burns. */
+export const POND_ENDS = POND_LAMPS.length + 1;
+/** Which picture of the two it is, and so how many lanterns burn. The first is lit as soon as the clock has begun. */
+export const pondStation = (share: number): number => (share >= 1 ? POND_ENDS : share <= 0 ? 0 : Math.min(POND_LAMPS.length, Math.floor(share * POND_LAMPS.length + 1e-6) + 1));
+const POND: Record<string, number[]> = pond.parts;
+const box = ([x, y, w, h]: number[]) => ({ left: share(x, pond.size[0]), top: share(y, pond.size[1]), width: share(w, pond.size[0]), height: share(h, pond.size[1]) });
+/** Where a part of the pond lies in the picture. art/kyoto/pond.py writes it. */
+export const pondBox = (part: string) => box(POND[part]);
+export const POND_BOUGHS = Object.keys(POND).filter((part) => part.startsWith("bough"));
+/** The three sheets of current and petals, as high as they lie in the water below its edge. */
+export const POND_FLOWS = Object.entries(pond.flows).map(([name, [, y, , h]]) => {
+  const water = POND.still[3] - pond.water;
+  return [name, { top: share(y - pond.water, water), height: share(h, water) }] as const;
+});
+/** What stands on land, cut off where the water begins. */
+export const pondCrop = { clipPath: `inset(0 0 ${share(pond.size[1] - pond.water, pond.size[1])})` };
+
+/** In how many strands the light of the lanterns goes through the cherry. */
+const STRANDS = 72;
+/** How much of the lanterns' light a strand has at `share` of the session, 0 to 1. They light up from left to right, and never go dark again. */
+export function strands(share: number): number[] {
+  return Array.from({ length: STRANDS }, (_, i) => {
+    const late = (i * 0.61803) % 1; // neighbours are not lit in the same moment
+    return share >= 1 ? 1 : between((share * POND_LAMPS.length - (i / STRANDS) * 3.95 - late * 0.16) / 0.85);
+  });
+}
+/** The same as a mask for a part of the picture. At the goal there is none, so that nothing is left in the dark. */
+export function blossoms(at: number, part: string): string | undefined {
+  if (at >= 1) return undefined;
+  const [x, , w] = POND[part] ?? POND[part.replace("-lit", "")];
+  const [from, to] = pond.crown;
+  const wide = (to - from) / STRANDS;
+  const place = (i: number) => Math.round((((from + i * wide) * pond.step - x) / w) * 1e3) / 10;
+  const ink = (light: number) => `rgb(0 0 0 / ${Math.round(light * 100) / 100})`;
+  const lit = strands(at);
+  // only where the light changes there is something to say
+  const stops = lit.flatMap((light, i) => (i && i < STRANDS - 1 && lit[i - 1] === light && lit[i + 1] === light ? [] : [`${ink(light)} ${place(i + 0.2)}%`, `${ink(light)} ${place(i + 0.8)}%`]));
+  return `linear-gradient(90deg, ${stops.join(", ")})`;
 }
 
 /**
