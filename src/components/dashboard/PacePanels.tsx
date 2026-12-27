@@ -30,7 +30,7 @@ export function PacePanels({ rows }: { rows: VelocityRow[] }) {
           <Panel key={p.row.subjectId} panel={p} today={today} from={from} />
         ))}
       </div>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <p className="pace-key mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
         <Key>
           <line x1="0" y1="5" x2="20" y2="5" stroke="currentColor" strokeWidth="2.5" />
         </Key>
@@ -69,6 +69,8 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
   const [axis, width] = useWidth<HTMLDivElement>();
   const todayAt = Math.max(today * width, LABEL.start + LABEL.today / 2);
   const showToday = today * width > LABEL.start && (!goal || goal.x * width - todayAt > (LABEL.today + LABEL.date) / 2);
+  // a deadline days away stands where the first day does, and it is the one that counts
+  const showStart = !goal || goal.x > 0.88 || goal.x * width > LABEL.start + LABEL.date / 2;
   return (
     <figure className="@container min-w-0" title={paceWhy(row)}>
       {/* the verdict goes under the name in a narrow panel, where the two would cut each other */}
@@ -105,7 +107,7 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
         <span className="pace-dot" style={{ left: `${today * 100}%`, top: `${100 - row.currentPct}%`, background: color }} />
       </div>
       <div ref={axis} className="relative h-4 text-xs text-muted" aria-hidden>
-        <span className="absolute left-0">{day(from)}</span>
+        {showStart && <span className="absolute left-0">{day(from)}</span>}
         {showToday && <AxisLabel x={todayAt / width}>today</AxisLabel>}
         {goal && deadline && <AxisLabel x={goal.x}>{cut ? `${day(deadline)} \u203a` : day(deadline)}</AxisLabel>}
       </div>

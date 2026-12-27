@@ -287,6 +287,8 @@ in large letters and has no strip.
 
 ## The menu
 
+On a phone the browser version has its menu at the foot and one column: see `src/phone.css`. The rest of this section describes the desktop.
+
 The menu stands on the left. Drag its edge to make it wider, or narrow enough that only the icons
 stay; double-click the edge to reset it, or focus it and use ← →. The width is remembered per
 device. In a window under 1000px it is always icons.

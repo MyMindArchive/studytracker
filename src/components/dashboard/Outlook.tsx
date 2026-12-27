@@ -119,6 +119,12 @@ function OutlookRow({ v, parts, no, dim, onHover }: { v: VelocityRow; parts: Par
               {v.name}
             </span>
             <span className="avenue-name text-xs text-muted">{AVENUES[no].name} avenue</span>
+            {/* a phone has no column for it */}
+            {o && (
+              <span className="phone-date text-xs text-muted">
+                {o.verdict === "overdue" ? "was due" : "due"} {fmtDate(o.date, { month: "short", day: "numeric" })}
+              </span>
+            )}
           </span>
         </span>
         <PaceBar parts={parts} color={projectColor(v.color)} />

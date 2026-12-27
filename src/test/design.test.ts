@@ -219,6 +219,31 @@ describe("the menu at its narrowest", () => {
   });
 });
 
+describe("a phone", () => {
+  const phone = readFileSync(new URL("../phone.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const [before, inside] = phone.split("@media (width <= 40rem) {");
+
+  it("has rules that no desktop window reaches, but for what only a phone shows", () => {
+    expect(before.trim()).toBe(".phone-date, .phone-only { display: none; }");
+    // one block, and nothing after it
+    let depth = 1;
+    const end = [...inside].findIndex((c) => (depth += c === "{" ? 1 : c === "}" ? -1 : 0) === 0);
+    expect(inside.slice(end + 1).trim()).toBe("");
+  });
+
+  it("uses the five text sizes", () => {
+    const own = [...phone.matchAll(/font-size: ([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => !v.startsWith("var(--text-"));
+    expect(own).toEqual([]);
+  });
+
+  it("only speaks of cells that a row has", () => {
+    const markup = Object.values(sources).join("\n");
+    const named = new Set([...phone.matchAll(/\.((?:row|focus|inbox|phone)-[a-z]+)/g)].map((m) => m[1]));
+    expect(named.size).toBeGreaterThan(15);
+    for (const name of named) expect(markup, name).toContain(name);
+  });
+});
+
 describe("the canvases of the Louvre skin", () => {
   it("cast their shadow without drop-shadow(), which cuts a hole in the wall in WebKit", () => {
     const rules = css.split("\n").filter((l) => /\.canvas \{/.test(l));

@@ -60,6 +60,7 @@ index.css                  ALL styling: the five text sizes, design tokens on :r
                            (.btn .input .card .seg .nav-item .menu .dialog .toast .pill
                            .choice .progress .round-btn), then one
                            html[data-skin="…"] block per skin. Components never branch on skin.
+phone.css                  the browser version up to 640px wide, for all skins; loaded after index.css and outside its layers
 types.ts                   DbNode, Session, ChecklistItem, PctHistory, Settings (incl.
                            timer_background / timer_overlay / timer_overlay_tone / timer_background_quality / bell),
                            MediaAsset (name + data: URL), DEFAULT_SETTINGS, RollupMode,

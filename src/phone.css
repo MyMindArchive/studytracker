@@ -1,0 +1,168 @@
+/* =====================================================================
+   A phone: the browser version in a window up to 640px wide. The desktop
+   window stops at 900px, so nothing here reaches it. One column, the menu at
+   the foot in reach of the thumb, and every number of a row under or beside
+   its name instead of off the right edge. Outside the layers and after the
+   skins, because it answers both them and the utilities in the markup.
+   ===================================================================== */
+.phone-date, .phone-only { display: none; }
+
+@media (width <= 40rem) {
+  html .phone-date { display: block; }
+  html .phone-only { display: inline-flex; }
+
+  /* ---- the frame: the page, and under it the menu */
+  .app-shell { flex-direction: column-reverse; height: 100dvh; }
+  html[data-skin] .sidebar { width: 100%; height: 3.75rem; flex-direction: row; border: 0; padding: 0; z-index: 5; }
+  html[data-skin] :is(.brand-block, .today-figure, .nav-resizer, .nav-room, .nav-place, .nav-sign) { display: none; }
+  html[data-skin] .nav-list { flex: 1; flex-direction: row; gap: 0; padding: 0 0.125rem; }
+  html[data-skin] .nav-list::before { display: none; }
+  html[data-skin] .nav-list li { flex: 1 1 auto; margin: 0; padding: 0.25rem 0.0625rem; } /* as wide as its word asks for, or two of them touch on a small phone */
+  html[data-skin] .nav-item { flex-direction: column; justify-content: center; gap: 0.125rem; height: 100%; padding: 0; border-radius: 6px; font-size: var(--text-xs); line-height: 1rem; letter-spacing: -0.02em; }
+  html[data-skin="paris"] .nav-item { border-radius: 10px; }
+  html[data-skin] .nav-item .nav-icon { width: 1.25rem; height: 1.25rem; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
+  html[data-skin] .nav-item .nav-label { flex: none; text-align: center; white-space: nowrap; }
+  html[data-skin] .nav-item > .badge { position: absolute; top: 0; left: calc(50% + 0.125rem); z-index: 1; margin: 0; padding: 0 0.1875rem; line-height: 1rem; }
+  html[data-skin] .nav-item[data-active="true"] > .badge { display: none; } /* the head of the open Inbox says it */
+  /* while the clock runs, its place in the menu shows the time */
+  html[data-skin] .nav-item:has(.font-mono) .nav-label { display: none; }
+  html[data-skin] .nav-item > .font-mono { align-self: center; margin: 0; font-weight: 700; color: inherit; }
+  html .toasts { bottom: 4.5rem; right: 0.75rem; left: 0.75rem; max-width: none; }
+  html .toast { padding-block: 0; }
+  html .toast button { min-width: 2.5rem; min-height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; }
+  html .dialog { max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+  /* a finger needs more than a pointer */
+  html :is(.dialog, .drawer, .settings-page) :is(.btn, .input, .seg-item) { min-height: 2.5rem; }
+  html .dialog input[type="checkbox"] { width: 1.25rem; height: 1.25rem; }
+  html .settings-page .seg { flex-wrap: wrap; }
+  html .switch::after { content: ""; position: absolute; inset: -0.625rem -0.25rem; }
+
+  /* ---- the head of a screen: its name and its button, the choices under them */
+  html[data-skin] .view-head { gap: 0.5rem; align-items: flex-start; min-height: 0; padding: 0.625rem 1rem; white-space: normal; }
+  html[data-skin="kyoto"] .view-head { padding-bottom: 1.25rem; } /* clear of the woven band */
+  html .view-head > :first-child { flex: 1 1 0; min-width: 0; }
+  html .view-head > :nth-child(2) { display: contents; }
+  html .view-head :is(.btn, .input, .seg-item) { min-height: 2.5rem; }
+  html .view-head:has(label)::after { content: ""; order: 1; flex-basis: 100%; margin-top: -0.5rem; } /* the line break */
+  html .view-head .btn-primary { order: 1; }
+  html .view-head :is(label, .input, .btn-sm) { order: 2; }
+  html .view-head > div > .input { flex: 1; max-width: none; }
+  html .view-head:has(.seg) > :first-child { flex-basis: 100%; }
+  html .view-head .seg { width: 100%; }
+  html .view-head .seg-item { flex: 1; }
+
+  /* ---- tree: name, percent and date, and the bar under them */
+  html[data-skin] :is(.plan, .chest), html .table-head.tree-grid { display: none; }
+  html .tree-row.tree-grid { grid-template: "name pct due" auto "bar bar bar" auto / minmax(0, 1fr) 2.5rem 6rem; gap: 0.125rem 0.5rem; min-width: 0; min-height: 3.25rem; padding: 0.5rem 1rem; }
+  html .tree-grid > .row-name { grid-area: name; }
+  html .tree-grid > .row-pct { grid-area: pct; }
+  html .tree-grid > .row-due { grid-area: due; }
+  html .tree-grid > .row-bar { grid-area: bar; height: 0.75rem; padding-left: 1.5rem; pointer-events: none; } /* a finger that scrolls must not change it: the percent is tapped, or dragged in the details */
+  html .tree-grid > :is(.row-est, .row-weight), html .row-grip { display: none; }
+  html .tree-grid .row-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.25rem; }
+  html .tree-grid .pct-exact { display: none; }
+  html .tree-grid .pct-whole { display: inline; }
+  html .tree-grid .start-btn { width: 2.25rem; height: 2.25rem; margin-block: -0.25rem; }
+  html .tree-grid .row-toggle { margin: -0.75rem -0.125rem -0.75rem -0.625rem; padding: 0.8125rem 0.625rem; }
+  html .drawer { width: 100% !important; border: 0; } /* its width is in the markup */
+
+  /* ---- focus: the date above the percent, the name gets the rest; the picture lies under the list and scrolls with it */
+  html[data-skin] .focus-body { display: block; overflow-y: auto; }
+  html[data-skin] .focus-body:has(> .drawer) > :not(.drawer) { display: none; } /* or the details open as far up as the list was scrolled */
+  html .focus-body > .list-pane { overflow: visible; }
+  html[data-skin="vietnam"] .focus-body > .v-pass { margin-top: 0; }
+  html .focus-body .table-head:not(.drawer *), html .focus-how { display: none; }
+  html .focus-body .list-pane button { min-height: 2.5rem; }
+  html .focus-task { gap: 0.25rem; }
+  html .focus-body .focus-task button { min-height: 1.75rem; } /* under the name and clear of it: a tap on the name opens the task, one here shows where it sits */
+  html .focus-body .px-5 { padding-inline: 1rem; }
+  html .focus-row { grid-template: "go name prio due" auto "go name prio pct" auto / 2.5rem minmax(0, 1fr) 1.75rem 5.25rem; gap: 0 0.5rem; padding-block: 0.625rem; }
+  html .focus-row > .start-btn { grid-area: go; width: 2.5rem; height: 2.5rem; }
+  html .focus-task { grid-area: name; }
+  html .focus-prio { grid-area: prio; }
+  html .focus-due { grid-area: due; }
+  html .focus-pct { grid-area: pct; }
+  html :is(.focus-name, .tree-grid .row-label):active { text-decoration: underline; } /* also tells the browser that the name can be pressed: it moves a tap to the nearest thing that can */
+  html .focus-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+
+  /* ---- inbox: a block for each session, its task to pick under it; the note is asked for */
+  html .inbox-table, html .inbox-table tbody { display: block; min-width: 0; }
+  html .inbox-table :is(colgroup, thead) { display: none; }
+  html .inbox-table tbody tr { display: grid; grid-template: "tick date long acts" auto ". assign assign assign" auto ". note note note" auto / 1.75rem minmax(0, 1fr) auto auto; gap: 0.375rem 0.25rem; align-items: center; padding: 0.625rem 0.75rem 0.75rem 1rem; }
+  html .inbox-table td { padding: 0; }
+  html .inbox-tick { grid-area: tick; }
+  html .inbox-date { grid-area: date; white-space: normal; }
+  html .inbox-long { grid-area: long; font-weight: 600; }
+  html .inbox-acts { grid-area: acts; display: flex; }
+  html .inbox-assign { grid-area: assign; }
+  html .inbox-note { grid-area: note; }
+  html .inbox-table tr:not([data-noting="true"]) > .inbox-note { display: none; }
+  html .inbox-table .input { min-height: 2.5rem; }
+  html .inbox-table td > .btn { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
+  html .inbox-table input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+  /* once some are ticked they can go to one task together */
+  html .inbox-table[data-picked="true"] thead { display: block; }
+  html .inbox-table thead tr { display: flex; align-items: center; height: auto; padding: 0.5rem 0.75rem 0.5rem 1rem; }
+  html .inbox-table thead th { padding: 0; }
+  html .inbox-table thead th:first-child { width: 1.75rem; }
+  html .inbox-table thead th:nth-child(2) { flex: 1; min-width: 0; }
+  html .inbox-table thead th > span { flex-wrap: wrap; }
+  html .inbox-table thead .input { flex: 1; width: auto; min-width: 0; }
+  html .inbox-table thead .btn { min-height: 2.5rem; }
+  html .inbox-table thead th > span > span { flex-basis: 100%; }
+
+  /* ---- timer: the picture, the clock, the choices. The picture takes what the rest leaves of the screen */
+  html[data-skin] .timer-stage .timer-stage-content { padding: 0; }
+  html[data-skin] .timer-stage .timer-layout { --rest: 36.5rem; --view: max(13rem, 100svh - var(--rest)); --column: calc(100vw - 2rem); display: block; min-height: 0; padding: 0; }
+  html[data-skin] .timer-stage .timer-layout:has(.dial-extend, .round-btn + .round-btn) { --rest: 26.5rem; } /* it runs: there is less to choose */
+  html[data-skin] .timer-stage .timer-scene { position: relative; width: 100%; height: var(--view); margin: 0; border-right: 0; }
+  html[data-skin] .timer-stage .timer-dial { --clock: 10.5rem; width: auto; margin: 0 1rem 1rem; padding-top: 1rem; }
+  html[data-skin] .timer-stage .timer-side { gap: 1rem; margin: 0 1rem; padding: 0 0 1.25rem; }
+  html .timer-side .seg { width: 100%; }
+  html .timer-side .seg-item { flex: 1; }
+  html .timer-side :is(.seg-item, .btn-sm, .input) { min-height: 2.5rem; }
+  html .timer-side .btn-sm { min-width: 2.75rem; }
+  html .timer-note .kbd { display: none; } /* no keys */
+
+  /* ---- dashboard */
+  html .dash { padding: 0.75rem; }
+  html[data-skin] .dash .card.outlook { margin: -0.75rem -0.75rem 0.5rem; } /* to the edges, and no further, or the page slides sideways */
+  html[data-skin] .dash .card.green-room { margin: 0.5rem -0.75rem -0.75rem; }
+  html[data-skin] .dash-grid { column-gap: 0; }
+  html[data-skin] .outlook-title { font-size: var(--text-2xl); line-height: 1.75rem; }
+  html .outlook-next .btn { min-height: 2.5rem; }
+  html .outlook-table :is(th, td):last-child, html[data-skin] .avenue-name { display: none; } /* the date stands under the name */
+  html .outlook-table th { white-space: nowrap; }
+  html .dash .card > .items-start.justify-between { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+  html .dash .card > .justify-between > .btn { align-self: flex-start; }
+  html .dash .card > .justify-between .seg-item { flex: 1; }
+  html .dash .card > .justify-between :is(.btn, .seg-item) { min-height: 2.5rem; }
+  html .pace-key { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.25rem 0.5rem; }
+  html .pace-key > span { margin: 0; }
+
+  /* the small paintings hang in one row, pushed along with a finger */
+  html[data-skin="louvre"] .gallery-row { grid-template-columns: repeat(var(--works), 9rem); justify-content: start; gap: 1rem; width: calc(100cqw + 1.5rem); max-width: 100vw; min-width: 0; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  html .work { scroll-snap-align: center; }
+  html .gallery-row > .gallery-key { position: sticky; left: 0; grid-column: 1 / span 2; justify-self: start; justify-content: flex-start; width: auto; max-width: 100%; }
+
+  html[data-skin="kyoto"] .card.outlook { grid-template: "head" auto "pic" auto "projects" auto "next" auto / minmax(0, 1fr); }
+  html[data-skin="kyoto"] .outlook-stage { grid-area: pic; }
+  html[data-skin="kyoto"] .city { --x: min(46cqw, 100cqw - 13rem); height: var(--view); zoom: 0.72; }
+  html[data-skin="kyoto"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 3rem 5.5rem; }
+  html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 3rem 5.5rem; }
+
+  html[data-skin="paris"] .card.outlook { --side: 0px; --at: 50%; --sky-min: 19rem; grid-template: "head" auto "projects" auto "next" auto "." 18rem "stage" auto / minmax(0, 1fr); }
+  html[data-skin="paris"] .card.outlook > :is(.outlook-head, .outlook-projects, .outlook-next) { margin: 0; padding: 1.25rem 1rem 0; }
+  html[data-skin="paris"] .outlook .seine-clouds { display: none; } /* there are words where they would be */
+  html[data-skin="paris"] .timer-stage .timer-scene { border-radius: 0 0 50% 50% / 0 0 6% 6%; }
+
+  html[data-skin="vietnam"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem; row-gap: 0.25rem; }
+  html[data-skin="vietnam"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 2.75rem 5.25rem; }
+  html[data-skin="vietnam"] .outlook-table tbody tr { padding-block: 0.375rem 0.5rem; }
+  html[data-skin="vietnam"] .pace-bar { grid-area: way; display: block; width: 100%; }
+  html[data-skin="vietnam"] .v-names { padding-inline: 0.125rem; }
+  html[data-skin="vietnam"] .v-names > span { grid-template-columns: repeat(2, minmax(0, auto)); padding: 0 0.125rem; }
+  html[data-skin="vietnam"] .v-names .truncate { min-width: 0; max-width: 100%; }
+  /* the wall has no free place this wide, so the words get the label of the other pictures */
+  html[data-skin="vietnam"]:not(.dark) .v-words { top: 0.75rem; left: 0.75rem; padding: 0.25rem 0.5rem; background: var(--h-tag); }
+}
