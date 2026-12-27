@@ -19,6 +19,10 @@ const WIDEST = 56;
 /** About as wide as a letter of the small size is, for the room a date needs. */
 const LETTER = 6.6;
 
+const targetLabel = (target: number) => `target ${shortHours(target)}`;
+/** Where the bars end: the target's line is named to the right of them, because on a bar nobody could read it. */
+const endOf = (w: number, target: number | null) => (target === null ? w : w - targetLabel(target).length * LETTER - 8);
+
 /**
  * One unit for every tick on the time axis: minutes while the tallest bar is under an hour, hours after that. Mixing
  * "1.1h" and "42m" on one axis made the gaps between ticks look uneven when they were not.
@@ -45,14 +49,15 @@ const hoursOf = (row: TimeSeries["rows"][number], key: string) => Number(row[key
 export function StudyBars({ series, target, w, at }: { series: TimeSeries; target: number | null; w: number; at: number | null }) {
   const { minutes, ticks } = useMemo(() => timeAxis(Math.max(0, target ?? 0, ...series.rows.map((r) => series.keys.reduce((a, k) => a + hoursOf(r, k.key), 0)))), [series, target]);
   const y = (hours: number) => FOOT - (hours / ticks[ticks.length - 1]) * (FOOT - TOP);
-  const place = (w - LEFT) / series.rows.length;
+  const end = endOf(w, target);
+  const place = (end - LEFT) / series.rows.length;
   const bar = Math.min(WIDEST, place * SHARE);
   const dates = series.rows.map((r) => fmtKeyShort(String(r.bucket)));
   // every date, or every second or third one if they would touch; the last is always there
   const every = Math.max(1, Math.ceil((Math.max(...dates.map((d) => d.length)) * LETTER + 10) / place));
   return (
     <svg className="study-bars" width={w} height={HIGH} role="img" aria-label={`Hours studied, ${dates[0]} to ${dates[dates.length - 1]}`}>
-      <path className="study-grid" d={ticks.map((t) => `M${LEFT} ${y(t)}H${w}`).join("")} />
+      <path className="study-grid" d={ticks.map((t) => `M${LEFT} ${y(t)}H${end}`).join("")} />
       {at !== null && <rect className="study-here" x={LEFT + at * place} y={TOP} width={place} height={FOOT - TOP} />}
       {ticks.map((t) => (
         <text key={t} x={LEFT - 8} y={y(t)} dy="0.355em" textAnchor="end">
@@ -79,9 +84,9 @@ export function StudyBars({ series, target, w, at }: { series: TimeSeries; targe
       })}
       {target !== null && (
         <>
-          <path className="study-target" d={`M${LEFT} ${y(target)}H${w}`} />
-          <text className="target-label" x={w - 5} y={y(target) - 5} textAnchor="end">
-            target {shortHours(target)}
+          <path className="study-target" d={`M${LEFT} ${y(target)}H${end}`} />
+          <text className="target-label" x={end + 6} y={y(target)} dy="0.355em">
+            {targetLabel(target)}
           </text>
         </>
       )}
@@ -96,7 +101,7 @@ export function StudyBars({ series, target, w, at }: { series: TimeSeries; targe
 export function StudyChart({ series, target, period }: { series: TimeSeries; target: number | null; period: "day" | "week" | "month" }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
-  const place = (w - LEFT) / series.rows.length;
+  const place = (endOf(w, target) - LEFT) / series.rows.length;
   // another period can have fewer bars than the one that was pointed at
   const row = at === null ? undefined : series.rows[at];
   const parts = row ? series.keys.map((k) => ({ ...k, hours: hoursOf(row, k.key) })).filter((k) => k.hours > 0).reverse() : [];

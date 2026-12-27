@@ -134,6 +134,12 @@ export function listWeekStarts(from: Date, to: Date): Date[] {
 
 export type DueTone = "overdue" | "today" | "soon" | "normal";
 
+/** For finished work whose deadline has passed: "was due Dec 7", or "was due Dec 2025" in another year. It is done, so it is not overdue, however late it was. */
+export function wasDue(isoDate: string, today = new Date()): string {
+  const d = parseISO(isoDate);
+  return `was due ${format(d, d.getFullYear() === today.getFullYear() ? "MMM d" : "MMM yyyy")}`;
+}
+
 /**
  * Short relative label for a deadline: "today", "tomorrow", "in 3d",
  * "2d overdue", or the calendar date once it is more than two weeks out.

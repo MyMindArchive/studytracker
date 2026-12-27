@@ -127,7 +127,7 @@ function Verdict({ v }: { v: VelocityRow }) {
   if (v.status === "done") return <span className="text-xs text-ok">done</span>;
   const o = ownDeadline(v) ? v.outlook : null;
   if (!o) return <span className="text-xs text-muted">no deadline</span>;
-  const short = Math.round(100 - o.projectedPct);
+  const short = 100 - Math.round(o.projectedPct);
   return (
     <span className={cn("whitespace-nowrap text-xs font-medium", TONE[o.verdict])}>
       {o.verdict === "overdue" ? "past its deadline" : short < 1 ? "makes it" : `${short} point${short === 1 ? "" : "s"} short`}

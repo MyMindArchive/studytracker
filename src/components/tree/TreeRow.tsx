@@ -14,7 +14,7 @@ import type { FlatRow } from "./TreeView";
 import { Rail } from "./Rail";
 import { childrenOf, subjectIndex, weightOf, ROLLUP_LABEL } from "../../lib/rollup";
 import type { EffectiveDeadline, EffectivePriority } from "../../lib/treeSort";
-import { relativeDue } from "../../lib/time";
+import { relativeDue, wasDue } from "../../lib/time";
 import { projectColor } from "../../lib/projectColor";
 
 type DropZone = "before" | "after" | "inside" | null;
@@ -465,10 +465,11 @@ export function NoteMark({ note }: { note: string }) {
 
 export function DueLabel({ due, today, done }: { due: EffectiveDeadline; today: number; done: boolean }) {
   const rel = relativeDue(due.date, new Date(today));
+  const past = done && rel.days < 0;
   const title = `${due.inherited ? "Earliest open task deadline: " : "Due "}${due.date}${done ? " (finished)" : ""}`;
   return (
-    <span className="due" data-tone={done ? "done" : rel.tone} data-inherited={due.inherited} title={title}>
-      {rel.label}
+    <span className="due" data-tone={past ? "past" : done ? "done" : rel.tone} data-inherited={due.inherited} title={title}>
+      {past ? wasDue(due.date, new Date(today)) : rel.label}
     </span>
   );
 }

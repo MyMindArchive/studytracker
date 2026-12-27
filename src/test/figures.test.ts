@@ -6,9 +6,9 @@ import { Seine } from "../components/ui/Seine";
 import { Tower } from "../components/ui/Tower";
 import type { DbNode, Session } from "../types";
 import { dayMeasures, projectMeasures, ringRadii, sector, sessionShare } from "../lib/measure";
-import { byOutlook, outlookSummary } from "../lib/outlook";
+import { behindProjects, byOutlook, outlookSummary } from "../lib/outlook";
 import { pacePanels } from "../lib/pace";
-import { attentionFinding, estimateFinding, hoursFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
+import { attentionFinding, estimateFinding, hoursFinding, leftFinding, lookBackFinding, paceFinding, studyFinding, timerFinding, treeFinding, weekFinding } from "../lib/findings";
 import { reach } from "../lib/brush";
 import { between, brushEdge, CANVAS, COURT, LARGE, PAINTINGS } from "../lib/paintings";
 import { courtColumns, PANES } from "../lib/pyramid";
@@ -43,6 +43,40 @@ function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook>
     outlook: outlook && { date: new Date(2026, 9, 20), inherited: false, daysLeft: 10, needed: 1, projectedPct: 50, verdict: "behind", ...outlook },
   };
 }
+
+describe("behindProjects", () => {
+  const node = (id: string, parent_id: string | null, more: Partial<DbNode> = {}) => ({ id, parent_id, name: id, sort_order: 0, est_effort: null, pct_complete: 0, deadline: null, unit: null, hours_per_unit: null, created_at: "", ...more }) as DbNode;
+  const now = new Date(2026, 11, 27, 12);
+
+  it("names the projects the headline counts, and no others", () => {
+    const rows = [row("Late", 48, { verdict: "overdue", projectedPct: 48 }), row("Slow", 43, { projectedPct: 67 }), row("Near", 90, { verdict: "tight", projectedPct: 95 }), row("Borrowed", 10, { inherited: true }), row("Fine", 70, { verdict: "on-track", projectedPct: 100 })];
+    const nodes = [node("Late", null, { deadline: "2026-12-25" }), ...["Slow", "Near", "Borrowed", "Fine"].map((n) => node(n, null))];
+    const behind = behindProjects(rows, nodes, now);
+    expect(behind.map((b) => [b.name, b.why])).toEqual([["Late", "2d overdue"], ["Slow", "33 points short by the deadline"]]);
+    expect(outlookSummary(rows).title).toBe(`${behind.length} of 4 projects are behind schedule`);
+  });
+
+  it("adds up what is open at any depth, in hours, the largest task first", () => {
+    const nodes = [
+      node("P", null, { unit: "pages", hours_per_unit: 0.5 }),
+      node("Part", "P"),
+      node("Small", "Part", { est_effort: 10, pct_complete: 50 }),
+      node("Done", "Part", { est_effort: 90, pct_complete: 100 }),
+      node("Large", "P", { est_effort: 18 }),
+      node("Unknown", "P"),
+    ];
+    const [p] = behindProjects([row("P", 20, {})], nodes, now);
+    expect(p.hoursLeft).toBeCloseTo(11.5);
+    expect(p.open.map((t) => t.name)).toEqual(["Large", "Small", "Unknown"]);
+    expect(leftFinding(p)).toBe("11.5h of work left: Large 9h, Small 2.5h, 1 more");
+  });
+
+  it("does without hours, and without tasks", () => {
+    const [a, b] = behindProjects([row("A", 0, { projectedPct: 10 }), row("B", 0, { projectedPct: 20 })], [node("A", null, { unit: "pages" }), node("Read", "A", { est_effort: 5 }), node("B", null, { est_effort: 4 })], now);
+    expect(leftFinding(a)).toBe("Still open: Read");
+    expect(leftFinding(b)).toBe("4h of work left");
+  });
+});
 
 describe("outlookSummary", () => {
   it("leads with the project that lands furthest from done", () => {
@@ -173,6 +207,8 @@ describe("findings", () => {
     const flags = (...f: AgingRow["flags"]) => ({ flags: f }) as AgingRow;
     expect(attentionFinding([flags("idle"), flags("late", "idle"), flags("idle")])).toBe("1 overdue, 2 gone quiet");
     expect(attentionFinding([])).toBe("");
+    expect(attentionFinding([], 1)).toBe("1 project behind");
+    expect(attentionFinding([flags("late"), flags("idle")], 2)).toBe("2 projects behind, 1 task overdue, 1 gone quiet");
   });
 
   it("sums up the tree, and adds hours up only where the projects can be added", () => {
