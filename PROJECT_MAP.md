@@ -197,7 +197,7 @@ days.ts     what the Paris inbox shows: openDays and dayAxis, runs (a cycle is s
             closest to a session, with the reason), placeDay (blocks, their rows and the names under them)
 near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
 kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the river festival on a summer night, the forge on an autumn night),
-            useSeason, PETALS (where each cherry petal starts, how it drifts and turns; kyoto/Weather lets snow and petals fall over the pictures),
+            useSeason, PETALS (where each cherry petal starts, how it drifts and turns; kyoto/Weather lets snow and petals fall over the pictures, and its HoldAir is the button that holds them still),
             BLOW (one blow there, moment by moment, printed by art/kyoto/forge.py), SHOW and sky (the fireworks at a share of the session), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs

@@ -241,6 +241,8 @@ data to show: they are the table of contents of that page.
     There it goes on at the goal and through the break. The two then sit in front of the window, so they lie over the snow as a picture of their own, or it would fall in the room. (Arnheim)
     It costs the page next to nothing: only the graphics chip works, thirty times a second and not sixty or more, and not at all while the picture is out of sight. Whoever has asked the system for less motion sees a
     print with still flakes, as before.
+    A small button on each of these pictures holds the snow or the petals still where they are, because beside work even a slow movement can distract. They stay in the picture, and fall on from there. The button says
+    which of the two it is, *falling* or *still*, and not "pause", which would be read as the timer's. It stands on a blind, a wall or some trees, clear of all words, and only while there is something to hold.
   * *The river lies on the ground.* It comes from behind a hill in two bends, thin and pale far away, wide and deep blue in front. Before, it started at a
     flat cut in front of the hill, widened fast and had lines from top to bottom, so it stood up like a slide. Short broken waves
     have replaced the lines. On the summer decks a walkway leads to the bank, and at night the poles and cords are pale, because in ink the lanterns hung on nothing.

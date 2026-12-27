@@ -241,6 +241,8 @@ export interface Settings {
   skin: SkinId;
   /** what the trees of the Kyoto skin wear */
   season: SeasonChoice;
+  /** whether its snow and cherry petals move; if not, they hang still in the air */
+  falling: boolean;
   sound: boolean;
   unassigned_badge_threshold_hours: number;
   csv_mirror: boolean;
@@ -276,6 +278,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   skin: "louvre",
   season: "auto",
+  falling: true,
   sound: true,
   unassigned_badge_threshold_hours: 1,
   csv_mirror: true,

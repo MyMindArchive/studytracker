@@ -5,7 +5,7 @@ import { spread } from "../../lib/walk";
 import type { Climbing } from "../walk/Stairs";
 import { Cloud } from "./Cloud";
 import { Slip } from "./Slip";
-import { Weather } from "./Weather";
+import { HoldAir, Weather } from "./Weather";
 
 /** The picture is 468 high, and everything in it is placed in that measure; --u is one of them. */
 const STONES = 20;
@@ -27,8 +27,8 @@ export const GardenPath = memo(function GardenPath({ climbing, onOpen }: { climb
   const [ref, w] = useWidth<HTMLDivElement>();
   const lanterns = posts(climbing.map((c) => c.pct), GAP / Math.max(300, w - 404), spread).map((p) => ({ ...p, ...climbing[p.i] }));
   return (
-    <div ref={ref} className="path" aria-hidden>
-      <div className="path-view">
+    <div ref={ref} className="path">
+      <div className="path-view" aria-hidden>
         <div className="path-land" />
         <i className="path-gate" />
         <i className="path-house" />
@@ -53,6 +53,7 @@ export const GardenPath = memo(function GardenPath({ climbing, onOpen }: { climb
           <span>100%, the tea house</span>
         </div>
       </div>
+      <HoldAir />
     </div>
   );
 });

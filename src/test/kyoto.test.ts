@@ -13,7 +13,7 @@ import { Parcels } from "../components/kyoto/Parcels";
 import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
 import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
-import { Weather } from "../components/kyoto/Weather";
+import { HoldAir, Weather } from "../components/kyoto/Weather";
 import { sectionId } from "../components/walk/Workbench";
 import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, posts, seasonOf, shelve, SHOW, sky, STEELS, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
@@ -398,6 +398,18 @@ describe("what falls through the air", () => {
     const order = ["window-done", "snow-near", "window-front"].map((part) => at(1).lastIndexOf(part)); // the first ones may be in a preload
     expect(order[0]).toBeGreaterThan(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("can be held still by a button, which is there only where something falls", () => {
+    const button = (season: Season) => renderToStaticMarkup(createElement(HoldAir, { season }));
+    expect(button("winter")).toMatch(/<button[^>]*title="Hold the snow still".*snow<\/span> falling<\/button>/);
+    expect(button("spring")).toContain('title="Hold the petals still"');
+    expect(button("summer") + button("autumn")).toBe("");
+    // where they are, so not by taking the animation away
+    expect(css).toContain('html[data-air="still"] :is(.snow, .petal) { animation-play-state: paused; }');
+    // a button inside a hidden picture could be reached and not be heard
+    const path = renderToStaticMarkup(createElement(GardenPath, { climbing: [], onOpen: () => {} }));
+    expect(path).toMatch(/^<div class="path"><div class="path-view" aria-hidden="true">/);
   });
 
   it("changes only what the graphics chip does alone, and in one animation for each piece", () => {

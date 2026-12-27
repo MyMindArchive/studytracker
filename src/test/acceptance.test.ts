@@ -1144,6 +1144,13 @@ describe("skins", () => {
     expect((await loadSettings(db)).season).toBe("winter");
   });
 
+  it("keeps the snow and the petals still for whoever held them, and lets them fall until then", async () => {
+    expect(DEFAULT_SETTINGS.falling).toBe(true);
+    expect(sanitizeSettings({ falling: "no" }).falling).toBe(true);
+    await saveSetting(db, "falling", false);
+    expect((await loadSettings(db)).falling).toBe(false);
+  });
+
   it("each skin has what the picker shows: a name, a line, and its picture by day and by night", () => {
     for (const s of SKINS) {
       for (const time of ["day", "night"]) expect(existsSync(new URL(`../assets/skins/${s.id}-${time}.webp`, import.meta.url)), `${s.id} by ${time}`).toBe(true);

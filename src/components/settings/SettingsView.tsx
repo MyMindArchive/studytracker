@@ -208,6 +208,9 @@ export function SettingsView() {
                 <Options label="Season" of={SEASON_CHOICES} value={settings.season} name={(s) => (s === "auto" ? "by date" : s)} onPick={(s) => update("season", s)} shown />
                 {settings.season === "auto" && <span className="text-xs text-muted">The date says {seasonOf(new Date())}.</span>}
               </div>
+              <div className="season-field air-field">
+                <Options label="Snow and petals" of={["falling", "still"]} value={settings.falling ? "falling" : "still"} name={(a) => a} onPick={(a) => update("falling", a === "falling")} shown />
+              </div>
             </div>
           </Section>
 

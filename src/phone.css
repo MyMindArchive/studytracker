@@ -115,6 +115,8 @@
   html[data-skin] .timer-stage .timer-stage-content { padding: 0; }
   html[data-skin] .timer-stage .timer-layout { --rest: 36.5rem; --view: max(13rem, 100svh - var(--rest)); --column: calc(100vw - 2rem); display: block; min-height: 0; padding: 0; }
   html[data-skin] .timer-stage .timer-layout:has(.dial-extend, .round-btn + .round-btn) { --rest: 26.5rem; } /* it runs: there is less to choose */
+  html .timer-layout > .hold-air { position: absolute; top: 0; left: 0; }
+  html .hold-air { min-height: 2.5rem; }
   html[data-skin] .timer-stage .timer-scene { position: relative; width: 100%; height: var(--view); margin: 0; border-right: 0; }
   html[data-skin] .timer-stage .timer-dial { --clock: 10.5rem; width: auto; margin: 0 1rem 1rem; padding-top: 1rem; }
   html[data-skin] .timer-stage .timer-side { gap: 1rem; margin: 0 1rem; padding: 0 0 1.25rem; }
@@ -150,6 +152,7 @@
   html[data-skin="kyoto"] .outlook-stage { --small: 0.72; grid-area: pic; height: calc(var(--view) * var(--small)); overflow: hidden; }
   html[data-skin="kyoto"] .city { --x: min(46cqw, 100cqw - 17rem); width: calc(100% / var(--small)); height: var(--view); scale: var(--small); transform-origin: 0 0; }
   html[data-skin="kyoto"] .city-share { bottom: min(100% - 5rem, 7.4px + 344.2px * var(--share)); scale: calc(1 / var(--small)); transform-origin: 0 100%; } /* its words keep their size */
+  html .city .hold-air { scale: calc(1 / var(--small)); transform-origin: 0 100%; }
   html[data-skin="kyoto"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 3rem 5.5rem; }
   html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 3rem 5.5rem; }
 
