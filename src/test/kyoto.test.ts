@@ -15,7 +15,9 @@ import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { HoldAir, Weather } from "../components/kyoto/Weather";
 import { sectionId } from "../components/walk/Workbench";
-import { AVENUES, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, posts, seasonOf, shelve, SHOW, sky, STEELS, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
+import pond from "../lib/pond.json";
+import { Pond } from "../components/kyoto/Pond";
+import { AVENUES, blossoms, BLOW, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
@@ -323,7 +325,7 @@ describe("the round window", () => {
   it("is there on a winter night and at no other time, from December on when the season goes by the date", () => {
     for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "window").toBe(season === "winter" && dark);
     const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 15));
-    expect(months.map((d) => nightOf(nightSeasonOf(d), true))).toEqual(["window", "window", null, null, null, "festival", "festival", "festival", "festival", "forge", "forge", "window"]);
+    expect(months.map((d) => nightOf(nightSeasonOf(d), true))).toEqual(["window", "window", "pond", "pond", "pond", "festival", "festival", "festival", "festival", "forge", "forge", "window"]);
     expect(seasonOf(months[11])).toBe("autumn"); // by day the maples are still red
   });
 
@@ -380,6 +382,66 @@ describe("the round window", () => {
   });
 });
 
+describe("the pond", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const art = createRequire(import.meta.url)("../../art/kyoto/pond.cjs") as { PARTS: Record<string, () => string>; LAMPS: number[]; FROM: number; TO: number; M: number; BOUGHS: string[][]; flow: (name: string, more?: number) => string };
+  const html = (share: number, label?: string) => renderToStaticMarkup(createElement(Pond, { share, label }));
+  const seen = (share: number, part: string) => [...new Set([...html(share).matchAll(new RegExp(`<img[^>]*src="[^"]*pond-(${part}\\d)`, "g"))].map((m) => m[1]))];
+
+  it("is there on a spring night and at no other time", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "pond").toBe(season === "spring" && dark);
+    expect(css).toMatch(/html\[data-nights="spring"\]\.dark \{\n\s*--k-pond:/);
+  });
+
+  it("lights one lantern for every fifth of the session, with the two beside the one that was lit last", () => {
+    expect([seen(0, "lamp"), seen(0, "folk")]).toEqual([[], ["folk0"]]);
+    expect([seen(0.005, "lamp"), seen(0.005, "folk")]).toEqual([["lamp0"], ["folk1"]]);
+    expect([seen(0.65, "lamp").length, seen(0.65, "folk")]).toEqual([4, ["folk4"]]);
+    // a share is a decimal, and no lantern may come late for it
+    for (let i = 0; i < POND_LAMPS.length; i++) expect(pondStation(i / POND_LAMPS.length + (i ? 0 : 0.005))).toBe(i + 1);
+    expect(html(0.65, "of 25 min")).toContain("65%");
+  });
+
+  it("lets nobody sit down before the goal, and then lights every blossom", () => {
+    expect(seen(0.995, "folk")).toEqual(["folk5"]);
+    expect(seen(1, "folk")).toEqual([`folk${POND_ENDS}`]);
+    expect(html(1)).not.toContain("linear-gradient");
+    expect(html(0)).not.toContain("pond-lit");
+  });
+
+  it("lights the cherry from left to right, and no strand goes dark again", () => {
+    const at = Array.from({ length: 201 }, (_, i) => strands(i / 200));
+    at.forEach((now, i) => i && now.forEach((light, k) => expect(light).toBeGreaterThanOrEqual(at[i - 1][k])));
+    expect([Math.max(...at[0]), Math.min(...at[199]), Math.min(...at[200])]).toEqual([0, expect.closeTo(1, 1), 1]);
+    const half = at[100];
+    expect(Math.min(...half.slice(0, 24))).toBe(1);
+    expect(Math.max(...half.slice(-24))).toBe(0);
+    // every place on the way through a mask is behind the one before it
+    for (const part of ["lit", ...POND_BOUGHS.map((b) => `${b}-lit`)]) {
+      const places = [...blossoms(0.4, part)!.matchAll(/\) (-?[\d.]+)%/g)].map((m) => Number(m[1]));
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+    }
+  });
+
+  it("has places that follow the drawing, and one water's edge in the picture and in the rules", () => {
+    expect([pond.lamps, pond.crown, pond.water]).toEqual([art.LAMPS, [art.FROM, art.TO], Math.round(art.M * 1.6)]);
+    expect(POND_BOUGHS.length).toBe(art.BOUGHS.length);
+    expect(css).toContain(`.pond-below { position: absolute; inset: 0; clip-path: inset(${Math.round((pond.water / pond.size[1]) * 1e5) / 1e3}% 0 0)`);
+    for (const name of Object.keys(pond.flows)) for (const more of [0, 1]) expect(readFileSync(new URL(`../assets/kyoto/pond-${name}${more ? "-more" : ""}.svg`, import.meta.url), "utf8").trim()).toBe(art.flow(name, more));
+  });
+
+  it("moves water and boughs with the petals, on the graphics chip alone, and lets the petals fall behind the two", () => {
+    for (const name of ["pond-flow", "pond-bough", "pond-lens"]) {
+      const frames = css.match(new RegExp(`@keyframes ${name} \\{(.*)\\}`))![1];
+      for (const [, property] of frames.matchAll(/([a-z-]+): /g)) expect(["translate", "transform"]).toContain(property);
+    }
+    const order = ["pond-flow-near", "pond-bough3", 'class="petal"', "pond-above"].map((part) => html(0.5).lastIndexOf(part));
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(renderToStaticMarkup(createElement(HoldAir, { season: "spring", water: true }))).toContain('title="Hold the petals and the water still"');
+  });
+});
+
 describe("what falls through the air", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
   const art = createRequire(import.meta.url)("../../art/kyoto/weather.cjs") as { SHEETS: Record<string, [w: number, h: number]>; snow: (sheet: string) => string; petals: (time: string) => string };
@@ -406,7 +468,7 @@ describe("what falls through the air", () => {
     expect(button("spring")).toContain('title="Hold the petals still"');
     expect(button("summer") + button("autumn")).toBe("");
     // where they are, so not by taking the animation away
-    expect(css).toContain('html[data-air="still"] :is(.snow, .petal) { animation-play-state: paused; }');
+    expect(css).toContain('html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-play-state: paused; }');
     // a button inside a hidden picture could be reached and not be heard
     const path = renderToStaticMarkup(createElement(GardenPath, { climbing: [], onOpen: () => {} }));
     expect(path).toMatch(/^<div class="path"><div class="path-view" aria-hidden="true">/);
@@ -419,7 +481,7 @@ describe("what falls through the air", () => {
     }
     for (const piece of ["snow", "petal"]) expect(css.match(new RegExp(`\\.${piece} \\{[^}]*animation: ([^;]+);`))![1]).not.toContain(",");
     // Safari and the Mac app give the graphics chip no animation in steps
-    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal) { animation-timing-function: linear; } }");
+    expect(css).toContain("@supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-timing-function: linear; } }");
   });
 
   it("moves on in the same moment everywhere, thirty times a second", () => {

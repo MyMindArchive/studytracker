@@ -211,6 +211,13 @@ data to show: they are the table of contents of that page.
       question about the task is answered. One more rocket brings the first firework at the start. Both take two seconds, as rockets do: once they stood for a share of the session and hung in the air for minutes.
       Minutes added to a session close no firework again and make no steel shorter, only the number goes back. Nothing moves in between, because fireworks that went off all the time would pull the eye from the work. She has three tails in both scenes: seen from behind they are
       still three clear shapes, and more of them ran together. (Arnheim, Edwards)
+    * *Timer on a spring night, the pond.* The smith lights the lanterns along a temple pond, and the fox spirit holds the light for him. There are five, one for every fifth of the session, so the
+      row says how far it is without a number. The light goes on through the weeping cherry strand by strand, from the lanterns that burn to those that do not, and never back. At the goal her own lantern hangs from
+      a bough, and the two sit under it with tea and a stand of dango. In the water she is a fox: whoever looks twice finds it.
+      The tree follows Ruskin: its wood gets thinner where it divides and not in between, and the lowest boughs bend back the most.
+    * *The water moves, and everything that moves has one button.* Three sheets of current with petals on them pass at different speeds, the near one fastest. The reflection swings behind two sets of
+      lenses that go against each other, and four boughs lean by less than a degree. The petals on the water gather while the work goes on. All of it stops where it is with *still*, together with the falling petals.
+      Petals fall behind the two, so none crosses a face.
     * *Timer on a winter night, the round window.* We sit in a dark room with a kettle and two empty cushions, and look out through a round window, as in the temple Genko-an.
       Outside the same two build a rooster and a fox of snow, side by side. The rooster is him, with his cap and his hammer, and the fox is her. At the goal they come in from the cold and drink tea in front of what they made: first the garden is
       empty, then they sit in the room, so there are never four of them. The end is the one moment in which the room changes, so nothing has to flash. (Norman)

@@ -12,10 +12,11 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
 | `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
+| `pond.cjs`, `pond.py` | the timer on a spring night: the temple pond. The two are drawn with the hands of `window.cjs`. See below |
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
-| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 41 characters on the signs |
+| `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 44 characters on the signs |
 
 To change a picture, run this in this folder. A name can end in `*`; without a name all of them are drawn.
 
@@ -115,3 +116,17 @@ node weather.cjs
 * It writes three sheets of snow, `snow-far.svg`, `snow-mid.svg` and `snow-near.svg`, and the petals in three inks, `petals-day.svg` and `petals-night.svg`. They need no print: a flake is four pixels wide.
 * A sheet runs on into itself on all four sides. `SHEETS` says how large it is before it repeats, and `.snow-far`, `.snow-mid` and `.snow-near` in `src/index.css` have the same numbers.
 * The app moves them, so no print of winter or spring may have snow or petals in the air. Petals that lie on the ground belong to the print.
+
+## The pond
+
+```
+node forge.cjs            # pond.py prints with its tools
+node pond.cjs             # draws every part into work/forge, and the moving sheets as SVG into src/assets/kyoto
+python3 pond.py           # packs them into src/assets/kyoto and writes src/lib/pond.json
+```
+
+* The parts lie on each other in this order: the pond before the first lantern (`pond.webp`), the lit cherry in the water, the lanterns, the two, the current, the shore in front, the four boughs, the petals, and the two again above the water.
+* A bough is printed twice, dark and lit. The app lays the lit one over the dark one behind a mask of vertical strands, so the light can stand at any share without a file for it.
+* `pond.py` puts the parts together again at the start and at the goal and stops when they differ from the whole picture. With any word after its name it also writes both into `work/forge`.
+* The water's edge is in `pond.json` and as a percentage in `src/index.css`. A test compares the two.
+* The current repeats: a sheet has to end on the right as it begins on the left.

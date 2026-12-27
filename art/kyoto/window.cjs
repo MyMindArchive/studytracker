@@ -17,7 +17,10 @@ const ear=(x,y,z,r,k)=>T(x,y,z,br([[0,26],[1,10],[0,-10]],1.7,k,.8,.5)+[-9,-4,1,
 const fist=(x,y,a,z=1,k=C.skin)=>T(x,y,z,sh([[-9,-10],[2,-13],[12,-4],[10,8],[-1,12],[-11,3]],k)+[0,1,2].map(q=>br([[-6+q*4.5,-8-q*.6],[-3+q*4.5,0],[-4+q*4.5,8-q]],1.1)).join(''),a);
 const hisHead=(r=0)=>g(`rotate(${r}) translate(-176 -494)`,sh([[166,476],[186,474],[192,500],[164,504]],'#a78f7f')+po(cr([[152,440],[170,426],[192,430],[203,444],[204,455],[212,467],[206,471],[207,479],[202,484],[202,491],[188,497],[170,492],[156,476]],true,6),'#c0a189')+sh([[150,470],[166,464],[176,466],[181,478],[188,490],[200,493],[190,499],[170,496],[154,482]],'#a58a78')+sh([[146,446],[156,428],[176,424],[188,436],[176,448],[172,466],[164,470],[162,486],[150,478]],'#16243a')+`<path d="M146 444C138 414 130 380 136 346C146 336 168 336 180 346C190 372 197 404 199 436C182 429 164 432 146 444z" fill="#16243a"/>`+br([[139,362],[158,356],[184,360]],1.5,'#5a6270')+br([[150,362],[156,392],[166,426]],1.3,'#5a6270')+br([[186,451.5],[193,448.5],[201,451]],1.9,'#3a3a40',.4,.2)+T(196,461,1,calm(5.4),4,-1)+br([[196.5,483.8],[199.5,484.4],[203,483.3]],1.3,'#7d4a3c',.6,.4));
 const herHead=(fx=-1,r=0)=>g(`rotate(${r}) scale(${fx} 1) translate(0 -39) scale(.8)`,face(0,0)+`<g transform="translate(33 -22) scale(1.1)">`+ear(0,0,.62,40,C.go)+ear(3,9,.52,66,C.go)+'</g>');
-const scarf=(k,kd,fx=1)=>g(`scale(${fx} 1)`,sh([[-26,-12],[-20,-20],[0,-14],[20,-21],[29,-12],[27,4],[8,12],[-14,10],[-28,2]],k)+br([[-25,-6],[-4,2],[27,-9]],1.6)+sh([[-24,-4],[-40,2],[-58,20],[-64,44],[-50,48],[-42,30],[-24,12]],k)+sh([[-64,44],[-50,48],[-52,56],[-66,51]],kd)+br([[-26,0],[-44,12],[-55,40]],1.5));
+let mild=0;
+/** Draws without scarves: on a spring night, see pond.cjs, she shows the edge of an under robe there. */
+const inSpring=draw=>{mild=1;try{return draw()}finally{mild=0}};
+const scarf=(k,kd,fx=1)=>mild?sh([[-13,1],[-4,7],[4,8],[17,-1],[20,8],[6,24],[-4,24],[-16,10]],'#e2dcc6')+br([[-14,3],[2,22],[19,2]],1.6):g(`scale(${fx} 1)`,sh([[-26,-12],[-20,-20],[0,-14],[20,-21],[29,-12],[27,4],[8,12],[-14,10],[-28,2]],k)+br([[-25,-6],[-4,2],[27,-9]],1.6)+sh([[-24,-4],[-40,2],[-58,20],[-64,44],[-50,48],[-42,30],[-24,12]],k)+sh([[-64,44],[-50,48],[-52,56],[-66,51]],kd)+br([[-26,0],[-44,12],[-55,40]],1.5));
 const furs=(t,k)=>g(t,brush.TAILS.map((p,i)=>tail(p,20-i*.5,0,k)).join(''));
 const FUR=['#c4d0cd','#93aab2','#ece7d3'];
 const shade=(x,y,rx,ry=9,o=.5)=>op(E(f(x),f(y),rx,ry,'#2a4b66'),o);
@@ -272,7 +275,7 @@ function room(s,gone=false,front=false){const X=364,Yc=322,RR=286,end=s>=1&&!gon
  if(end){const two=g(`translate(124 ${Y-10}) scale(.86)`,sheKneel([92,-150],cupIn(100,-158)))+g(`translate(600 ${Y-10}) scale(-.86 .86)`,heKneel([92,-150],cupIn(100,-158))+CAPLIGHT);if(front)return two;q+=two}
  else q+=cup(232,Y+2)+cup(496,Y+2);
  return q}
-module.exports={room,STEPS,at};
+module.exports={room,STEPS,at,kit:{inSpring,mix,cl,g,op,clip,grad,C,sky,fist,furs,FUR,herWalk,heKneel,sheKneel,cupIn,CAPLIGHT}};
 if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+3).keys()],b=await chromium.launch();
  await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const i=Q.shift();
   await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(Math.min(1,i/STEPS),i===STEPS+1,i===STEPS+2)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`,omitBackground:true})}}));await b.close()})();

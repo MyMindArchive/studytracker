@@ -323,7 +323,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
   * *Focus, the garden path*: twenty stones to the tea house, five percent each. The first six tasks hang there as lanterns; the lit one is what to do next.
   * *Timer, the stone garden*: the gravel is raked as far as the session is. In the dark theme the gardener carries an oil lamp.
-    On autumn nights it is *the forge*: a smith and a fox spirit beat a bar of steel into a sword, one blow every six seconds while the clock runs. After the last blow the finished sword stands on the block.
+    On spring nights it is *the pond*: a smith and a fox spirit light five lanterns along a temple pond, one for every fifth of the session, and the light goes through a weeping cherry from left to right.
+    At the goal they sit down under it with tea and dango.
+    On autumn nights it is *the forge*: the two beat a bar of steel into a sword, one blow every six seconds while the clock runs. After the last blow the finished sword stands on the block.
     On summer nights it is *the river festival*: the same two watch from a deck over the river, and the session opens one
     firework after the other, from small to large. A rocket climbs at the start, and another at the goal, where the largest opens.
     On winter nights it is *the round window*: from a dark room you watch the two build a rooster and a fox of snow, first in bamboo, then in snow from the ground up,
@@ -336,9 +338,9 @@ Four skins restyle the whole app without touching layout or data, each in light 
   February as winter, March to May as spring, June to September as summer and October to December as autumn, because the maples of Kyoto are red
   that late. It changes the pictures, from the sky to the food on the tray, and no number. In winter snow falls and in spring cherry petals drift past, on the dashboard, in the gardens
   and outside the round window; they stand still if your system is set to less motion.
-  If the movement distracts you, the small button on the picture (*falling* / *still*) holds them where they are, on every screen, until you press it again. It is in Settings under Appearance too. A summer's day is the
+  If the movement distracts you, the small button on the picture (*falling* / *still*) holds them where they are, and with them the water and the boughs of the pond, on every screen, until you press it again. It is in Settings under Appearance too. A summer's day is the
   brightest of the year, and in the dark theme a summer's night has fireflies and fireworks over the river,
-  with the festival in the timer, an autumn night has the forge there and a winter night the round window. By date, the timer has its winter
+  with the festival in the timer, a spring night has the pond there, an autumn night has the forge there and a winter night the round window. By date, the timer has its winter
   nights from December on, one month before the other pictures.
   Today's hours are a paper window at the foot of the menu that lights up from below.
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening

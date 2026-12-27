@@ -31,16 +31,16 @@ export const Weather = memo(function Weather({ season }: { season?: Season }) {
 
 /**
  * Holds the snow or the petals still where they are, and lets them fall again. It stands on every picture that has some, and
- * says which of the two it is. Beside a picture and never inside one that is hidden from a screen reader.
+ * says which of the two it is. `water` is for the picture whose water moves with them. Beside a picture and never inside one that is hidden from a screen reader.
  */
-export const HoldAir = memo(function HoldAir({ season }: { season?: Season }) {
+export const HoldAir = memo(function HoldAir({ season, water }: { season?: Season; water?: boolean }) {
   const falls = useFalls(season);
   const falling = useApp((s) => s.settings.falling);
   const update = useApp((s) => s.updateSetting);
   if (!falls) return null;
-  const [what, Icon] = falls === "winter" ? (["snow", Snowflake] as const) : (["petals", Flower2] as const);
+  const [what, Icon] = falls === "winter" ? (["snow", Snowflake] as const) : ([water ? "petals and the water" : "petals", Flower2] as const);
   return (
-    <button className="btn btn-sm hold-air" onClick={() => update("falling", !falling)} title={falling ? `Hold the ${what} still` : `Let the ${what} fall`}>
+    <button className="btn btn-sm hold-air" onClick={() => update("falling", !falling)} title={falling ? `Hold the ${what} still` : `Let the ${what} ${water ? "move" : "fall"}`}>
       <Icon size={13} aria-hidden /> <span className="sr-only">{what}</span> {falling ? "falling" : "still"}
     </button>
   );

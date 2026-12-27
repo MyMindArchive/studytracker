@@ -600,6 +600,10 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); text-wrap: balance
 @keyframes snow-fall { 0% { translate: 0 calc(var(--tall) * 0); } 8.333% { translate: calc(var(--sway) * 0.5) calc(var(--tall) * 0.0833); } 16.667% { translate: calc(var(--sway) * 0.866) calc(var(--tall) * 0.1667); } 25% { translate: calc(var(--sway) * 1) calc(var(--tall) * 0.25); } 33.333% { translate: calc(var(--sway) * 0.866) calc(var(--tall) * 0.3333); } 41.667% { translate: calc(var(--sway) * 0.5) calc(var(--tall) * 0.4167); } 50% { translate: 0 calc(var(--tall) * 0.5); } 58.333% { translate: calc(var(--sway) * -0.5) calc(var(--tall) * 0.5833); } 66.667% { translate: calc(var(--sway) * -0.866) calc(var(--tall) * 0.6667); } 75% { translate: calc(var(--sway) * -1) calc(var(--tall) * 0.75); } 83.333% { translate: calc(var(--sway) * -0.866) calc(var(--tall) * 0.8333); } 91.667% { translate: calc(var(--sway) * -0.5) calc(var(--tall) * 0.9167); } 100% { translate: 0 calc(var(--tall) * 1); } }
 /* it swings twice on its way down, faster in the middle of a swing than at its ends. All of it is one animation, because with a second one for the turning Chrome would leave the work to the page */
 @keyframes petal-fall { 0% { translate: calc(var(--drift) * 0 + var(--swing) * 0) calc(var(--way) * 0); rotate: var(--axis) calc(var(--turns) * 0deg); opacity: 0; } 6.25% { translate: calc(var(--drift) * 0.0625 + var(--swing) * 0.7071) calc(var(--way) * 0.0844); rotate: var(--axis) calc(var(--turns) * 22.5deg); opacity: 1; } 12.5% { translate: calc(var(--drift) * 0.125 + var(--swing) * 1) calc(var(--way) * 0.125); rotate: var(--axis) calc(var(--turns) * 45deg); } 18.75% { translate: calc(var(--drift) * 0.1875 + var(--swing) * 0.7071) calc(var(--way) * 0.1656); rotate: var(--axis) calc(var(--turns) * 67.5deg); } 25% { translate: calc(var(--drift) * 0.25 + var(--swing) * 0) calc(var(--way) * 0.25); rotate: var(--axis) calc(var(--turns) * 90deg); } 31.25% { translate: calc(var(--drift) * 0.3125 + var(--swing) * -0.7071) calc(var(--way) * 0.3344); rotate: var(--axis) calc(var(--turns) * 112.5deg); } 37.5% { translate: calc(var(--drift) * 0.375 + var(--swing) * -1) calc(var(--way) * 0.375); rotate: var(--axis) calc(var(--turns) * 135deg); } 43.75% { translate: calc(var(--drift) * 0.4375 + var(--swing) * -0.7071) calc(var(--way) * 0.4156); rotate: var(--axis) calc(var(--turns) * 157.5deg); } 50% { translate: calc(var(--drift) * 0.5 + var(--swing) * 0) calc(var(--way) * 0.5); rotate: var(--axis) calc(var(--turns) * 180deg); } 56.25% { translate: calc(var(--drift) * 0.5625 + var(--swing) * 0.7071) calc(var(--way) * 0.5844); rotate: var(--axis) calc(var(--turns) * 202.5deg); } 62.5% { translate: calc(var(--drift) * 0.625 + var(--swing) * 1) calc(var(--way) * 0.625); rotate: var(--axis) calc(var(--turns) * 225deg); } 68.75% { translate: calc(var(--drift) * 0.6875 + var(--swing) * 0.7071) calc(var(--way) * 0.6656); rotate: var(--axis) calc(var(--turns) * 247.5deg); } 75% { translate: calc(var(--drift) * 0.75 + var(--swing) * 0) calc(var(--way) * 0.75); rotate: var(--axis) calc(var(--turns) * 270deg); } 81.25% { translate: calc(var(--drift) * 0.8125 + var(--swing) * -0.7071) calc(var(--way) * 0.8344); rotate: var(--axis) calc(var(--turns) * 292.5deg); } 87.5% { translate: calc(var(--drift) * 0.875 + var(--swing) * -1) calc(var(--way) * 0.875); rotate: var(--axis) calc(var(--turns) * 315deg); } 93.75% { translate: calc(var(--drift) * 0.9375 + var(--swing) * -0.7071) calc(var(--way) * 0.9156); rotate: var(--axis) calc(var(--turns) * 337.5deg); opacity: 1; } 100% { translate: calc(var(--drift) * 1 + var(--swing) * 0) calc(var(--way) * 1); rotate: var(--axis) calc(var(--turns) * 360deg); opacity: 0; } }
+/* the pond of a spring night: the current goes on for ever, a bough and the reflection swing about where they are. In pieces like the others, for the same thirty pictures a second */
+@keyframes pond-flow { to { translate: -50% 0; } }
+@keyframes pond-bough { 0% { transform: skewX(calc(var(--lean) * 0)) } 8.333% { transform: skewX(calc(var(--lean) * 0.5)) } 16.667% { transform: skewX(calc(var(--lean) * 0.866)) } 25% { transform: skewX(calc(var(--lean) * 1)) } 33.333% { transform: skewX(calc(var(--lean) * 0.866)) } 41.667% { transform: skewX(calc(var(--lean) * 0.5)) } 50% { transform: skewX(calc(var(--lean) * 0)) } 58.333% { transform: skewX(calc(var(--lean) * -0.5)) } 66.667% { transform: skewX(calc(var(--lean) * -0.866)) } 75% { transform: skewX(calc(var(--lean) * -1)) } 83.333% { transform: skewX(calc(var(--lean) * -0.866)) } 91.667% { transform: skewX(calc(var(--lean) * -0.5)) } 100% { transform: skewX(calc(var(--lean) * -0)) } }
+@keyframes pond-lens { 0% { translate: calc(var(--far) * 0) 0 } 8.333% { translate: calc(var(--far) * 0.5) 0 } 16.667% { translate: calc(var(--far) * 0.866) 0 } 25% { translate: calc(var(--far) * 1) 0 } 33.333% { translate: calc(var(--far) * 0.866) 0 } 41.667% { translate: calc(var(--far) * 0.5) 0 } 50% { translate: calc(var(--far) * 0) 0 } 58.333% { translate: calc(var(--far) * -0.5) 0 } 66.667% { translate: calc(var(--far) * -0.866) 0 } 75% { translate: calc(var(--far) * -1) 0 } 83.333% { translate: calc(var(--far) * -0.866) 0 } 91.667% { translate: calc(var(--far) * -0.5) 0 } 100% { translate: calc(var(--far) * -0) 0 } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Honour the system setting. Transitions become instant rather than disappearing,
@@ -2005,7 +2009,7 @@ html[data-skin="vietnam"] .outlook-next li:nth-child(n + 2) .btn:hover { backgro
 @font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("@fontsource-variable/noto-serif-jp/files/noto-serif-jp-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("@fontsource-variable/noto-serif-jp/files/noto-serif-jp-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* only the characters that stand in the pictures: the whole font has seven thousand */
-@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("./assets/kyoto/kanji.woff2") format("woff2"); unicode-range: U+4E00, U+4E03, U+4E09, U+4E4B, U+4E5D, U+4E8C, U+4E94, U+4EAC, U+5168-9FFF; }
+@font-face { font-family: "Noto Serif JP Variable"; font-weight: 200 900; font-display: swap; src: url("./assets/kyoto/kanji.woff2") format("woff2"); unicode-range: U+4E00, U+4E03, U+4E09, U+4E4B, U+4E5D, U+4E8C, U+4E94, U+4EAC, U+5168-9FFF, U+591C, U+685C, U+6C60; }
 
 html[data-skin="kyoto"] {
   --prussian: #1f3f68;
@@ -2153,6 +2157,12 @@ html[data-season="autumn"].dark {
   --k-forge: url("./assets/kyoto/forge.webp"); --k-forge-fire: url("./assets/kyoto/forge-fire.webp"); --k-forge-fox: url("./assets/kyoto/forge-fox.webp"); --k-forge-smith: url("./assets/kyoto/forge-smith.webp");
   --k-forge-steel: url("./assets/kyoto/forge-steel.webp"); --k-forge-over: url("./assets/kyoto/forge-over.webp"); --k-forge-sparks: url("./assets/kyoto/forge-sparks.webp"); --k-forge-done: url("./assets/kyoto/forge-done.webp");
 }
+/* the timer of a spring night: see .pond */
+html[data-nights="spring"].dark {
+  --k-pond: url("./assets/kyoto/pond.webp"); --k-tray-pond: url("./assets/kyoto/tray-spring-night.webp"); --k-pond-lenses: url("./assets/kyoto/pond-lenses.svg");
+  --k-pond-far: url("./assets/kyoto/pond-far.svg"); --k-pond-far-more: url("./assets/kyoto/pond-far-more.svg"); --k-pond-mid: url("./assets/kyoto/pond-mid.svg");
+  --k-pond-mid-more: url("./assets/kyoto/pond-mid-more.svg"); --k-pond-near: url("./assets/kyoto/pond-near.svg"); --k-pond-near-more: url("./assets/kyoto/pond-near-more.svg");
+}
 /* the timer of a winter night: see .round-window. By date it is there in December too, when the pictures of the day are still those of autumn */
 html[data-nights="winter"].dark { --k-window: url("./assets/kyoto/window.webp"); --k-tray-window: url("./assets/kyoto/tray-winter-night.webp"); }
 html[data-season="winter"] {
@@ -2298,9 +2308,9 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .petal { --way: calc(100cqh - var(--from)); position: absolute; left: var(--x); top: var(--from); width: calc(var(--petal, 12px) * var(--size)); aspect-ratio: 1; background: var(--k-petals) calc(var(--ink) * 50%) 0 / 300% 100%;
     translate: calc(var(--drift) * var(--at)) calc(var(--way) * var(--at)); rotate: var(--axis) calc(var(--turns) * var(--at) * 360deg); animation: petal-fall var(--fall) steps(var(--pieces)) var(--late) infinite; }
   /* Safari and the Mac app leave an animation in steps to the page, which then works for as long as it snows. There it runs smoothly, and the graphics chip has it again. */
-  @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal) { animation-timing-function: linear; } }
+  @supports (-webkit-nbsp-mode: space) { :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-timing-function: linear; } }
   /* Held still by hand they stop where they are, and go on from there. The button stands at the edge of the picture, where nothing is to be read. */
-  html[data-air="still"] :is(.snow, .petal) { animation-play-state: paused; }
+  html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens) { animation-play-state: paused; }
   .hold-air { position: absolute; left: 0.75rem; top: 0.75rem; }
   .city .hold-air { top: auto; bottom: 0.75rem; }
   .timer-layout > .hold-air { position: sticky; top: 0.75rem; grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: start; margin: 0.75rem; }
@@ -2310,6 +2320,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-season="spring"] .path .weather { top: 16%; }
   .garden .weather { inset: 9.8% 2.75% 17.7%; } /* from under the blind to the edge of the veranda */
   html[data-season="spring"] .garden .weather { --petal: 15px; top: 13%; } /* here the trees stand near */
+  .pond .weather.weather { inset: 15% 0 29%; --petal: 13px; } /* from the crown down to the water */
+  .pond .petal { left: calc(24% + var(--x) * 0.76); } /* and none from the sky beside it */
   .round-window .weather.weather { inset: 4.306% 10.591% 27.273%; border-radius: 50%; } /* the opening of the window, on whose frame it stops */
 
   html[data-skin="kyoto"] .pagoda { display: block; }
@@ -2516,8 +2528,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .forge[data-busy="true"] .forge-fox { background-image: var(--k-forge-fox); }
   .forge[data-busy="true"] .forge-smith { background-image: var(--k-forge-smith); }
   .forge[data-busy="true"] .forge-sparks { background-image: var(--k-forge-sparks); }
-  .forge .garden-tray, .festival .garden-tray, .round-window .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
-  .forge .garden-label, .festival .garden-label, .round-window .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
+  .forge .garden-tray, .festival .garden-tray, .round-window .garden-tray, .pond .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
+  .forge .garden-label, .festival .garden-label, .round-window .garden-label, .pond .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
 
   /* ------------------------------------------------ the timer on a winter night: a rooster and a fox of snow behind a round window */
   /* The room before the first cane, and over it the print of the step the session has reached. art/kyoto/window.py writes the places. */
@@ -2529,6 +2541,34 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   @media (prefers-reduced-motion: no-preference) {
     .window-step[data-live="true"] { animation: festival-in 1.4s ease-in-out both; }
     .window-step[data-live="true"][data-last="true"] { animation: festival-in 2s ease-in-out 1.8s both; } /* first they are gone from the garden, then they sit inside */
+  }
+
+  /* ------------------------------------------------ the timer on a spring night: the temple pond */
+  /* The picture before the first lantern, and over it what changes or moves. art/kyoto/pond.py writes the places; the numbers of the water's edge here are the same. Whatever moves for
+     hours is a layer of its own that is painted once and then only shifted: the current, the boughs, and the reflection seen through two sets of lenses that swing against each other. */
+  .pond .garden-picture { background: var(--k-pond) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
+  .pond .garden-tray { background-image: var(--k-tray-pond); }
+  .pond .k-slip { top: 1.5%; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5%); }
+  .pond-part { position: absolute; max-width: none; pointer-events: none; }
+  .pond-above { position: absolute; inset: 0; pointer-events: none; }
+  .pond-below { position: absolute; inset: 0; clip-path: inset(58.744% 0 0); pointer-events: none; }
+  .pond-water { position: absolute; inset: 58.744% 0 9.118%; overflow: hidden; pointer-events: none; }
+  .pond-lens { --pieces: 12; position: absolute; inset: 0; overflow: hidden; mask: var(--k-pond-lenses) 0 0 / 100% 100%; animation: pond-lens calc(var(--pieces) * 0.4s) steps(var(--pieces)) infinite; --far: 3px; }
+  .pond-lens[data-lens="b"] { --pieces: 17; --far: -3px; mask-position: 37% 0; mask-size: 160% 100%; }
+  .pond-mirror { position: absolute; left: 0; top: -182.791%; width: 100%; height: 311.163%; background: var(--k-pond) 0 0 / 100% auto no-repeat; }
+  .pond-flow { position: absolute; left: 0; width: 200%; background: var(--sheet) 0 0 / 50% 100%; animation: pond-flow var(--along) steps(calc(var(--along) / 1s * 30)) infinite; }
+  .pond-flow > i { position: absolute; inset: 0; background: var(--more) 0 0 / 50% 100%; }
+  .pond-flow-far { --sheet: var(--k-pond-far); --more: var(--k-pond-far-more); --along: 80s; }
+  .pond-flow-mid { --sheet: var(--k-pond-mid); --more: var(--k-pond-mid-more); --along: 58s; }
+  .pond-flow-near { --sheet: var(--k-pond-near); --more: var(--k-pond-near-more); --along: 42s; }
+  .pond-bough { --pieces: 15; --lean: 0.7deg; position: absolute; transform-origin: 50% 0; animation: pond-bough calc(var(--pieces) * 0.4s) steps(var(--pieces)) infinite; pointer-events: none; }
+  .pond-bough > .pond-part { inset: 0; width: 100%; height: 100%; }
+  .pond-bough1 { --pieces: 18; } .pond-bough2 { --pieces: 17; --lean: 0.6deg; } .pond-bough3 { --pieces: 14; }
+  .pond-gone { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { /* they go, they are there again, and then the lantern burns */
+    .pond-gone { animation: festival-out 1s ease-in-out both; }
+    .pond-folk[data-live="true"] { animation: festival-in 1.2s ease-in-out 1s both; }
+    .pond-lamp[data-live="true"] { animation: festival-in 1.2s ease-in-out 2.4s both; }
   }
 
   /* ------------------------------------------------ the timer on a summer night: the river festival */

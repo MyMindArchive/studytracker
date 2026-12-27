@@ -106,7 +106,7 @@ s+=po([[97,58],[131,58],[124,83],[104,83]],INK)+E(114,84,14,3.6,INK)+po([[99.5,6
  +sh([[94,59],[96,46],[103,34],[114,25],[125,34],[132,46],[134,59],[114,63]],INK)+sh([[96.5,58],[98.5,46],[105,36],[114,28],[123,36],[129.5,46],[131.5,58],[114,60.5]],'#a9b9bd')+sh([[99.5,46],[105,36],[114,28],[123,36],[129.5,46],[126,53],[121,47],[116,55],[110,48],[105,53]],'#b54a58')+br([[106,38],[112,32]],2,'#e09a9a',.4,.4)
  +br([[124,40],[140,16]],4.6,INK,1,1)+br([[124,40],[140,16]],2.4,'#b9955f',1,1);
  return s};
-module.exports={festival,SHOW,openOf,lightOf,willow};
+module.exports={festival,SHOW,openOf,lightOf,willow,halo,lamp};
 if(require.main===module)(async()=>{const fs=require('fs'),{chromium}=require('playwright');if(!fs.existsSync('work/forge/plan.json'))throw new Error('festival.py prints with the tools of the forge: node forge.cjs first');
  const Q=[],page=(n,s,clear)=>Q.push(['fest-'+n,s,clear]),rest=far(0)+hills(0)+town()+river()+near(0);
  page('still',rest);page('lit',far(1)+hills(1)+town()+river()+near(1));

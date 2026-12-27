@@ -117,6 +117,7 @@
   html[data-skin] .timer-stage .timer-layout:has(.dial-extend, .round-btn + .round-btn) { --rest: 26.5rem; } /* it runs: there is less to choose */
   html .timer-layout > .hold-air { position: absolute; top: 0; left: 0; }
   html .hold-air { min-height: 2.5rem; }
+  html .timer-scene:has(.pond) + .hold-air { left: 34%; } /* between the moon and the signs */
   html[data-skin] .timer-stage .timer-scene { position: relative; width: 100%; height: var(--view); margin: 0; border-right: 0; }
   html[data-skin] .timer-stage .timer-dial { --clock: 10.5rem; width: auto; margin: 0 1rem 1rem; padding-top: 1rem; }
   html[data-skin] .timer-stage .timer-side { gap: 1rem; margin: 0 1rem; padding: 0 0 1.25rem; }
