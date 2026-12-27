@@ -434,3 +434,4 @@ vite from a shell.
   `libwebkit2gtk-4.1-dev`, `librsvg2-dev` and `webkit2gtk-driver`, run `npx tauri build --debug --no-bundle`, and drive the program with `WebKitWebDriver`
   (`webkitgtk:browserOptions.binary`, with `TAURI_WEBVIEW_AUTOMATION=true`, or it never answers). It found a list 10 px too wide that Chrome did not show:
   WebKit takes `100cqw` before the scroll bar is there, so such a width also needs `max-width: 100%`. Text at 12 to 14 px is narrower there than on a Mac.
+  Nor is anything made smaller with `zoom`: WebKit leaves lengths in rem as they are in it. For the phone layout, open the dev server in an iframe 390 px wide.

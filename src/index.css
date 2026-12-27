@@ -2391,7 +2391,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the tree: a step chest */
   @media (height >= 42rem) { html[data-skin="kyoto"] .chest { display: block; } }
-  .chest { container: chest / inline-size; position: sticky; left: 0; width: 100cqw; padding: 0.75rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 1.25rem), #7f9a62 calc(100% - 1.25rem) calc(100% - 1.125rem), #a9b57c calc(100% - 1.125rem) calc(100% - 0.25rem), #5c7a4c calc(100% - 0.25rem)), var(--k-plaster) 0 0 / max(900px, 100%) 300px; }
+  .chest { container: chest / inline-size; position: sticky; left: 0; width: 100cqw; max-width: 100%; padding: 0.75rem 1.25rem 0; background: linear-gradient(transparent calc(100% - 1.25rem), #7f9a62 calc(100% - 1.25rem) calc(100% - 1.125rem), #a9b57c calc(100% - 1.125rem) calc(100% - 0.25rem), #5c7a4c calc(100% - 0.25rem)), var(--k-plaster) 0 0 / max(900px, 100%) 300px; }
   html[data-skin="kyoto"].dark .chest { background: linear-gradient(transparent calc(100% - 1.25rem), #2b4336 calc(100% - 1.25rem) calc(100% - 1.125rem), #1f342b calc(100% - 1.125rem) calc(100% - 0.25rem), #15261f calc(100% - 0.25rem)), var(--k-plaster) 0 0 / max(900px, 100%) 300px; }
   .chest-steps { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); padding-bottom: 0.625rem; }
   .chest-top { container: chest-top / inline-size; grid-area: 1 / var(--top) / 2 / -1; display: flex; align-items: center; gap: 0.625rem; min-height: 3.375rem; padding: 0 1.25rem 0 0.75rem; color: var(--k-ink); }
