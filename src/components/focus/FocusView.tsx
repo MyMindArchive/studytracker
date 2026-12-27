@@ -318,7 +318,7 @@ function FocusRow({
   return (
     <div>
       <div
-        className={cn("tree-row group px-5 py-1.5 text-sm", GRID)}
+        className={cn("tree-row focus-row group px-5 py-1.5 text-sm", GRID)}
         data-selected={selected}
         data-blocked={item.blocked}
         onClick={() => select(node.id)}
@@ -335,7 +335,7 @@ function FocusRow({
         >
           <Play size={12} />
         </button>
-        <div className="flex min-w-0 flex-col">
+        <div className="focus-task flex min-w-0 flex-col">
           <div className="flex min-w-0 items-center gap-1">
             <span className={cn("focus-name truncate", item.blocked && "text-muted")} title={node.name}>
               {node.name}
@@ -356,10 +356,10 @@ function FocusRow({
           <div className="min-[700px]:hidden">{project}</div>
         </div>
         <div className="min-w-0 max-[699px]:hidden">{project}</div>
-        <div className="flex max-[1099px]:justify-center">
+        <div className="focus-prio flex max-[1099px]:justify-center">
           {item.priority !== null ? <PriorityChip priority={{ rank: item.priority, inherited: item.priorityInherited }} /> : <span className="due">–</span>}
         </div>
-        <div className="text-right">
+        <div className="focus-due text-right">
           {item.deadline ? <DueLabel due={{ date: item.deadline, inherited: item.deadlineInherited }} today={today} done={false} /> : <span className="due">–</span>}
         </div>
         <div className={cn(SPARE, "text-xs tabular-nums", item.days !== null && item.spare <= 0 ? "text-warn" : "text-muted")}>{spareLabel(item)}</div>
@@ -372,7 +372,7 @@ function FocusRow({
             </span>
           )}
         </div>
-        <div className="text-right text-xs tabular-nums text-muted">{Math.round(item.pct)}%</div>
+        <div className="focus-pct text-right text-xs tabular-nums text-muted">{Math.round(item.pct)}%</div>
       </div>
       {open && <Context item={item} siblings={siblings} />}
     </div>

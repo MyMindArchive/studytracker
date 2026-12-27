@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { CalendarDays, CalendarPlus, List, Trash2 } from "lucide-react";
+import { CalendarDays, CalendarPlus, List, NotebookPen, Trash2 } from "lucide-react";
 import { useApp } from "../../store/app";
 import { NodePicker } from "../ui/NodePicker";
 import { LogTimeDialog } from "../time/LogTimeDialog";
@@ -29,6 +29,8 @@ export function InboxView() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [target, setTarget] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
+  /** whose note was asked for on a phone, which shows the field only then or when it holds something */
+  const [noting, setNoting] = useState<string | null>(null);
   const paris = useApp((s) => s.settings.skin) === "paris";
   const [ref, roomForDays] = useRoomFor<HTMLDivElement>(DAYS_MIN);
   const [asList, setAsList] = useState(() => readJson(AS_LIST_KEY, false, (v): v is boolean => typeof v === "boolean"));
@@ -108,7 +110,7 @@ export function InboxView() {
             <Porch sessions={unassigned} ticked={selected} onTick={toggle} />
           </Worn>
           {/* no wider than a row can be followed, and with fixed columns: the head changes while rows are ticked */}
-          <table className="w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
+          <table data-picked={picked.length > 0} className="inbox-table w-full min-w-[40rem] max-w-[80rem] table-fixed text-sm">
             <colgroup>
               <col className="w-14" />
               <col className="w-44 lg:w-[12.5rem]" />
@@ -166,17 +168,17 @@ export function InboxView() {
             </thead>
             <tbody>
               {unassigned.map((s) => (
-                <tr key={s.id} className={cn("border-t border-app", selected.has(s.id) && "bg-panel-2")}>
-                  <td className="py-1.5 pl-5 pr-4">
+                <tr key={s.id} data-noting={s.id === noting || !!s.note} className={cn("border-t border-app", selected.has(s.id) && "bg-panel-2")}>
+                  <td className="inbox-tick py-1.5 pl-5 pr-4">
                     <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} aria-label={`Select the session of ${when(s.started_at)}`} />
                   </td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-muted">{when(s.started_at)}</td>
-                  <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">
+                  <td className="inbox-date whitespace-nowrap px-2 py-1.5 text-muted">{when(s.started_at)}</td>
+                  <td className="inbox-long whitespace-nowrap px-2 py-1.5 tabular-nums">
                     {fmtDuration(s.actual_seconds)}
                     <span className="ml-1 text-xs text-muted">{s.ended_reason === "completed" ? "" : s.ended_reason === "aborted_credited" ? "partial" : "discarded"}</span>
                   </td>
-                  <td className="hidden px-2 py-1.5 text-muted lg:table-cell">{s.mode}</td>
-                  <td className="px-2 py-1.5">
+                  <td className="inbox-mode hidden px-2 py-1.5 text-muted lg:table-cell">{s.mode}</td>
+                  <td className="inbox-note px-2 py-1.5">
                     <input
                       className="input w-full py-0.5"
                       placeholder="add a note"
@@ -189,10 +191,13 @@ export function InboxView() {
                       }}
                     />
                   </td>
-                  <td className="px-2 py-1.5">
+                  <td className="inbox-assign px-2 py-1.5">
                     <NodePicker value={null} onChange={(id) => id && assign([s.id], id)} ariaLabel={`Assign the session of ${when(s.started_at)} to`} emptyLabel="pick task…" className="input w-full py-0.5" />
                   </td>
-                  <td className="px-2 py-1.5">
+                  <td className="inbox-acts px-2 py-1.5">
+                    <button className="phone-only btn btn-ghost btn-sm text-muted" title="Add a note" aria-expanded={s.id === noting} onClick={() => setNoting(noting === s.id ? null : s.id)}>
+                      <NotebookPen size={16} />
+                    </button>
                     <button className="btn btn-ghost btn-sm text-muted" title="Delete session" onClick={() => deleteSession(s.id)}>
                       <Trash2 size={13} />
                     </button>

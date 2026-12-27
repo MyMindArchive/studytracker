@@ -9,7 +9,7 @@ export function Toasts() {
   const checkIn = useTimer((s) => s.checkIn !== null);
   if (toasts.length === 0 && !checkIn) return null;
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2">
+    <div className="toasts pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2">
       {toasts.map((t) => (
         <div key={t.id} className="toast pointer-events-auto flex items-center gap-3 self-end text-sm">
           <span>{t.message}</span>

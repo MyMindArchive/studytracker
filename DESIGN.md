@@ -76,6 +76,15 @@ cover, so where the book itself says otherwise, the book wins.
 17. **Then look, and adjust until it is right.** Rules find faults. They do not finish a
     picture. (Gombrich)
 
+### On a phone
+
+The browser version is also opened on a phone. Up to 640px wide `src/phone.css` answers every skin; the desktop window stops at 900px and never gets there.
+
+* *The menu lies under the thumb.* Six rooms with their names at the foot of the screen. While the clock runs, its place shows the time left. (Krug)
+* *Nothing leaves by the right edge.* A row that does not fit takes a second line: the bar under the name in the Tree, the task under the session in the Inbox, the date under the project on the dashboard. What a phone leaves out of a row, the estimate, is in the details. (Tidwell)
+* *The picture takes what is left.* On the timer the clock and its buttons come first, and the scene fills the rest of the screen. It is larger while the clock runs, when there is less to choose. (Rule 13)
+* *A finger is not a pointer.* What is pressed often is 40px high. The bar of a task cannot be dragged in the Tree, where a finger that scrolls would change it: the percent is tapped, and dragged in the details. (Norman)
+
 A place enters through type, colour and figures that carry data, never through a picture
 that says nothing about the work. The exceptions are the bench in the Louvre's settings and the shelves in Kyoto's, where there is no
 data to show: they are the table of contents of that page.

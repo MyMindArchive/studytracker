@@ -265,7 +265,7 @@ export const TreeRow = memo(function TreeRow({
             )}
           </div>
 
-          <div className="flex items-center">
+          <div className="row-bar flex items-center">
             {isLeaf && !fromChecklist ? (
               <RangeSlider
                 value={Math.round(pct)}
@@ -279,7 +279,7 @@ export const TreeRow = memo(function TreeRow({
             )}
           </div>
 
-          <div className="text-right tabular-nums">
+          <div className="row-pct text-right tabular-nums">
             {isLeaf && !fromChecklist ? (
               <InlineNumber
                 ref={pctRef}
@@ -299,7 +299,7 @@ export const TreeRow = memo(function TreeRow({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-1 text-right tabular-nums">
+          <div className="row-est flex items-center justify-end gap-1 text-right tabular-nums">
             {isLeaf ? (
               <InlineNumber
                 value={node.est_effort}
@@ -320,7 +320,7 @@ export const TreeRow = memo(function TreeRow({
           </div>
 
           {showWeight && (
-          <div className="text-right tabular-nums">
+          <div className="row-weight text-right tabular-nums">
             {/* A number that changes nothing is worse than no number: it invites an
                 edit that silently does not land. Only a child of a weighted parent
                 gets an input; everything else in the column stays blank. */}
@@ -358,7 +358,7 @@ export const TreeRow = memo(function TreeRow({
           </div>
           )}
 
-          <div className="text-right">
+          <div className="row-due text-right">
             {due ? (
               <DueLabel due={due} today={today} done={done} />
             ) : (

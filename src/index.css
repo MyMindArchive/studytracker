@@ -1418,7 +1418,7 @@ html[data-skin="paris"].dark, html[data-skin="paris"] :is(.river, .timer-stage[d
   html[data-skin="paris"] .timer-stage[data-tone="dark"] { --danger: #ffd08c; --danger-fg: var(--night); --warn: #ffd08c; }
   html[data-skin="paris"] .outlook .text-overdue { padding: 0.0625rem 0.375rem; border-radius: 2px; background: #c2161d; font-weight: 600; white-space: nowrap; }
   html[data-skin="paris"] .btn-primary:hover { background: var(--primary-hover); }
-  html[data-skin="paris"] input[type="checkbox"]:not(:checked) {
+  html[data-skin="paris"] input[type="checkbox"]:not(:checked, :indeterminate) {
     appearance: none; border: 1px solid var(--muted); border-radius: 2px; background: var(--panel);
   }
   html[data-skin="paris"] .panel-head { background: none; }
