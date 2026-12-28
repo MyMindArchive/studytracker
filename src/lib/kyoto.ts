@@ -1,5 +1,6 @@
 import forge from "./forge.json";
 import cat from "./cat.json";
+import parade from "./parade.json";
 import pond from "./pond.json";
 import view from "./window.json";
 import { useSyncExternalStore } from "react";
@@ -31,10 +32,15 @@ export function seasonOf(on: Date): Season {
 /** The season of the timer's nights: snow falls there from December on, while the maples outside are still red. */
 export const nightSeasonOf = (on: Date): Season => (on.getMonth() === 11 ? "winter" : seasonOf(on));
 
-/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, at the forge in autumn, behind the round window in winter. */
-export type Night = "pond" | "festival" | "forge" | "window";
+/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, behind the round window in winter, and in autumn one evening at the forge and the next on a straw mat, where the ghosts go by. */
+export type Night = "pond" | "festival" | "forge" | "parade" | "window";
 const NIGHTS: Record<string, Night> = { spring: "pond", summer: "festival", autumn: "forge", winter: "window" };
-export const nightOf = (season: string | undefined, dark: boolean): Night | null => (dark && season && NIGHTS[season]) || null;
+export const nightOf = (season: string | undefined, dark: boolean, second = false): Night | null => (dark && season && (season === "autumn" && second ? "parade" : NIGHTS[season])) || null;
+/** Whether it is the second of two evenings. An evening lasts until noon, so that no picture changes under somebody who works past midnight. */
+export const isSecond = (on: Date): boolean => {
+  const evening = new Date(on.getTime() - 12 * 3600e3);
+  return (Date.UTC(evening.getFullYear(), evening.getMonth(), evening.getDate()) / 864e5) % 2 === 1;
+};
 
 /** Tells of a change to what applyTheme() writes on <html>. */
 const onRoot = (...attributeFilter: string[]) => (changed: () => void) => {
@@ -42,14 +48,14 @@ const onRoot = (...attributeFilter: string[]) => (changed: () => void) => {
   watch.observe(document.documentElement, { attributeFilter });
   return () => watch.disconnect();
 };
-const onNights = onRoot("class", "data-nights");
+const onNights = onRoot("class", "data-nights", "data-evening");
 const onSeason = onRoot("data-season");
 
 /** Which of these nights it is, if any. applyTheme() writes their season and the theme on <html>, also when the system changes its own. */
 export function useNight(): Night | null {
   return useSyncExternalStore(
     onNights,
-    () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark")),
+    () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark"), document.documentElement.dataset.evening === "second"),
     () => null,
   );
 }
@@ -166,8 +172,66 @@ export const POND_FLOWS = Object.entries(pond.flows).map(([name, [, y, , h]]) =>
 /** What stands on land, cut off where the water begins. */
 export const pondCrop = { clipPath: `inset(0 0 ${share(pond.size[1] - pond.water, pond.size[1])})` };
 
+/** The parade: who walks behind whom, and how many places there are on the way. art/kyoto/parade.py writes both, and where they lie. */
+export const PARADE_ORDER = parade.order;
+export const PARADE_LAST = parade.places.length - 1;
+/** Behind the last place is the shrine. Who is that far is not seen any more. */
+export const PARADE_GONE = PARADE_LAST + 1;
+/** At the goal those who are still on the way go on by so many places. */
+const HURRY = 9;
+/** Where the first of them is: one place on with every step, and past the last one when the goal is reached. */
+export const paradeStep = (share: number): number => (share >= 1 ? PARADE_GONE : Math.min(PARADE_LAST, Math.floor(Math.max(0, share) * PARADE_GONE + 1e-6)));
+/** The place of the one who walks as number `i`, or null as long as it has not come. */
+export const ghostPlace = (i: number, step: number): number | null => {
+  const at = step > PARADE_LAST ? PARADE_LAST + HURRY - i : step - i;
+  return at < 0 ? null : Math.min(PARADE_GONE, at);
+};
+/** The box one of them stands in is this part of the picture, across and down. A share of it is a place, so it cannot be nothing, and a graphics chip keeps all of it, so it is small. */
+const CELL = 0.1;
+const inCell = (part: number, whole: number) => share(part, whole * CELL);
+const spot = ([x, y, size]: number[]) => `translate(${inCell(x, parade.size[0])}, ${inCell(y, parade.size[1])}) scale(${size}, ${Math.abs(size)})`;
+const spotAt = (at: number) => parade.track[Math.max(0, Math.min(PARADE_GONE, at + 1)) * parade.pieces] ?? parade.track[parade.track.length - 1];
+/** They are drawn round their own feet, in the size of the first place. */
+export const placeStyle = (at: number) => ({ transform: spot(spotAt(at)), opacity: at >= PARADE_GONE ? 0 : 1 });
+/** From this size on only a dark shape and its light are seen. */
+const FAR = 0.24;
+export const isFar = (at: number): boolean => Math.abs(spotAt(at)[2]) < FAR;
+/** At which share of the way from one place to another only the light is left of them, or null if it does not come to that. */
+export function farFrom(from: number, to: number): number | null {
+  const until = Math.min(to, PARADE_LAST);
+  const way = parade.track.slice((from + 1) * parade.pieces, (until + 1) * parade.pieces + 1);
+  const i = way.findIndex(([, , size]) => Math.abs(size) < FAR);
+  return i > 0 ? i / (way.length - 1) : null;
+}
+/** From one place to another along the way, round its bends. -1 is out of the picture. */
+export function paradeWalk(from: number, to: number) {
+  const until = Math.min(to, PARADE_LAST);
+  const way = parade.track.slice((from + 1) * parade.pieces, (until + 1) * parade.pieces + 1).map((at) => ({ transform: spot(at), opacity: 1 }));
+  return to > until ? [...way, { transform: spot(spotAt(until)), opacity: 0 }] : way;
+}
+/** The umbrella that comes too late, with a print of its own. */
+const run = (x: number) => ({ transform: spot([x, 686, 1.28]) });
+export const LATE = run(486);
+export const LATE_WALK = [run(880), LATE];
+const PARADE: Record<string, number[]> = parade.parts;
+const inPicture = (x: number, y: number, w: number, h: number) => ({ left: share(x, parade.size[0]), top: share(y, parade.size[1]), width: share(w, parade.size[0]), height: share(h, parade.size[1]) });
+export const paradeBox = (part: string) => inPicture(...(PARADE[part] as [number, number, number, number]));
+export const ghostBox = (part: string) => {
+  const [x, y, w, h] = (parade.ghosts as Record<string, number[]>)[part];
+  // it sways about its feet
+  return { left: inCell(x, parade.size[0]), top: inCell(y, parade.size[1]), width: inCell(w, parade.size[0]), height: inCell(h, parade.size[1]), transformOrigin: `${share(-x, w)} ${share(-y, h)}` };
+};
+export const PARADE_PARTS = { groves: parade.groves.map((_, i) => `grove${i}`), stones: parade.stones.map((_, i) => `stone${i}`) };
+/** How much light there is at a step, 0 to 1: in the shrine, in the maples and in the stone lanterns. They take it from the first of the parade, the maples little by little. */
+export function paradeLight(step: number): { warm: number; groves: number[]; stones: number[] } {
+  if (step > PARADE_LAST) return { warm: 1, groves: parade.groves.map(() => 1), stones: parade.stones.map(() => 1) };
+  const head = parade.places[step];
+  const round = (x: number) => Math.round(x * 100) / 100;
+  return { warm: round(between((step / PARADE_LAST - 0.5) / 0.5) * 0.7), groves: parade.groves.map((d) => round(between((head - d) / 320) * 0.82)), stones: parade.stones.map((d) => Number(head > d)) };
+}
+
 /** What the cat on the veranda does in each picture. By day he lies there, and from half of the session on he is asleep. */
-const CAT: Record<Night, string> = { pond: "watch", festival: "steal", forge: "flop", window: "sleep" };
+const CAT: Record<Night, string> = { pond: "watch", festival: "steal", forge: "flop", parade: "flop", window: "sleep" };
 export const catPose = (share: number, at: Night | null): string => (share >= 1 ? (at ? "goal" : "glad") : at ? CAT[at] : share < 0.5 ? "loaf" : "nap");
 const LAYERS = cat as unknown as Record<string, [part: string, moves: string | null, place: number[]][]>;
 export const catLayers = (pose: string) => LAYERS[pose];

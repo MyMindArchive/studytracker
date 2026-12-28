@@ -275,7 +275,7 @@ function room(s,gone=false,front=false){const X=364,Yc=322,RR=286,end=s>=1&&!gon
  if(end){const two=g(`translate(124 ${Y-10}) scale(.86)`,sheKneel([92,-150],cupIn(100,-158)))+g(`translate(600 ${Y-10}) scale(-.86 .86)`,heKneel([92,-150],cupIn(100,-158))+CAPLIGHT);if(front)return two;q+=two}
  else q+=cup(232,Y+2)+cup(496,Y+2);
  return q}
-module.exports={room,STEPS,at,kit:{inSpring,mix,cl,g,op,clip,grad,C,sky,fist,furs,FUR,herWalk,heKneel,sheKneel,cupIn,CAPLIGHT}};
+module.exports={room,STEPS,at,kit:{inSpring,mix,cl,g,op,clip,grad,C,sky,fist,furs,FUR,herWalk,hisWalk,cedar,heKneel,sheKneel,cupIn,CAPLIGHT}};
 if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=[...Array(STEPS+3).keys()],b=await chromium.launch();
  await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const i=Q.shift();
   await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${room(Math.min(1,i/STEPS),i===STEPS+1,i===STEPS+2)}</svg>`);await p.screenshot({path:`work/forge/window${i}.png`,omitBackground:true})}}));await b.close()})();

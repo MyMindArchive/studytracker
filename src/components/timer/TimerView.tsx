@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bell, BellOff, CalendarPlus, Check, Pause, Play, Plus, Square, SkipForward, X } from "lucide-react";
-import { useApp } from "../../store/app";
+import { turnEvening, useApp } from "../../store/app";
 import { COUNTUP_MAX_SECONDS, TIMER_MODES, useTimer } from "../../store/timer";
 import { NodePicker } from "../ui/NodePicker";
 import { Modal } from "../ui/Modal";
@@ -17,6 +17,7 @@ import { wallOf } from "../../lib/paintings";
 import { Easel } from "../walk/Easel";
 import { Festival } from "../kyoto/Festival";
 import { Forge } from "../kyoto/Forge";
+import { Parade } from "../kyoto/Parade";
 import { Pond } from "../kyoto/Pond";
 import { RoundWindow } from "../kyoto/RoundWindow";
 import { StoneGarden } from "../kyoto/StoneGarden";
@@ -103,6 +104,11 @@ export function TimerView() {
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
 
+  // an app that stays open for days finds out here that it is another evening, and never in the middle of a session
+  useEffect(() => {
+    if (useTimer.getState().phase === "idle") turnEvening();
+  }, []);
+
   // Drawn again once a second while the clock runs, through the tick
   void t.tick;
 
@@ -150,6 +156,9 @@ export function TimerView() {
                 {night === "forge" ? (
                   // the sword is taken off the block when the question in front of it is answered
                   <Forge share={asked} clock={step} busy={running && !isBreak} label={litOf} />
+                ) : night === "parade" ? (
+                  // the shrine is not lit before that either
+                  <Parade share={asked} clock={step} label={litOf} />
                 ) : night === "festival" ? (
                   // the last firework waits until the question in front of it is answered
                   <Festival share={asked} clock={step} busy={running && !isBreak} label={litOf} />
@@ -169,7 +178,7 @@ export function TimerView() {
             </div>
             {/* beside the picture, which is one image to a screen reader */}
             <Worn by="kyoto">
-              <HoldAir season={night === "window" ? "winter" : undefined} water={night === "pond"} cat />
+              <HoldAir season={night === "window" ? "winter" : undefined} water={night === "pond"} ghosts={night === "parade"} cat />
             </Worn>
             <div className="timer-dial">
               <div className="dial-wrap">

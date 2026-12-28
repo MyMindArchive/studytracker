@@ -8,6 +8,8 @@ import { Chest } from "../components/kyoto/Chest";
 import { Festival } from "../components/kyoto/Festival";
 import { RoundWindow } from "../components/kyoto/RoundWindow";
 import { Forge } from "../components/kyoto/Forge";
+import { applyTheme, turnEvening } from "../store/app";
+import { Parade } from "../components/kyoto/Parade";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
 import { ON_THE_SHELF, Shelves } from "../components/kyoto/Shelves";
@@ -21,6 +23,8 @@ import { Cat } from "../components/kyoto/Cat";
 import { Pond } from "../components/kyoto/Pond";
 import { AVENUES, blossoms, BLOW, catPose, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
+import parade from "../lib/parade.json";
+import { farFrom, ghostPlace, isSecond, PARADE_GONE, PARADE_LAST, PARADE_ORDER, paradeLight, paradeStep, paradeWalk, placeStyle } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Season, Session } from "../types";
@@ -444,14 +448,112 @@ describe("the pond", () => {
   });
 });
 
+describe("the parade", () => {
+  const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  type Box = [number, number, number, number];
+  const art = createRequire(import.meta.url)("../../art/kyoto/parade.cjs") as { PLAN: Omit<typeof parade, "size" | "parts" | "ghosts"> & { ghosts: number }; PLACES: number[]; boxOf: (d: number) => Box; hits: (a: Box, b: Box) => boolean };
+  const html = (share: number, label?: string) => renderToStaticMarkup(createElement(Parade, { share, label }));
+  const steps = Array.from({ length: PARADE_GONE + 1 }, (_, i) => i);
+  const seen = (step: number) => PARADE_ORDER.map((_, i) => ghostPlace(i, step)).filter((at): at is number => at !== null && at < PARADE_GONE);
+
+  it("takes turns with the forge on autumn nights, and is there at no other time", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) for (const second of [false, true]) expect(nightOf(season, dark, second) === "parade").toBe(season === "autumn" && dark && second);
+    expect(nightOf("autumn", true)).toBe("forge");
+    expect(css).toMatch(/html\[data-season="autumn"\]\.dark \{[^}]*--k-parade: url\("\.\/assets\/kyoto\/parade\.webp"\)/);
+  });
+
+  it("changes the evening at noon, every day, and never under somebody who works past midnight", () => {
+    const day = (d: number, h: number, m = 0) => isSecond(new Date(2026, 9, d, h, m));
+    for (let d = 1; d < 80; d++) {
+      expect(day(d, 20), `${d}`).toBe(!day(d + 1, 20));
+      expect([day(d, 12), day(d, 23, 59), day(d + 1, 0), day(d + 1, 11, 59)]).toEqual(Array(4).fill(day(d, 20)));
+    }
+  });
+
+  it("is not taken away by a setting that changes while somebody works", () => {
+    const root = { dataset: {} as Record<string, string>, classList: { toggle: () => false } };
+    vi.stubGlobal("document", { documentElement: root });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: true, addEventListener: () => {} }) });
+    vi.useFakeTimers();
+    try {
+      const settings = { theme: "dark", skin: "kyoto", season: "autumn", falling: true } as const;
+      vi.setSystemTime(new Date(2026, 9, 5, 11, 50));
+      applyTheme(settings);
+      const before = root.dataset.evening;
+      vi.setSystemTime(new Date(2026, 9, 5, 12, 10));
+      applyTheme({ ...settings, falling: false });
+      expect([root.dataset.evening, root.dataset.air]).toEqual([before, "still"]);
+      turnEvening();
+      expect(root.dataset.evening).not.toBe(before);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("follows the drawing", () => {
+    const near = (a: number[], b: number[]) => a.forEach((x, i) => expect(x).toBeCloseTo(b[i], 1));
+    expect([parade.pieces, parade.order, parade.track]).toEqual([art.PLAN.pieces, art.PLAN.order, art.PLAN.track]);
+    near(parade.places, art.PLACES);
+    near(parade.groves, art.PLAN.groves);
+    near(parade.stones, art.PLAN.stones);
+    expect(parade.track.length).toBe(PARADE_GONE * parade.pieces + 1);
+  });
+
+  it("goes one place on with every step, and nobody stands before another", () => {
+    expect(steps.map((i) => paradeStep(i / PARADE_GONE))).toEqual(steps);
+    expect([paradeStep(0), paradeStep(0.995)]).toEqual([0, PARADE_LAST]);
+    for (const step of steps) expect(new Set(seen(step)).size).toBe(seen(step).length);
+    art.PLACES.forEach((a, i) => art.PLACES.slice(i + 1).forEach((b) => expect(art.hits(art.boxOf(a), art.boxOf(b)), `${a} ${b}`).toBe(false)));
+    // everybody has come before the goal, and nobody ever goes back
+    expect(seen(PARADE_LAST)).toHaveLength(PARADE_ORDER.length);
+    PARADE_ORDER.forEach((_, i) => steps.slice(1).forEach((step) => expect(ghostPlace(i, step) ?? -1).toBeGreaterThanOrEqual(ghostPlace(i, step - 1) ?? -1)));
+  });
+
+  it("walks along the way, from where they stood to where they stand", () => {
+    for (let at = 0; at < PARADE_LAST; at++) {
+      const way = paradeWalk(at, at + 1);
+      expect(way).toHaveLength(parade.pieces + 1);
+      expect([way[0], way.at(-1)]).toEqual([placeStyle(at), placeStyle(at + 1)]);
+    }
+    expect(paradeWalk(-1, 0).at(-1)).toEqual(placeStyle(0));
+    expect(parade.track[0][0]).toBeGreaterThan(parade.size[0] + 100); // out of the dark, not out of the air
+    expect(paradeWalk(PARADE_LAST, PARADE_GONE).map((s) => s.opacity)).toEqual([1, 0]);
+    expect(farFrom(0, 1)).toBeNull();
+    expect(farFrom(5, PARADE_LAST)).toBeGreaterThan(0.4);
+  });
+
+  it("lights the maples and the stone lanterns as the first comes by, and none goes dark again", () => {
+    const all = steps.map((step) => { const { warm, groves, stones } = paradeLight(step); return [warm, ...groves, ...stones]; });
+    all.forEach((now, i) => i && now.forEach((on, k) => expect(on).toBeGreaterThanOrEqual(all[i - 1][k])));
+    expect(all[0].every((on) => on === 0)).toBe(true);
+    expect(all.at(-1)!.every((on) => on === 1)).toBe(true);
+    expect(all.at(-2)![0]).toBeLessThan(1); // the shrine keeps the last of its light for the goal
+  });
+
+  it("lets the umbrella run after them at the goal and not before", () => {
+    expect(html(0.995, "of 50 min")).not.toContain("parade-late");
+    expect(html(0.995, "of 50 min")).toContain("99%");
+    expect(html(1).match(/<img[^>]*parade-late/g)).toHaveLength(1);
+    // the one who comes back to the page finds everybody in place, before the two who watch
+    expect(html(1)).toContain('data-live="false"');
+    expect(html(1).lastIndexOf("parade-front")).toBeGreaterThan(html(1).lastIndexOf("parade-late"));
+    expect(html(0).match(/class="parade-one"/g)).toHaveLength(1);
+  });
+
+  it("can be held still", () => {
+    expect(renderToStaticMarkup(createElement(HoldAir, { season: "autumn", ghosts: true, cat: true }))).toContain('title="Hold the ghosts and the cat still"');
+  });
+});
+
 describe("the cat on the veranda", () => {
   const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
   const layers = Object.entries(catPlaces as unknown as Record<string, [string, string | null, number[]][]>);
-  const nights = ["pond", "festival", "forge", "window"] as const;
+  const nights = ["pond", "festival", "forge", "parade", "window"] as const;
   const html = (share: number, at: (typeof nights)[number] | null) => renderToStaticMarkup(createElement(Cat, { share, at }));
 
   it("does one thing in every picture, and sits up at the goal and not before", () => {
-    expect(nights.map((at) => catPose(0.4, at))).toEqual(["watch", "steal", "flop", "sleep"]);
+    expect(nights.map((at) => catPose(0.4, at))).toEqual(["watch", "steal", "flop", "flop", "sleep"]);
     expect([0, 0.49, 0.5, 0.995, 1].map((share) => catPose(share, null))).toEqual(["loaf", "loaf", "nap", "nap", "glad"]);
     for (const at of nights) expect([catPose(0, at), catPose(0.995, at), catPose(1, at)]).toEqual([catPose(0.4, at), catPose(0.4, at), "goal"]);
     // the one who comes back to the page finds one cat, already there
@@ -551,7 +653,7 @@ describe("what falls through the air", () => {
 describe("the signs", () => {
   it("have every one of their characters in the skin's own font", () => {
     const known = readFileSync(new URL("../../art/kyoto/kanji.py", import.meta.url), "utf8").match(/^T='(.+)'$/m)![1];
-    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "Festival", "RoundWindow", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
+    const files = ["../components/layout/AppShell.tsx", ...["Slip", "StoneGarden", "Forge", "Parade", "Pond", "Festival", "RoundWindow", "City", "GardenPath", "Parcels", "Chest"].map((n) => `../components/kyoto/${n}.tsx`), "../lib/kyoto.ts"];
     const used = files.flatMap((f) => [...readFileSync(new URL(f, import.meta.url), "utf8")].filter((c) => /\p{Script=Han}|\p{Script=Hiragana}/u.test(c)));
     expect(new Set(used).size).toBeGreaterThan(20);
     expect([...new Set(used)].filter((c) => !known.includes(c))).toEqual([]);

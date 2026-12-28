@@ -31,14 +31,14 @@ export const Weather = memo(function Weather({ season }: { season?: Season }) {
 
 /**
  * Holds the snow or the petals still where they are, and lets them fall again. It stands on every picture that has some, and
- * says which of the two it is. `water` is for the picture whose water moves with them, `cat` for those with the cat, where the button also stands in the seasons in which nothing falls. Beside a picture and never inside one that is hidden from a screen reader.
+ * says which of the two it is. `water` is for the picture whose water moves with them, `ghosts` for the parade, `cat` for those with the cat, where the button also stands in the seasons in which nothing falls. Beside a picture and never inside one that is hidden from a screen reader.
  */
-export const HoldAir = memo(function HoldAir({ season, water, cat }: { season?: Season; water?: boolean; cat?: boolean }) {
+export const HoldAir = memo(function HoldAir({ season, water, ghosts, cat }: { season?: Season; water?: boolean; ghosts?: boolean; cat?: boolean }) {
   const falls = useFalls(season);
   const falling = useApp((s) => s.settings.falling);
   const update = useApp((s) => s.updateSetting);
   if (!falls && !cat) return null;
-  const all = [falls === "winter" && "snow", falls === "spring" && "petals", water && "the water", cat && "the cat"].filter(Boolean);
+  const all = [falls === "winter" && "snow", falls === "spring" && "petals", water && "the water", ghosts && "the ghosts", cat && "the cat"].filter(Boolean);
   const what = (all.length > 1 ? `${all.slice(0, -1).join(", ")} and ${all[all.length - 1]}` : String(all[0])).replace(/^the /, "");
   const Icon = falls === "winter" ? Snowflake : falls ? Flower2 : Cat;
   return (
