@@ -32,15 +32,13 @@ export function seasonOf(on: Date): Season {
 /** The season of the timer's nights: snow falls there from December on, while the maples outside are still red. */
 export const nightSeasonOf = (on: Date): Season => (on.getMonth() === 11 ? "winter" : seasonOf(on));
 
-/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, behind the round window in winter, and in autumn one evening at the forge and the next on a straw mat, where the ghosts go by. */
+/**
+ * The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, on a straw mat where the ghosts go by in autumn, behind the round window in winter.
+ * The forge was the autumn night before the ghosts. No night shows it now, but all of it is kept: with "forge" for autumn in NIGHTS it is back.
+ */
 export type Night = "pond" | "festival" | "forge" | "parade" | "window";
-const NIGHTS: Record<string, Night> = { spring: "pond", summer: "festival", autumn: "forge", winter: "window" };
-export const nightOf = (season: string | undefined, dark: boolean, second = false): Night | null => (dark && season && (season === "autumn" && second ? "parade" : NIGHTS[season])) || null;
-/** Whether it is the second of two evenings. An evening lasts until noon, so that no picture changes under somebody who works past midnight. */
-export const isSecond = (on: Date): boolean => {
-  const evening = new Date(on.getTime() - 12 * 3600e3);
-  return (Date.UTC(evening.getFullYear(), evening.getMonth(), evening.getDate()) / 864e5) % 2 === 1;
-};
+const NIGHTS: Record<string, Night> = { spring: "pond", summer: "festival", autumn: "parade", winter: "window" };
+export const nightOf = (season: string | undefined, dark: boolean): Night | null => (dark && season && NIGHTS[season]) || null;
 
 /** Tells of a change to what applyTheme() writes on <html>. */
 const onRoot = (...attributeFilter: string[]) => (changed: () => void) => {
@@ -48,14 +46,14 @@ const onRoot = (...attributeFilter: string[]) => (changed: () => void) => {
   watch.observe(document.documentElement, { attributeFilter });
   return () => watch.disconnect();
 };
-const onNights = onRoot("class", "data-nights", "data-evening");
+const onNights = onRoot("class", "data-nights");
 const onSeason = onRoot("data-season");
 
 /** Which of these nights it is, if any. applyTheme() writes their season and the theme on <html>, also when the system changes its own. */
 export function useNight(): Night | null {
   return useSyncExternalStore(
     onNights,
-    () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark"), document.documentElement.dataset.evening === "second"),
+    () => nightOf(document.documentElement.dataset.nights, document.documentElement.classList.contains("dark")),
     () => null,
   );
 }

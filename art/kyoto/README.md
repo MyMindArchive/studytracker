@@ -10,10 +10,10 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `kit.cjs`, `pk.cjs`, `lib.cjs`, `tools.cjs`, `patterns.cjs` | what they are drawn with: trees, houses, stones, wood grain, skies, the things on the shelves, the cloth patterns |
 | `night.cjs` | turns the inks of the day into those of the night |
 | `press.py` | swelling lines, inks a little off their line, the grain of block and paper |
-| `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
+| `forge.cjs`, `forge.py` | the forge: a scene of its own, drawn and printed in its own way. The other night scenes are printed with its tools. The app keeps it and shows it on no night. See below |
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
 | `pond.cjs`, `pond.py` | the timer on a spring night: the temple pond. The two are drawn with the hands of `window.cjs`. See below |
-| `parade.cjs`, `parade.py` | the timer every other autumn night: the ghost parade. See below |
+| `parade.cjs`, `parade.py` | the timer on an autumn night: the ghost parade. See below |
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `catpaint.py`, `catbrush.py` | the cat in every picture of the timer, painted with a brush made of bristles. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |

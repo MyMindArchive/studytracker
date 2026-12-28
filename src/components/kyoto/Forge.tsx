@@ -48,6 +48,7 @@ function strike(room: HTMLElement, on: { busy: () => boolean; landed: () => void
 const cell = (part: string, i = 0) => <i className={`forge-${part}`} style={{ ...forgeBox(part), ...FORGE_CELLS[part][i] }} />;
 
 /**
+ * No night shows it now: the parade has its place, see NIGHTS in lib/kyoto.ts. It is kept, whole and tested.
  * The forge from the veranda, on autumn nights: the session draws a short bar of steel out into a sword. The smith and
  * the fox spirit strike it while they are `busy` and rest with the clock, and the steel gets longer under the hammer and at
  * no other time. The one at the side says the same in numbers, by the `clock`, which goes back when minutes are added.

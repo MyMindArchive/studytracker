@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bell, BellOff, CalendarPlus, Check, Pause, Play, Plus, Square, SkipForward, X } from "lucide-react";
-import { turnEvening, useApp } from "../../store/app";
+import { useApp } from "../../store/app";
 import { COUNTUP_MAX_SECONDS, TIMER_MODES, useTimer } from "../../store/timer";
 import { NodePicker } from "../ui/NodePicker";
 import { Modal } from "../ui/Modal";
@@ -103,11 +103,6 @@ export function TimerView() {
   const litOf = idle || t.finished ? undefined : countUp ? `of your ${goal}h goal` : t.mode === "single" ? `of ${fmtSpan(t.plannedSeconds)}` : `of ${t.cycle.rounds} rounds`;
 
   const digits = fmtClock(countUp ? Math.min(COUNTUP_MAX_SECONDS, elapsed) : remaining);
-
-  // an app that stays open for days finds out here that it is another evening, and never in the middle of a session
-  useEffect(() => {
-    if (useTimer.getState().phase === "idle") turnEvening();
-  }, []);
 
   // Drawn again once a second while the clock runs, through the tick
   void t.tick;

@@ -8,7 +8,6 @@ import { Chest } from "../components/kyoto/Chest";
 import { Festival } from "../components/kyoto/Festival";
 import { RoundWindow } from "../components/kyoto/RoundWindow";
 import { Forge } from "../components/kyoto/Forge";
-import { applyTheme, turnEvening } from "../store/app";
 import { Parade } from "../components/kyoto/Parade";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
@@ -24,7 +23,7 @@ import { Pond } from "../components/kyoto/Pond";
 import { AVENUES, blossoms, BLOW, catPose, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import parade from "../lib/parade.json";
-import { farFrom, ghostPlace, isSecond, PARADE_GONE, PARADE_LAST, PARADE_ORDER, paradeLight, paradeStep, paradeWalk, placeStyle } from "../lib/kyoto";
+import { farFrom, ghostPlace, PARADE_GONE, PARADE_LAST, PARADE_ORDER, paradeLight, paradeStep, paradeWalk, placeStyle } from "../lib/kyoto";
 import { PAINTINGS } from "../lib/paintings";
 import { spread, type Wing } from "../lib/walk";
 import type { Season, Session } from "../types";
@@ -204,7 +203,7 @@ describe("the forge", () => {
   };
 
   it("is there on an autumn night and at no other time", () => {
-    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "forge").toBe(season === "autumn" && dark);
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark)).not.toBe("forge");
     expect(nightOf(undefined, true)).toBeNull();
   });
 
@@ -331,7 +330,7 @@ describe("the round window", () => {
   it("is there on a winter night and at no other time, from December on when the season goes by the date", () => {
     for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "window").toBe(season === "winter" && dark);
     const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 15));
-    expect(months.map((d) => nightOf(nightSeasonOf(d), true))).toEqual(["window", "window", "pond", "pond", "pond", "festival", "festival", "festival", "festival", "forge", "forge", "window"]);
+    expect(months.map((d) => nightOf(nightSeasonOf(d), true))).toEqual(["window", "window", "pond", "pond", "pond", "festival", "festival", "festival", "festival", "parade", "parade", "window"]);
     expect(seasonOf(months[11])).toBe("autumn"); // by day the maples are still red
   });
 
@@ -456,39 +455,9 @@ describe("the parade", () => {
   const steps = Array.from({ length: PARADE_GONE + 1 }, (_, i) => i);
   const seen = (step: number) => PARADE_ORDER.map((_, i) => ghostPlace(i, step)).filter((at): at is number => at !== null && at < PARADE_GONE);
 
-  it("takes turns with the forge on autumn nights, and is there at no other time", () => {
-    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) for (const second of [false, true]) expect(nightOf(season, dark, second) === "parade").toBe(season === "autumn" && dark && second);
-    expect(nightOf("autumn", true)).toBe("forge");
+  it("is there on an autumn night and at no other time", () => {
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const dark of [false, true]) expect(nightOf(season, dark) === "parade").toBe(season === "autumn" && dark);
     expect(css).toMatch(/html\[data-season="autumn"\]\.dark \{[^}]*--k-parade: url\("\.\/assets\/kyoto\/parade\.webp"\)/);
-  });
-
-  it("changes the evening at noon, every day, and never under somebody who works past midnight", () => {
-    const day = (d: number, h: number, m = 0) => isSecond(new Date(2026, 9, d, h, m));
-    for (let d = 1; d < 80; d++) {
-      expect(day(d, 20), `${d}`).toBe(!day(d + 1, 20));
-      expect([day(d, 12), day(d, 23, 59), day(d + 1, 0), day(d + 1, 11, 59)]).toEqual(Array(4).fill(day(d, 20)));
-    }
-  });
-
-  it("is not taken away by a setting that changes while somebody works", () => {
-    const root = { dataset: {} as Record<string, string>, classList: { toggle: () => false } };
-    vi.stubGlobal("document", { documentElement: root });
-    vi.stubGlobal("window", { matchMedia: () => ({ matches: true, addEventListener: () => {} }) });
-    vi.useFakeTimers();
-    try {
-      const settings = { theme: "dark", skin: "kyoto", season: "autumn", falling: true } as const;
-      vi.setSystemTime(new Date(2026, 9, 5, 11, 50));
-      applyTheme(settings);
-      const before = root.dataset.evening;
-      vi.setSystemTime(new Date(2026, 9, 5, 12, 10));
-      applyTheme({ ...settings, falling: false });
-      expect([root.dataset.evening, root.dataset.air]).toEqual([before, "still"]);
-      turnEvening();
-      expect(root.dataset.evening).not.toBe(before);
-    } finally {
-      vi.useRealTimers();
-      vi.unstubAllGlobals();
-    }
   });
 
   it("follows the drawing", () => {
