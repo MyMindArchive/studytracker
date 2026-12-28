@@ -189,7 +189,7 @@ data to show: they are the table of contents of that page.
     * *Timer, the stone garden.* The session rakes the gravel. In a cycle faint lines go on as far as the running round will get. At night the gardener
       carries an oil lamp, so the light is where the work is. It is
       quieter than the clock on purpose. (Edwards)
-    * *Timer on an autumn night, the forge.* A smith and a fox spirit beat a sword together, as in the old play Kokaji. The session draws the steel
+    * *The forge, kept and not shown.* It was the timer on an autumn night until the ghost parade took its place. A smith and a fox spirit beat a sword together, as in the old play Kokaji. The session draws the steel
       out from a short thick bar to a blade. That is a small difference, so the number stands beside it. The scene is drawn flat, in the blues of the night, and one
       thing in it is bright: the hot steel, where the hammers land. What a smith would look for is right: the far end is hot and the tongs hold the
       cold one, the block is plain iron, the fire is next to him with the bellows behind it. Her shadow on the wall is a fox.
@@ -205,7 +205,7 @@ data to show: they are the table of contents of that page.
       goal. The picture stays after the clock has stopped, until the next session begins: it used to jump back to a cold start in the moment of success. (Norman)
       A count-up that ends before its goal stays at the share it reached, in every skin. It was work too, and an empty picture would say there had been none.
       A countdown now has a break of five minutes after it, and all skins keep the finished picture through it. The bell says stop, and the picture is what there is to look at while you do.
-    * *Timer every other autumn night, the ghost parade.* Old household things that came to life walk past in the night, as in the picture scrolls of the hundred ghosts. The session is the way up the hill: there are nineteen places on it, and with every step
+    * *Timer on an autumn night, the ghost parade.* Old household things that came to life walk past in the night, as in the picture scrolls of the hundred ghosts. The session is the way up the hill: there are nineteen places on it, and with every step
       everybody goes one on. So the share can be read off the first of them, and between two steps nothing moves. The places are worked out from the way: no two are so near that one ghost would cover another, not across a bend either, and a stone lantern stands only where nobody
       does. The hill stays dark and blue. Seven maples are all the autumn there is, and they are placed: a large one between the two who watch, a pair at each bend, two small ones by the shrine. They get smaller up the hill and lead the eye to the goal. A wood full of
       maples was tried, and it was louder than the parade. They light up as the first comes by, with a lantern of stone here and there. (Arnheim, Gombrich)

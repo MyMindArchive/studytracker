@@ -196,7 +196,7 @@ cycle.ts    cycleBlocks: the work and breaks of one cycle in the order the timer
 days.ts     what the Paris inbox shows: openDays and dayAxis, runs (a cycle is sorted in one go), guesses (the tasks worked on
             closest to a session, with the reason), placeDay (blocks, their rows and the names under them)
 near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
-kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the pond on a spring night, the river festival on a summer night, the forge or the parade on an autumn night, by isSecond, which changes at noon),
+kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the pond on a spring night, the river festival on a summer night, the parade on an autumn night; the forge is kept, and no night shows it),
             useSeason, PETALS (where each cherry petal starts, how it drifts and turns; kyoto/Weather lets snow and petals fall over the pictures, and its HoldAir is the button that holds them still),
             pondStation (which lanterns burn and where the two are), strands and blossoms (how far the light has come through the cherry), pondBox (from pond.json, written by art/kyoto/pond.py),
             paradeStep, ghostPlace and paradeWalk (where each of the parade is and how it gets there), paradeLight (what is lit), both from parade.json, written by art/kyoto/parade.py,
@@ -283,7 +283,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on spring nights kyoto/Pond, on summer nights kyoto/Festival, on autumn nights kyoto/Forge and kyoto/Parade in turns, on winter nights kyoto/RoundWindow) and of Vietnam (vietnam/Stall),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on spring nights kyoto/Pond, on summer nights kyoto/Festival, on autumn nights kyoto/Parade (kyoto/Forge is kept and not shown), on winter nights kyoto/RoundWindow) and of Vietnam (vietnam/Stall),
                            all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens

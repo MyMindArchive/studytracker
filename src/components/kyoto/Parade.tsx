@@ -65,7 +65,7 @@ function Ghost({ is, at, from, late }: { is: string; at: number; from: number | 
 }
 
 /**
- * The parade of a hundred ghosts, on every other autumn night: they come out of the dark one after the other and climb to a small shrine,
+ * The parade of a hundred ghosts, on autumn nights: they come out of the dark one after the other and climb to a small shrine,
  * a place on with every step of the session, while the smith and the fox spirit watch from a straw mat. The maples and the stone
  * lanterns take light as the first of them comes by, and never lose it again. At the goal the shrine is lit, the others go in, and an
  * umbrella comes running after them, because one is always late. `share` is how far the work is and never goes back; `clock` says how far

@@ -2159,10 +2159,10 @@ html[data-season="autumn"] {
 html[data-season="autumn"].dark {
   --k-city: url("./assets/kyoto/city-autumn-night.webp"); --k-city-near: url("./assets/kyoto/city-near-autumn-night.webp"); --k-garden: url("./assets/kyoto/garden-autumn-night.webp");
   --k-view: url("./assets/kyoto/veranda-autumn-night.webp"); --k-tray: url("./assets/kyoto/tray-autumn-night.webp"); --k-ground: url("./assets/kyoto/ground-autumn-night.webp");
-  /* the timer of this one night: see .forge */
+  /* the forge: see .forge */
   --k-forge: url("./assets/kyoto/forge.webp"); --k-forge-fire: url("./assets/kyoto/forge-fire.webp"); --k-forge-fox: url("./assets/kyoto/forge-fox.webp"); --k-forge-smith: url("./assets/kyoto/forge-smith.webp");
   --k-forge-steel: url("./assets/kyoto/forge-steel.webp"); --k-forge-over: url("./assets/kyoto/forge-over.webp"); --k-forge-sparks: url("./assets/kyoto/forge-sparks.webp"); --k-forge-done: url("./assets/kyoto/forge-done.webp");
-  /* and of the evening after it: see .parade */
+  /* no night shows the forge now, and nothing of it is loaded. The parade has its place: see .parade */
   --k-parade: url("./assets/kyoto/parade.webp");
 }
 /* the timer of a spring night: see .pond */
@@ -2518,7 +2518,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .round-btn[data-primary]:not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4px var(--accent-fg), inset 0 0 0 6px var(--accent), inset 0 0 0 7px var(--accent-fg); }
   html[data-skin="kyoto"] .round-dot { border-radius: 999px; }
 
-  /* ------------------------------------------------ the timer on an autumn night: a sword to forge */
+  /* ------------------------------------------------ a sword to forge: the timer on an autumn night until the parade took its place. Kept, and not shown */
   /* The still picture, and over it one sheet of cells for each part that moves. The first cell is empty: there the still picture is right,
      and there it stays until the clock runs. Where the cells lie is in src/lib/forge.json, which art/kyoto/forge.py writes. */
   .forge .garden-picture { background: var(--k-forge) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; }
@@ -2539,7 +2539,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .forge .garden-tray, .festival .garden-tray, .round-window .garden-tray, .pond .garden-tray, .parade .garden-tray { left: 11%; top: 88.6%; width: 18%; } /* clear of the mat he sits on */
   .forge .garden-label, .festival .garden-label, .round-window .garden-label, .pond .garden-label, .parade .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
 
-  /* ------------------------------------------------ every other autumn night: the parade of a hundred ghosts */
+  /* ------------------------------------------------ the timer on an autumn night: the parade of a hundred ghosts */
   /* The hill in the dark, and over it what takes light and who walks. Each of them stands in a box of a tenth of the picture (CELL in lib/kyoto.ts) with its feet in the upper left corner, so that a
      place on the way is a share of it. kyoto/Parade moves them, and art/kyoto/parade.py writes the way. */
   .parade .garden-picture { background: var(--k-parade) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; overflow: hidden; }
