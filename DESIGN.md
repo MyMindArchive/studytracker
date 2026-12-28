@@ -209,6 +209,7 @@ data to show: they are the table of contents of that page.
       everybody goes one on. So the share can be read off the first of them, and between two steps nothing moves. The places are worked out from the way: no two are so near that one ghost would cover another, not across a bend either, and a stone lantern stands only where nobody
       does. The hill stays dark and blue. Seven maples are all the autumn there is, and they are placed: a large one between the two who watch, a pair at each bend, two small ones by the shrine. They get smaller up the hill and lead the eye to the goal. A wood full of
       maples was tried, and it was louder than the parade. They light up as the first comes by, with a lantern of stone here and there. (Arnheim, Gombrich)
+    * *The two sit on a mat.* They used to hide behind a maple bush, which looked like a heap of leaves they sat in. On the mat both are whole, and it is an evening out, like the dumplings on the veranda.
     * *One is always late.* At the goal the shrine is lit, the others hurry in, and an umbrella on one leg comes running after them. They walk along the way and turn round at a bend like figures of paper. They need two and a half seconds for a place, and in a session of 50 minutes that happens every
       two and a half minutes. Held still, or with less motion, they are at the next place without walking.
     * *Timer on a summer night, the river festival.* The same two have the night off. They sit on a deck over the river with things from the stalls, and the session opens

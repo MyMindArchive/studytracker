@@ -32,7 +32,7 @@ export function seasonOf(on: Date): Season {
 /** The season of the timer's nights: snow falls there from December on, while the maples outside are still red. */
 export const nightSeasonOf = (on: Date): Season => (on.getMonth() === 11 ? "winter" : seasonOf(on));
 
-/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, behind the round window in winter, and in autumn one evening at the forge and the next behind a bush, where the ghosts go by. */
+/** The nights on which the timer shows the smith and the fox spirit: at the temple pond in spring, at the river festival in summer, behind the round window in winter, and in autumn one evening at the forge and the next on a straw mat, where the ghosts go by. */
 export type Night = "pond" | "festival" | "forge" | "parade" | "window";
 const NIGHTS: Record<string, Night> = { spring: "pond", summer: "festival", autumn: "forge", winter: "window" };
 export const nightOf = (season: string | undefined, dark: boolean, second = false): Night | null => (dark && season && (season === "autumn" && second ? "parade" : NIGHTS[season])) || null;

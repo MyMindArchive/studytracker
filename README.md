@@ -327,7 +327,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
     At the goal they sit down under it with tea and dango.
     On autumn nights it is *the forge*: the two beat a bar of steel into a sword, one blow every six seconds while the clock runs. After the last blow the finished sword stands on the block.
     Every other autumn night it is *the ghost parade* instead: old lanterns, a tea kettle that is also a badger, a paper door with eyes and others come out of the dark and climb to a small shrine, one place on with every nineteenth of the session,
-    while the two watch from behind a bush. The maples and stone lanterns light up as they come by. At the goal the shrine is lit, and an umbrella comes running after them, too late. The evening changes at noon, so never in the middle of a night's work.
+    while the two watch from a straw mat. The maples and stone lanterns light up as they come by. At the goal the shrine is lit, and an umbrella comes running after them, too late. The evening changes at noon, so never in the middle of a night's work.
     On summer nights it is *the river festival*: the same two watch from a deck over the river, and the session opens one
     firework after the other, from small to large. A rocket climbs at the start, and another at the goal, where the largest opens.
     On winter nights it is *the round window*: from a dark room you watch the two build a rooster and a fox of snow, first in bamboo, then in snow from the ground up,

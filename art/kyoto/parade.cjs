@@ -1,5 +1,5 @@
 /** The timer on an autumn night, every other evening: the parade of a hundred ghosts. They come out of the dark and climb to a small shrine, one place on with
- *  every step of the session, while the smith and the fox spirit watch from behind a bush. Drawn in parts, because the app moves them: see "The parade" in README.md. */
+ *  every step of the session, while the smith and the fox spirit watch from a straw mat. Drawn in parts, because the app moves them: see "The parade" in README.md. */
 const fs=require('fs'),path=require('path');
 const {W,H,R,rr,seed,INK,sh,po,br,T,E,g,op,sky,halo,lamp,leaf,plume,blend,mix,cl,heKneel,sheKneel,CAPLIGHT,cr,inSpring}=require('./autumn/common.cjs');
 const eye=(x,y,R0)=>{const r=R0*.8;return sh([[x-r*1.35,y+r*.1],[x-r*.6,y-r*.75],[x+r*.5,y-r*.75],[x+r*1.35,y],[x+r*.5,y+r*.75],[x-r*.6,y+r*.75]],'#e9e2cb')+E(x-r*.25,y,r*.5,r*.62,INK)+br([[x-r*1.5,y+r*.1],[x-r*.6,y-r*.85],[x+r*.5,y-r*.85],[x+r*1.5,y-r*.1]],2.6,INK,.4,.3)};
@@ -89,14 +89,13 @@ function still(warm){
  for(const [p,w] of [[[[745,30],[660,56],[570,50],[490,74]],13],[[[640,54],[600,84],[548,104]],6]])q+=br(p,w,'#171522',1,.2);
  seed(47);for(let i=0;i<86;i++){const u=R(),x=mix(738,470,u)+rr(-18,18),y=44+Math.sin(u*3)*14+rr(-34,46)*(1-u*.45);q+=leaf(x,y,rr(9,15),rr(0,360),['#3b2939','#553239','#74443a','#865a3c'][i%4])}
  return q}
-/** The two behind a bush, in the dark, with the ground before them. */
+/** The two on their mat, in the dark, with the ground they sit on. */
 function front(){
  const he=218,she=104,Y=748,Z=.74;
  let q=sh([[-20,690],[60,676],[180,680],[290,706],[420,728],[760,738],[760,775],[-20,775]],'#102437');
+ // a straw mat with a blue border, and a few leaves beside it
+ q+=po([[14,722],[318,722],[352,775],[-26,775]],'#0c1a28')+po([[18,725],[315,725],[344,775],[-19,775]],'#6f6f5a')+[735,746,758].map(y=>br([[8-(y-735)*.5,y],[322+(y-735)*.5,y]],1.4,'#565a4e',1,1)).join('')+po([[18,725],[36,725],[8,775],[-19,775]],'#2d4a6b')+po([[297,725],[315,725],[344,775],[317,775]],'#2d4a6b')+leaf(330,732,8,100,'#74443a')+leaf(356,752,9,200,'#a5633d')+leaf(388,744,7.5,40,'#8a5239');
  q+=`<filter id="shade" color-interpolation-filters="sRGB"><feColorMatrix values=".8 0 0 0 .01 0 .82 0 0 .02 0 0 .86 0 .035 0 0 0 1 0"/></filter>`+g('',g(`translate(${she} ${Y+6}) scale(${Z})`,sheKneel([62,-84],''))+g(`translate(${he} ${Y+4}) scale(${Z})`,heKneel([64,-84],'')+CAPLIGHT),'filter="url(#shade)"');
- seed(12);const bush=(x,y,w,h,c)=>{let s=sh([[x-w,y],[x-w*.9,y-h*.6],[x-w*.4,y-h],[x+w*.2,y-h*.92],[x+w*.8,y-h*.55],[x+w,y]],c[0]);for(let i=0;i<w*h/62;i++){const a=rr(-.95,.95),t=h*(1-a*a*.75)*Math.sqrt(R());s+=leaf(x+a*w,y-t,rr(6,10),rr(0,360),c[1+i%3])}return s};
- const RED=['#282233','#3b2939','#553239','#74443a'];
- q+=bush(54,778,104,122,RED)+bush(244,780,94,104,RED)+bush(150,786,88,88,RED);
  return q}
 /** One of them, on 0,0 and in the size of the first place. The tall ones are made smaller, or they would reach into the turn above. */
 const SMALL={3:.84,4:.76,8:.78};
