@@ -13,6 +13,7 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `forge.cjs`, `forge.py` | the timer on an autumn night: a scene of its own, drawn and printed in its own way. See below |
 | `festival.cjs`, `festival.py` | the timer on a summer night: the river festival, in the style of the forge. See below |
 | `pond.cjs`, `pond.py` | the timer on a spring night: the temple pond. The two are drawn with the hands of `window.cjs`. See below |
+| `parade.cjs`, `parade.py` | the timer every other autumn night: the ghost parade. See below |
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `catpaint.py`, `catbrush.py` | the cat in every picture of the timer, painted with a brush made of bristles. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
@@ -142,3 +143,18 @@ python3 pond.py           # packs them into src/assets/kyoto and writes src/lib/
 * `pond.py` puts the parts together again at the start and at the goal and stops when they differ from the whole picture. With any word after its name it also writes both into `work/forge`.
 * The water's edge is in `pond.json` and as a percentage in `src/index.css`. A test compares the two.
 * The current repeats: a sheet has to end on the right as it begins on the left.
+
+## The parade
+
+```
+node forge.cjs            # parade.py prints with its tools
+node parade.cjs           # draws every part into work/forge, with the way in parade.json
+python3 parade.py         # packs them into src/assets/kyoto and writes src/lib/parade.json
+```
+
+* The parts lie on each other in this order: the hill in the dark (`parade.webp`), the light in the shrine, the lit maples, the lit stone lanterns, the ghosts from the first to the last, and the two who watch with the ground before them.
+* `PLACES` is worked out from `WAY`: the next place is the first one from which no ghost would cover another. `ORDER` says who walks behind whom. Whoever changes the way changes how many steps a session has.
+* A ghost is drawn once, round its feet and in the size of the first place, and the app makes it smaller up the hill. Below a size of .24 the app shows `parade-far.webp` instead, a dark shape with its light.
+* `MAPLES` has the seven trees. Those that stand together are one part (`GROVES`), or a lit one would shine through a dark one before it.
+* `parade.py` puts the parts together with everything lit and nobody on the way, and stops when they differ from the whole picture. With any word after its name it also writes both into `work/forge/parade-put.png`.
+* `autumn/` has the other ideas for an autumn night, which the app does not use. `parade.cjs` takes its leaves, grass and colours from `autumn/common.cjs`.

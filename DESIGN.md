@@ -205,6 +205,12 @@ data to show: they are the table of contents of that page.
       goal. The picture stays after the clock has stopped, until the next session begins: it used to jump back to a cold start in the moment of success. (Norman)
       A count-up that ends before its goal stays at the share it reached, in every skin. It was work too, and an empty picture would say there had been none.
       A countdown now has a break of five minutes after it, and all skins keep the finished picture through it. The bell says stop, and the picture is what there is to look at while you do.
+    * *Timer every other autumn night, the ghost parade.* Old household things that came to life walk past in the night, as in the picture scrolls of the hundred ghosts. The session is the way up the hill: there are nineteen places on it, and with every step
+      everybody goes one on. So the share can be read off the first of them, and between two steps nothing moves. The places are worked out from the way: no two are so near that one ghost would cover another, not across a bend either, and a stone lantern stands only where nobody
+      does. The hill stays dark and blue. Seven maples are all the autumn there is, and they are placed: a large one between the two who watch, a pair at each bend, two small ones by the shrine. They get smaller up the hill and lead the eye to the goal. A wood full of
+      maples was tried, and it was louder than the parade. They light up as the first comes by, with a lantern of stone here and there. (Arnheim, Gombrich)
+    * *One is always late.* At the goal the shrine is lit, the others hurry in, and an umbrella on one leg comes running after them. They walk along the way and turn round at a bend like figures of paper. They need two and a half seconds for a place, and in a session of 50 minutes that happens every
+      two and a half minutes. Held still, or with less motion, they are at the next place without walking.
     * *Timer on a summer night, the river festival.* The same two have the night off. They sit on a deck over the river with things from the stalls, and the session opens
       one firework after the other, each in its own colour and with its light on the water: small and plain ones low in the sky first, then the higher and rarer. The middle stays empty until
       the goal. Then a rocket climbs into it, and the largest opens in front of whoever got there and hangs down like a willow. It waits until the

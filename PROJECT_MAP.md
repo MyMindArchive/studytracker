@@ -196,9 +196,10 @@ cycle.ts    cycleBlocks: the work and breaks of one cycle in the order the timer
 days.ts     what the Paris inbox shows: openDays and dayAxis, runs (a cycle is sorted in one go), guesses (the tasks worked on
             closest to a session, with the reason), placeDay (blocks, their rows and the names under them)
 near.ts     useNear: draw what lies far down the dashboard only when it is about to be seen
-kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the pond on a spring night, the river festival on a summer night, the forge on an autumn night),
+kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), useNight (the timer is the pond on a spring night, the river festival on a summer night, the forge or the parade on an autumn night, by isSecond, which changes at noon),
             useSeason, PETALS (where each cherry petal starts, how it drifts and turns; kyoto/Weather lets snow and petals fall over the pictures, and its HoldAir is the button that holds them still),
             pondStation (which lanterns burn and where the two are), strands and blossoms (how far the light has come through the cherry), pondBox (from pond.json, written by art/kyoto/pond.py),
+            paradeStep, ghostPlace and paradeWalk (where each of the parade is and how it gets there), paradeLight (what is lit), both from parade.json, written by art/kyoto/parade.py,
             catPose (what the cat does at a share of the session), catLayers and catBox (from cat.json, written by art/kyoto/catpaint.py; kyoto/Cat puts him into every picture of the timer),
             BLOW (one blow in the forge, moment by moment, printed by art/kyoto/forge.py), SHOW and sky (the fireworks at a share of the session), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
@@ -282,7 +283,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
                            .timer-scene is the large picture of Paris (Seine without boats), of the
-                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on spring nights kyoto/Pond, on summer nights kyoto/Festival, on autumn nights kyoto/Forge, on winter nights kyoto/RoundWindow) and of Vietnam (vietnam/Stall),
+                           Louvre (walk/Easel), of Kyoto (kyoto/StoneGarden, on spring nights kyoto/Pond, on summer nights kyoto/Festival, on autumn nights kyoto/Forge and kyoto/Parade in turns, on winter nights kyoto/RoundWindow) and of Vietnam (vietnam/Stall),
                            all up to sessionShare; only the one of the skin is in the page (ui/Worn),
                            abort & tag dialogs; .timer-stage wrapper paints the optional backdrop (blob: URL from the stored
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
@@ -328,7 +329,7 @@ walk/GreenRoom.tsx         Dashboard: finished projects at the end of the page (
 walk/Workbench.tsx         Settings: a tool for every section, a click goes there (.workbench). A new section needs a
                            tool of the same title; walk.test.ts fails without
 kyoto/                     the same for the Kyoto skin: City and Pagoda (dashboard), Avenue (a table row), Chest (Tree), GardenPath
-                           (Focus), StoneGarden, Festival and Forge (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
+                           (Focus), StoneGarden, Festival, Forge and Parade (Timer), Parcels (Inbox), StampBook (finished projects), Shelves (Settings;
                            a new section needs a thing of the same title, kyoto.test.ts fails without). Cloud is what the
                            foot of the garden path stands on, Slip the signs. The pictures themselves are CSS backgrounds
 vietnam/                   the same for the Vietnam skin: Street (dashboard, a Seller for each project), Pass (Focus), Stall (Timer), Porch (Inbox),
@@ -359,7 +360,7 @@ timer.test.ts              the count-up's goal: rings once, keeps running, is re
 chart.test.ts              the bars of the study chart, a skin's pictures, dates
 walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs and lines that never cross, which painting a
                            project gets, the green room, a tool for every section, contrast in both themes
-kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, the forge and the festival, snow and petals (their styles, times and files
+kyoto.test.ts              the rooms of the Kyoto skin: seasons, avenues, lanterns, drawers, the forge, the parade and the festival, snow and petals (their styles, times and files
                            follow the drawing), the characters of the signs, parcels, shelves, stamps
 figures.test.ts            the dashboard headline, the measures, the rings, the pyramid's panes,
                            the water levels

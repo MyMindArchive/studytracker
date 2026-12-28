@@ -1,5 +1,7 @@
-const k=require('./common.cjs'),{W,H,R,rr,seed,INK,sh,po,br,T,E,g,op,clip,sky,halo,lamp,leaf,plume,blend,mix,cl,fist,heKneel,sheKneel,CAPLIGHT,SKIN,cr}=k;
-module.exports=(s,g)=>k.inSpring(()=>draw(s,g));
+/** The timer on an autumn night, every other evening: the parade of a hundred ghosts. They come out of the dark and climb to a small shrine, one place on with
+ *  every step of the session, while the smith and the fox spirit watch from behind a bush. Drawn in parts, because the app moves them: see "The parade" in README.md. */
+const fs=require('fs'),path=require('path');
+const {W,H,R,rr,seed,INK,sh,po,br,T,E,g,op,sky,halo,lamp,leaf,plume,blend,mix,cl,heKneel,sheKneel,CAPLIGHT,cr,inSpring}=require('./autumn/common.cjs');
 const eye=(x,y,R0)=>{const r=R0*.8;return sh([[x-r*1.35,y+r*.1],[x-r*.6,y-r*.75],[x+r*.5,y-r*.75],[x+r*1.35,y],[x+r*.5,y+r*.75],[x-r*.6,y+r*.75]],'#e9e2cb')+E(x-r*.25,y,r*.5,r*.62,INK)+br([[x-r*1.5,y+r*.1],[x-r*.6,y-r*.85],[x+r*.5,y-r*.85],[x+r*1.5,y-r*.1]],2.6,INK,.4,.3)};
 const foot=(x,l=10)=>sh([[x-l,1],[x-l*.8,-4],[x+3,-5],[x+4,1]],'#1d2f42');
 const light=(x,y,z=1)=>br([[x+22,y+16],[x,y-10]],3,'#7a5a47',1,1)+br([[x,y-10],[x,y]],1.6,INK,1,1)+lamp(x,y+13*z,11*z,1,{hr:3.6,halo:.42});
@@ -32,14 +34,20 @@ const G=[
  ()=>op(sh([[-14,-74],[-24,-44],[-20,-22],[-6,-10],[8,-14],[22,-4],[30,-10],[24,-34],[20,-56],[12,-74]],'#a9c1cb'),.85)+op(sh([[2,-70],[10,-44],[14,-20],[26,-8],[24,-34],[20,-56],[12,-74]],'#7f9fb0'),.8)+sh([[-20,-84],[-14,-104],[4,-108],[18,-98],[22,-66],[18,-52],[10,-68],[-8,-70],[-18,-60]],'#161d2e')+sh([[-15,-84],[-12,-95],[0,-98],[9,-91],[9,-79],[0,-71],[-11,-74]],'#d5ddd6')+po([[-15,-97],[-3,-109],[9,-97]],'#e6e4d6')+br([[-11,-86],[-8,-85],[-5,-86]],1.6,INK,.5,.5)+br([[0,-86],[3,-85],[6,-86]],1.6,INK,.5,.5)+op(br([[-4,-60],[-18,-58],[-24,-48]],8,'#a9c1cb',1,.6)+br([[6,-60],[-8,-54],[-16,-44]],8,'#a9c1cb',1,.6),.95)+halo(-34,-84,34,'#8fc0d0',.5)+sh([[-34,-72],[-42,-82],[-36,-92],[-38,-104],[-28,-94],[-26,-80]],'#8fb7c6')+sh([[-34,-75],[-38,-82],[-33,-90],[-30,-80]],'#dfeceb')];
 // the way winds up the hill to a small shrine
 const WAY=cr([[800,694],[640,690],[470,682],[356,654],[326,616],[374,580],[480,560],[596,534],[640,498],[596,466],[490,450],[400,430],[368,402],[404,380],[486,366],[552,346],[564,324],[520,304],[460,292],[448,274],[474,254]],false,24);
-const ORDER=[0,1,2,3,9,5,8,6,10,4,7,11];
-// stone lanterns stand along the way. A spirit light goes into each as the first of them passes
-const POSTS=[.05,.235,.33,.425,.52,.61,.7,.785,.865,.94];
+/** Who walks behind whom, by their place in G. Some come twice, and the last is a second lantern, which closes the parade. */
+const ORDER=[0,1,2,3,9,5,8,6,10,4,7,11,2,5,6,0];
 const LEN=[0];for(let i=1;i<WAY.length;i++)LEN.push(LEN[i-1]+Math.hypot(WAY[i][0]-WAY[i-1][0],(WAY[i][1]-WAY[i-1][1])*1.5));
 const TOT=LEN[LEN.length-1],size=y=>mix(.1,1.18,Math.pow(cl((y-245)/445),1.12));
 // steps get shorter with the distance, so places are counted in sizes
 const DEEP=[0];for(let i=1;i<WAY.length;i++)DEEP.push(DEEP[i-1]+(LEN[i]-LEN[i-1])/size(WAY[i][1]));const DT=DEEP[DEEP.length-1];
 const on=d=>{let i=1;while(i<DEEP.length-1&&DEEP[i]<d)i++;const u=cl((d-DEEP[i-1])/(DEEP[i]-DEEP[i-1])),a=WAY[i-1],b=WAY[i];return [mix(a[0],b[0],u),mix(a[1],b[1],u),b[0]>a[0]?-1:1]};
+/** What one of them takes up, and whether two of those meet. */
+const boxOf=d=>{const [x,y]=on(d),z=size(y);return [x-57*z,y-112*z,x+57*z,y+5*z]},hits=(a,b,m=0)=>a[0]-m<b[2]&&b[0]-m<a[2]&&a[1]-m<b[3]&&b[1]-m<a[3];
+/** Where they stand: the first place is wholly in the picture, and no two are so near that one covers the other, also not across a bend. */
+const PLACES=[];for(let d=0;d<DT-12;d+=3){if(on(d)[0]>664)continue;if(PLACES.length&&d-PLACES[PLACES.length-1]<92)continue;const b=boxOf(d);if(PLACES.every(p=>!hits(b,boxOf(p))))PLACES.push(d)}
+/** Stone lanterns stand on the far side of the way, clear of every place. A spirit light goes into each as the first of the parade comes by. */
+const STONES=[];for(let p=.03,last=-1;p<.97;p+=.016){if(p-last<.06)continue;const d=p*DT,[x,y]=on(d),e=on(d+14),z=size(y)*.62,dx=e[0]-x,dy=e[1]-y,h=Math.hypot(dx,dy)||1,s=dx>0?-1:1,X=x-dy/h*s*size(y)*30,Y=y+dx/h*s*size(y)*22-2;if(X<290&&Y>560)continue;
+ const b=[X-26*z,Y-92*z,X+26*z,Y];if(PLACES.some(q=>hits(b,boxOf(q),-18*size(on(q)[1]))))continue;last=p;STONES.push([X,Y,z,d])}
 const cedar=(x,y,z,c)=>sh([[x-z*.5,y],[x-z*.36,y-z*.9],[x-z*.2,y-z*1.7],[x,y-z*2.6],[x+z*.2,y-z*1.7],[x+z*.36,y-z*.9],[x+z*.5,y]],c);
 const MRED=['#9a3b2e','#bd5630','#d67f3a','#e2a64c','#aa4430'],MDUSK=['#4a2f41','#5f3840','#73463d','#7d5a42','#532f3f'];
 /** The seven maples, far to near: foot x, foot y, size. Two small ones by the shrine, a pair at each bend, and a big one between him and her. No ghost on the way covers a crown. */
@@ -50,8 +58,13 @@ const maple=(x,y,z,sd,lit)=>{seed(sd);const q=[],n=Math.round(26+z*1.1),k=rr(-.1
  return br([[x,y],[x+z*.05,y-z*.6],[x-z*.04,y-z*1.2]],z*.17,'#1c1a28',1,.5)+sh([[x-z*.95,y-z*.98],[x-z*.72,y-z*1.42],[x-z*.2,y-z*1.92],[x+z*.3,y-z*1.9],[x+z*.8,y-z*1.44],[x+z*.98,y-z*1],[x+z*.4,y-z*.78],[x-z*.4,y-z*.76]],base)
   +q.sort((a,b)=>a[1]-b[1]).map(([X,Y,s,a,i])=>leaf(X,Y,s,a,blend(MDUSK[i],MRED[i],cl(.1+k*.8+lit*.72+(y-z*1.3-Y)/z*.1)))).join('')};
 const stone=(x,y,z,l)=>(l?halo(x,y-62*z,96*z+5,'#f0b25a',.55):'')+g(`translate(${x} ${y}) scale(${z})`,po([[-20,0],[20,0],[15,-12],[-15,-12]],'#4d6470')+po([[-8,-12],[8,-12],[7,-44],[-7,-44]],'#5d7681')+po([[2,-12],[8,-12],[7,-44],[2,-44]],'#465d69')+po([[-19,-44],[19,-44],[15,-51],[-15,-51]],'#6f8790')+po([[-13,-51],[13,-51],[13,-73],[-13,-73]],'#4d6470')+po([[-8,-54],[8,-54],[8,-70],[-8,-70]],l?'#f8dfa2':'#22374b')+sh([[-27,-72],[-14,-80],[0,-92],[14,-80],[27,-72],[0,-75]],'#6f8790')+E(0,-94,4,5,'#6f8790'));
-function draw(share,goal){
- const n=30,gap=134,head=goal?DT+gap*2:mix(150,DT-10,share);
+/** The maples in the groups that stand together, or a lit one would shine through the dark one before it. */
+const GROVES=[[0],[1],[2,4],[3,5],[6]];
+const grove=(i,lit)=>GROVES[i].map(j=>{const [x,y,z]=MAPLES[j];return maple(x,y,z,Math.round(x),lit)}).join('');
+/** How far along the way the first has to be before a grove takes light. */
+const nearest=i=>Math.min(...GROVES[i].map(j=>{const [x,y]=MAPLES[j];let b=1e9,k=0;WAY.forEach(([a,c],n)=>{const h=Math.hypot(a-x,(c-y)*1.6);if(h<b){b=h;k=n}});return DEEP[k]}));
+/** The hill with nobody on it. `warm`, 0 to 1, is the light in the shrine. */
+function still(warm){
  let q=sky('#0b1730','#1a3856','#4a7486',430);
  seed(8);for(let i=0;i<40;i++){const x=rr(10,717),y=rr(16,230),z=rr(.7,1.5);if(Math.hypot(x-150,y-128)>76)q+=E(x,y,z,z,'#93a9b3')}
  {const x=150,y=128;q+=halo(x,y,110,'#a9b9b3',.26)+`<path d="M${x-8} ${y-36}A36 36 0 1 0 ${x+28} ${y+23}A31 31 0 1 1 ${x-8} ${y-36}z" fill="#c9cab4"/>`}
@@ -62,9 +75,7 @@ function draw(share,goal){
  q+=sh([[-20,520],[110,462],[220,396],[320,318],[400,262],[474,240],[556,262],[640,330],[760,398],[760,770],[-20,770]],'#17354a')+sh([[320,470],[400,420],[520,404],[700,430],[760,470],[760,770],[300,770]],'#1b3c50');
  const EDGE=x=>x<400?mix(500,262,Math.pow(cl((x+10)/410),1.05)):mix(256,396,cl((x-560)/200));
  seed(19);for(let i=0;i<30;i++){const x=i*26-10+rr(-6,6);if(x>384&&x<570)continue;const z=rr(16,27);q+=cedar(x,EDGE(x)+20,z,i%2?'#143045':'#1c3d52')}
- // maples among the cedars, lit when the lights come by
  // the shrine at the top
- const warm=goal?1:cl((share-.5)/.5)*.8;
  q+=halo(474,226,130,'#e9a955',.12+.5*warm)+po([[440,252],[508,252],[508,228],[440,228]],'#22303f')+po([[464,251],[484,251],[484,232],[464,232]],blend('#2c4458','#f3cf86',warm))+[448,496].map(x=>po([[x-4,248],[x+4,248],[x+4,234],[x-4,234]],blend('#2c4458','#d9a75c',warm))).join('')+po(cr([[420,231],[444,224],[458,208],[474,200],[490,208],[504,224],[528,231]],false,5),'#1a2b3d')+br([[421,231],[445,224],[459,208],[474,200],[489,208],[503,224],[527,231]],1.8,'#54768a',.6,.6)
   +br([[446,262],[448,228]],4,'#a4473a',1,1)+br([[502,262],[500,228]],4,'#a4473a',1,1)+br([[434,225],[474,229],[514,225]],5,'#a4473a',1,1)+br([[443,236],[505,236]],3,'#a4473a',1,1);
  for(const [x,z] of [[404,23],[388,28],[544,24],[562,30],[584,26],[370,24]])q+=cedar(x,z*.7+262,z,'#122c40');
@@ -73,27 +84,44 @@ function draw(share,goal){
  q+=po(side(1.12).concat(side(-1.12).reverse()),'#122a3d')+po(side(1).concat(side(-1).reverse()),'#4d6a76');
  // grass between the turns
  seed(27);for(const [y,a,b,z,c] of [[414,470,650,.26,'#33566a'],[424,240,330,.3,'#33566a'],[500,430,560,.4,'#3a5c6c'],[476,120,330,.4,'#3a5c6c'],[532,660,745,.55,'#3a5c6c'],[556,20,290,.6,'#3f6272'],[606,420,745,.68,'#436676'],[634,480,745,.74,'#476b7b']])for(let x=a;x<b;x+=rr(16,30)*z*1.7)q+=plume(x,y+rr(-6,6),rr(26,40)*z,rr(4,10)*z,z*.8,c,blend(c,'#17354a',.35),'#22445a');
- // seven maples among the cedars, and no more: the hill stays dark, so each of them counts. They light up as the parade comes by
- const by=(x,y)=>{let b=1e9,j=0;WAY.forEach(([a,c],i)=>{const h=Math.hypot(a-x,(c-y)*1.6);if(h<b){b=h;j=i}});return goal?.85:.12+.6*cl((head-DEEP[j])/(gap*2.4))};
- for(const [x,y,z] of MAPLES)q+=maple(x,y,z,Math.round(x),by(x,y));
- // who walks where: the first is the furthest up. At the goal the way behind the last is empty
- const walk=[];
- for(let i=0;i<n;i++){const d=head-i*gap;if(goal?d<gap*13.5:d<0)continue;if(d>DT)continue;walk.push([d,i])}
- const show=([d,i])=>{const [x,y,fx]=on(d),z=size(y);let s=op(E(x,y+2*z,34*z,6*z,'#0d1d2d'),.45);if(z<.24)return s+halo(x,y-10*z,46*z+6,'#f0b25a',.6)+sh([[x-16*z,y],[x-13*z,y-66*z],[x,y-96*z],[x+13*z,y-66*z],[x+16*z,y]],'#182a3b')+E(x-20*z*fx,y-52*z,14*z+1,17*z+1,'#f3cf86');
-  const hop=((i*37)%5-2)*1.4*z;return s+halo(x,y-6*z,90*z,'#e9a955',.34,22*z)+g(`translate(${x} ${y+Math.min(0,hop)}) scale(${z*fx} ${z}) rotate(${((i*53)%7-3)*1.3})`,G[ORDER[i%12]]())};
- const things=walk.map(w=>[on(w[0])[1],()=>show(w)]);
- POSTS.forEach((p,i)=>{const d=p*DT,[x,y]=on(d),e=on(d+14),z=size(y)*.62,dx=e[0]-x,dy=e[1]-y,h=Math.hypot(dx,dy)||1,s=i%2?1:-1,X=x-dy/h*s*size(y)*30,Y=y+dx/h*s*size(y)*22-2,l=goal||head>d;if(X<290&&Y>560)return;things.push([Y,()=>stone(X,Y,z,l)])});
- things.sort((a,b)=>a[0]-b[0]).forEach(t=>q+=t[1]());
- if(goal){ // the umbrella is the last. It turns round and bows
-  q+=halo(486,686,150,'#e9a955',.4,30)+op(E(486,688,40,6,'#0d1d2d'),.45)+g(`translate(486 686) scale(1.28) rotate(-24)`,G[1]())}
- // the two behind a bush and a stone, in the dark
+ GROVES.forEach((_,i)=>q+=grove(i,.12));
+ for(const [x,y,z] of STONES)q+=stone(x,y,z,0);
+ for(const [p,w] of [[[[745,30],[660,56],[570,50],[490,74]],13],[[[640,54],[600,84],[548,104]],6]])q+=br(p,w,'#171522',1,.2);
+ seed(47);for(let i=0;i<86;i++){const u=R(),x=mix(738,470,u)+rr(-18,18),y=44+Math.sin(u*3)*14+rr(-34,46)*(1-u*.45);q+=leaf(x,y,rr(9,15),rr(0,360),['#3b2939','#553239','#74443a','#865a3c'][i%4])}
+ return q}
+/** The two behind a bush, in the dark, with the ground before them. */
+function front(){
  const he=218,she=104,Y=748,Z=.74;
- q+=sh([[-20,690],[60,676],[180,680],[290,706],[420,728],[760,738],[760,775],[-20,775]],'#102437');
+ let q=sh([[-20,690],[60,676],[180,680],[290,706],[420,728],[760,738],[760,775],[-20,775]],'#102437');
  q+=`<filter id="shade" color-interpolation-filters="sRGB"><feColorMatrix values=".8 0 0 0 .01 0 .82 0 0 .02 0 0 .86 0 .035 0 0 0 1 0"/></filter>`+g('',g(`translate(${she} ${Y+6}) scale(${Z})`,sheKneel([62,-84],''))+g(`translate(${he} ${Y+4}) scale(${Z})`,heKneel([64,-84],'')+CAPLIGHT),'filter="url(#shade)"');
  seed(12);const bush=(x,y,w,h,c)=>{let s=sh([[x-w,y],[x-w*.9,y-h*.6],[x-w*.4,y-h],[x+w*.2,y-h*.92],[x+w*.8,y-h*.55],[x+w,y]],c[0]);for(let i=0;i<w*h/62;i++){const a=rr(-.95,.95),t=h*(1-a*a*.75)*Math.sqrt(R());s+=leaf(x+a*w,y-t,rr(6,10),rr(0,360),c[1+i%3])}return s};
  const RED=['#282233','#3b2939','#553239','#74443a'];
  q+=bush(54,778,104,122,RED)+bush(244,780,94,104,RED)+bush(150,786,88,88,RED);
- for(const [p,w] of [[[[745,30],[660,56],[570,50],[490,74]],13],[[[640,54],[600,84],[548,104]],6]])q+=br(p,w,'#171522',1,.2);
- seed(47);for(let i=0;i<86;i++){const u=R(),x=mix(738,470,u)+rr(-18,18),y=44+Math.sin(u*3)*14+rr(-34,46)*(1-u*.45);q+=leaf(x,y,rr(9,15),rr(0,360),['#3b2939','#553239','#74443a','#865a3c'][i%4])}
  return q}
-Object.assign(module.exports,{MAPLES,WAY,size});
+/** One of them, on 0,0 and in the size of the first place. The tall ones are made smaller, or they would reach into the turn above. */
+const SMALL={3:.84,4:.76,8:.78};
+const ghost=i=>op(E(0,2,34,6,'#0d1d2d'),.45)+halo(0,-6,90,'#e9a955',.34,22)+g(`rotate(${((i*53)%7-3)*1.3}) scale(${SMALL[i]||1})`,G[i]());
+/** The umbrella that comes too late and leans into its run, over a light that stays level. */
+const late=()=>op(E(0,2,34,6,'#0d1d2d'),.45)+halo(0,-6,100,'#e9a955',.4,24)+g('rotate(-24)',G[1]());
+/** Far up only a dark shape with its light is left of them. */
+const far=()=>halo(0,-10,78,'#f0b25a',.6)+sh([[-16,0],[-13,-66],[0,-96],[13,-66],[16,0]],'#182a3b')+E(-20,-52,19,22,'#f3cf86');
+/** Where a single one is drawn, and how large. */
+const FOOT=[360,520],LARGE=1.17,FAR=.36;
+const alone=(q,z)=>g(`translate(${FOOT}) scale(${z})`,q);
+/** Every part that is printed, by the name of its drawing. */
+const PARTS={still:()=>still(0),warm:()=>still(1),front,far:()=>alone(far(),FAR),late:()=>alone(late(),LARGE)};
+GROVES.forEach((_,i)=>{PARTS[`grove${i}`]=()=>grove(i,.85)});
+STONES.forEach(([x,y,z],i)=>{PARTS[`stone${i}`]=()=>stone(x,y,z,1)});
+G.forEach((_,i)=>{PARTS[`ghost${i}`]=()=>alone(ghost(i),LARGE)});
+// the whole with everything lit and nobody on the way, drawn at once: parade.py compares it with the parts
+PARTS['all']=()=>still(1)+GROVES.map((_,i)=>grove(i,.85)).join('')+STONES.map(([x,y,z])=>stone(x,y,z,1)).join('')+front();
+for(const n in PARTS){const f=PARTS[n];PARTS[n]=()=>inSpring(f)}
+/** The way from place to place in eighths, for the app: x, y, and the size, which is less than 0 for whoever looks to the right. It begins out of the picture. */
+const PIECES=8,track=()=>{const at=[],r=v=>Math.round(v*1e3)/1e3,put=(x,y,s)=>at.push([r(x),r(y),r(s)]),[x0,y0]=on(PLACES[0]);
+ for(let q=0;q<PIECES;q++){const u=q/PIECES;put(mix(850,x0,u),mix(697,y0,u),size(y0))}
+ PLACES.forEach((d,i)=>{const e=PLACES[i+1];for(let q=0;q<(e?PIECES:1);q++){const [x,y,s]=on(e?mix(d,e,q/PIECES):d);put(x,y,size(y)*s)}});return at};
+const PLAN={pieces:PIECES,track:track(),order:ORDER,groves:GROVES.map((_,i)=>nearest(i)),stones:STONES.map(s=>s[3]),places:PLACES,foot:FOOT,large:LARGE,far:FAR,ghosts:G.length};
+module.exports={PARTS,PLACES,STONES,MAPLES,ORDER,PLAN,WAY,size,on,boxOf,hits};
+if(require.main===module)(async()=>{const {chromium}=require('playwright'),Q=Object.keys(PARTS),b=await chromium.launch(),out=path.join(__dirname,'work/forge/');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(out+'parade.json',JSON.stringify(PLAN));
+  await Promise.all([1,2,3,4].map(async()=>{const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});while(Q.length){const n=Q.shift();
+    await p.setContent(`<body style="margin:0"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block">${PARTS[n]()}</svg>`);await p.screenshot({path:`${out}parade-${n}.png`,omitBackground:true})}}));await b.close()})();

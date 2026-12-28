@@ -6,7 +6,7 @@ import * as repo from "../db/repo";
 import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, StatusHistory } from "../types";
 import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
-import { nightSeasonOf, seasonOf } from "../lib/kyoto";
+import { isSecond, nightSeasonOf, seasonOf } from "../lib/kyoto";
 import { dayKey } from "../lib/time";
 import { keepEntries, keepSame } from "../lib/same";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
@@ -692,6 +692,7 @@ export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season" 
   root.dataset.skin = def.id;
   root.dataset.season = season === "auto" ? seasonOf(new Date()) : season; // for the skin with trees
   root.dataset.nights = season === "auto" ? nightSeasonOf(new Date()) : season; // and for its timer in the dark
+  root.dataset.evening = isSecond(new Date()) ? "second" : "first"; // autumn has two pictures for it, which take turns
   root.dataset.air = falling ? "falling" : "still"; // its snow and petals
   if (!mediaBound) {
     mediaBound = true;
