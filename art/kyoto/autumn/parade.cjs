@@ -42,6 +42,8 @@ const DEEP=[0];for(let i=1;i<WAY.length;i++)DEEP.push(DEEP[i-1]+(LEN[i]-LEN[i-1]
 const on=d=>{let i=1;while(i<DEEP.length-1&&DEEP[i]<d)i++;const u=cl((d-DEEP[i-1])/(DEEP[i]-DEEP[i-1])),a=WAY[i-1],b=WAY[i];return [mix(a[0],b[0],u),mix(a[1],b[1],u),b[0]>a[0]?-1:1]};
 const cedar=(x,y,z,c)=>sh([[x-z*.5,y],[x-z*.36,y-z*.9],[x-z*.2,y-z*1.7],[x,y-z*2.6],[x+z*.2,y-z*1.7],[x+z*.36,y-z*.9],[x+z*.5,y]],c);
 const MRED=['#9a3b2e','#bd5630','#d67f3a','#e2a64c','#aa4430'],MDUSK=['#4a2f41','#5f3840','#73463d','#7d5a42','#532f3f'];
+/** The seven maples, far to near: foot x, foot y, size. Two small ones by the shrine, a pair at each bend, and a big one between him and her. No ghost on the way covers a crown. */
+const MAPLES=[[412,284,14],[592,314,17],[638,397,21],[305,405,22],[676,422,34],[268,426,31],[160,500,46]];
 /** A maple on the hill, foot on x,y. `lit` 0 is moonlight, 1 the lanterns of the parade. */
 const maple=(x,y,z,sd,lit)=>{seed(sd);const q=[],n=Math.round(26+z*1.1),k=rr(-.12,.2);for(let i=0;i<n;i++){const t=rr(0,6.283),u=Math.sqrt(R()),c=[[0,1.5,.62,.5],[-.5,1.12,.5,.36],[.52,1.16,.5,.36]][i%3];q.push([x+(c[0]+Math.cos(t)*u*c[2])*z,y-(c[1]+Math.sin(t)*u*c[3])*z,rr(.16,.27)*z+1.2,rr(0,360),Math.floor(R()*5)])}
  const base=blend(MDUSK[sd%5],MRED[sd%5],.02+lit*.42);
@@ -73,7 +75,7 @@ function draw(share,goal){
  seed(27);for(const [y,a,b,z,c] of [[414,470,650,.26,'#33566a'],[424,240,330,.3,'#33566a'],[500,430,560,.4,'#3a5c6c'],[476,120,330,.4,'#3a5c6c'],[532,660,745,.55,'#3a5c6c'],[556,20,290,.6,'#3f6272'],[606,420,745,.68,'#436676'],[634,480,745,.74,'#476b7b']])for(let x=a;x<b;x+=rr(16,30)*z*1.7)q+=plume(x,y+rr(-6,6),rr(26,40)*z,rr(4,10)*z,z*.8,c,blend(c,'#17354a',.35),'#22445a');
  // seven maples among the cedars, and no more: the hill stays dark, so each of them counts. They light up as the parade comes by
  const by=(x,y)=>{let b=1e9,j=0;WAY.forEach(([a,c],i)=>{const h=Math.hypot(a-x,(c-y)*1.6);if(h<b){b=h;j=i}});return goal?.85:.12+.6*cl((head-DEEP[j])/(gap*2.4))};
- for(const [x,y,z] of [[574,298,19],[322,372,22],[664,396,28],[232,462,31],[186,484,35],[30,556,42],[706,556,37]])q+=maple(x,y,z,Math.round(x),by(x,y));
+ for(const [x,y,z] of MAPLES)q+=maple(x,y,z,Math.round(x),by(x,y));
  // who walks where: the first is the furthest up. At the goal the way behind the last is empty
  const walk=[];
  for(let i=0;i<n;i++){const d=head-i*gap;if(goal?d<gap*13.5:d<0)continue;if(d>DT)continue;walk.push([d,i])}
@@ -94,3 +96,4 @@ function draw(share,goal){
  for(const [p,w] of [[[[745,30],[660,56],[570,50],[490,74]],13],[[[640,54],[600,84],[548,104]],6]])q+=br(p,w,'#171522',1,.2);
  seed(47);for(let i=0;i<86;i++){const u=R(),x=mix(738,470,u)+rr(-18,18),y=44+Math.sin(u*3)*14+rr(-34,46)*(1-u*.45);q+=leaf(x,y,rr(9,15),rr(0,360),['#3b2939','#553239','#74443a','#865a3c'][i%4])}
  return q}
+Object.assign(module.exports,{MAPLES,WAY,size});
