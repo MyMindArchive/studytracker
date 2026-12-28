@@ -35,13 +35,13 @@ function Ghost({ is, at, from, late }: { is: string; at: number; from: number | 
     const far = at - begin;
     const time = late ? WALK * 1.6 : far > 1 ? HURRY * far : WALK;
     const wait = late ? WALK : 0;
-    const [body, light] = el.querySelectorAll("img");
+    const [body, light] = el.children;
     const turn = late ? null : farFrom(begin, at);
     const fade = (from: number, to: number) => [{ opacity: from }, { opacity: from, offset: Math.max(0, turn! - 0.04) }, { opacity: to, offset: Math.min(1, turn! + 0.04) }, { opacity: to }];
     going.current = [
       ...(turn === null ? [] : [body.animate(fade(1, 0), time), light.animate(fade(0, 1), time)]),
       el.animate(way, { duration: time, delay: wait, fill: "backwards" }),
-      el.firstElementChild!.animate([{ transform: "rotate(-2.5deg)" }, { transform: "translateY(-3%)" }, { transform: "rotate(2.5deg)" }, { transform: "translateY(-3%)" }, { transform: "rotate(-2.5deg)" }], { duration: PACE * 2, delay: wait, iterations: Math.max(1, Math.round(time / (PACE * 2))) }),
+      body.animate([{ transform: "rotate(-2.5deg)" }, { transform: "translateY(-3%)" }, { transform: "rotate(2.5deg)" }, { transform: "translateY(-3%)" }, { transform: "rotate(-2.5deg)" }], { duration: PACE * 2, delay: wait, iterations: Math.max(1, Math.round(time / (PACE * 2))) }),
     ];
   }, [at, late]);
   // held still, they are where they were going
@@ -58,10 +58,8 @@ function Ghost({ is, at, from, late }: { is: string; at: number; from: number | 
   }, []);
   return (
     <div className="parade-one" ref={one} style={late ? LATE : placeStyle(at)} data-far={!late && isFar(at)}>
-      <div className="parade-body">
-        <img src={print(is)} style={ghostBox(is)} alt="" />
-        <img className="parade-light" src={print("far")} style={ghostBox("far")} alt="" />
-      </div>
+      <img className="parade-body" src={print(is)} style={ghostBox(is)} alt="" />
+      <img className="parade-light" src={print("far")} style={ghostBox("far")} alt="" />
     </div>
   );
 }

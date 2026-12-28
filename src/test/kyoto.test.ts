@@ -8,6 +8,7 @@ import { Chest } from "../components/kyoto/Chest";
 import { Festival } from "../components/kyoto/Festival";
 import { RoundWindow } from "../components/kyoto/RoundWindow";
 import { Forge } from "../components/kyoto/Forge";
+import { applyTheme, turnEvening } from "../store/app";
 import { Parade } from "../components/kyoto/Parade";
 import { GardenPath } from "../components/kyoto/GardenPath";
 import { Parcels } from "../components/kyoto/Parcels";
@@ -466,6 +467,27 @@ describe("the parade", () => {
     for (let d = 1; d < 80; d++) {
       expect(day(d, 20), `${d}`).toBe(!day(d + 1, 20));
       expect([day(d, 12), day(d, 23, 59), day(d + 1, 0), day(d + 1, 11, 59)]).toEqual(Array(4).fill(day(d, 20)));
+    }
+  });
+
+  it("is not taken away by a setting that changes while somebody works", () => {
+    const root = { dataset: {} as Record<string, string>, classList: { toggle: () => false } };
+    vi.stubGlobal("document", { documentElement: root });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: true, addEventListener: () => {} }) });
+    vi.useFakeTimers();
+    try {
+      const settings = { theme: "dark", skin: "kyoto", season: "autumn", falling: true } as const;
+      vi.setSystemTime(new Date(2026, 9, 5, 11, 50));
+      applyTheme(settings);
+      const before = root.dataset.evening;
+      vi.setSystemTime(new Date(2026, 9, 5, 12, 10));
+      applyTheme({ ...settings, falling: false });
+      expect([root.dataset.evening, root.dataset.air]).toEqual([before, "still"]);
+      turnEvening();
+      expect(root.dataset.evening).not.toBe(before);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
     }
   });
 

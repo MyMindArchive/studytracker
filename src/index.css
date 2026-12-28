@@ -2540,13 +2540,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .forge .garden-label, .festival .garden-label, .round-window .garden-label, .pond .garden-label, .parade .garden-label { bottom: max(100% - 100cqh + 0.5rem, min(2rem, 10.3% - 2.75rem)); } /* on the boards, however small the picture is, and not on her robe */
 
   /* ------------------------------------------------ every other autumn night: the parade of a hundred ghosts */
-  /* The hill in the dark, and over it what takes light and who walks. Each of them is as large as the picture with its feet in the upper left corner, so that a
-     place on the way is a share of the picture. kyoto/Parade moves them, and art/kyoto/parade.py writes the way. */
+  /* The hill in the dark, and over it what takes light and who walks. Each of them stands in a box of a tenth of the picture (CELL in lib/kyoto.ts) with its feet in the upper left corner, so that a
+     place on the way is a share of it. kyoto/Parade moves them, and art/kyoto/parade.py writes the way. */
   .parade .garden-picture { background: var(--k-parade) 0 0 / 100% auto no-repeat, var(--k-boards) 50% 100% / 100% auto no-repeat; overflow: hidden; }
   .parade .k-slip { top: 1.5%; right: calc(max(0px, (100% - 100cqw) / 2) + 1.5%); }
   .parade-part { position: absolute; max-width: none; pointer-events: none; }
-  .parade-one, .parade-body { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; }
-  .parade-body > img { position: absolute; max-width: none; }
+  .parade-one { position: absolute; left: 0; top: 0; width: 10%; height: 10%; transform-origin: 0 0; pointer-events: none; }
+  .parade-one > img { position: absolute; max-width: none; }
   .parade-light, .parade-one[data-far="true"] img { opacity: 0; }
   .parade-one[data-far="true"] .parade-light { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {

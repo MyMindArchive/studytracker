@@ -186,7 +186,10 @@ export const ghostPlace = (i: number, step: number): number | null => {
   const at = step > PARADE_LAST ? PARADE_LAST + HURRY - i : step - i;
   return at < 0 ? null : Math.min(PARADE_GONE, at);
 };
-const spot = ([x, y, size]: number[]) => `translate(${share(x, parade.size[0])}, ${share(y, parade.size[1])}) scale(${size}, ${Math.abs(size)})`;
+/** The box one of them stands in is this part of the picture, across and down. A share of it is a place, so it cannot be nothing, and a graphics chip keeps all of it, so it is small. */
+const CELL = 0.1;
+const inCell = (part: number, whole: number) => share(part, whole * CELL);
+const spot = ([x, y, size]: number[]) => `translate(${inCell(x, parade.size[0])}, ${inCell(y, parade.size[1])}) scale(${size}, ${Math.abs(size)})`;
 const spotAt = (at: number) => parade.track[Math.max(0, Math.min(PARADE_GONE, at + 1)) * parade.pieces] ?? parade.track[parade.track.length - 1];
 /** They are drawn round their own feet, in the size of the first place. */
 export const placeStyle = (at: number) => ({ transform: spot(spotAt(at)), opacity: at >= PARADE_GONE ? 0 : 1 });
@@ -213,7 +216,11 @@ export const LATE_WALK = [run(880), LATE];
 const PARADE: Record<string, number[]> = parade.parts;
 const inPicture = (x: number, y: number, w: number, h: number) => ({ left: share(x, parade.size[0]), top: share(y, parade.size[1]), width: share(w, parade.size[0]), height: share(h, parade.size[1]) });
 export const paradeBox = (part: string) => inPicture(...(PARADE[part] as [number, number, number, number]));
-export const ghostBox = (part: string) => inPicture(...((parade.ghosts as Record<string, number[]>)[part] as [number, number, number, number]));
+export const ghostBox = (part: string) => {
+  const [x, y, w, h] = (parade.ghosts as Record<string, number[]>)[part];
+  // it sways about its feet
+  return { left: inCell(x, parade.size[0]), top: inCell(y, parade.size[1]), width: inCell(w, parade.size[0]), height: inCell(h, parade.size[1]), transformOrigin: `${share(-x, w)} ${share(-y, h)}` };
+};
 export const PARADE_PARTS = { groves: parade.groves.map((_, i) => `grove${i}`), stones: parade.stones.map((_, i) => `stone${i}`) };
 /** How much light there is at a step, 0 to 1: in the shrine, in the maples and in the stone lanterns. They take it from the first of the parade, the maples little by little. */
 export function paradeLight(step: number): { warm: number; groves: number[]; stones: number[] } {

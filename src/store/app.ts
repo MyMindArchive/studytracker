@@ -677,6 +677,10 @@ if (typeof window !== "undefined") {
 /* --------------------------------------------------------------- theme */
 
 let mediaBound = false;
+/** Autumn has two pictures for the timer's nights, which take turns. Only a timer that is not running asks which one it is, so that no picture changes in the middle of a session. */
+export function turnEvening() {
+  document.documentElement.dataset.evening = isSecond(new Date()) ? "second" : "first";
+}
 /**
  * Apply colour theme and skin to <html>. The skin is a data attribute so all
  * of its styling lives in CSS. Unknown skin ids (e.g. one that was removed)
@@ -692,7 +696,7 @@ export function applyTheme(settings: Pick<Settings, "theme" | "skin" | "season" 
   root.dataset.skin = def.id;
   root.dataset.season = season === "auto" ? seasonOf(new Date()) : season; // for the skin with trees
   root.dataset.nights = season === "auto" ? nightSeasonOf(new Date()) : season; // and for its timer in the dark
-  root.dataset.evening = isSecond(new Date()) ? "second" : "first"; // autumn has two pictures for it, which take turns
+  if (!root.dataset.evening) turnEvening();
   root.dataset.air = falling ? "falling" : "still"; // its snow and petals
   if (!mediaBound) {
     mediaBound = true;
