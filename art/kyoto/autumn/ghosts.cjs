@@ -41,47 +41,70 @@ const TOT=LEN[LEN.length-1],size=y=>mix(.1,1.18,Math.pow(cl((y-245)/445),1.12));
 const DEEP=[0];for(let i=1;i<WAY.length;i++)DEEP.push(DEEP[i-1]+(LEN[i]-LEN[i-1])/size(WAY[i][1]));const DT=DEEP[DEEP.length-1];
 const on=d=>{let i=1;while(i<DEEP.length-1&&DEEP[i]<d)i++;const u=cl((d-DEEP[i-1])/(DEEP[i]-DEEP[i-1])),a=WAY[i-1],b=WAY[i];return [mix(a[0],b[0],u),mix(a[1],b[1],u),b[0]>a[0]?-1:1]};
 const cedar=(x,y,z,c)=>sh([[x-z*.5,y],[x-z*.36,y-z*.9],[x-z*.2,y-z*1.7],[x,y-z*2.6],[x+z*.2,y-z*1.7],[x+z*.36,y-z*.9],[x+z*.5,y]],c);
+const RED=['#9a3b2e','#bd5630','#d67f3a','#e2a64c','#aa4430'],DUSK=['#4a2f41','#5f3840','#73463d','#7d5a42','#532f3f'];
+/** A maple on the hill, foot on x,y. `lit` 0 is moonlight, 1 the lanterns of the parade. */
+const maple=(x,y,z,sd,lit)=>{seed(sd);const q=[],n=Math.round(26+z*1.1),k=rr(-.12,.2);for(let i=0;i<n;i++){const t=rr(0,6.283),u=Math.sqrt(R()),c=[[0,1.5,.62,.5],[-.5,1.12,.5,.36],[.52,1.16,.5,.36]][i%3];q.push([x+(c[0]+Math.cos(t)*u*c[2])*z,y-(c[1]+Math.sin(t)*u*c[3])*z,rr(.16,.27)*z+1.2,rr(0,360),Math.floor(R()*5)])}
+ const base=blend(DUSK[sd%5],RED[sd%5],.02+lit*.42);
+ return br([[x,y],[x+z*.05,y-z*.6],[x-z*.04,y-z*1.2]],z*.17,'#1c1a28',1,.5)+sh([[x-z*.95,y-z*.98],[x-z*.72,y-z*1.42],[x-z*.2,y-z*1.92],[x+z*.3,y-z*1.9],[x+z*.8,y-z*1.44],[x+z*.98,y-z*1],[x+z*.4,y-z*.78],[x-z*.4,y-z*.76]],base)
+  +q.sort((a,b)=>a[1]-b[1]).map(([X,Y,s,a,i])=>leaf(X,Y,s,a,blend(DUSK[i],RED[i],cl(.1+k*.8+lit*.72+(y-z*1.3-Y)/z*.1)))).join('')};
+/** The red spider lily: it flowers along paths and graves when the days turn cool, without a leaf. */
+const lily=(x,y,h,z,l)=>{const lean=rr(-5,5),X=x+lean,Y=y-h,K=[blend('#7c2f38','#c9402f',l),blend('#96383a','#e0573a',l)];let s=br([[x,y],[x+lean*.4,y-h*.5],[X,Y]],2.2*z,'#4c7258',1,.8);
+ for(let i=0;i<7;i++){const a=(-168+i*26)*Math.PI/180,c=Math.cos(a),d=Math.sin(a);s+=br([[X,Y],[X+c*8*z,Y+d*8*z-2*z],[X+c*14*z,Y+d*10*z-3*z],[X+c*15*z,Y+d*6*z+4*z]],2.6*z,K[i%2],.8,.3)}
+ for(let i=0;i<6;i++){const a=(-155+i*26)*Math.PI/180;s+=br([[X,Y],[X+Math.cos(a)*12*z,Y+Math.sin(a)*15*z],[X+Math.cos(a)*17*z,Y+Math.sin(a)*20*z-3*z]],1*z,K[1],1,.6)}
+ return s};
 const stone=(x,y,z,l)=>(l?halo(x,y-62*z,96*z+5,'#f0b25a',.55):'')+g(`translate(${x} ${y}) scale(${z})`,po([[-20,0],[20,0],[15,-12],[-15,-12]],'#4d6470')+po([[-8,-12],[8,-12],[7,-44],[-7,-44]],'#5d7681')+po([[2,-12],[8,-12],[7,-44],[2,-44]],'#465d69')+po([[-19,-44],[19,-44],[15,-51],[-15,-51]],'#6f8790')+po([[-13,-51],[13,-51],[13,-73],[-13,-73]],'#4d6470')+po([[-8,-54],[8,-54],[8,-70],[-8,-70]],l?'#f8dfa2':'#22374b')+sh([[-27,-72],[-14,-80],[0,-92],[14,-80],[27,-72],[0,-75]],'#6f8790')+E(0,-94,4,5,'#6f8790'));
 function draw(share,goal){
  const n=30,gap=134,head=goal?DT+gap*2:mix(150,DT-10,share);
- let q=sky('#0b1730','#1a3856','#4a7486',430);
- seed(8);for(let i=0;i<40;i++){const x=rr(10,717),y=rr(16,230),z=rr(.7,1.5);if(Math.hypot(x-150,y-128)>76)q+=E(x,y,z,z,'#93a9b3')}
- {const x=150,y=128;q+=halo(x,y,110,'#a9b9b3',.26)+`<path d="M${x-8} ${y-36}A36 36 0 1 0 ${x+28} ${y+23}A31 31 0 1 1 ${x-8} ${y-36}z" fill="#c9cab4"/>`}
+ let q=sky('#0c1630','#203a58','#7d7f86',430);
+ seed(8);for(let i=0;i<40;i++){const x=rr(10,717),y=rr(16,230),z=rr(.7,1.5);if(Math.hypot(x-158,y-132)>120)q+=E(x,y,z,z,'#93a9b3')}
+ {const x=158,y=132;q+=halo(x,y,190,'#e6bd7c',.36)+E(x,y,54,54,'#dcc590')+op(sh([[118,128],[136,104],[166,98],[184,112],[178,136],[156,148],[132,152]],'#c9a970'),.5)+op(sh([[170,158],[186,146],[198,152],[186,168]],'#c9a970'),.45);
+  for(const [gx,gy,z] of [[262,96,1],[284,106,.95],[307,118,.95],[329,131,.9],[244,110,.9],[228,124,.9],[352,142,.85]])q+=br([[gx-13*z,gy-5*z],[gx-4*z,gy-7*z],[gx,gy],[gx+5*z,gy-7*z],[gx+14*z,gy-4*z]],2.7*z,'#0f1a2c',.5,.3)}
  q+=op(sh([[40,166],[130,156],[230,160],[320,154],[240,170],[120,174]],'#6f93a4'),.5)+op(sh([[560,120],[650,112],[740,116],[740,126],[640,126]],'#6f93a4'),.35);
  q+=sh([[-20,300],[80,238],[180,276],[290,214],[380,250],[560,206],[660,262],[760,222],[760,600],[-20,600]],'#2b556e')+sh([[-20,350],[90,310],[200,336],[330,286],[620,290],[760,320],[760,600],[-20,600]],'#234a62');
  q+=op(sh([[-20,346],[160,330],[330,342],[330,356],[-20,364]],'#8fb0b6'),.28)+op(sh([[600,322],[760,312],[760,330],[620,336]],'#8fb0b6'),.25);
  // the hill the way climbs
  q+=sh([[-20,520],[110,462],[220,396],[320,318],[400,262],[474,240],[556,262],[640,330],[760,398],[760,770],[-20,770]],'#17354a')+sh([[320,470],[400,420],[520,404],[700,430],[760,470],[760,770],[300,770]],'#1b3c50');
  const EDGE=x=>x<400?mix(500,262,Math.pow(cl((x+10)/410),1.05)):mix(256,396,cl((x-560)/200));
- seed(19);for(let i=0;i<30;i++){const x=i*26-10+rr(-6,6);if(x>384&&x<570)continue;const z=rr(16,27);q+=cedar(x,EDGE(x)+20,z,i%2?'#143045':'#1c3d52')}
+ // the far hills have turned too
+ seed(71);for(let i=0;i<120;i++){const x=rr(-10,737),y=rr(300,372);if(x>300&&x<650)continue;q+=op(sh([[x-11,y],[x-7,y-7],[x+2,y-9],[x+10,y-4],[x+11,y+1]],['#6b4550','#7d5248','#5a4456'][i%3]),.75)}
+ const near=(x,y)=>{let b=1e9,j=0;WAY.forEach(([a,c],i)=>{const h=Math.hypot(a-x,(c-y)*1.6);if(h<b){b=h;j=i}});return goal?1:cl((head-DEEP[j])/(gap*2.2))*(b<150?1:.6)};
+ const wood=(list,sd)=>list.sort((a,b)=>a[1]-b[1]).map(([x,y,z,c],i)=>c?cedar(x,y,z*1.15,'#143045'):maple(x,y,z,sd+i,near(x,y+z)*.92)).join('');
+ {seed(19);const l=[];for(let i=0;i<33;i++){const x=i*23-8+rr(-5,5);if(x>388&&x<566)continue;const z=rr(17,25)*(x<388?mix(1.25,.85,x/388):1);l.push([x,EDGE(x)+22+rr(-3,5),z,i%4===1])}q+=wood(l,300)}
  // maples among the cedars, lit when the lights come by
  // the shrine at the top
  const warm=goal?1:cl((share-.5)/.5)*.8;
  q+=halo(474,226,130,'#e9a955',.12+.5*warm)+po([[440,252],[508,252],[508,228],[440,228]],'#22303f')+po([[464,251],[484,251],[484,232],[464,232]],blend('#2c4458','#f3cf86',warm))+[448,496].map(x=>po([[x-4,248],[x+4,248],[x+4,234],[x-4,234]],blend('#2c4458','#d9a75c',warm))).join('')+po(cr([[420,231],[444,224],[458,208],[474,200],[490,208],[504,224],[528,231]],false,5),'#1a2b3d')+br([[421,231],[445,224],[459,208],[474,200],[489,208],[503,224],[527,231]],1.8,'#54768a',.6,.6)
   +br([[446,262],[448,228]],4,'#a4473a',1,1)+br([[502,262],[500,228]],4,'#a4473a',1,1)+br([[434,225],[474,229],[514,225]],5,'#a4473a',1,1)+br([[443,236],[505,236]],3,'#a4473a',1,1);
- for(const [x,z] of [[404,23],[388,28],[544,24],[562,30],[584,26],[370,24]])q+=cedar(x,z*.7+262,z,'#122c40');
+ q+=wood([[404,279,24,1],[386,286,22],[366,294,25],[424,274,15],[540,276,15],[556,282,25,1],[576,288,23],[598,298,25],[526,268,12]],400);
  // the way itself
  const side=d=>WAY.map(([x,y],i)=>{const a=WAY[Math.max(0,i-1)],b=WAY[Math.min(WAY.length-1,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=size(y)*17*d;return [x-(b[1]-a[1])/h*w,y+(b[0]-a[0])/h*w*.72]});
  q+=po(side(1.12).concat(side(-1.12).reverse()),'#122a3d')+po(side(1).concat(side(-1).reverse()),'#4d6a76');
  // grass between the turns
- seed(27);for(const [y,a,b,z,c] of [[414,470,650,.26,'#33566a'],[424,240,330,.3,'#33566a'],[500,430,560,.4,'#3a5c6c'],[476,120,330,.4,'#3a5c6c'],[532,660,745,.55,'#3a5c6c'],[556,20,290,.6,'#3f6272'],[606,420,745,.68,'#436676'],[634,480,745,.74,'#476b7b']])for(let x=a;x<b;x+=rr(16,30)*z*1.7)q+=plume(x,y+rr(-6,6),rr(26,40)*z,rr(4,10)*z,z*.8,c,blend(c,'#17354a',.35),'#22445a');
+ seed(27);for(const [y,a,b,z,c] of [[414,470,650,.26,'#5d6a66'],[424,240,330,.3,'#5d6a66'],[500,430,560,.4,'#7a7766'],[476,120,330,.4,'#7a7766'],[532,660,745,.55,'#7a7766'],[556,20,290,.6,'#85806a'],[606,420,745,.68,'#968c6c'],[634,480,745,.74,'#a8996f']])for(let x=a;x<b;x+=rr(16,30)*z*1.7)q+=plume(x,y+rr(-6,6),rr(26,40)*z,rr(4,10)*z,z*.8,c,blend(c,'#2b4654',.4),'#4a5a55');
+ q+=wood([[330,352,18],[300,372,21],[352,366,15,1],[610,350,18],[636,366,20],[662,384,22,1],[690,402,24],[318,430,25],[284,446,28],[250,462,26,1],[214,482,31],[540,428,17],[566,424,19],[700,470,30],[724,488,32],[676,456,24,1],[172,512,34],[126,530,36],[84,520,32,1],[36,548,40],[246,540,34],[470,520,21],[446,526,18],[704,590,38],[736,606,42]],500);
  // who walks where: the first is the furthest up. At the goal the way behind the last is empty
  const walk=[];
  for(let i=0;i<n;i++){const d=head-i*gap;if(goal?d<gap*13.5:d<0)continue;if(d>DT)continue;walk.push([d,i])}
  const show=([d,i])=>{const [x,y,fx]=on(d),z=size(y);let s=op(E(x,y+2*z,34*z,6*z,'#0d1d2d'),.45);if(z<.24)return s+halo(x,y-10*z,46*z+6,'#f0b25a',.6)+sh([[x-16*z,y],[x-13*z,y-66*z],[x,y-96*z],[x+13*z,y-66*z],[x+16*z,y]],'#182a3b')+E(x-20*z*fx,y-52*z,14*z+1,17*z+1,'#f3cf86');
   const hop=((i*37)%5-2)*1.4*z;return s+halo(x,y-6*z,90*z,'#e9a955',.34,22*z)+g(`translate(${x} ${y+Math.min(0,hop)}) scale(${z*fx} ${z}) rotate(${((i*53)%7-3)*1.3})`,G[ORDER[i%12]]())};
+ seed(83);for(let i=0;i<230;i++){const d=R()*DT,[x,y]=on(d),z=size(y),s=rr(-1.25,1.25);q+=g(`translate(${x+rr(-20,20)*z} ${y+s*17*z}) scale(1 .5)`,leaf(0,0,Math.max(1.6,rr(6,10)*z),rr(0,360),blend(DUSK[i%5],RED[i%5],goal||head>d?rr(.6,1):.35)))}
  const things=walk.map(w=>[on(w[0])[1],()=>show(w)]);
  POSTS.forEach((p,i)=>{const d=p*DT,[x,y]=on(d),e=on(d+14),z=size(y)*.62,dx=e[0]-x,dy=e[1]-y,h=Math.hypot(dx,dy)||1,s=i%2?1:-1,X=x-dy/h*s*size(y)*30,Y=y+dx/h*s*size(y)*22-2,l=goal||head>d;if(X<290&&Y>560)return;things.push([Y,()=>stone(X,Y,z,l)])});
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>q+=t[1]());
  if(goal){ // the umbrella is the last. It turns round and bows
   q+=halo(486,686,150,'#e9a955',.4,30)+op(E(486,688,40,6,'#0d1d2d'),.45)+g(`translate(486 686) scale(1.28) rotate(-24)`,G[1]())}
+ // spider lilies on our side of the way
+ seed(29);const LL=[];for(const [x,y,n,w] of [[352,738,8,34],[452,752,6,36],[640,752,9,60],[715,750,4,20]])for(let i=0;i<n;i++)LL.push([x+rr(-w,w),y+rr(-5,7),rr(20,34),rr(.7,1)]);
+ LL.sort((a,b)=>a[1]-b[1]);const lilies=()=>LL.map(([x,y,h,z])=>lily(x,y,h,z,.85)).join('');
  // the two behind a bush and a stone, in the dark
  const he=218,she=104,Y=748,Z=.74;
  q+=sh([[-20,690],[60,676],[180,680],[290,706],[420,728],[760,738],[760,775],[-20,775]],'#102437');
  q+=`<filter id="shade" color-interpolation-filters="sRGB"><feColorMatrix values=".8 0 0 0 .01 0 .82 0 0 .02 0 0 .86 0 .035 0 0 0 1 0"/></filter>`+g('',g(`translate(${she} ${Y+6}) scale(${Z})`,sheKneel([62,-84],''))+g(`translate(${he} ${Y+4}) scale(${Z})`,heKneel([64,-84],'')+CAPLIGHT),'filter="url(#shade)"');
- seed(12);const bush=(x,y,w,h,c)=>{let s=sh([[x-w,y],[x-w*.9,y-h*.6],[x-w*.4,y-h],[x+w*.2,y-h*.92],[x+w*.8,y-h*.55],[x+w,y]],c[0]);for(let i=0;i<w*h/62;i++){const a=rr(-.95,.95),t=h*(1-a*a*.75)*Math.sqrt(R());s+=leaf(x+a*w,y-t,rr(6,10),rr(0,360),c[1+i%3])}return s};
- const RED=['#282233','#3b2939','#553239','#74443a'];
- q+=bush(54,778,104,122,RED)+bush(244,780,94,104,RED)+bush(150,786,88,88,RED);
- for(const [p,w] of [[[[745,30],[660,56],[570,50],[490,74]],13],[[[640,54],[600,84],[548,104]],6]])q+=br(p,w,'#171522',1,.2);
- seed(47);for(let i=0;i<86;i++){const u=R(),x=mix(738,470,u)+rr(-18,18),y=44+Math.sin(u*3)*14+rr(-34,46)*(1-u*.45);q+=leaf(x,y,rr(9,15),rr(0,360),['#3b2939','#553239','#74443a','#865a3c'][i%4])}
+ q+=lilies();seed(12);const bush=(x,y,w,h,c)=>{let s=sh([[x-w,y],[x-w*.9,y-h*.6],[x-w*.4,y-h],[x+w*.2,y-h*.92],[x+w*.8,y-h*.55],[x+w,y]],c[0]);for(let i=0;i<w*h/62;i++){const a=rr(-.95,.95),t=h*(1-a*a*.75)*Math.sqrt(R());s+=leaf(x+a*w,y-t,rr(6,10),rr(0,360),c[1+i%3])}return s};
+ const LOW=['#33222f','#6b3436','#874234','#a5613a'];
+ q+=bush(54,778,104,122,LOW)+bush(244,780,94,104,LOW)+bush(150,786,88,88,LOW);
+ for(const [p,w] of [[[[750,96],[690,62],[600,44],[500,50],[410,30]],19],[[[640,54],[590,96],[530,118]],9],[[[700,68],[684,120],[700,170]],9],[[[520,48],[470,78],[430,86]],7]])q+=br(p,w,'#171522',1,.2);
+ seed(47);const BL=[];for(const [x,y,a,b,n] of [[690,34,70,46,70],[580,36,84,38,66],[470,36,70,30,44],[400,20,50,22,20],[560,106,60,24,34],[704,136,38,54,48],[440,84,34,16,14]])for(let i=0;i<n;i++){const t=rr(0,6.283),u=Math.sqrt(R());BL.push([x+Math.cos(t)*u*a,y+Math.sin(t)*u*b,rr(10,16),rr(0,360),Math.floor(R()*5)])}
+ q+=BL.sort((a,b)=>a[1]-b[1]).map(([x,y,z,a,i])=>leaf(x,y,z,a,blend(DUSK[i],RED[i],cl(.12+y/190+(i%2)*.12)))).join('');
+ for(const [x,y,z,a] of [[372,150,9,40],[452,186,10,200],[610,206,10,120],[300,250,8,300],[676,268,11,70],[232,330,9,160],[560,470,9,20],[70,400,11,240]])q+=leaf(x,y,z,a,'#c9693a');
  return q}
