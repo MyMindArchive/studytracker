@@ -16,11 +16,12 @@ import { StampBook } from "../components/kyoto/StampBook";
 import { StoneGarden } from "../components/kyoto/StoneGarden";
 import { HoldAir, Weather } from "../components/kyoto/Weather";
 import { sectionId } from "../components/walk/Workbench";
+import lantern from "../lib/lantern.json";
 import catPlaces from "../lib/cat.json";
 import pond from "../lib/pond.json";
 import { Cat } from "../components/kyoto/Cat";
 import { Pond } from "../components/kyoto/Pond";
-import { AVENUES, blossoms, BLOW, catPose, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
+import { AVENUES, blossoms, BLOW, catPose, FORGE_CELLS, chestSteps, cloth, LARGEST, nightOf, nightSeasonOf, onTheClock, pages, parcel, PARCELS, PETALS, POND_BOUGHS, POND_ENDS, POND_LAMPS, pondStation, posts, seasonOf, shelve, SHOW, sky, STEELS, strands, WINDOW_STEPS, windowBox, windowStep } from "../lib/kyoto";
 import forge from "../lib/forge.json";
 import parade from "../lib/parade.json";
 import { farFrom, ghostPlace, PARADE_GONE, PARADE_LAST, PARADE_ORDER, paradeLight, paradeStep, paradeWalk, placeStyle } from "../lib/kyoto";
@@ -687,5 +688,24 @@ describe("the stamp book", () => {
     expect(html.match(/stamp-free/g)).toHaveLength(1);
     expect(html).toContain("17 projects, 34h, the last 15 are here");
     expect(renderToStaticMarkup(createElement(StampBook, { works: [], wall: new Map() }))).toContain("nothing yet");
+  });
+});
+
+describe("the street lantern of a small dashboard", () => {
+  it("says now while a session runs, and next in the break after a single countdown, which the next task cuts short", () => {
+    expect(onTheClock({ phase: "idle", mode: "single", blockKind: "work" })).toBe(false);
+    expect(onTheClock({ phase: "running", mode: "single", blockKind: "work" })).toBe(true);
+    expect(onTheClock({ phase: "paused", mode: "countup", blockKind: "work" })).toBe(true);
+    expect(onTheClock({ phase: "running", mode: "single", blockKind: "break" })).toBe(false);
+    expect(onTheClock({ phase: "running", mode: "cycle", blockKind: "break" })).toBe(true);
+  });
+
+  it("has a colour for every ink of its drawing, by day and by night", () => {
+    const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+    const inks = new Set([...lantern.parts.map(([ink]) => ink), "sign"]);
+    for (const ink of inks) {
+      expect(css).toContain(`.street-${ink} { fill: var(--street-${ink}); }`);
+      expect(css.match(new RegExp(`^  (?:\\.dark )?\\.street \\{[^}]*--street-${ink}: #`, "gm"))).toHaveLength(2);
+    }
   });
 });

@@ -11,6 +11,7 @@ import { Gallery } from "../ui/Gallery";
 import { Street } from "../vietnam/Street";
 import { Avenue } from "../kyoto/Avenue";
 import { City } from "../kyoto/City";
+import { StreetLantern } from "../kyoto/StreetLantern";
 import { AVENUES } from "../../lib/kyoto";
 import { Seine } from "../ui/Seine";
 import { Worn } from "../ui/Worn";
@@ -86,7 +87,12 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         )}
       </div>
       <div className="outlook-next">
-        <DoNext />
+        <div className="next-list">
+          <DoNext />
+        </div>
+        <Worn by="kyoto">
+          <StreetLantern />
+        </Worn>
       </div>
     </section>
   );

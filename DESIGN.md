@@ -169,6 +169,10 @@ data to show: they are the table of contents of that page.
     Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
     That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the two signs stand clear of the headline.
     In a narrow window the pagoda moves to the right and the headline stays in the sky. The picture goes above the words only where the two no longer fit side by side.
+  * *In a small window the next step is a street lantern.* The wide picture has room for the list of next tasks. A smaller one put them below everything, where nobody saw them.
+    Now a paper lantern stands at the lower edge of the picture, close to us and cut off by the frame, and beside it one task in large words and one large button. The two after it are small and also start with a click.
+    The lantern says 次, next. While the clock runs it says 今, now, with the time and the way to the timer. When nothing waits it is not lit. In winter snow lies on its roof.
+    It has four flat inks and lines, and no glow: the words stand on plain paper, and the only other thing that is strong there is the button.
     The hills of an autumn night have inks of their own, in moonlight: turned down like all the others, their ochre was mud.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
     table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
