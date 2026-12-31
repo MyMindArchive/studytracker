@@ -17,6 +17,7 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `catpaint.py`, `catbrush.py` | the cat in every picture of the timer, painted with a brush made of bristles. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
+| `lantern.mjs` | the street lantern beside the next task in a small dashboard, as lines and flat colours. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
 | `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 44 characters on the signs |
 
@@ -158,3 +159,15 @@ python3 parade.py         # packs them into src/assets/kyoto and writes src/lib/
 * `MAPLES` has the seven trees. Those that stand together are one part (`GROVES`), or a lit one would shine through a dark one before it.
 * `parade.py` puts the parts together with everything lit and nobody on the way, and stops when they differ from the whole picture. With any word after its name it also writes both into `work/forge/parade-put.png`.
 * `autumn/` has the other ideas for an autumn night, which the app does not use. `parade.cjs` takes its leaves, grass and colours from `autumn/common.cjs`.
+
+## The street lantern
+
+```bash
+node lantern.mjs           # writes src/lib/lantern.json
+```
+
+It is no picture but paths, because it is small, stands on the paper of the app and has to change with day, night, snow and what it says. Every
+part names its ink (paper, shade, roof, eave, wood, line), and `src/index.css` gives the ink its colour. The lines are straight, swell in the
+middle and run a little past their corners; the colours lie a little beside them. The post is far longer than any strip, which cuts it off.
+Two characters stand on the paper: 次, next, and 今, now. They are outlines from Yuji Syuku, a brush typeface under the SIL Open Font License 1.1.
+Earlier versions had a glow, a cloud, fallen leaves and a cat, and looked made by a machine. What was taken away is the point of this one.

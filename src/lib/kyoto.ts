@@ -9,6 +9,9 @@ import { roomier } from "./walk";
 
 /** What the rooms of the Kyoto skin show, worked out from the same data as the lists beside them. */
 
+/** The street lantern of a small dashboard says "now" while a session runs. The break after a single countdown is over as soon as the next task is started, so it says "next" already. */
+export const onTheClock = (t: { phase: string; mode: string; blockKind: string }): boolean => t.phase !== "idle" && (t.blockKind === "work" || t.mode === "cycle");
+
 /** The avenues that cross the city from north to south. A project keeps its own, by its place in wallOf(). */
 export const AVENUES = [
   { name: "Ichijo", kanji: "一条" },

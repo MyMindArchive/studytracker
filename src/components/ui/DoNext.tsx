@@ -1,17 +1,12 @@
-import { useMemo } from "react";
 import { Play } from "lucide-react";
-import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
-import { upNext } from "../../lib/focus";
 import { relativeDue } from "../../lib/time";
 import { projectColor } from "../../lib/projectColor";
+import { useNext } from "./useNext";
 
 /** The first few tasks of the Focus order, each one click from a running timer. */
 export function DoNext({ limit = 3 }: { limit?: number }) {
-  const nodes = useApp((s) => s.nodes);
-  const rollup = useApp((s) => s.rollup);
-  const dailyTargetHours = useApp((s) => s.settings.daily_target_hours);
-  const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours, today: new Date() }, limit), [nodes, rollup, dailyTargetHours, limit]);
+  const next = useNext(limit);
   return (
     <>
       <h2 className="section-title">Do next</h2>

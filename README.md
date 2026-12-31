@@ -335,6 +335,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
     is too tired for the ghosts, and has taken one of the cushions behind the round window. At the goal he looks at you and closes his eyes slowly.
   * *Inbox, the entrance*: every session without a task is a wrapped parcel, as wide as it was long. Click one to tick it.
   * *Dashboard, the folding screen*, and at the end of the page a stamp book for finished projects, with the date and the hours.
+    In a small window and on the phone a street lantern under the picture shows what to do next, with a button to start it. It says 次 (next), and 今 (now) while the timer runs. It goes out when nothing is waiting.
   * *Settings, the shelves*: a thing for every section. Click one to go there.
 
   Only this skin has a **Season**, in Settings under Appearance: Spring, Summer, Autumn, Winter, or *By date*, which takes January and

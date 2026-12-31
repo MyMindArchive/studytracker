@@ -148,12 +148,25 @@
   html .work { scroll-snap-align: center; }
   html .gallery-row > .gallery-key { position: sticky; left: 0; grid-column: 1 / span 2; justify-self: start; justify-content: flex-start; width: auto; max-width: 100%; }
 
-  html[data-skin="kyoto"] .card.outlook { grid-template: "head" auto "pic" auto "projects" auto "next" auto / minmax(0, 1fr); }
+  html[data-skin="kyoto"] .card.outlook { grid-template: "head" auto "pic" auto "next" auto "projects" auto / minmax(0, 1fr); }
   /* the view, smaller as a whole. Not with zoom: WebKit leaves lengths in rem as they are in there, and the sky ended below its frame */
   html[data-skin="kyoto"] .outlook-stage { --small: 0.72; grid-area: pic; height: calc(var(--view) * var(--small)); overflow: hidden; }
   html[data-skin="kyoto"] .city { --x: min(46cqw, 100cqw - 17rem); width: calc(100% / var(--small)); height: var(--view); scale: var(--small); transform-origin: 0 0; }
   html[data-skin="kyoto"] .city-share { bottom: min(100% - 5rem, 7.4px + 344.2px * var(--share)); scale: calc(1 / var(--small)); transform-origin: 0 100%; } /* its words keep their size */
-  html .city .hold-air { scale: calc(1 / var(--small)); transform-origin: 0 100%; }
+  html .city .hold-air { scale: calc(1 / var(--small)); transform-origin: 100% 100%; }
+  /* the lantern and the words in one row, the button as wide as the page, then the rest */
+  html .street { display: block; min-height: 0; padding: 0 1.25rem 0.875rem; border-bottom: 0; }
+  html .street-words { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 6.25rem; margin-inline: -1.25rem; padding: 0.625rem 1rem 0.625rem 6.875rem; border-bottom: 2px solid var(--street-line); }
+  html .street-lantern { top: -1.75rem; width: 110px; }
+  html .street-lantern svg { width: 110px; height: 385px; }
+  html .street[data-state="now"] .street-about { flex-wrap: wrap; }
+  html .street-go { width: 100%; margin-top: 1rem; }
+  html .street-clock { display: block; margin-top: 0.75rem; text-align: center; }
+  html .street-then { display: block; margin-top: 0.75rem; padding-left: 0; border-left: 0; }
+  html .street-then > p { padding-bottom: 0.25rem; }
+  html .street-then li { border-top: 1px solid var(--border); }
+  html .street-then button { min-height: 2.5rem; font-size: var(--text-sm); line-height: 1.125rem; }
+  html .street-then button > span { text-decoration: none; }
   html[data-skin="kyoto"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 3rem 5.5rem; }
   html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 3rem 5.5rem; }
 
