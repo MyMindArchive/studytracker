@@ -10,8 +10,7 @@ import art from "../../lib/lantern.json";
 import { useNext } from "../ui/useNext";
 
 /**
- * The next step in a small window, between the city and the avenues, where the list of the wide one has no room. A street
- * lantern burns as long as something is waiting: 次 is "next", 今 is "now", while the clock runs. For the Kyoto skin.
+ * The next step, between the city and the avenues, in every size of the window. A street lantern burns as long as something is waiting: 次 is "next", 今 is "now", while the clock runs. For the Kyoto skin.
  */
 export function StreetLantern() {
   const now = useTimer(onTheClock);
@@ -53,13 +52,24 @@ function Next() {
         <div className="street-then">
           <p>Then</p>
           <ul>
-            {then.map((i) => (
-              <li key={i.node.id}>
-                <button onClick={() => useTimer.getState().startFor(i.node.id)} title={i.node.name} aria-label={`Start the timer on ${i.node.name}`}>
-                  <span>{i.node.name}</span>
-                </button>
-              </li>
-            ))}
+            {then.map((i) => {
+              const late = i.deadline ? relativeDue(i.deadline) : null;
+              const overdue = late?.tone === "overdue" ? late.label : null;
+              return (
+                <li key={i.node.id}>
+                  <button onClick={() => useTimer.getState().startFor(i.node.id)} title={i.node.name} aria-label={`Start the timer on ${i.node.name}${overdue ? `, ${overdue}` : ""}`}>
+                    <span>
+                      {overdue && (
+                        <span className="due" data-tone="overdue">
+                          {overdue}
+                        </span>
+                      )}
+                      <span className="street-link">{i.node.name}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

@@ -71,9 +71,11 @@ describe("the prints of the Kyoto skin", () => {
   it("keep everything that grows or walks out of the river, in every season", () => {
     // a drawing that puts something in the water throws instead of being drawn
     for (const season of ["spring", "summer", "autumn", "winter"]) for (const night of [false, true]) expect(() => draw(`city-${season}`, night), `${season}, night ${night}`).not.toThrow();
-    // and the tree close by is not there in the layout where the picture ends in the river
+    // and the tree close by at the right edge is not there where the picture ends in the river: the far bank begins some 445 px from the pagoda, and the trunk needs a little of it
     const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
-    expect(css).toMatch(/@container dash \(width < 62rem\) \{(?:(?!@container)[\s\S])*\.city-near \{ display: none; \}/);
+    const from = Number(css.match(/@container dash \(width < (\d+)rem\) \{ \.city-near \{ display: none; \} \}/)?.[1]) * 16;
+    const pagoda = Number(css.match(/--x: max\(50cqw, min\(([\d.]+)rem, 100cqw - 17\.5rem\)\)/)?.[1]) * 16;
+    expect(from - Math.max(from / 2, Math.min(pagoda, from - 280))).toBeGreaterThan(495);
   });
 
   it("are brighter in summer than in spring", () => {
@@ -691,7 +693,7 @@ describe("the stamp book", () => {
   });
 });
 
-describe("the street lantern of a small dashboard", () => {
+describe("the street lantern of the dashboard", () => {
   it("says now while a session runs, and next in the break after a single countdown, which the next task cuts short", () => {
     expect(onTheClock({ phase: "idle", mode: "single", blockKind: "work" })).toBe(false);
     expect(onTheClock({ phase: "running", mode: "single", blockKind: "work" })).toBe(true);

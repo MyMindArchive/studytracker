@@ -166,7 +166,7 @@
   html .street-then > p { padding-bottom: 0.25rem; }
   html .street-then li { border-top: 1px solid var(--border); }
   html .street-then button { min-height: 2.5rem; font-size: var(--text-sm); line-height: 1.125rem; }
-  html .street-then button > span { text-decoration: none; }
+  html .street-link { text-decoration: none; }
   html[data-skin="kyoto"] .outlook-table tr { grid-template: "name now by" auto "way way way" auto / minmax(0, 1fr) 3rem 5.5rem; }
   html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by" auto / minmax(0, 1fr) 3rem 5.5rem; }
 
