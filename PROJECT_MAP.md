@@ -201,7 +201,7 @@ kyoto.ts    what the rooms of the Kyoto skin show: AVENUES, seasonOf (a date), u
             pondStation (which lanterns burn and where the two are), strands and blossoms (how far the light has come through the cherry), pondBox (from pond.json, written by art/kyoto/pond.py),
             paradeStep, ghostPlace and paradeWalk (where each of the parade is and how it gets there), paradeLight (what is lit), both from parade.json, written by art/kyoto/parade.py,
             catPose (what the cat does at a share of the session), catLayers and catBox (from cat.json, written by art/kyoto/catpaint.py; kyoto/Cat puts him into every picture of the timer),
-            onTheClock (whether the street lantern of a small dashboard says now or next; kyoto/StreetLantern draws it from lantern.json, written by art/kyoto/lantern.mjs),
+            onTheClock (whether the street lantern of the dashboard says now or next; kyoto/StreetLantern draws it from lantern.json, written by art/kyoto/lantern.mjs),
             BLOW (one blow in the forge, moment by moment, printed by art/kyoto/forge.py), SHOW and sky (the fireworks at a share of the session), posts (labels on the garden path that
             no post crosses), chestSteps (which project gets the full width), parcel and cloth (a session as a parcel), pages (of the stamp book)
 victory.ts  the shapes of the Winged Victory in three tones of marble and two of stone, traced off two photographs
@@ -341,7 +341,7 @@ ui/Basin.tsx               the water inside the timer's dial, for skins with wat
 ui/Tower.tsx               the Eiffel Tower, lit from the ground up to a share (.tower)
 ui/EmptyFigure.tsx         the skin's figure with nothing done, for empty screens
 ui/DoNext.tsx              the next tasks with a Start button: dashboard, and the tree's empty details pane. ui/useNext finds them, also
-                           for the street lantern that takes the place of the list in a small Kyoto dashboard
+                           for the street lantern that takes the place of the list on the Kyoto dashboard
 ui/                        Field/NumberInput, Modal, NodePicker, ProgressBar, RangeSlider,
                            Toasts (Radix primitives underneath)
 ```

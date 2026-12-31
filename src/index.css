@@ -2262,7 +2262,8 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .nav-item { height: 3rem; line-height: 1.125rem; font-weight: 500; }
   html[data-skin="kyoto"] .nav-icon { box-sizing: content-box; padding: 1px; color: var(--accent); }
   html[data-skin="kyoto"] .nav-place { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1rem; font-weight: 400; color: var(--muted); }
-  @container nav (width >= 11rem) {
+  /* only where the longest name of a room ends before it */
+  @container nav (width >= 12.25rem) {
     html[data-skin="kyoto"] .nav-item:not(:has(.badge, .font-mono)) .nav-sign { display: block; }
   }
   .nav-sign { font: 500 var(--text-xs) / 0.8125rem var(--font-heading); writing-mode: vertical-rl; white-space: nowrap; color: #cba968; }
@@ -2281,17 +2282,16 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
 
   /* ------------------------------------------------ the dashboard: the city from above */
   html[data-skin="kyoto"] .card.outlook {
-    --side: 21rem; --view: 24.1875rem; --x: min(50cqw, 100cqw - var(--side) - 16.5rem); --overdue: #ffffff; /* cqw is the width of .city */
+    --view: 24.1875rem; --x: max(50cqw, min(44.5rem, 100cqw - 17.5rem)); --overdue: #ffffff; /* cqw is the width of .city: the pagoda stands in the middle, and to the right of the headline where that is too near */
     position: relative; isolation: isolate; margin: -1.25rem -1.25rem 0.5rem; padding: 0; border: 20px solid transparent; border-image: var(--k-frame) 12.5% / 20px round; border-radius: 0;
     background: var(--k-paper) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box;
-    grid-template: "head . next" minmax(var(--view), auto) "projects projects projects" auto / minmax(0, 27rem) minmax(0, 1fr) var(--side);
+    grid-template: "head ." minmax(var(--view), auto) "next next" auto "projects projects" auto / minmax(0, 27rem) minmax(16rem, 1fr);
   }
   html[data-skin="kyoto"] :is(.outlook-head, .outlook-next, .outlook-projects) { position: relative; z-index: 1; isolation: isolate; }
   html[data-skin="kyoto"] .outlook-head { align-self: start; padding: 1.125rem 2.5rem 1rem 1.25rem; }
   html[data-skin="kyoto"] .outlook-title { font-size: var(--text-4xl); line-height: 2.5rem; }
-  html[data-skin="kyoto"] .outlook-next { align-self: start; padding: 1.125rem 1rem 1rem 1.5rem; }
-  html[data-skin="kyoto"] .outlook-next .btn { padding: 0.375rem 0.75rem; font-size: var(--text-sm); line-height: 1.125rem; }
-  html[data-skin="kyoto"] .outlook-projects { padding: 1.25rem 1.25rem 1rem; }
+  html[data-skin="kyoto"] .outlook-next { padding: 0; }
+  html[data-skin="kyoto"] .outlook-projects { padding: 0.875rem 1.25rem 1rem; }
   html[data-skin="kyoto"] .outlook-stage { grid-area: 1 / 1 / 2 / -1; display: grid; place-items: stretch; padding: 0; background: none; }
   html[data-skin="kyoto"] .city { display: block; }
   .city { container-type: inline-size; position: relative; overflow: hidden; }
@@ -2320,7 +2320,7 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   /* Held still by hand they stop where they are, and go on from there. The button stands at the edge of the picture, where nothing is to be read. */
   html[data-air="still"] :is(.snow, .petal, .pond-flow, .pond-bough, .pond-lens, .cat-part) { animation-play-state: paused; }
   .hold-air { position: absolute; left: 0.75rem; top: 0.75rem; }
-  .city .hold-air { top: auto; bottom: 0.75rem; }
+  .city .hold-air { top: auto; right: 0.75rem; bottom: 0.75rem; left: auto; } /* the street lantern stands on the left */
   .timer-layout > .hold-air { position: sticky; top: 0.75rem; grid-area: 1 / 1 / -1 / 2; align-self: start; justify-self: start; margin: 0.75rem; }
   @media (prefers-reduced-motion: reduce) { html .hold-air, html[data-skin] .air-field { display: none; } } /* nothing falls there, so there is nothing to hold */
   html[data-season="spring"] .city .weather { top: 34%; } /* petals come from the trees and not out of the sky, and stay below the words */
@@ -2393,14 +2393,14 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-clear > i { mask-position: var(--from) 100%; }
   html[data-skin="kyoto"] .outlook[data-many="true"] .avenue-end { scale: 0.8; transform-origin: 50% 100%; }
   @container dash (width < 72rem) {
-    html[data-skin="kyoto"] .card.outlook { --side: 19rem; --view: 26rem; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) var(--side); }
-    .city .k-slip { visibility: hidden; }
+    html[data-skin="kyoto"] .card.outlook { grid-template-columns: minmax(0, 24rem) minmax(16rem, 1fr); }
   }
-  /* The next step in a small window: a street lantern close to us, cut off by the frame, and the words beside it on plain paper. Four flat
+  @container dash (width < 56rem) { .city .k-slip { visibility: hidden; } } /* no room between the headline and the pagoda */
+  /* The next step: a street lantern close to us, cut off by the frame, and the words beside it on plain paper. Four flat
      inks, no glow. The strip grows with a long name, and so does the lantern's post. */
   .street {
     --street-paper: #efc86f; --street-shade: #d39c45; --street-roof: #2a5081; --street-eave: #4b3226; --street-wood: #4b3226; --street-line: #1b1a20; --street-sign: #1b1a20;
-    display: none; position: relative; grid-template-columns: minmax(0, 1fr) auto minmax(0, 13.25rem); align-items: center; column-gap: 1rem; min-height: 5.875rem; padding: 0.6875rem 1.25rem 0.6875rem 7.875rem;
+    display: grid; position: relative; grid-template-columns: minmax(0, 1fr) auto clamp(13.25rem, 22cqw, 20rem); align-items: center; column-gap: 1rem; min-height: 5.875rem; padding: 0.6875rem 1.25rem 0.6875rem 7.875rem;
     border-block: 2px solid var(--street-line);
   }
   .dark .street { --street-paper: #f0c058; --street-shade: #bd8233; --street-roof: #1f3c62; --street-eave: #33241d; --street-wood: #33241d; --street-line: #090d15; --street-sign: #090d15; }
@@ -2429,20 +2429,13 @@ html[data-skin="kyoto"] .timer-stage[data-tone] { --btn: var(--panel); --edge: v
   .street-then { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.5625rem; padding-left: 0.875rem; border-left: 1.5px solid var(--k-key); font-size: var(--text-xs); line-height: 1rem; }
   .street-then > p { padding-top: 0.25rem; }
   .street-then button { display: block; width: 100%; min-height: 1.5rem; padding: 0.25rem 0; text-align: left; }
-  .street-then button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .street-then button:hover > span { text-decoration-thickness: 2px; }
+  .street-then button > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; overflow-wrap: anywhere; }
+  .street-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .street-then .due { margin-right: 0.375rem; } /* in the line and not a block in it, after which Safari adds dots to a name that fits */
+  .street-then button:hover .street-link { text-decoration-thickness: 2px; }
   .street-then button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 
-  /* no room for three: the next step goes between the picture and the table, and the pagoda to the right */
-  @container dash (width < 62rem) {
-    html[data-skin="kyoto"] .card.outlook { --x: calc(100cqw - 17.5rem); grid-template: "head ." minmax(var(--view), auto) "next next" auto "projects projects" auto / minmax(0, 27rem) minmax(16rem, 1fr); }
-    html[data-skin="kyoto"] .outlook-next { align-self: stretch; padding: 0; }
-    html[data-skin="kyoto"] .next-list { display: none; }
-    .street { display: grid; }
-    html[data-skin="kyoto"] .outlook-projects { padding-top: 0.875rem; }
-    .city .hold-air { right: 0.75rem; left: auto; } /* the lantern stands where it was */
-    .city-near { display: none; } /* the river ends here, and it would stand in the water */
-  }
+  @container dash (width < 76rem) { .city-near { display: none; } } /* the river ends here, and it would stand in the water */
   @container dash (width < 52rem) {
     html[data-skin="kyoto"] .outlook-table tbody tr { grid-template: "name now by date" auto "way way way way" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; padding-block: 0.375rem; row-gap: 0.25rem; }
     html[data-skin="kyoto"] .outlook-table thead tr { grid-template: "name now by date" auto / minmax(0, 1fr) 2.75rem 5.25rem 4.5rem; }

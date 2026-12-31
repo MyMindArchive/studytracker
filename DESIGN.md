@@ -168,9 +168,10 @@ data to show: they are the table of contents of that page.
     room: the upper half is sky and far hills, trees and birds keep clear of the words, and the small words are as dark as the large ones.
     Later the picture became 18 percent taller and everything in it grew by as much, because beside the words the city was small.
     That moved things under the words and the buttons, so the weeping cherry became smaller, the geese fly above the share of all work, and the two signs stand clear of the headline.
-    In a narrow window the pagoda moves to the right and the headline stays in the sky. The picture goes above the words only where the two no longer fit side by side.
-  * *In a small window the next step is a street lantern.* The wide picture has room for the list of next tasks. A smaller one put them below everything, where nobody saw them.
-    Now a paper lantern stands at the lower edge of the picture, close to us and cut off by the frame, and beside it one task in large words and one large button. The two after it are small and also start with a click.
+    The pagoda stands in the middle. Where that is too near to the headline it moves to the right, and the headline stays in the sky. The picture goes above the words only where the two no longer fit side by side.
+  * *The next step is a street lantern, in every size of the window.* It was a list of three with three equal buttons, in the sky of a wide window and below everything in a smaller one, where nobody saw it.
+    Now a paper lantern stands at the lower edge of the picture, close to us and cut off by the frame, and beside it one task in large words and one large button. The two after it are small, start with a click, and say so when they are late.
+    For a few hours only small windows had it. The same three tasks then had two designs, and one jumped into the other while the window was pulled wider. So the lantern, the height of the picture and the place of the pagoda now follow one rule in all sizes.
     The lantern says 次, next. While the clock runs it says 今, now, with the time and the way to the timer. When nothing waits it is not lit. In winter snow lies on its roof.
     It has four flat inks and lines, and no glow: the words stand on plain paper, and the only other thing that is strong there is the button.
     The hills of an autumn night have inks of their own, in moonlight: turned down like all the others, their ochre was mud.

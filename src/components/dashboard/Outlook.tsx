@@ -25,6 +25,7 @@ const FLEET = 7;
 export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   const overall = useApp((s) => s.root.pct);
   const nodes = useApp((s) => s.nodes);
+  const skin = useApp((s) => s.settings.skin);
   const wall = useMemo(() => wallOf(nodes), [nodes]);
   const [active, setActive] = useState<string | null>(null);
   const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
@@ -87,12 +88,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         )}
       </div>
       <div className="outlook-next">
-        <div className="next-list">
-          <DoNext />
-        </div>
-        <Worn by="kyoto">
-          <StreetLantern />
-        </Worn>
+        {skin === "kyoto" ? <StreetLantern /> : <DoNext />}
       </div>
     </section>
   );

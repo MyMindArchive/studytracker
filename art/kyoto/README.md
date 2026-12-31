@@ -17,7 +17,7 @@ any of this: it only loads the finished files in `src/assets/kyoto`.
 | `window.cjs`, `window.py` | the timer on a winter night: the round window, in the style of the forge. See below |
 | `catpaint.py`, `catbrush.py` | the cat in every picture of the timer, painted with a brush made of bristles. See below |
 | `weather.cjs` | the snow and the cherry petals that the app lets fall. See below |
-| `lantern.mjs` | the street lantern beside the next task in a small dashboard, as lines and flat colours. See below |
+| `lantern.mjs` | the street lantern beside the next task on the dashboard, as lines and flat colours. See below |
 | `paper.py` | the fibres of the paper, `paper.webp` |
 | `kanji.py` | `kanji.woff2`: Noto Serif JP cut down to the 44 characters on the signs |
 
