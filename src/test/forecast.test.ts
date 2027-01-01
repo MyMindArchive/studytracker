@@ -3,7 +3,7 @@ import type { DbNode, PctHistory, Session } from "../types";
 import { SqlJsDriver } from "../db/sqljs";
 import { migrate } from "../db/migrations";
 import * as repo from "../db/repo";
-import { aboutHours, dayPlan, firstTask, forecast, forecastWhy, studyDaysPerWeek } from "../lib/forecast";
+import { aboutHours, dayPlan, firstTask, forecast, forecastLater, forecastWhy, studyDaysPerWeek } from "../lib/forecast";
 import { computeRollup, rootTotals } from "../lib/rollup";
 import { focusItems } from "../lib/focus";
 import { useApp } from "../store/app";
@@ -253,6 +253,21 @@ describe("a task and the tasks in it", () => {
     expect(w.left("c3")).toBeCloseTo(12);
   });
 
+  it("goes by the chapters of other projects before the exercises of its own", () => {
+    const w = world();
+    w.add("q", null);
+    w.add("qc", "q");
+    for (let i = 0; i < 5; i++) w.done(`q${i}`, "qc", 4);
+    w.add("p", null);
+    w.add("c1", "p");
+    w.done("e1", "c1", 4);
+    w.done("e2", "c1", 4);
+    w.add("e3", "c1");
+    w.add("c2", "p");
+    expect(w.left("c2")).toBeCloseTo(20);
+    expect(w.left("e3")).toBeCloseTo(4);
+  });
+
   it("spreads time logged on the group over what moved in it", () => {
     const w = world();
     w.add("p", null);
@@ -329,6 +344,134 @@ describe("a task and the tasks in it", () => {
     w.add("a", "p", { est_effort: 3 });
     w.add("b", "p");
     expect(w.read().get("p")).toMatchObject({ hoursLeft: 3, unknown: 1 });
+  });
+});
+
+describe("work that is not in the list yet", () => {
+  /** a finished project: so many tasks from the start, and so many that turned up along the way, a day and 4h each */
+  const old = (w: ReturnType<typeof world>, id: string, planned: number, found: number, ago = 100) => {
+    w.add(id, null, { created_at: day(ago + 1) });
+    for (let i = 0; i < planned + found; i++) {
+      const on = ago - i;
+      // what turned up did so a little before its turn
+      w.add(`${id}${i}`, id, { created_at: day(i < planned ? ago + 1 : on + 2, 7) });
+      w.log(`${id}${i}`, 4, on);
+      w.say(`${id}${i}`, 100, on);
+    }
+  };
+  const fresh = (w: ReturnType<typeof world>, tasks = 10, more: Partial<DbNode> = {}) => {
+    w.add("new", null, { created_at: day(3), ...more });
+    for (let i = 0; i < tasks; i++) w.add(`new${i}`, "new", { created_at: day(3) });
+  };
+
+  it("is allowed for as the finished projects grew, and kept apart from the list", () => {
+    const w = world();
+    for (const id of ["a", "b", "c"]) old(w, id, 10, 10, { a: 250, b: 200, c: 150 }[id]);
+    fresh(w);
+    const f = w.read().get("new")!;
+    expect(f.hoursLeft).toBeCloseTo(40);
+    expect(f.laterFrom).toBe(3);
+    expect(f.later).toBeGreaterThan(24);
+    expect(f.later).toBeLessThan(40);
+    // all of it nearer the end
+    for (let i = 0; i < 9; i++) w.say(`new${i}`, 100, 1);
+    expect(w.read().get("new")!.later).toBeLessThan(f.later);
+  });
+
+  it("is nothing where nothing turned up, and unknown before a project is finished", () => {
+    const w = world();
+    old(w, "a", 12, 0);
+    fresh(w);
+    expect(w.read().get("new")).toMatchObject({ later: 0, laterFrom: 1 });
+    const v = world();
+    v.add("p", null);
+    v.done("x", "p", 4);
+    v.add("y", "p");
+    expect(v.read().get("p")).toMatchObject({ later: 0, laterFrom: 0 });
+  });
+
+  it("does not take splitting a chapter for new work", () => {
+    const w = world();
+    w.add("o", null, { created_at: day(120) });
+    for (let c = 0; c < 4; c++) {
+      w.add(`c${c}`, "o", { created_at: day(120) });
+      for (let i = 0; i < 4; i++) {
+        const on = 100 - c * 8 - i;
+        w.add(`c${c}-${i}`, `c${c}`, { created_at: day(100 - c * 8, 7) });
+        w.log(`c${c}-${i}`, 3, on);
+        w.say(`c${c}-${i}`, 100, on);
+      }
+    }
+    fresh(w);
+    expect(w.read().get("new")).toMatchObject({ later: 0, laterFrom: 1 });
+  });
+
+  it("learns nothing from a project that was typed in after it was over", () => {
+    const w = world();
+    w.add("o", null, { created_at: day(20) });
+    for (let i = 0; i < 12; i++) {
+      w.add(`o${i}`, "o", { created_at: day(20, 8 + Math.floor(i / 2)) });
+      w.say(`o${i}`, 100, 20);
+    }
+    fresh(w);
+    expect(w.read().get("new")!.laterFrom).toBe(0);
+  });
+
+  it("does not take a task for found that was worked on before it was written down", () => {
+    const w = world();
+    w.add("o", null, { created_at: day(120) });
+    for (let i = 0; i < 12; i++) {
+      w.add(`o${i}`, "o", { created_at: day(i < 6 ? 120 : 60) });
+      w.log(`o${i}`, 3, 119);
+      w.say(`o${i}`, 100, 60 - i);
+    }
+    fresh(w);
+    expect(w.read().get("new")!.later).toBe(0);
+  });
+
+  it("counts in the plan of the day, in the Focus order and in the words, by the deadline of the project", () => {
+    const w = world();
+    for (const id of ["a", "b", "c"]) old(w, id, 10, 10, { a: 250, b: 200, c: 150 }[id]);
+    fresh(w, 10, { deadline: "2026-10-30" });
+    const f = w.read();
+    const rollup = computeRollup([...w.nodes]);
+    const plan = dayPlan({ nodes: w.nodes, rollup, sessions: w.sessions, forecast: f, dailyTargetHours: 4, now: NOW });
+    expect(plan.later).toBeCloseTo(f.get("new")!.later);
+    expect(plan.stops[0].work).toBeCloseTo(40 + plan.later);
+    expect(plan.stops[0].later).toBeCloseTo(plan.later);
+    expect(focusItems({ nodes: w.nodes, rollup, dailyTargetHours: 4, today: NOW, forecast: f })[0].workHours).toBeCloseTo(40 + plan.later);
+    expect(forecastLater(plan.later, plan.laterFrom)).toContain("3 finished projects");
+    // finished means finished
+    for (let i = 0; i < 10; i++) w.say(`new${i}`, 100, 0, 10);
+    expect(w.read().get("new")!.later).toBe(0);
+  });
+
+  it("stays a sane number in any order of the rows, whatever the lists looked like", () => {
+    let seed = Number(process.env.SEED ?? 1) * 7919;
+    const r = (n: number) => (seed = (seed * 16807) % 2147483647) % n;
+    const mix = <T,>(list: T[]) => list.map((x) => [r(1e6), x] as const).sort((x, y) => x[0] - y[0]).map(([, x]) => x);
+    for (let t = 0; t < 60; t++) {
+      const w = world();
+      for (let p = 0; p < 4; p++) {
+        w.add(`p${p}`, null, { created_at: day(r(200)) });
+        const ids = [`p${p}`];
+        for (let i = 0; i < 4 + r(14); i++) {
+          const parent = ids[r(Math.min(4, ids.length))];
+          const id = `p${p}-${i}`;
+          w.add(id, parent, { created_at: day(r(200), r(24)) });
+          ids.push(id);
+          if (r(3)) w.log(id, 0.1 + r(50) / 10, r(200), r(24));
+          if (p < 3 || r(2)) w.say(id, p < 3 && r(20) ? 100 : r(101), r(200), r(24));
+        }
+      }
+      const a = w.read();
+      const b = forecast({ nodes: mix(w.nodes), sessions: mix(w.sessions), history: mix(w.history), estimatesSince: "" });
+      for (const [id, f] of a) {
+        expect(f.later).toBeGreaterThanOrEqual(0);
+        expect(Number.isFinite(f.later)).toBe(true);
+        expect(b.get(id)!.later).toBeCloseTo(f.later, 6);
+      }
+    }
   });
 });
 

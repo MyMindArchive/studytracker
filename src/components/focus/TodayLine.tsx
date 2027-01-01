@@ -4,7 +4,7 @@ import { Play } from "lucide-react";
 import { useApp } from "../../store/app";
 import { useTimer } from "../../store/timer";
 import { useNext } from "../ui/useNext";
-import { aboutHours, dayPlan, firstTask, forecastWhy, type DayPlan } from "../../lib/forecast";
+import { aboutHours, dayPlan, firstTask, forecastLater, forecastWhy, type DayPlan } from "../../lib/forecast";
 import { fmtDate } from "../../lib/time";
 import { cn } from "../../lib/cn";
 
@@ -43,7 +43,7 @@ export function TodayLine({ className, start = false }: { className?: string; /*
       )}
       {short ? (
         <p className="text-warn">
-          {plan.unknown > 0 ? "At least" : "About"} {aboutHours(short.hours)} more work than fits by {dateOf(short.days)}, with {short.most.name} the largest part. Drop something, move a date or add hours.
+          {plan.unknown > 0 ? "At least" : "About"} {aboutHours(short.hours)} more work than fits by {dateOf(short.days)}{short.later > 0 && `, counting ${aboutHours(short.later)} that may still turn up`}, with {short.most.name} the largest part. Drop something, move a date or add hours.
         </p>
       ) : (
         plan.stops.length > 0 && <p className="text-muted">{paceOf(plan)}</p>
@@ -75,7 +75,7 @@ export function TodayLine({ className, start = false }: { className?: string; /*
           )}
           <p>
             {target > 0 && `Time is your daily target of ${target}h on ${plan.studyDays === 7 ? "every day" : `${plan.studyDays} days a week`}. `}
-            Work is learned from the hours your finished tasks took.
+            Work is learned from the hours your finished tasks took. {plan.stops.length > 0 && forecastLater(plan.later, plan.laterFrom)}
             {plan.unknown > 0 && ` ${plan.unknown} ${plan.unknown === 1 ? "task with a deadline has" : "tasks with a deadline have"} no forecast yet.`}
           </p>
         </details>

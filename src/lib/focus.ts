@@ -1,7 +1,7 @@
 import type { DbNode, Priority } from "../types";
 import { priorityOfRank } from "../types";
 import { childrenOf, hoursPerUnit, type NodeRollup } from "./rollup";
-import type { NodeForecast } from "./forecast";
+import { allLeft, type NodeForecast } from "./forecast";
 import { daysUntil } from "./treeSort";
 
 /**
@@ -134,7 +134,7 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
     const factor = hoursPerUnit(subject);
     const learned = ctx.forecast?.get(n.id);
     const estimated = r && r.estTotal > 0 && factor !== null ? r.leftTotal * factor : null;
-    const remainingHours = ctx.forecast ? (learned?.hoursLeft ?? null) : estimated;
+    const remainingHours = ctx.forecast ? allLeft(learned) : estimated;
     const workHours = remainingHours ?? 0;
     const workDays = workHours / (ctx.dailyTargetHours > 0 ? ctx.dailyTargetHours : 4);
     const spare = spareDays(days, workDays);

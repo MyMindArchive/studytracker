@@ -9,7 +9,7 @@ import { RangeSlider } from "../ui/RangeSlider";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
-import { aboutHours, forecastWhy } from "../../lib/forecast";
+import { aboutHours, forecastLater, forecastWhy } from "../../lib/forecast";
 import { subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { creditedSessions, nodeWeeks, type NodeWeek } from "../../lib/stats";
 import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
@@ -168,12 +168,12 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         )}
         {left && roll.pct < 100 && (
           <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-            {left.hoursLeft === null ? "No forecast yet" : `${left.unknown > 0 ? "At least" : "About"} ${aboutHours(left.hoursLeft)} left`}
+            {left.hoursLeft === null ? "No forecast yet" : `${left.unknown > 0 ? "At least" : "About"} ${aboutHours(left.hoursLeft)} left${left.later > 0 ? `, and ${aboutHours(left.later)} that may turn up` : ""}`}
             <InfoTip
               text={
                 isLeaf || left.hoursLeft === null
                   ? forecastWhy(left)
-                  : `The forecasts of its open tasks added up.${left.unknown > 0 ? ` ${left.unknown} of them ${left.unknown === 1 ? "has" : "have"} none yet.` : ""}`
+                  : `The forecasts of its open tasks added up.${left.unknown > 0 ? ` ${left.unknown} of them ${left.unknown === 1 ? "has" : "have"} none yet.` : ""}${isSubject ? ` ${forecastLater(left.later, left.laterFrom)}` : ""}`
               }
             />
           </p>

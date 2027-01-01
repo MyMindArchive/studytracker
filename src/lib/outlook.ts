@@ -72,6 +72,8 @@ export interface BehindRow {
   why: string;
   /** hours in its open tasks; null when none has a forecast */
   hoursLeft: number | null;
+  /** hours that usually still turn up in it */
+  later: number;
   /** its open tasks, the one with the most work left first; empty when the project has no tasks */
   open: { name: string; hoursLeft: number | null }[];
 }
@@ -102,6 +104,7 @@ export function behindProjects(velocity: VelocityRow[], nodes: DbNode[], now = n
         color: v.color,
         why: v.outlook!.verdict === "overdue" && project.deadline ? relativeDue(project.deadline, now).label : `${short} ${short === 1 ? "point" : "points"} short by the deadline`,
         hoursLeft: known.length > 0 ? known.reduce((a, h) => a + h, 0) : null,
+        later: forecast?.get(project.id)?.later ?? 0,
         open: open.filter((t) => t.id !== project.id).map(({ name, hoursLeft }) => ({ name, hoursLeft })),
       };
     });

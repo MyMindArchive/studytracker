@@ -159,6 +159,8 @@ rollup.ts   computeRollup(nodes, defaultMode) -> Map<id, NodeRollup>; the three 
 forecast.ts hours left, learned from what finished work took: forecast (per node; a parent is the sum of its leaves),
             dayPlan (all projects against the same hours, date by date), firstTask, studyDaysPerWeek, isFilledIn
             (an estimate of 1 from before settings.estimates_since). Worked out once per reload in the store (useApp.forecast)
+growth.ts   laterWork: hours that usually still turn up in an open project, from how the lists of finished ones grew.
+            forecast adds them to the project as `later`; allLeft is both together
 stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             plannedVsActual, velocity (+weeks-to-100 forecast, and DeadlineOutlook: the
             pace needed from today, where today's pace lands on the deadline, and the

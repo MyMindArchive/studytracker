@@ -23,10 +23,10 @@ function times(ratio: number): string {
 }
 
 /** The whole tree in a line. `left` is the forecast of all projects together. */
-export function treeFinding(root: RootTotals, loggedHours: number, left: { hours: number; unknown: number } | null = null): string {
+export function treeFinding(root: RootTotals, loggedHours: number, left: { hours: number; unknown: number; later?: number } | null = null): string {
   if (root.subjectCount === 0) return "no projects yet";
   const parts = [`${Math.round(root.pct)}% done`, `${shortHours(loggedHours)} logged`];
-  if (left && left.hours > 0) parts.push(`${left.unknown > 0 ? "at least" : "about"} ${aboutHours(left.hours)} left`);
+  if (left && left.hours > 0) parts.push(`${left.unknown > 0 ? "at least" : "about"} ${aboutHours(left.hours)} left${left.later ? ` and ${aboutHours(left.later)} that may turn up` : ""}`);
   return parts.join(", ");
 }
 
@@ -65,11 +65,12 @@ export function attentionFinding(rows: AgingRow[], behind = 0): string {
 }
 
 /** What is left in a project that is behind: "12.9h of work left: Paper 9h, Problem set 3.9h". */
-export function leftFinding({ hoursLeft, open }: Pick<BehindRow, "hoursLeft" | "open">, named = 2): string {
+export function leftFinding({ hoursLeft, open, later }: Pick<BehindRow, "hoursLeft" | "open"> & { later?: number }, named = 2): string {
   const tasks = open.slice(0, named).map((t) => (t.hoursLeft === null ? t.name : `${t.name} ${shortHours(t.hoursLeft)}`));
   if (open.length > named) tasks.push(`${open.length - named} more`);
   const lead = hoursLeft === null ? "Still open" : `${shortHours(hoursLeft)} of work left`;
-  return tasks.length > 0 ? `${lead}: ${tasks.join(", ")}` : lead;
+  const more = later ? `. About ${aboutHours(later)} more may turn up` : "";
+  return (tasks.length > 0 ? `${lead}: ${tasks.join(", ")}` : lead) + more;
 }
 
 export function paceFinding(rows: VelocityRow[]): string {

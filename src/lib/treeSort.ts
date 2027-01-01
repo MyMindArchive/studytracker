@@ -1,5 +1,5 @@
 import type { DbNode } from "../types";
-import type { NodeForecast } from "./forecast";
+import { allLeft, type NodeForecast } from "./forecast";
 import type { NodeRollup } from "./rollup";
 import { differenceInCalendarDays, parseISO, startOfDay } from "date-fns";
 
@@ -94,7 +94,7 @@ export interface SortContext {
   forecast?: ReadonlyMap<string, NodeForecast>;
 }
 
-const leftOf = (n: DbNode, ctx: SortContext): number => (ctx.forecast ? (ctx.forecast.get(n.id)?.hoursLeft ?? 0) : (ctx.rollup.get(n.id)?.leftTotal ?? 0));
+const leftOf = (n: DbNode, ctx: SortContext): number => (ctx.forecast ? (allLeft(ctx.forecast.get(n.id)) ?? 0) : (ctx.rollup.get(n.id)?.leftTotal ?? 0));
 
 /** Days from today until an ISO date (negative when overdue). */
 export function daysUntil(isoDate: string, today: Date): number {
