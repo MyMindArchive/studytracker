@@ -9,6 +9,7 @@ import { NodeDetail } from "./NodeDetail";
 import { Modal } from "../ui/Modal";
 import { EmptyFigure } from "../ui/EmptyFigure";
 import { treeFinding } from "../../lib/findings";
+import { leftIn } from "../../lib/forecast";
 import { ViewHeader } from "../layout/ViewHeader";
 import { creditedSessions } from "../../lib/stats";
 import { ROLLUP_LABEL } from "../../lib/rollup";
@@ -59,6 +60,7 @@ export function TreeView() {
   const sessions = useApp((s) => s.sessions);
   const root = useApp((s) => s.root);
   const rollup = useApp((s) => s.rollup);
+  const forecast = useApp((s) => s.forecast);
   const expanded = useApp((s) => s.expanded);
   const subjectFilter = useApp((s) => s.subjectFilter);
   const setSubjectFilter = useApp((s) => s.setSubjectFilter);
@@ -78,7 +80,7 @@ export function TreeView() {
   const todayMs = startOfDay(new Date()).getTime();
 
   const rows = useMemo(() => {
-    const ctx = { rollup, deadlines, priorities, today: new Date(todayMs) };
+    const ctx = { rollup, deadlines, priorities, today: new Date(todayMs), forecast };
     const out: Omit<FlatRow, "track">[] = [];
     const walk = (parent: string | null) => {
       for (const n of sortSiblings(kids.get(parent) ?? [], treeSort, ctx)) {
@@ -92,7 +94,7 @@ export function TreeView() {
     walk(null);
     const tracks = tracksOf(out.map((r) => r.node.depth));
     return out.map((r, i) => ({ ...r, track: tracks[i] }));
-  }, [kids, expanded, subjectFilter, treeSort, rollup, deadlines, priorities, todayMs]);
+  }, [kids, expanded, subjectFilter, treeSort, rollup, deadlines, priorities, todayMs, forecast]);
 
   /**
    * Weight only means something to a child whose parent rolls up by weight, so
@@ -108,7 +110,7 @@ export function TreeView() {
   // the plan above the list: the way leads to the open task, or else to the next one
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const wings = useMemo(() => floorPlan(nodes, rollup).filter((w) => !subjectFilter || w.id === subjectFilter), [nodes, rollup, subjectFilter]);
-  const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs) }, 1)[0]?.node.id ?? null, [nodes, rollup, dailyTarget, todayMs]);
+  const next = useMemo(() => upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs), forecast }, 1)[0]?.node.id ?? null, [nodes, rollup, dailyTarget, forecast, todayMs]);
   const openRoom = useMemo(() => roomOf(selectedNodeId, nodes), [selectedNodeId, nodes]);
   const nextRoom = useMemo(() => roomOf(next, nodes), [next, nodes]);
   /** to the row of `id`, or to what is in it, if it is to be unfolded */
@@ -212,7 +214,7 @@ export function TreeView() {
 
   return (
     <div className="flex h-full flex-col">
-      <ViewHeader title="Tree" finding={treeFinding(root, totalHours)} hint={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`}>
+      <ViewHeader title="Tree" finding={treeFinding(root, totalHours, leftIn(subjects.flatMap((s) => forecast.get(s.id) ?? [])))} hint={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`}>
         <label className="flex items-center gap-1 text-xs text-muted" title={sortOption.hint}>
           <ArrowUpDown size={14} className={cn(!manual && "text-fg")} aria-hidden />
           <select className={cn("input", !manual && "font-medium")} value={treeSort} onChange={(e) => setTreeSort(e.target.value as typeof treeSort)} aria-label="Sort tree">

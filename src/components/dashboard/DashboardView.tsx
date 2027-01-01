@@ -62,6 +62,8 @@ export function DashboardView() {
   const history = useApp((s) => s.history);
   const statusHistory = useApp((s) => s.statusHistory);
   const rollup = useApp((s) => s.rollup);
+  const forecast = useApp((s) => s.forecast);
+  const estimatesSince = useApp((s) => s.settings.estimates_since);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const periodDays = useApp((s) => s.settings.pace_period_days);
   const select = useApp((s) => s.select);
@@ -82,8 +84,8 @@ export function DashboardView() {
   const vel = useMemo(() => byOutlook(velocity(nodes, history, sessions, now, undefined, undefined, periodDays)), [nodes, history, sessions, periodDays]); // eslint-disable-line react-hooks/exhaustive-deps
   const stats = useMemo(() => sessionStats(sessions, now), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
-  const behindNow = useMemo(() => behindProjects(vel, nodes, now), [vel, nodes]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bias = useMemo(() => estimateBias(nodes, sessions), [nodes, sessions]);
+  const behindNow = useMemo(() => behindProjects(vel, nodes, now, forecast), [vel, nodes, forecast]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bias = useMemo(() => estimateBias(nodes, sessions, estimatesSince), [nodes, sessions, estimatesSince]);
   const rework = useMemo(() => reworkRate(nodes, history), [nodes, history]);
 
   const finished = useMemo(() => finishedWorks(nodes, rollup, history, sessions), [nodes, rollup, history, sessions]);

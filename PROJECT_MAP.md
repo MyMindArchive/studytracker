@@ -156,6 +156,9 @@ same.ts                    keepSame: rows read again keep their old objects when
                            so a write redraws only what it touched. The store uses it on every reload
 rollup.ts   computeRollup(nodes, defaultMode) -> Map<id, NodeRollup>; the three rules
             equal | weight | effort; rootTotals, statusFor, hoursPerUnit, subjectIndex
+forecast.ts hours left, learned from what finished work took: forecast (per node; a parent is the sum of its leaves),
+            dayPlan (all projects against the same hours, date by date), firstTask, studyDaysPerWeek, isFilledIn
+            (an estimate of 1 from before settings.estimates_since). Worked out once per reload in the store (useApp.forecast)
 stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             plannedVsActual, velocity (+weeks-to-100 forecast, and DeadlineOutlook: the
             pace needed from today, where today's pace lands on the deadline, and the
@@ -280,6 +283,7 @@ tree/NodeDetail.tsx        right panel: name, status with its Blocked? form, fie
 focus/FocusView.tsx        flat list from lib/focus (Combined | Priority | Deadline, kept in
                            localStorage studytracker.focus_sort), project column opens the
                            branch above the task, leaf slider, own details pane/drawer
+focus/TodayLine.tsx        what to do today, for how long and whether it all fits; also on the idle timer
 timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up next on the right, and
                            in every skin of today a large picture to the left of both;
                            single/cycle controls, presets, the count-up's goal (Goal, GoalPicker);
@@ -290,7 +294,7 @@ timer/TimerView.tsx        dial and Start on the left, mode/duration/task/Up nex
                            data: URL) + overlay; data-tone="dark" re-points colour tokens
 timer/Dial.tsx             draggable SVG dial for the duration
 timer/useToday.ts          today against the daily target with the running clock in it: menu and dial
-timer/CheckIn.tsx          card after a tagged run: how far is the task now, plus a note
+timer/CheckIn.tsx          card after a tagged run: how far is the task now (one tap), plus a note
                            (rendered in Toasts, held in useTimer.checkIn)
 inbox/InboxView.tsx        untagged sessions; ticking some turns the table head into the bulk assign
 inbox/Days.tsx             Inbox in the Paris skin: the days with something to sort on one axis of hours, and the question about
@@ -358,6 +362,7 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            database untouched)
 track.test.ts              the lines beside the tree: branches, ends, and lines that pass by
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
+forecast.test.ts           hours left: history, skipped updates, estimates, groups, the plan of the day; random data (SEED=5 for more)
 timer.test.ts              the count-up's goal: rings once, keeps running, is remembered; one beat a second
 chart.test.ts              the bars of the study chart, a skin's pictures, dates
 walk.test.ts               the rooms of the Louvre skin: areas on the plan, steps on the stairs and lines that never cross, which painting a

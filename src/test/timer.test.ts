@@ -253,6 +253,20 @@ describe("the task on an idle timer", () => {
     expect(timer().nodeId).toBe(second);
   });
 
+  it("is a task to sit down to, not the group it is in, and makes room once it is finished", async () => {
+    const app = useApp.getState;
+    const a = (await app().addChild(first)).id;
+    const b = (await app().addChild(first)).id;
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(a);
+    await app().setPct(a, 50);
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(a);
+    await app().setPct(a, 100);
+    timer().suggestTask();
+    expect(timer().nodeId).toBe(b);
+  });
+
   it("stays untagged when that was picked by hand", () => {
     timer().setNode(null);
     timer().suggestTask();

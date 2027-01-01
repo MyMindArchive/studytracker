@@ -10,7 +10,8 @@ import { cn } from "../../lib/cn";
 import { Dial } from "./Dial";
 import { subjectIndex } from "../../lib/rollup";
 import { dataUrlToObjectUrl } from "../../lib/media";
-import { upNext } from "../../lib/focus";
+import { useNext } from "../ui/useNext";
+import { TodayLine } from "../focus/TodayLine";
 import { relativeDue } from "../../lib/time";
 import { PriorityChip } from "../tree/TreeRow";
 import { wallOf } from "../../lib/paintings";
@@ -331,6 +332,7 @@ export function TimerView() {
                 <NodePicker id="timer-task" value={t.nodeId} onChange={t.setNode} emptyLabel="Untagged (goes to the inbox)" className="input w-full" upNextFirst />
               </div>
 
+              {idle && <TodayLine />}
               {idle && <UpNext selected={t.nodeId} onPick={t.setNode} />}
             </div>
           </div>
@@ -427,11 +429,16 @@ function TagPrompt() {
 
 /** The top of the Focus order, one click from being the next block's task. */
 function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: string) => void }) {
-  const nodes = useApp((s) => s.nodes);
-  const rollup = useApp((s) => s.rollup);
-  const dailyTarget = useApp((s) => s.settings.daily_target_hours);
   const setView = useApp((s) => s.setView);
-  const items = useMemo(() => upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date() }), [nodes, rollup, dailyTarget]);
+  const items = useNext(5);
+  const nodes = useApp((s) => s.nodes);
+  /** the task the timer carries and everything it is in */
+  const carried = useMemo(() => {
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const ids = new Set<string>();
+    for (let id = selected; id && !ids.has(id); id = byId.get(id)?.parent_id ?? null) ids.add(id);
+    return ids;
+  }, [nodes, selected]);
   if (items.length === 0) return null;
   return (
     <div className="card w-full p-2">
@@ -443,7 +450,7 @@ function UpNext({ selected, onPick }: { selected: string | null; onPick: (id: st
       </div>
       {items.map((i) => {
         const due = i.deadline ? relativeDue(i.deadline) : null;
-        const active = selected === i.node.id;
+        const active = carried.has(i.node.id);
         return (
           <button
             key={i.node.id}

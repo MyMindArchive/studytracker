@@ -1,4 +1,5 @@
 import type { DbNode } from "../types";
+import type { NodeForecast } from "./forecast";
 import { childrenOf, hoursPerUnit } from "./rollup";
 import type { VelocityRow } from "./stats";
 import { relativeDue } from "./time";
@@ -69,14 +70,14 @@ export interface BehindRow {
   color: string | null;
   /** "2d overdue", or how much is missing at the deadline: "33 points short by the deadline" */
   why: string;
-  /** hours in its open tasks; null when none has an estimate that converts to hours */
+  /** hours in its open tasks; null when none has a forecast */
   hoursLeft: number | null;
   /** its open tasks, the one with the most work left first; empty when the project has no tasks */
   open: { name: string; hoursLeft: number | null }[];
 }
 
 /** The projects the headline counts as behind, worst first, with the work that is left in them. */
-export function behindProjects(velocity: VelocityRow[], nodes: DbNode[], now = new Date()): BehindRow[] {
+export function behindProjects(velocity: VelocityRow[], nodes: DbNode[], now = new Date(), forecast?: ReadonlyMap<string, NodeForecast>): BehindRow[] {
   const kids = childrenOf(nodes);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const leavesOf = (n: DbNode): DbNode[] => {
@@ -91,7 +92,7 @@ export function behindProjects(velocity: VelocityRow[], nodes: DbNode[], now = n
       const unit = hoursPerUnit(project);
       const open = leavesOf(project)
         .filter((n) => n.pct_complete < 100)
-        .map((n) => ({ id: n.id, name: n.name, hoursLeft: unit === null || n.est_effort === null ? null : n.est_effort * unit * (1 - n.pct_complete / 100) }))
+        .map((n) => ({ id: n.id, name: n.name, hoursLeft: forecast ? (forecast.get(n.id)?.hoursLeft ?? null) : unit === null || n.est_effort === null ? null : n.est_effort * unit * (1 - n.pct_complete / 100) }))
         .sort((a, b) => (b.hoursLeft ?? -1) - (a.hoursLeft ?? -1));
       const known = open.flatMap((t) => t.hoursLeft ?? []);
       const short = Math.max(1, 100 - Math.round(v.outlook!.projectedPct));

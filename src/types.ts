@@ -250,6 +250,8 @@ export interface Settings {
   rollup_mode: RollupMode;
   /** days in one pace period on the dashboard */
   pace_period_days: PacePeriodDays;
+  /** when new tasks stopped starting with an estimate of 1: an older 1 was filled in by the app; "" until it is noted */
+  estimates_since: string;
   /** focus screen backdrop; null = plain panel */
   timer_background: MediaAsset | null;
   /** translucent wash over the backdrop, 0..0.9 */
@@ -284,6 +286,7 @@ export const DEFAULT_SETTINGS: Settings = {
   csv_mirror: true,
   rollup_mode: "equal",
   pace_period_days: 3,
+  estimates_since: "",
   timer_background: null,
   timer_overlay: 0.45,
   timer_overlay_tone: "dark",

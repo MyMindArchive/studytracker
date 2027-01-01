@@ -10,6 +10,8 @@ export interface NodeRollup {
   estTotal: number;
   /** completed effort implied by pct: estTotal * pct / 100 */
   doneTotal: number;
+  /** estimated effort still open, added up from the leaves: the percent of a group may count a small task like a large one */
+  leftTotal: number;
   isLeaf: boolean;
   status: Status;
   leafCount: number;
@@ -73,7 +75,7 @@ export function computeRollup(nodes: DbNode[], defaultMode: RollupMode = DEFAULT
       const est = n.est_effort ?? 0;
       const pct = clampPct(n.pct_complete);
       const done = (est * pct) / 100;
-      out.set(n.id, { pct, estTotal: est, doneTotal: done, isLeaf: true, status: statusFor(pct), leafCount: 1, mode });
+      out.set(n.id, { pct, estTotal: est, doneTotal: done, leftTotal: Math.max(0, est - done), isLeaf: true, status: statusFor(pct), leafCount: 1, mode });
       return { pct, est, effortDone: done, leafPctSum: pct, leafCount: 1 };
     }
     let est = 0,
@@ -100,7 +102,7 @@ export function computeRollup(nodes: DbNode[], defaultMode: RollupMode = DEFAULT
     else if (mode === "weight") pct = wSum > 0 ? wPct / wSum : meanOfChildren;
     else pct = meanOfChildren;
     pct = clampPct(pct);
-    out.set(n.id, { pct, estTotal: est, doneTotal: (est * pct) / 100, isLeaf: false, status: statusFor(pct), leafCount, mode });
+    out.set(n.id, { pct, estTotal: est, doneTotal: (est * pct) / 100, leftTotal: Math.max(0, est - effortDone), isLeaf: false, status: statusFor(pct), leafCount, mode });
     return { pct, est, effortDone, leafPctSum, leafCount };
   };
 
@@ -163,6 +165,7 @@ export function rootTotals(nodes: DbNode[], roll: Map<string, NodeRollup>): Root
   if (allConvertible) {
     let est = 0,
       done = 0,
+      left = 0,
       estimated = 0,
       unestimatedPct = 0;
     for (const s of subjects) {
@@ -170,6 +173,7 @@ export function rootTotals(nodes: DbNode[], roll: Map<string, NodeRollup>): Root
       const f = hoursPerUnit(s)!;
       est += r.estTotal * f;
       done += r.doneTotal * f;
+      left += r.leftTotal * f;
       if (r.estTotal > 0) estimated++;
       else unestimatedPct += r.pct;
     }
@@ -178,7 +182,7 @@ export function rootTotals(nodes: DbNode[], roll: Map<string, NodeRollup>): Root
     return {
       pct: clampPct(((done + (average * unestimatedPct) / 100) / weight) * 100),
       estHours: est,
-      remainingHours: Math.max(0, est - done),
+      remainingHours: left,
       subjectCount: subjects.length,
     };
   }

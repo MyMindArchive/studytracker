@@ -1,4 +1,5 @@
 import type { AgingFlag, AgingRow, BiasRow, PlannedActualRow, SessionStats, SubjectWeek, VelocityRow } from "./stats";
+import { aboutHours } from "./forecast";
 import type { BehindRow } from "./outlook";
 import { ownDeadline } from "./pace";
 import type { RootTotals } from "./rollup";
@@ -21,11 +22,11 @@ function times(ratio: number): string {
   return ratio >= 20 ? "over 20" : ratio >= 3 ? ratio.toFixed(0) : ratio.toFixed(1);
 }
 
-/** The whole tree in a line. Hours are only added up when every project counts in something that converts to them. */
-export function treeFinding(root: RootTotals, loggedHours: number): string {
+/** The whole tree in a line. `left` is the forecast of all projects together. */
+export function treeFinding(root: RootTotals, loggedHours: number, left: { hours: number; unknown: number } | null = null): string {
   if (root.subjectCount === 0) return "no projects yet";
   const parts = [`${Math.round(root.pct)}% done`, `${shortHours(loggedHours)} logged`];
-  if (root.estHours !== null) parts.push(`${shortHours(root.remainingHours ?? 0)} of ${shortHours(root.estHours)} left`);
+  if (left && left.hours > 0) parts.push(`${left.unknown > 0 ? "at least" : "about"} ${aboutHours(left.hours)} left`);
   return parts.join(", ");
 }
 

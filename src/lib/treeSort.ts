@@ -1,4 +1,5 @@
 import type { DbNode } from "../types";
+import type { NodeForecast } from "./forecast";
 import type { NodeRollup } from "./rollup";
 import { differenceInCalendarDays, parseISO, startOfDay } from "date-fns";
 
@@ -89,7 +90,11 @@ export interface SortContext {
   deadlines: Map<string, EffectiveDeadline>;
   priorities: Map<string, EffectivePriority>;
   today: Date;
+  /** hours left per node (see forecast.ts); without it the estimates count */
+  forecast?: ReadonlyMap<string, NodeForecast>;
 }
+
+const leftOf = (n: DbNode, ctx: SortContext): number => (ctx.forecast ? (ctx.forecast.get(n.id)?.hoursLeft ?? 0) : (ctx.rollup.get(n.id)?.leftTotal ?? 0));
 
 /** Days from today until an ISO date (negative when overdue). */
 export function daysUntil(isoDate: string, today: Date): number {
@@ -105,10 +110,9 @@ export function daysUntil(isoDate: string, today: Date): number {
  * hand, which is `nodes.priority` and its own sort key.
  */
 export function urgencyScore(n: DbNode, ctx: SortContext): number {
-  const r = ctx.rollup.get(n.id);
   const dl = ctx.deadlines.get(n.id);
-  if (!r || !dl) return 0;
-  const remaining = Math.max(0, r.estTotal - r.doneTotal);
+  if (!dl) return 0;
+  const remaining = leftOf(n, ctx);
   if (remaining <= 0) return 0;
   const days = Math.max(1, daysUntil(dl.date, ctx.today) + 1);
   return remaining / days;
@@ -119,10 +123,6 @@ export function sortSiblings(siblings: DbNode[], key: TreeSortKey, ctx: SortCont
   if (key === "manual") return siblings;
   const withIndex = siblings.map((n, i) => ({ n, i }));
   const pct = (n: DbNode) => ctx.rollup.get(n.id)?.pct ?? 0;
-  const remaining = (n: DbNode) => {
-    const r = ctx.rollup.get(n.id);
-    return r ? Math.max(0, r.estTotal - r.doneTotal) : 0;
-  };
   const due = (n: DbNode) => ctx.deadlines.get(n.id)?.date ?? null;
   const done = (n: DbNode) => pct(n) >= 100;
   const rank = (n: DbNode) => ctx.priorities.get(n.id)?.rank ?? null;
@@ -159,7 +159,7 @@ export function sortSiblings(siblings: DbNode[], key: TreeSortKey, ctx: SortCont
       case "progress":
         return pct(a) - pct(b);
       case "remaining":
-        return remaining(b) - remaining(a);
+        return leftOf(b, ctx) - leftOf(a, ctx);
       case "name":
         return a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
       default:

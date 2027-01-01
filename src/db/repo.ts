@@ -325,7 +325,8 @@ export async function moveNode(
   });
 }
 
-export async function duplicateNode(db: SqlDriver, id: string): Promise<string> {
+/** `blank`: which tasks the copy gives no estimate, because theirs was never one. */
+export async function duplicateNode(db: SqlDriver, id: string, blank: (n: DbNode) => boolean = () => false): Promise<string> {
   const snap = await snapshotSubtree(db, id);
   const idMap = new Map<string, string>();
   for (const n of snap.nodes) idMap.set(n.id, uid());
@@ -343,6 +344,7 @@ export async function duplicateNode(db: SqlDriver, id: string): Promise<string> 
           parent_id: isRoot ? n.parent_id : idMap.get(n.parent_id!)!,
           name: isRoot ? `${n.name} (copy)` : n.name,
           sort_order: isRoot ? sort : n.sort_order,
+          est_effort: blank(n) ? null : n.est_effort,
           // a copy is work not yet begun, so it is not waiting on anything either
           pct_complete: 0,
           status: null,
@@ -590,6 +592,7 @@ export function sanitizeSettings(raw: Record<string, unknown>): Settings {
     csv_mirror: typeof raw.csv_mirror === "boolean" ? raw.csv_mirror : d.csv_mirror,
     rollup_mode: oneOf(raw.rollup_mode, ROLLUP_MODES, d.rollup_mode),
     pace_period_days: (PACE_PERIODS as readonly unknown[]).includes(raw.pace_period_days) ? (raw.pace_period_days as Settings["pace_period_days"]) : d.pace_period_days,
+    estimates_since: typeof raw.estimates_since === "string" && Number.isFinite(Date.parse(raw.estimates_since)) ? raw.estimates_since : d.estimates_since,
     timer_background: isMedia(raw.timer_background) ? raw.timer_background : null,
     timer_overlay: Math.min(0.9, finiteOr(raw.timer_overlay, d.timer_overlay)),
     timer_overlay_tone: oneOf(raw.timer_overlay_tone, ["dark", "light"] as const, d.timer_overlay_tone),
