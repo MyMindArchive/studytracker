@@ -14,12 +14,13 @@ import { cn } from "../../lib/cn";
  */
 export function TodayLine({ className, start = false }: { className?: string; /** with a button that starts the timer on it */ start?: boolean }) {
   const nodes = useApp((s) => s.nodes);
+  const rollup = useApp((s) => s.rollup);
   const sessions = useApp((s) => s.sessions);
   const forecast = useApp((s) => s.forecast);
   const target = useApp((s) => s.settings.daily_target_hours);
   const [top] = useNext(1);
   const today = startOfDay(new Date()).getTime();
-  const plan = useMemo(() => dayPlan({ nodes, sessions, forecast, dailyTargetHours: target, now: new Date() }), [nodes, sessions, forecast, target, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => dayPlan({ nodes, rollup, sessions, forecast, dailyTargetHours: target, now: new Date() }), [nodes, rollup, sessions, forecast, target, today]); // eslint-disable-line react-hooks/exhaustive-deps
   const task = useMemo(() => (top ? firstTask(top.node.id, nodes, forecast) : null), [top, nodes, forecast]);
   const f = task && forecast.get(task.id);
   if (!task && plan.stops.length === 0) return null;
@@ -42,7 +43,7 @@ export function TodayLine({ className, start = false }: { className?: string; /*
       )}
       {short ? (
         <p className="text-warn">
-          {plan.unknown > 0 ? "At least" : "About"} {aboutHours(short.hours)} more work than fits by {dateOf(short.days)}, most of it {short.node.name}. Drop something, move a date or add hours.
+          {plan.unknown > 0 ? "At least" : "About"} {aboutHours(short.hours)} more work than fits by {dateOf(short.days)}, with {short.most.name} the largest part. Drop something, move a date or add hours.
         </p>
       ) : (
         plan.stops.length > 0 && <p className="text-muted">{paceOf(plan)}</p>

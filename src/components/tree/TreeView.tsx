@@ -214,7 +214,7 @@ export function TreeView() {
 
   return (
     <div className="flex h-full flex-col">
-      <ViewHeader title="Tree" finding={treeFinding(root, totalHours, leftIn(subjects.flatMap((s) => forecast.get(s.id) ?? [])))} hint={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`}>
+      <ViewHeader title="Tree" finding={treeFinding(root, totalHours, leftIn(subjects.flatMap((s) => ((rollup.get(s.id)?.pct ?? 0) < 100 && forecast.get(s.id)) || [])))} hint={`Projects combine by ${ROLLUP_LABEL[rollupMode].toLowerCase()}`}>
         <label className="flex items-center gap-1 text-xs text-muted" title={sortOption.hint}>
           <ArrowUpDown size={14} className={cn(!manual && "text-fg")} aria-hidden />
           <select className={cn("input", !manual && "font-medium")} value={treeSort} onChange={(e) => setTreeSort(e.target.value as typeof treeSort)} aria-label="Sort tree">

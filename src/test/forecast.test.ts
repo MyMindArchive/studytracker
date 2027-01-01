@@ -142,6 +142,19 @@ describe("hours left in a task", () => {
     expect(v.left("x")).toBeCloseTo(5);
   });
 
+  it("makes no speed of the first few percent when there is nothing else to go by", () => {
+    const w = world();
+    w.add("p", null);
+    w.add("x", "p");
+    w.log("x", 3, 2);
+    w.say("x", 5, 2);
+    expect(w.left("x")).toBeNull();
+    w.log("x", 3, 1);
+    w.say("x", 30, 1);
+    expect(w.left("x")).toBeGreaterThan(5);
+    expect(w.left("x")).toBeLessThan(20);
+  });
+
   it("measures the speed only from where the timer came in", () => {
     const w = world();
     w.add("p", null);
@@ -270,11 +283,44 @@ describe("a task and the tasks in it", () => {
     w.add("c", "p");
     w.log("c", 2, 6);
     w.say("c", 40, 6);
-    w.add("c-1", "c");
-    w.add("c-2", "c");
+    w.add("c-1", "c", { created_at: day(5) });
+    w.add("c-2", "c", { created_at: day(5) });
     const f = w.read();
     expect(f.get("c-1")!.hoursLeft).toBeCloseTo(3);
     expect(f.get("c")!.hoursLeft).toBeCloseTo(6);
+  });
+
+  it("counts hours on the group that nothing was said about as work done", () => {
+    const w = world();
+    w.add("p", null);
+    w.done("a", "p", 4);
+    w.add("x", "p");
+    w.add("y", "p");
+    expect(w.left("p")).toBeCloseTo(8);
+    w.log("p", 2, 0);
+    expect(w.left("p")).toBeCloseTo(6);
+  });
+
+  it("does not take going over a finished chapter for the time it took", () => {
+    const w = world();
+    w.add("p", null);
+    w.add("c", "p");
+    w.done("a", "c", 5, 9);
+    w.add("next", "p");
+    expect(w.left("next")).toBeCloseTo(5);
+    w.log("c", 6, 2);
+    expect(w.left("next")).toBeCloseTo(5);
+  });
+
+  it("takes hours typed in on a group after all of it was ticked off", () => {
+    const w = world();
+    w.add("p", null);
+    w.add("c", "p");
+    for (const id of ["a", "b"]) w.done(id, "c", 0, 9);
+    w.log("c", 6, 8);
+    w.add("d", "p");
+    w.add("x", "d");
+    expect(w.left("x")).toBeCloseTo(3);
   });
 
   it("says when a sum leaves something out", () => {
@@ -287,7 +333,7 @@ describe("a task and the tasks in it", () => {
 });
 
 describe("the day", () => {
-  const plan = (w: ReturnType<typeof world>, target = 4, now = NOW) => dayPlan({ nodes: w.nodes, sessions: w.sessions, forecast: w.read(), dailyTargetHours: target, now });
+  const plan = (w: ReturnType<typeof world>, target = 4, now = NOW) => dayPlan({ nodes: w.nodes, rollup: computeRollup([...w.nodes]), sessions: w.sessions, forecast: w.read(), dailyTargetHours: target, now });
   const three = () => {
     const w = world();
     for (const [id, hours, date] of [["Statistics", 8, "2026-10-16"], ["Essay", 10, "2026-10-18"], ["Law", 29, "2026-10-23"]] as const) {
@@ -296,6 +342,25 @@ describe("the day", () => {
     }
     return w;
   };
+
+  it("has tomorrow for what is due tomorrow, and names the largest part of what does not fit", () => {
+    const w = world();
+    w.add("big", null, { deadline: "2026-10-15" });
+    w.add("b", "big", { est_effort: 8 });
+    expect(plan(w).short).toBeNull();
+    w.nodes[1].est_effort = 30;
+    w.add("small", null, { deadline: "2026-10-16" });
+    w.add("s", "small", { est_effort: 20 });
+    expect(plan(w).short).toMatchObject({ date: "2026-10-16", most: { id: "big" } });
+  });
+
+  it("asks nothing more of a project at 100%, also with an extra left out of its percent", () => {
+    const w = world();
+    w.add("p", null, { deadline: "2026-10-20", rollup_mode: "weight" });
+    w.done("a", "p", 2);
+    w.add("extra", "p", { weight: 0, est_effort: 9 });
+    expect(plan(w).stops).toHaveLength(0);
+  });
 
   it("finds what is too much together though each project fits alone", () => {
     const p = plan(three());

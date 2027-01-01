@@ -280,11 +280,13 @@ inherited by everything beneath it.
 * Its own hours take over as it moves: `(¼ × usual + hours) ÷ (¼ + share done)`.
 * Hours since the percent was last said are work whose progress is not known. They count at the usual speed, and never
   use the task up.
-* Work finished without the timer teaches nothing. Time logged on a parent is spread over what moved in it.
+* Work finished without the timer teaches nothing, and neither does going over finished work again. Time logged on a
+  parent is spread over what moved in it; while nothing was said to have moved, it counts as work done on the open tasks.
+* With nothing else to go by, a task's own speed counts from 20% on, not from the first few percent.
 * A typed estimate is used, corrected by how far off the finished ones were. Older versions gave every new task a 1;
   `settings.estimates_since` holds when that ended, and a 1 from before is not taken for an estimate.
 * For the day, the work of all projects is added up in the order it is due and held against the daily target on the
-  usual number of study days, five to seven a week, read from the last four weeks.
+  usual number of study days, five to seven a week, read from the last four weeks. A project at 100% asks for nothing more.
 
 The pace below is separate: it goes by percent per day and not by hours, so the two can disagree.
 
