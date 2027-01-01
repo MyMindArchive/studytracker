@@ -48,6 +48,9 @@ import { StampBook } from "../kyoto/StampBook";
 import { Worn } from "../ui/Worn";
 import { Outlook } from "./Outlook";
 import { PacePanels } from "./PacePanels";
+import { AccuracyTable } from "./AccuracyTable";
+import { useAccuracy } from "./useAccuracy";
+import { accuracyFinding, accuracyOf } from "../../lib/accuracy";
 import { seriesColor, StudyChart } from "./StudyChart";
 
 /** As many tasks as stand beside this week without making the row taller. */
@@ -88,6 +91,8 @@ export function DashboardView() {
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
   const behindNow = useMemo(() => behindProjects(vel, nodes, now, forecast), [vel, nodes, forecast]); // eslint-disable-line react-hooks/exhaustive-deps
   const bias = useMemo(() => estimateBias(nodes, sessions, estimatesSince), [nodes, sessions, estimatesSince]);
+  const tested = useAccuracy();
+  const tried = tested ? accuracyFinding(accuracyOf(tested)) : "";
   const rework = useMemo(() => reworkRate(nodes, history), [nodes, history]);
 
   const finished = useMemo(() => finishedWorks(nodes, rollup, history, sessions), [nodes, rollup, history, sessions]);
@@ -112,6 +117,7 @@ export function DashboardView() {
   const pastFindings = [
     ["Hours", hoursFinding(subjectsPva)],
     ["Estimates", estimateFinding(bias)],
+    ["Forecast", tried],
     ["Sessions", sessionFinding(stats)],
   ].filter(([, finding]) => finding);
   /** Every bar in a card is drawn on the same scale, so their lengths compare. */
@@ -216,11 +222,11 @@ export function DashboardView() {
           <div className="flex items-start justify-between gap-4">
             <CardTitle finding={lookBackFinding(stats)}>Look back</CardTitle>
             <button className="btn btn-sm shrink-0" onClick={toggleLookBack} aria-expanded={lookBack}>
-              {lookBack ? "Hide" : "Show"} hours, estimates and sessions
+              {lookBack ? "Hide" : "Show"} hours, estimates, forecast and sessions
             </button>
           </div>
           {!lookBack && pastFindings.length > 0 && (
-            <ul className="mt-3 grid gap-x-8 gap-y-2 text-sm lg:grid-cols-3">
+            <ul className={`mt-3 grid gap-x-8 gap-y-2 text-sm ${pastFindings.length === 4 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
               {pastFindings.map(([name, finding]) => (
                 <li key={name}>
                   <span className="font-medium">{name}</span> <span className="text-muted">{finding}</span>
@@ -269,6 +275,24 @@ export function DashboardView() {
                   {`A percent went down ${reworkTotal.backwards} time${reworkTotal.backwards === 1 ? "" : "s"}, ${(reworkTotal.rate * 100).toFixed(0)}% of all changes, giving back ${reworkTotal.pointsLost.toFixed(reworkTotal.pointsLost >= 1 ? 0 : 1)} points.`}
                   <InfoTip text="A percent that drops means work was redone, called done too early, or re-scoped. Pace only ever shows the net." className="translate-y-0.5" />
                 </p>
+              )}
+            </section>
+
+            <section className="card col-span-12">
+              <CardTitle finding={tried}>Forecast</CardTitle>
+              {tested === null ? (
+                <Empty>Trying the forecast on your finished projects.</Empty>
+              ) : tested.length === 0 ? (
+                <Empty>Finish a project of three tasks or more with the timer running, and this shows what the forecast would have said on the way.</Empty>
+              ) : (
+                <>
+                  <AccuracyTable rows={tested} />
+                  <Explainer>
+                    Each finished project is put back to the evening when a quarter, half and three quarters of its hours were done. The forecast of today then says how many hours are left,
+                    knowing only what was there that evening, and that is held against the hours that came. The typical miss is the median. An estimate you changed later and hours you
+                    typed in later count as if they had been there, and work without the timer is not seen.
+                  </Explainer>
+                </>
               )}
             </section>
 
