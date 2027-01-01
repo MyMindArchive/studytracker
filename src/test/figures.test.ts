@@ -211,10 +211,11 @@ describe("findings", () => {
     expect(attentionFinding([flags("late"), flags("idle")], 2)).toBe("2 projects behind, 1 task overdue, 1 gone quiet");
   });
 
-  it("sums up the tree, and adds hours up only where the projects can be added", () => {
+  it("sums up the tree, with the hours left as far as they are known", () => {
     const root = { pct: 30.6, estHours: 194, remainingHours: 134.6, subjectCount: 4 };
-    expect(treeFinding(root, 102.4)).toBe("31% done, 102.4h logged, 134.6h of 194h left");
-    expect(treeFinding({ ...root, estHours: null, remainingHours: null }, 2)).toBe("31% done, 2h logged");
+    expect(treeFinding(root, 102.4, { hours: 134.6, unknown: 0 })).toBe("31% done, 102.4h logged, about 135h left");
+    expect(treeFinding(root, 2, { hours: 7.1, unknown: 3 })).toBe("31% done, 2h logged, at least 7h left");
+    expect(treeFinding(root, 2, null)).toBe("31% done, 2h logged");
     expect(treeFinding({ pct: 0, estHours: null, remainingHours: null, subjectCount: 0 }, 0)).toBe("no projects yet");
   });
 

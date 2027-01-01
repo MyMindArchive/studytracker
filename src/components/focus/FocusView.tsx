@@ -21,6 +21,7 @@ import { projectColor } from "../../lib/projectColor";
 import { Stairs } from "../walk/Stairs";
 import { GardenPath } from "../kyoto/GardenPath";
 import { Pass } from "../vietnam/Pass";
+import { TodayLine } from "./TodayLine";
 import { DueLine } from "../walk/DueLine";
 import { Worn } from "../ui/Worn";
 
@@ -53,6 +54,7 @@ export function FocusView() {
   const skin = useApp((s) => s.settings.skin);
   const rollup = useApp((s) => s.rollup);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
+  const forecast = useApp((s) => s.forecast);
   const selectedNodeId = useApp((s) => s.selectedNodeId);
   const select = useApp((s) => s.select);
   const deleteNode = useApp((s) => s.deleteNode);
@@ -73,8 +75,8 @@ export function FocusView() {
   };
 
   const items = useMemo(
-    () => sortFocus(focusItems({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs) }), sort),
-    [nodes, rollup, dailyTarget, todayMs, sort],
+    () => sortFocus(focusItems({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(todayMs), forecast }), sort),
+    [nodes, rollup, dailyTarget, forecast, todayMs, sort],
   );
   const kids = useMemo(() => childrenOf(nodes), [nodes]);
   /** blocked work waits at the bottom of the list and is not on its way */
@@ -155,6 +157,7 @@ export function FocusView() {
               <DueLine items={items} today={todayMs} onOpen={select} />
             </Worn>
             <div className="py-2">
+              <TodayLine start className="grid gap-1 px-5 pb-3 pt-1" />
               <p className="px-5 pb-3 pt-1 text-xs text-muted">
                 {option.hint}.<span className="focus-how"> Each task is the deepest one you marked; click the project to see where it sits.</span>
               </p>
@@ -245,7 +248,7 @@ function WeekAhead({ items, dailyTarget, today }: { items: FocusItem[]; dailyTar
       )}
       {week.due || "nothing"}{week.overdue > 0 && " more"} due by {by}
       {week.hours > 0 && (
-        <span className={cn(week.room > 0 && week.hours > week.room && "text-warn")} title={week.partial ? "Some of these tasks have no estimate, so there is more work than this" : undefined}>
+        <span className={cn(week.room > 0 && week.hours > week.room && "text-warn")} title={week.partial ? "Some of these tasks have no forecast yet, so there is more work than this" : undefined}>
           : {week.partial && "at least "}
           {fmtHours(week.hours)} of work
           {week.room > 0 && `, ${fmtEffort(Math.round(week.room * 10) / 10)}h at your daily target`}
@@ -270,7 +273,7 @@ function rankTitle(it: FocusItem): string {
   if (it.days === null) parts.push(`No deadline: ranked as if it were due in ${d(it.spare)}`);
   else if (it.days < 0) parts.push("Overdue: comes before work that can still be on time");
   else parts.push(`${d(it.spare)} to spare${it.workDays > 0 ? `, after ${d(it.workDays)} of work at your daily target` : ""}`);
-  if (it.noEstimate) parts.push("No estimate, so the work left is not counted");
+  if (it.noEstimate) parts.push("No forecast yet for all of its work, so some of it is not counted");
   if (it.headStart > 0) parts.push(`Priority moves it ${d(it.headStart)} forward`);
   return parts.join("\n");
 }
@@ -345,11 +348,6 @@ function FocusRow({
             {fromChecklist && (
               <span className="chip ml-1 inline-flex shrink-0 items-center gap-0.5" title="Checklist items done">
                 <CheckSquare size={10} /> {checklist!.done}/{checklist!.total}
-              </span>
-            )}
-            {item.noEstimate && (
-              <span className="chip ml-1 shrink-0 text-muted" title="No estimated effort, so the combined order cannot count the work left">
-                no estimate
               </span>
             )}
           </div>

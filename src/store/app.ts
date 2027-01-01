@@ -7,9 +7,10 @@ import type { ChecklistItem, DbNode, NodeStatus, PctHistory, Session, Settings, 
 import { DEFAULT_SETTINGS, nextSubjectColor } from "../types";
 import { SKINS } from "../lib/skins";
 import { nightSeasonOf, seasonOf } from "../lib/kyoto";
-import { dayKey } from "../lib/time";
+import { dayKey, iso } from "../lib/time";
 import { keepEntries, keepSame } from "../lib/same";
 import { childrenOf, computeRollup, rootTotals, type NodeRollup, type RootTotals } from "../lib/rollup";
+import { forecast, isFilledIn, type NodeForecast } from "../lib/forecast";
 import { writeMirror } from "../lib/mirror";
 import { backupDatabase, dirname, isTauri } from "../platform";
 import { buildWorkbook, workbookBytes } from "../lib/xlsx";
@@ -69,6 +70,8 @@ interface AppState {
   settings: Settings;
   rollup: Map<string, NodeRollup>;
   root: RootTotals;
+  /** hours left per node, learned from the hours of finished work */
+  forecast: Map<string, NodeForecast>;
 
   view: View;
   selectedNodeId: string | null;
@@ -106,6 +109,8 @@ interface AppState {
   renameNode(id: string, name: string): Promise<void>;
   patchNode(id: string, patch: repo.NodePatch): Promise<void>;
   setPct(id: string, pct: number): Promise<void>;
+  /** Say that the percent still holds: the hours since then brought it no further. */
+  confirmPct(id: string): Promise<void>;
   /** flag a task as waiting on something, or clear the flag */
   setNodeStatus(id: string, status: NodeStatus | null, note?: string | null): Promise<void>;
   deleteNode(id: string): Promise<void>;
@@ -195,6 +200,17 @@ export const useApp = create<AppState>((set, get) => {
     return { snap, restore };
   };
 
+  /** From here on a new task has no estimate until one is typed. Tasks from before keep their 1, and it is known for what it is. */
+  const noteEstimates = async () => {
+    if (get().settings.estimates_since) return;
+    await repo.saveSetting(requireDb(), "estimates_since", iso(new Date()));
+    await get().reload();
+  };
+
+  /** Where progress goes by the estimates, a task without one would not count at all. */
+  const countsByEstimate = (parentId: string | null) => parentId !== null && get().rollup.get(parentId)?.mode === "effort";
+  const firstEstimate = (parentId: string | null) => (countsByEstimate(parentId) ? 1 : null);
+
   /** Only the tree has a field for the name, so elsewhere there is nothing to open. */
   const askName = (node: DbNode) => {
     if (get().view === "tree") set({ nameRequest: node.id });
@@ -246,6 +262,7 @@ export const useApp = create<AppState>((set, get) => {
     settings: DEFAULT_SETTINGS,
     rollup: new Map(),
     root: { pct: 0, estHours: null, remainingHours: null, subjectCount: 0 },
+    forecast: new Map(),
     view: "tree",
     selectedNodeId: null,
     expanded: new Set(),
@@ -296,6 +313,7 @@ export const useApp = create<AppState>((set, get) => {
         // An undo step holds rows of the database it was made in.
         set({ db: opened.db, dbPath: opened.path, schemaVersion: opened.schemaVersion, undoStack: [] });
         await get().reload();
+        await noteEstimates();
         if (get().settings.storage_path !== opened.path) await repo.saveSetting(opened.db, "storage_path", opened.path);
         // Browsers may clear a site's storage when space runs short, unless asked not to.
         if (!isTauri() && get().nodes.length) navigator.storage?.persist?.().catch(() => {});
@@ -337,6 +355,10 @@ export const useApp = create<AppState>((set, get) => {
       const statusHistory = keep(was.statusHistory, readStatus);
       loadedOn = today;
       const rollup = keepEntries(was.rollup, computeRollup(nodes, settings.rollup_mode));
+      const learned =
+        nodes === was.nodes && sessions === was.sessions && history === was.history && settings.estimates_since === was.settings.estimates_since
+          ? was.forecast
+          : keepEntries(was.forecast, forecast({ nodes, sessions, history, estimatesSince: settings.estimates_since }));
       const checklistStats = new Map<string, { done: number; total: number }>();
       for (const it of checklist) {
         const s = checklistStats.get(it.node_id) ?? { done: 0, total: 0 };
@@ -344,7 +366,7 @@ export const useApp = create<AppState>((set, get) => {
         if (it.done) s.done++;
         checklistStats.set(it.node_id, s);
       }
-      set({ nodes, sessions, history, statusHistory, checklist, checklistStats: keepEntries(was.checklistStats, checklistStats), settings, rollup, root: rootTotals(nodes, rollup) });
+      set({ nodes, sessions, history, statusHistory, checklist, checklistStats: keepEntries(was.checklistStats, checklistStats), settings, rollup, root: rootTotals(nodes, rollup), forecast: learned });
       applyTheme(settings);
     },
 
@@ -391,13 +413,13 @@ export const useApp = create<AppState>((set, get) => {
       const db = requireDb();
       const own = get().rollup.get(parentId);
       const parent = get().nodes.find((n) => n.id === parentId);
-      const node = await repo.createNode(db, { parent_id: parentId, name: name ?? "New task", est_effort: 1 });
+      const node = await repo.createNode(db, { parent_id: parentId, name: name ?? "New task", est_effort: firstEstimate(parentId) });
       await afterAdd(node);
       if (!name) askName(node);
       // A task that gains its first child stops using its own percent. Say so, or
       // the progress looks lost; it is kept and comes back when the child goes.
       if (parent && own?.isLeaf && own.pct > 0) {
-        get().toast(`"${parent.name}" is a group now, so its ${Math.round(own.pct)}% is read from the tasks inside. Undo brings it back.`, undefined, 8000);
+        get().toast(`"${parent.name}" is a group now, so its ${Math.round(own.pct)}% is read from the tasks inside: mark the parts you have done already. Undo brings it back.`, undefined, 8000);
       }
       return node;
     },
@@ -408,7 +430,7 @@ export const useApp = create<AppState>((set, get) => {
       if (!node || !isTask) return get().addChild(id, name);
       const db = requireDb();
       const sibs = childrenOf(get().nodes).get(node.parent_id) ?? [];
-      const created = await repo.createNode(db, { parent_id: node.parent_id, name: name ?? "New task", est_effort: 1 });
+      const created = await repo.createNode(db, { parent_id: node.parent_id, name: name ?? "New task", est_effort: firstEstimate(node.parent_id) });
       await repo.moveNode(db, created.id, node.parent_id, sibs.findIndex((n) => n.id === id) + 1);
       await afterAdd(created);
       if (!name) askName(created);
@@ -434,6 +456,21 @@ export const useApp = create<AppState>((set, get) => {
         label: "percent change",
         run: async () => {
           await repo.undoPct(db, row, before);
+          await afterWrite();
+        },
+      });
+      await afterWrite();
+    },
+
+    async confirmPct(id) {
+      const db = requireDb();
+      const pct = get().nodes.find((n) => n.id === id)?.pct_complete;
+      if (pct === undefined) return;
+      const row = await repo.setPct(db, id, pct);
+      pushUndo({
+        label: "percent confirmed",
+        run: async () => {
+          await repo.undoPct(db, row, pct);
           await afterWrite();
         },
       });
@@ -471,7 +508,7 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async duplicateNode(id) {
-      const newId = await repo.duplicateNode(requireDb(), id);
+      const newId = await repo.duplicateNode(requireDb(), id, (n) => isFilledIn(n, get().settings.estimates_since) && !countsByEstimate(n.parent_id));
       await afterWrite();
       set({ selectedNodeId: newId });
     },
@@ -621,6 +658,7 @@ export const useApp = create<AppState>((set, get) => {
       // entry that put a deleted task back would now be pointing at nothing.
       set({ undoStack: [], selectedNodeId: null, subjectFilter: null });
       await get().reload();
+      await noteEstimates();
       set((s) => ({ expanded: new Set(s.nodes.filter((n) => n.parent_id === null).map((n) => n.id)) }));
       // A restore is the one write worth not losing to a closed tab.
       if (db instanceof SqlJsDriver) await db.flush().catch(() => {});

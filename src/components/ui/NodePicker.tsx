@@ -35,9 +35,10 @@ export function NodePicker({
   const nodes = useApp((s) => s.nodes);
   const rollup = useApp((s) => s.rollup);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
+  const forecast = useApp((s) => s.forecast);
   const next = useMemo(
-    () => (upNextFirst ? upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date() }).filter((i) => !exclude?.has(i.node.id)) : []),
-    [upNextFirst, nodes, rollup, dailyTarget, exclude],
+    () => (upNextFirst ? upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(), forecast }).filter((i) => !exclude?.has(i.node.id)) : []),
+    [upNextFirst, nodes, rollup, dailyTarget, forecast, exclude],
   );
   const options = useMemo(() => {
     const kids = childrenOf(nodes);

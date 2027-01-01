@@ -29,6 +29,7 @@ export function Days() {
   const sessions = useApp((s) => s.sessions);
   const rollup = useApp((s) => s.rollup);
   const dailyTarget = useApp((s) => s.settings.daily_target_hours);
+  const forecast = useApp((s) => s.forecast);
   const assign = useApp((s) => s.assignSessions);
   const remove = useApp((s) => s.deleteSessions);
   // where the reader is: when that run is gone, the next one back in time takes its place, and undo brings it back
@@ -41,8 +42,8 @@ export function Days() {
   const [ref, width] = useWidth<HTMLDivElement>();
   const current = open.find((r) => r.id === place?.id) ?? open.find((r) => !place || r.sessions[0].started_at <= place.at) ?? open[0];
   const likely = useMemo(
-    () => (current ? guesses(current, sessions, nodes, upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date() })) : []),
-    [current, sessions, nodes, rollup, dailyTarget],
+    () => (current ? guesses(current, sessions, nodes, upNext({ nodes, rollup, dailyTargetHours: dailyTarget, today: new Date(), forecast })) : []),
+    [current, sessions, nodes, rollup, dailyTarget, forecast],
   );
   // the next one may lie further down than the window reaches
   useEffect(() => {

@@ -1,6 +1,7 @@
 import type { DbNode, Priority } from "../types";
 import { priorityOfRank } from "../types";
 import { childrenOf, hoursPerUnit, type NodeRollup } from "./rollup";
+import type { NodeForecast } from "./forecast";
 import { daysUntil } from "./treeSort";
 
 /**
@@ -54,9 +55,9 @@ export interface FocusItem {
   days: number | null;
   pct: number;
   blocked: boolean;
-  /** has a deadline, but the work left could not be turned into hours */
+  /** has a deadline, but how long all or some of its work takes is not known */
   noEstimate: boolean;
-  /** work left in hours; 0 when there is no estimate */
+  /** work left in hours, as far as it is known; 0 when nothing is */
   workHours: number;
   /** the same in days at the daily target */
   workDays: number;
@@ -73,6 +74,8 @@ export interface FocusContext {
   rollup: Map<string, NodeRollup>;
   dailyTargetHours: number;
   today: Date;
+  /** hours left per node (see forecast.ts); without it the estimates alone count */
+  forecast?: ReadonlyMap<string, NodeForecast>;
 }
 
 /** Days a stored rank moves a task forward; nothing set moves it nowhere. */
@@ -87,7 +90,7 @@ export function headStartDays(rank: number | null): number {
  *
  * Everything is in days on one scale. The version before this scored estimated
  * work in hours per day and unestimated work on the calendar, so leaving the
- * estimate out could move a task up. Here a missing estimate counts as no work,
+ * estimate out could move a task up. Here work nothing is known about counts as none,
  * which can only move it down. Work that no longer fits stops at 0, and overdue
  * work is one step before that however late or large it is.
  */
@@ -129,8 +132,9 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
     const r = ctx.rollup.get(n.id);
     const days = dl.value ? daysUntil(dl.value, ctx.today) : null;
     const factor = hoursPerUnit(subject);
-    const remainingUnits = r ? Math.max(0, r.estTotal - r.doneTotal) : 0;
-    const remainingHours = r && r.estTotal > 0 && factor !== null ? remainingUnits * factor : null;
+    const learned = ctx.forecast?.get(n.id);
+    const estimated = r && r.estTotal > 0 && factor !== null ? r.leftTotal * factor : null;
+    const remainingHours = ctx.forecast ? (learned?.hoursLeft ?? null) : estimated;
     const workHours = remainingHours ?? 0;
     const workDays = workHours / (ctx.dailyTargetHours > 0 ? ctx.dailyTargetHours : 4);
     const spare = spareDays(days, workDays);
@@ -146,7 +150,7 @@ export function focusItems(ctx: FocusContext): FocusItem[] {
       days,
       pct: r?.pct ?? 0,
       blocked: n.status === "blocked",
-      noEstimate: days !== null && remainingHours === null,
+      noEstimate: days !== null && (remainingHours === null || (learned?.unknown ?? 0) > 0),
       workHours,
       workDays,
       spare,

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { CycleDefaults, Session, TimerMode } from "../types";
 import { DEFAULT_SETTINGS } from "../types";
 import { upNext } from "../lib/focus";
+import { firstTask } from "../lib/forecast";
 import { uid } from "../lib/ids";
 import { fmtSpan } from "../lib/time";
 import { notify, playChime, stopChime } from "../platform";
@@ -352,10 +353,12 @@ export const useTimer = create<TimerState>((set, get) => {
     },
     suggestTask() {
       const s = get();
-      const { nodes, rollup, settings } = useApp.getState();
-      if (s.phase !== "idle" || s.untagged || nodes.some((n) => n.id === s.nodeId)) return;
-      const [first] = upNext({ nodes, rollup, dailyTargetHours: settings.daily_target_hours, today: new Date() }, 1);
-      set({ nodeId: first?.node.id ?? null });
+      const { nodes, rollup, settings, forecast } = useApp.getState();
+      // what is finished makes room for the next one
+      if (s.phase !== "idle" || s.untagged || (s.nodeId !== null && (rollup.get(s.nodeId)?.pct ?? 100) < 100)) return;
+      const [first] = upNext({ nodes, rollup, dailyTargetHours: settings.daily_target_hours, today: new Date(), forecast }, 1);
+      // the task to sit down to, not the group it is in: hours on a group say little about what is in it
+      set({ nodeId: first ? (firstTask(first.node.id, nodes, forecast)?.id ?? first.node.id) : null });
     },
     loadDefaults() {
       const st = useApp.getState().settings;

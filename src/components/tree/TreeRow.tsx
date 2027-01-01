@@ -312,7 +312,7 @@ export const TreeRow = memo(function TreeRow({
                 onCommit={commitEffort}
               />
             ) : (
-              <span className="text-muted">{fmtEffort(roll?.estTotal ?? 0)}</span>
+              <span className="text-muted">{roll?.estTotal ? fmtEffort(roll.estTotal) : "–"}</span>
             )}
             <span className="w-8 truncate text-left text-xs text-muted" title={unit}>
               {shortUnit(unit)}

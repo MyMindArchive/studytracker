@@ -9,6 +9,7 @@ import { RangeSlider } from "../ui/RangeSlider";
 import { LogTimeDialog } from "../time/LogTimeDialog";
 import type { DbNode } from "../../types";
 import { PRIORITY_LEVELS, ROLLUP_MODES, SUBJECT_COLORS, type RollupMode } from "../../types";
+import { aboutHours, forecastWhy } from "../../lib/forecast";
 import { subjectIndex, childrenOf, ROLLUP_HELP, ROLLUP_LABEL } from "../../lib/rollup";
 import { creditedSessions, nodeWeeks, type NodeWeek } from "../../lib/stats";
 import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort, fromIso } from "../../lib/time";
@@ -62,6 +63,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
   };
   const node = nodes.find((n) => n.id === id);
   const roll = node ? rollup.get(node.id) : undefined;
+  const left = useApp((s) => (id ? s.forecast.get(id) : undefined));
   /** rule the parent uses to combine this node with its siblings */
   const parentMode: RollupMode = (node?.parent_id ? rollup.get(node.parent_id)?.mode : undefined) ?? settingsMode;
 
@@ -139,7 +141,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
         <div className="flex items-baseline justify-between">
           <span className="stat text-2xl">{fmtPct(roll.pct)}</span>
           <span className="text-xs text-muted">
-            {fmtEff(roll.doneTotal)} / {fmtEff(roll.estTotal)} {subject?.unit ?? "hours"}
+            {roll.estTotal > 0 && `${fmtEff(roll.estTotal - roll.leftTotal)} / ${fmtEff(roll.estTotal)} ${subject?.unit ?? "hours"}`}
           </span>
         </div>
         {/* A typed leaf's slider already draws the bar, so it replaces it rather than sitting under it. */}
@@ -164,6 +166,18 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
             <InfoTip text={ROLLUP_HELP[roll.mode]} />
           </p>
         )}
+        {left && roll.pct < 100 && (
+          <p className="mt-2 flex items-center gap-1 text-xs text-muted">
+            {left.hoursLeft === null ? "No forecast yet" : `${left.unknown > 0 ? "At least" : "About"} ${aboutHours(left.hoursLeft)} left`}
+            <InfoTip
+              text={
+                isLeaf || left.hoursLeft === null
+                  ? forecastWhy(left)
+                  : `The forecasts of its open tasks added up.${left.unknown > 0 ? ` ${left.unknown} of them ${left.unknown === 1 ? "has" : "have"} none yet.` : ""}`
+              }
+            />
+          </p>
+        )}
       </div>
 
       <div className="flex gap-2">
@@ -180,7 +194,7 @@ export function NodeDetail({ onDelete }: { onDelete: (n: DbNode) => void }) {
 
       <div className="card grid grid-cols-2 gap-x-4">
         {isLeaf && (
-          <Field label="Estimate" hint={subject?.unit ?? "hours"} help="Effort you expect this task to take; the tree and the dashboard compare logged time against it.">
+          <Field label="Estimate" hint={subject?.unit ?? "hours"} help={parentMode === "effort" && node.est_effort === null ? "Progress goes by the estimates here: without one this task does not count towards the percent." : "Optional. Without one the forecast goes by how long your finished tasks took."}>
             <NumberInput value={node.est_effort} allowNull min={0} className="input w-full" onChange={(v) => patchNode(node.id, { est_effort: v })} />
           </Field>
         )}

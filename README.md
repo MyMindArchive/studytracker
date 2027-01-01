@@ -178,9 +178,8 @@ inherited by everything beneath it.
   comparable across rules; `doneTotal = estTotal × pct / 100` follows the displayed percent.
 * Status is derived: 0 → Not started, 100 → Done, otherwise In progress.
 * Root shows overall percent and total hours logged. Projects weigh by their estimated hours, and one
-  without any estimate weighs as much as the average of the others, so finishing it always shows. Estimated and remaining hours appear
-  only when every subject can be converted to hours (`hours_per_unit` set, or unit is
-  `hours`).
+  without any estimate weighs as much as the average of the others, so finishing it always shows. The hours left are the
+  forecasts of all projects added up (see *Hours left*), and say *at least* while some have none.
 
 ## Screens
 
@@ -216,8 +215,10 @@ inherited by everything beneath it.
   **Combined**, fewest *spare days* first. Spare days are the days left (today included) minus
   the days the remaining work takes at the daily target, never below 0; overdue work comes
   just before that. Priority is a head start on the same scale: Low 1 day, Medium 2, High 3,
-  Urgent 7, Emergency 14. No deadline counts as 14 days out. A task with no estimate counts
-  as no work and says *no estimate*, so leaving the estimate out never moves a task up.
+  Urgent 7, Emergency 14. No deadline counts as 14 days out. The work left is the
+  forecast below. A task without one counts as no work, so what is not known never moves a task up.
+  On top stands the line for **today**: the task to sit down to, about how long it takes, and how much study a day keeps
+  every deadline, or how many hours too many there are and by when. *Why?* shows the sum. The Timer shows the same line.
   Blocked work sits at the bottom, its bar faded. The list shows the spare days in a column of their own
   when it is wide enough. The project column opens the branch above the task
   (ancestors with their roll-up, the task among its siblings); leaf rows have the same
@@ -243,12 +244,12 @@ inherited by everything beneath it.
   A running Count up or Single is noted every ten seconds: after a crash or a closed window it is
   back, paused, at the time last noted. Cycles are not.
   Untagged sessions trigger one skippable tag prompt per run.
-  A tagged run ends with a small card that asks how far the task is now (a percent, or its
-  checklist) and takes a note; a cycle asks once, at the end. A timer that is already
+  A tagged run ends with a small card that asks how far the task is now (one tap: a quarter, half, most of it,
+  finished, or still where it was; an exact percent; or its checklist) and takes a note; a cycle asks once, at the end. A timer that is already
   running is never moved to another task: starting a second one says so and changes nothing.
   **Log time** at the top records hours worked away from the timer, as on the Inbox.
   An idle timer carries the first task of the Focus order until another one, or Untagged, is
-  picked. Inside the dial, one ring (or water, by skin) shows today; full is the daily target. The
+  picked, or it is finished; where a group comes first, the first open task in it. Inside the dial, one ring (or water, by skin) shows today; full is the daily target. The
   running clock is already counted in, there and at the foot of the menu.
 * **Inbox**: sessions with no task; assign one at a time, or tick several and the head of the
   list turns into the control that assigns them. Badge appears
@@ -267,6 +268,27 @@ inherited by everything beneath it.
   threshold, presets, cycle defaults (drawn as a strip, as long as they are), backdrop and sound; then how things are counted: the
   default rule for progress and the length of a pace period; then the data: **Backup & restore**, where it is kept, Excel and CSV
   export, and adding tasks from a CSV with a preview. The desktop app can also keep the CSV files up to date by itself.
+
+### Hours left
+
+`src/lib/forecast.ts` learns how long work takes from the hours that finished work took, so nobody has to estimate.
+
+* Only tasks without children are forecast. A parent is the sum of its tasks, whatever its percent says.
+* A task is expected to take what the finished ones beside it took; fewer than a handful are mixed with what is usual at
+  its level of the project, and that with the other projects, each of them counting once. A chapter that is not split is
+  compared with whole chapters. With nothing to go by there is no forecast, and no number is made up.
+* Its own hours take over as it moves: `(¼ × usual + hours) ÷ (¼ + share done)`.
+* Hours since the percent was last said are work whose progress is not known. They count at the usual speed, and never
+  use the task up.
+* Work finished without the timer teaches nothing, and neither does going over finished work again. Time logged on a
+  parent is spread over what moved in it; while nothing was said to have moved, it counts as work done on the open tasks.
+* With nothing else to go by, a task's own speed counts from 20% on, not from the first few percent.
+* A typed estimate is used, corrected by how far off the finished ones were. Older versions gave every new task a 1;
+  `settings.estimates_since` holds when that ended, and a 1 from before is not taken for an estimate.
+* For the day, the work of all projects is added up in the order it is due and held against the daily target on the
+  usual number of study days, five to seven a week, read from the last four weeks. A project at 100% asks for nothing more.
+
+The pace below is separate: it goes by percent per day and not by hours, so the two can disagree.
 
 ### Pace & finish
 
@@ -399,8 +421,9 @@ right below the selected task (with nothing selected, a new project) ·
 * Weeks start on Monday.
 * Subject colours propagate to every chart.
 * A subject with `unit = hours` and no `hours_per_unit` converts 1:1.
-* A new child task starts with `est_effort = 1` and `weight = 1`; under the `effort` rule
-  clear the estimate to exclude it, under the `weight` rule set the weight to 0.
+* A new child task starts without an estimate and with `weight = 1`. Under the `effort` rule it starts with
+  `est_effort = 1`, because without one it would not count; clear the estimate to exclude it, under the `weight` rule
+  set the weight to 0.
 
 ## Implementation notes
 

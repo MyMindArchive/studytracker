@@ -1,5 +1,6 @@
 import { addWeeks, differenceInCalendarDays, endOfDay, endOfWeek, startOfDay, subDays } from "date-fns";
 import type { DbNode, PctHistory, Session, SessionSource, StatusHistory } from "../types";
+import { isFilledIn } from "./forecast";
 import { computeRollup, childrenOf, hoursPerUnit, subjectIndex, type NodeRollup } from "./rollup";
 import type { PacePeriodDays, RollupMode } from "../types";
 import { bucketKey, dayKey, fromIso, listWeekStarts, streak, weekKey, weekStart, WEEK_STARTS_ON } from "./time";
@@ -898,11 +899,12 @@ export interface BiasRow {
  * cancel out rather than average to 1.25.
  *
  * Only finished tasks count — an unfinished one has not spent all its hours
- * yet, so including it would drag every ratio down towards zero. A project
+ * yet, so including it would drag every ratio down towards zero. An estimate the
+ * app filled in by itself is nobody's, and is left out too. A project
  * with fewer than MIN_SUPPORT finished tasks borrows the pooled ratio instead
  * of publishing a number that rests on two data points.
  */
-export function estimateBias(nodes: DbNode[], sessions: Session[]): BiasRow[] {
+export function estimateBias(nodes: DbNode[], sessions: Session[], estimatesSince = ""): BiasRow[] {
   const subjects = nodes.filter((n) => n.parent_id === null);
   const kids = childrenOf(nodes);
   const subj = subjectIndex(nodes);
@@ -918,7 +920,7 @@ export function estimateBias(nodes: DbNode[], sessions: Session[]): BiasRow[] {
     const subject = subj.get(n.id);
     if (!subject) continue;
     const f = hoursPerUnit(subject);
-    if (f == null || n.est_effort == null) continue;
+    if (f == null || n.est_effort == null || isFilledIn(n, estimatesSince)) continue;
     const est = n.est_effort * f;
     const actual = hours.get(n.id) ?? 0;
     if (!(est > 0) || !(actual > 0)) continue;

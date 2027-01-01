@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { StudyBars, timeAxis } from "../components/dashboard/StudyChart";
 import { Worn } from "../components/ui/Worn";
 import { UNASSIGNED } from "../lib/stats";
@@ -15,6 +15,10 @@ const draw = (w: number, target: number | null = 4) => renderToStaticMarkup(crea
 const bars = (html: string) => [...html.matchAll(/class="study-bar" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
 
 describe("the chart of the hours studied", () => {
+  // the dates below are of 2026; read in another year they carry it and are wider
+  beforeAll(() => void vi.useFakeTimers({ now: new Date(2026, 10, 15), toFake: ["Date"] }));
+  afterAll(() => void vi.useRealTimers());
+
   it("draws a bar for every project with hours on a day, as high as the hours are", () => {
     const html = draw(1000);
     const all = bars(html);
