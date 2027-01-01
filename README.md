@@ -261,9 +261,9 @@ inherited by everything beneath it.
   are behind with the hours and the largest tasks left in them, and open tasks that need attention, drawn from the day they were started, pale since they went quiet, the first
   five with a button for the rest; this week's hours against each weekly target; pace, one small
   chart per project; study time by day, week or month against the target. **Look back** says in a
-  line each what the last three cards found and opens them: hours spent against planned, with a
+  line each what the last cards found and opens them: hours spent against planned, with a
   diamond at what the finished work was worth and a warning past the plan under 80% done; how far
-  estimates were off; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
+  estimates were off; how far the forecast would have been off on finished projects; sessions with an hour-of-day heatmap. Whether it is open is remembered per device.
 * **Settings**: opens with a picture of every skin, by day or by night, to choose from. Then what is changed most: daily target, badge
   threshold, presets, cycle defaults (drawn as a strip, as long as they are), backdrop and sound; then how things are counted: the
   default rule for progress and the length of a pace period; then the data: **Backup & restore**, where it is kept, Excel and CSV
@@ -288,7 +288,7 @@ inherited by everything beneath it.
   `settings.estimates_since` holds when that ended, and a 1 from before is not taken for an estimate.
 * Work that turns up along the way is allowed for (`src/lib/growth.ts`). Each task has the day it was added, so a finished
   project shows how much was missing from its list at any point; an open one is expected to grow as the finished ones did
-  from the same point on. It is shown apart from the list and counts at the deadline of the project. Splitting a task is no
+  from the same point on: where as much of the list was done, and the list had grown by as much since the start. It is shown apart from the list and counts at the deadline of the project. Splitting a task is no
   new work, and a chapter that is not split yet is compared with whole ones, so nothing in it counts twice. Without a
   finished project only the list counts, and *Why?* says so.
 * For the day, the work of all projects is added up in the order it is due and held against the daily target on the
@@ -298,6 +298,14 @@ The dashboard goes by the same plan (`byHours` in `src/lib/outlook.ts`): a proje
 before its own deadline at the daily target, after all that is due earlier. It *fits only at the target* when the hours of
 the last four weeks would not do. *By deadline* is how far it gets at the target. Where nothing says how long the work
 takes, the verdict goes by the pace. The pace below is a separate figure, in percent per day.
+
+### How good the forecast is
+
+`src/lib/accuracy.ts` tries the forecast on the ten projects that were finished last. Each is put back to the evening when a
+quarter, half and three quarters of its hours were done, with the tasks, percents, sessions and other projects of that
+evening and nothing from later. What the forecast says then is held against the hours that came. The typical miss is the
+median. A typed estimate has no date, so it counts as it is now, and hours typed in later count on the day they were
+typed in for. It is worked out one forecast at a time after the dashboard has opened (`useAccuracy`).
 
 ### Pace & finish
 

@@ -336,7 +336,7 @@ export interface DeadlineOutlook {
  * older percent-history row if one exists (imported data can disagree), or the
  * birth of its earliest descendant — a parent cannot post-date its own child.
  */
-function birthTimes(nodes: DbNode[], history: PctHistory[]): Map<string, number> {
+export function birthTimes(nodes: DbNode[], history: PctHistory[]): Map<string, number> {
   const born = new Map<string, number>();
   for (const n of nodes) {
     const t = fromIso(n.created_at).getTime();

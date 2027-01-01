@@ -20,14 +20,21 @@ const FULL_TASKS = 10;
 /** That nothing turns up is believed as much as this many finished projects. */
 const PRIOR = 0.5;
 const MAX_GROWTH = 3;
-/** How much earlier or later in an old project still counts as the same point of it. */
-const WINDOW = 0.1;
+/**
+ * How near a point of an old project has to be to count as the same: in the share of the list that is done, and in how
+ * much the list has grown since the start, as a log. The share alone does not do. Whoever adds tasks just before doing
+ * them has a list that is nearly done for most of the project, and only what it has grown by says how far along it is.
+ */
+const NEAR_DONE = 0.1;
+const NEAR_GROWN = 0.15;
 /** Less than this is not worth a word. */
 const MIN_LATER = 0.5;
 
 interface Point {
   /** share of the listed work that was done */
   done: number;
+  /** what was listed then, against what was at the start */
+  grown: number;
   /** all of the work in the end, against what was listed then */
   growth: number;
 }
@@ -62,10 +69,8 @@ export function laterWork({ nodes, sessions, history }: { nodes: DbNode[]; sessi
 
   const leavesOf = (n: DbNode): DbNode[] => kids.get(n.id)?.flatMap(leavesOf) ?? [n];
 
-  /** What one finished project was like along the way, from its first hour on. */
-  const course = (root: DbNode, leaves: DbNode[]): Point[] => {
-    const took = leaves.flatMap((l) => forecasts.get(l.id)?.took ?? []);
-    const mean = took.length ? took.reduce((a, h) => a + h, 0) / took.length : 1;
+  /** What a project was like along the way, from its first hour on, given the hours of each task in it. */
+  const course = (root: DbNode, hoursOf: (leaf: DbNode) => number): Point[] => {
     // added on a day after the work on it began: then it was not found, only written down
     const bornAt = (n: DbNode): number => Math.min(fromIso(n.created_at).getTime(), begun(n));
     const begunAt = new Map<string, number>();
@@ -83,9 +88,9 @@ export function laterWork({ nodes, sessions, history }: { nodes: DbNode[]; sessi
     const visit = (n: DbNode, gaps: [number, number][]) => {
       const inside = kids.get(n.id);
       if (!inside) {
-        const weight = forecasts.get(n.id)?.took ?? mean;
+        const weight = hoursOf(n);
         total += weight;
-        changes.push({ at: ticked.get(n.id) ?? last.get(n.id) ?? bornAt(n), missing: 0, done: weight });
+        if (n.pct_complete >= 100) changes.push({ at: ticked.get(n.id) ?? last.get(n.id) ?? bornAt(n), missing: 0, done: weight });
         // gaps of a group and of a task in it can overlap; a task is missing once
         let end = -Infinity;
         for (const [from, to] of gaps.sort((a, b) => a[0] - b[0])) {
@@ -107,20 +112,31 @@ export function laterWork({ nodes, sessions, history }: { nodes: DbNode[]; sessi
     changes.sort((a, b) => a.at - b.at);
 
     const start = begun(root);
-    if (!Number.isFinite(start) || changes[changes.length - 1].at - start < MIN_SPAN) return [];
+    if (!Number.isFinite(start) || changes.length === 0 || changes[changes.length - 1].at - start < MIN_SPAN) return [];
     const points: Point[] = [];
     let missing = 0;
     let done = 0;
+    let atStart = 0;
+    const note = () => {
+      const listed = Math.max(total - missing, total / MAX_GROWTH);
+      atStart ||= listed;
+      points.push({ done: Math.min(1, Math.max(0, done / listed)), grown: Math.max(1, listed / atStart), growth: Math.max(1, total / listed) });
+    };
     for (let i = 0; i < changes.length; ) {
       const at = changes[i].at;
-      if (at > start && points.length === 0) points.push(pointOf(total, missing, done));
+      if (at > start && points.length === 0) note();
       for (; i < changes.length && changes[i].at === at; i++) {
         missing += changes[i].missing;
         done += changes[i].done;
       }
-      if (at >= start) points.push(pointOf(total, missing, done));
+      if (at >= start) note();
     }
     return points;
+  };
+
+  const meanOf = (leaves: DbNode[]): number | null => {
+    const took = leaves.flatMap((l) => forecasts.get(l.id)?.took ?? []);
+    return took.length ? took.reduce((a, h) => a + h, 0) / took.length : null;
   };
 
   const courses: { points: Point[]; weight: number }[] = [];
@@ -132,7 +148,8 @@ export function laterWork({ nodes, sessions, history }: { nodes: DbNode[]; sessi
       continue;
     }
     if (leaves.length < MIN_TASKS) continue;
-    const points = course(root, leaves);
+    const mean = meanOf(leaves) ?? 1;
+    const points = course(root, (l) => forecasts.get(l.id)?.took ?? mean);
     if (points.length) courses.push({ points, weight: Math.min(1, leaves.length / FULL_TASKS) });
   }
 
@@ -140,34 +157,40 @@ export function laterWork({ nodes, sessions, history }: { nodes: DbNode[]; sessi
   if (courses.length === 0) return out;
   const weights = courses.reduce((a, c) => a + c.weight, 0);
   for (const { root, leaves } of open) {
-    const took = leaves.flatMap((l) => forecasts.get(l.id)?.took ?? []);
-    const mean = took.length ? took.reduce((a, h) => a + h, 0) / took.length : null;
+    const mean = meanOf(leaves);
+    const hoursOf = (l: DbNode): number | null => {
+      const f = forecasts.get(l.id);
+      if (l.pct_complete >= 100) return f?.took ?? mean;
+      return f?.hoursLeft == null ? null : f.hoursLeft / (1 - Math.max(0, l.pct_complete / 100));
+    };
     let listed = 0;
     let done = 0;
     for (const l of leaves) {
-      const f = forecasts.get(l.id);
-      const pct = Math.min(1, Math.max(0, l.pct_complete / 100));
-      const hours = pct >= 1 ? (f?.took ?? mean) : f?.hoursLeft == null ? null : f.hoursLeft / (1 - pct);
+      const hours = hoursOf(l);
       if (hours === null) continue;
       listed += hours;
-      done += hours * pct;
+      done += hours * Math.min(1, Math.max(0, l.pct_complete / 100));
     }
     if (listed <= 0) continue;
-    const log = courses.reduce((a, c) => a + c.weight * Math.log(growthAt(c.points, done / listed)), 0) / (weights + PRIOR);
+    // everything that is listed by now is there at its last point
+    const grown = course(root, (l) => hoursOf(l) ?? 0).at(-1)?.grown ?? 1;
+    const log = courses.reduce((a, c) => a + c.weight * Math.log(growthAt(c.points, done / listed, grown)), 0) / (weights + PRIOR);
     const hours = (Math.exp(log) - 1) * listed;
     out.set(root.id, { hours: hours >= MIN_LATER ? hours : 0, projects: courses.length });
   }
   return out;
 }
 
-const pointOf = (total: number, missing: number, done: number): Point => {
-  const listed = Math.max(total - missing, total / MAX_GROWTH);
-  return { done: Math.min(1, Math.max(0, done / listed)), growth: Math.max(1, total / listed) };
-};
-
-/** How much an old project still grew from the point where as much of its list was done as now. */
-function growthAt(points: Point[], done: number): number {
-  const near = points.filter((p) => Math.abs(p.done - done) <= WINDOW);
-  if (near.length) return near.reduce((a, p) => a + p.growth, 0) / near.length;
-  return points.reduce((a, p) => (Math.abs(p.done - done) < Math.abs(a.done - done) ? p : a)).growth;
+/** How much an old project still grew from the points that were most like now. */
+function growthAt(points: Point[], done: number, grown: number): number {
+  const far = points.map((p) => ((p.done - done) / NEAR_DONE) ** 2 + (Math.log(p.grown / grown) / NEAR_GROWN) ** 2);
+  const nearest = Math.min(...far);
+  let sum = 0;
+  let weights = 0;
+  points.forEach((p, i) => {
+    const w = Math.exp((nearest - far[i]) / 2);
+    sum += w * p.growth;
+    weights += w;
+  });
+  return sum / weights;
 }

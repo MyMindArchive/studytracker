@@ -161,6 +161,8 @@ forecast.ts hours left, learned from what finished work took: forecast (per node
             (an estimate of 1 from before settings.estimates_since). Worked out once per reload in the store (useApp.forecast)
 growth.ts   laterWork: hours that usually still turn up in an open project, from how the lists of finished ones grew.
             forecast adds them to the project as `later`; allLeft is both together
+accuracy.ts the forecast tried on finished projects: replays (which evenings), saidOn (what it said then), testing (one step
+            per forecast), accuracyOf and accuracyFinding (the typical miss, in words)
 stats.ts    dashboard maths: hoursToday, thisWeekBySubject, timeBySubject,
             plannedVsActual, velocity (+weeks-to-100 forecast, and DeadlineOutlook: the
             pace needed from today, where today's pace lands on the deadline, and the
@@ -310,6 +312,7 @@ dashboard/DashboardView.tsx the cards: needs attention, this week, pace, study t
                            estimates, sessions with a heatmap
 dashboard/StudyChart.tsx   hours per day, week or month in stacked bars, drawn by hand: axis, target, and a box that says
                            what is in the bar you point at
+dashboard/AccuracyTable.tsx what the forecast said on the way over what it took; useAccuracy.ts works it out between frames
 dashboard/PacePanels.tsx   the pace charts; HourBar.tsx  hours against a target, on the scale
                            its card shares
 settings/SettingsView.tsx  a picture of every skin, light/dark and season; then in two columns targets, timer, backdrop & bell,
@@ -365,6 +368,7 @@ backup.test.ts             backup/restore: json round trip (exact), restore over
                            database untouched)
 track.test.ts              the lines beside the tree: branches, ends, and lines that pass by
 treeSort.test.ts           tree sort keys, inherited deadlines, priority score, relativeDue
+accuracy.test.ts           the forecast on finished projects: nothing from later gets in, what is left out, the words
 forecast.test.ts           hours left: history, skipped updates, estimates, groups, the plan of the day; random data (SEED=5 for more)
 timer.test.ts              the count-up's goal: rings once, keeps running, is remembered; one beat a second
 chart.test.ts              the bars of the study chart, a skin's pictures, dates

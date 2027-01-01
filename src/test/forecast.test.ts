@@ -380,6 +380,27 @@ describe("work that is not in the list yet", () => {
     expect(w.read().get("new")!.later).toBeLessThan(f.later);
   });
 
+  it("tells the middle from the end by how much the list has grown, when both look nearly done", () => {
+    // ten tasks at first, and ten more that each turn up just before their turn
+    const at = (done: number) => {
+      const w = world();
+      for (const id of ["a", "b", "c"]) old(w, id, 10, 10, { a: 250, b: 200, c: 150 }[id]);
+      w.add("new", null, { created_at: day(done + 1) });
+      for (let i = 0; i < Math.max(10, done + 2); i++) w.add(`new${i}`, "new", { created_at: day(i < 10 ? done + 1 : done - i + 2, 7) });
+      for (let i = 0; i < done; i++) {
+        w.log(`new${i}`, 4, done - i);
+        w.say(`new${i}`, 100, done - i);
+      }
+      return w.read().get("new")!;
+    };
+    const middle = at(10);
+    const end = at(17);
+    // two tasks left in the list both times; 32h and 4h are still to turn up
+    expect(middle.hoursLeft).toBeCloseTo(end.hoursLeft!);
+    expect(middle.later).toBeGreaterThan(18);
+    expect(end.later).toBeLessThan(9);
+  });
+
   it("is nothing where nothing turned up, and unknown before a project is finished", () => {
     const w = world();
     old(w, "a", 12, 0);
