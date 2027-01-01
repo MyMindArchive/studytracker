@@ -275,7 +275,8 @@ inherited by everything beneath it.
 
 * Only tasks without children are forecast. A parent is the sum of its tasks, whatever its percent says.
 * A task is expected to take what the finished ones beside it took; fewer than a handful are mixed with what is usual at
-  its level of the project, and that with the other projects, each of them counting once. A chapter that is not split is
+  its level of the project, and that with the other projects, each of them counting once. Another level of the project
+  counts only when no project knows that level. A chapter that is not split is
   compared with whole chapters. With nothing to go by there is no forecast, and no number is made up.
 * Its own hours take over as it moves: `(¼ × usual + hours) ÷ (¼ + share done)`.
 * Hours since the percent was last said are work whose progress is not known. They count at the usual speed, and never
@@ -285,6 +286,11 @@ inherited by everything beneath it.
 * With nothing else to go by, a task's own speed counts from 20% on, not from the first few percent.
 * A typed estimate is used, corrected by how far off the finished ones were. Older versions gave every new task a 1;
   `settings.estimates_since` holds when that ended, and a 1 from before is not taken for an estimate.
+* Work that turns up along the way is allowed for (`src/lib/growth.ts`). Each task has the day it was added, so a finished
+  project shows how much was missing from its list at any point; an open one is expected to grow as the finished ones did
+  from the same point on. It is shown apart from the list and counts at the deadline of the project. Splitting a task is no
+  new work, and a chapter that is not split yet is compared with whole ones, so nothing in it counts twice. Without a
+  finished project only the list counts, and *Why?* says so.
 * For the day, the work of all projects is added up in the order it is due and held against the daily target on the
   usual number of study days, five to seven a week, read from the last four weeks. A project at 100% asks for nothing more.
 

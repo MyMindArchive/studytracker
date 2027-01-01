@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, startOfDay } from "date-fns";
 import type { DbNode, PctHistory, Session } from "../types";
+import { laterWork } from "./growth";
 import { childrenOf, hoursPerUnit, subjectIndex, type NodeRollup } from "./rollup";
 import { dayKey, fromIso } from "./time";
 
@@ -42,6 +43,12 @@ export interface NodeForecast {
   samples: number;
   /** hours logged since the progress was last said */
   since: number;
+  /** a task's own hours for all of it, at the speed so far; null without any */
+  took: number | null;
+  /** for a project: hours that usually still turn up in it and are in no task yet (see growth.ts). Not part of `hoursLeft`. */
+  later: number;
+  /** how many finished projects `later` rests on; 0 when there is none to learn from */
+  laterFrom: number;
 }
 
 export interface ForecastInput {
@@ -254,10 +261,14 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
     }
     return projects ? { hours: Math.exp(logs / projects), n } : null;
   };
-  const others = new Map<string, { hours: number; n: number } | null>();
+  const others = new Map<string, { hours: number; n: number; level: boolean } | null>();
   const otherProjects = (subject: string, depth: number) => {
     const key = `${subject} ${depth}`;
-    if (!others.has(key)) others.set(key, elsewhere(level, subject, depth) ?? elsewhere(project, subject));
+    if (!others.has(key)) {
+      const sameLevel = elsewhere(level, subject, depth);
+      const far = sameLevel ?? elsewhere(project, subject);
+      others.set(key, far && { ...far, level: sameLevel !== null });
+    }
     return others.get(key)!;
   };
 
@@ -269,8 +280,9 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
     const same = without(level.get(`${n.depth} ${l.subject}`), own);
     // the rest of its level, for the neighbours are in it too; of other levels only when there is nothing at its own
     const rest = { h: Math.max(0, same.h - near.h), p: same.p - near.p, n: same.n - near.n };
-    const inProject = same.p >= MIN_MOVE ? rest : without(project.get(l.subject), own);
     const far = otherProjects(l.subject, n.depth);
+    // not where other projects do know that level: a chapter takes what chapters take, and not what an exercise here did
+    const inProject = same.p >= MIN_MOVE ? rest : far?.level ? empty() : without(project.get(l.subject), own);
     let hours = far?.hours ?? null;
     for (const s of [inProject, near]) if (s.p >= (hours === null ? MIN_ALONE : MIN_MOVE)) hours = hours === null ? s.h / s.p : (PRIOR_TASKS * hours + s.h) / (PRIOR_TASKS + s.p);
     if (hours === null) return null;
@@ -303,17 +315,18 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
   /* ---- the forecast itself */
 
   const out = new Map<string, NodeForecast>();
-  const finished: NodeForecast = { hoursLeft: 0, unknown: 0, basis: null, samples: 0, since: 0 };
+  const none = { later: 0, laterFrom: 0 };
   for (const [id, l] of leaves) {
+    const took = l.known ? l.h / l.move : null;
     if (l.pct >= 1) {
-      out.set(id, finished);
+      out.set(id, { hoursLeft: 0, unknown: 0, basis: null, samples: 0, since: 0, took, ...none });
       continue;
     }
     const expected = l.est !== null ? corrected(l) : usual(l);
     let whole = expected?.hours ?? null;
     if (l.known && (whole !== null || l.move >= MIN_ALONE)) whole = whole === null ? l.h / l.move : (PRIOR_SHARE * whole + l.h) / (PRIOR_SHARE + l.move);
     if (whole === null) {
-      out.set(id, { hoursLeft: null, unknown: 1, basis: null, samples: 0, since: l.since });
+      out.set(id, { hoursLeft: null, unknown: 1, basis: null, samples: 0, since: l.since, took, ...none });
       continue;
     }
     const left = (1 - l.pct) * whole;
@@ -323,12 +336,14 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
       basis: l.known ? "own" : expected!.basis,
       samples: expected?.samples ?? 0,
       since: l.since,
+      took,
+      ...none,
     });
   }
   for (const n of nodes) {
     if (leaves.has(n.id)) continue;
     const inside = leavesOf(n.id).map((l) => out.get(l.node.id)!);
-    const sum = { hoursLeft: 0, unknown: 0, basis: null, samples: 0, since: 0 };
+    const sum = { hoursLeft: 0, unknown: 0, basis: null, samples: 0, since: 0, took: null, ...none };
     let known = inside.every((f) => f.hoursLeft === 0);
     for (const f of inside) {
       sum.unknown += f.unknown;
@@ -338,7 +353,16 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
     }
     out.set(n.id, known ? sum : { ...sum, hoursLeft: null });
   }
+  for (const [id, l] of laterWork({ nodes, sessions, history }, out)) {
+    const f = out.get(id)!;
+    out.set(id, { ...f, later: f.hoursLeft ? l.hours : 0, laterFrom: l.projects });
+  }
   return out;
+}
+
+/** All the work that is still to come: what is in the list and what usually turns up. */
+export function allLeft(f: NodeForecast | undefined): number | null {
+  return f === undefined || f.hoursLeft === null ? null : f.hoursLeft + f.later;
 }
 
 /* ------------------------------------------------------------ the days */
@@ -380,6 +404,8 @@ export interface PlanStop {
   node: DbNode;
   /** hours of work due by then, everything before it included */
   work: number;
+  /** how much of that work is in no task yet, and only usually turns up */
+  later: number;
   /** hours there are until then, at the daily target on the usual number of days */
   room: number;
 }
@@ -396,6 +422,9 @@ export interface DayPlan {
   /** open tasks with a deadline and no forecast: with any of them the hours are the least it can be */
   unknown: number;
   studyDays: number;
+  /** hours in the stops for work that usually turns up and is in no task yet, and how many finished projects say so */
+  later: number;
+  laterFrom: number;
 }
 
 /**
@@ -412,19 +441,33 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   const due = new Map<string, { date: string; node: DbNode }>();
   const open = new Map<string, Map<DbNode, number>>();
   let unknown = 0;
+  let later = 0;
+  let laterFrom = 0;
+  const laterOn = new Map<string, number>();
+  const put = (at: { date: string; node: DbNode }, hours: number) => {
+    const on = open.get(at.date) ?? new Map<DbNode, number>();
+    on.set(at.node, (on.get(at.node) ?? 0) + hours);
+    open.set(at.date, on);
+  };
   const visit = (n: DbNode, above: { date: string; node: DbNode } | null, done = false): void => {
     const own = n.deadline && Number.isFinite(fromIso(n.deadline).getTime()) ? n.deadline.slice(0, 10) : null;
     const at = own && (!above || own < above.date) ? { date: own, node: n } : above;
     if (at) due.set(n.id, at);
     if (done || (input.rollup?.get(n.id)?.pct ?? 0) >= 100) return kids.get(n.id)?.forEach((c) => visit(c, at, true));
     const inside = kids.get(n.id);
-    if (inside) return inside.forEach((c) => visit(c, at));
     const f = input.forecast.get(n.id);
+    if (inside) {
+      if (at && f && f.later > 0) {
+        put(at, f.later);
+        later += f.later;
+        laterOn.set(at.date, (laterOn.get(at.date) ?? 0) + f.later);
+        laterFrom = Math.max(laterFrom, f.laterFrom);
+      }
+      return inside.forEach((c) => visit(c, at));
+    }
     if (!at || !f || f.hoursLeft === 0) return;
     if (f.hoursLeft === null) unknown++;
-    const on = open.get(at.date) ?? new Map<DbNode, number>();
-    on.set(at.node, (on.get(at.node) ?? 0) + (f.hoursLeft ?? 0));
-    open.set(at.date, on);
+    put(at, f.hoursLeft ?? 0);
   };
   for (const root of kids.get(null) ?? []) visit(root, null);
 
@@ -440,6 +483,7 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   const roomToday = Math.max(0, target - studied);
   const stops: PlanStop[] = [];
   let work = 0;
+  let turnsUp = 0;
   let late = 0;
   let perDay = 0;
   let short: DayPlan["short"] = null;
@@ -447,13 +491,14 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   for (const date of [...open.keys()].sort()) {
     const on = [...open.get(date)!].sort((a, b) => b[1] - a[1]);
     work += on.reduce((a, [, h]) => a + h, 0);
+    turnsUp += laterOn.get(date) ?? 0;
     if (!most || on[0][1] > most[1]) most = on[0];
     if (work === 0) continue;
     const days = differenceInCalendarDays(fromIso(date), startOfDay(now));
     // Whole days, and today is one whatever weekday it is: whoever reads this is here. Which day is free is not known,
     // so a deadline tomorrow has tomorrow.
     const later = Math.ceil((Math.max(0, days) * studyDays) / 7);
-    const stop = { date, days, node: on[0][0], work, room: days < 0 ? 0 : roomToday + later * target };
+    const stop = { date, days, node: on[0][0], work, later: turnsUp, room: days < 0 ? 0 : roomToday + later * target };
     stops.push(stop);
     if (days < 0) {
       late = work;
@@ -465,7 +510,7 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   }
   // what is overdue cannot be on time any more: as much of it as a day holds
   if (late > 0) perDay = Math.max(perDay, target > 0 ? Math.min(target, late + onDated) : late + onDated);
-  return { stops, perDay, today: Math.max(0, perDay - onDated), short, unknown, studyDays };
+  return { stops, perDay, today: Math.max(0, perDay - onDated), short, unknown, studyDays, later, laterFrom };
 }
 
 /** The first task to sit down to inside what the Focus list puts first: a parent is not something to work on. */
@@ -486,9 +531,9 @@ export function firstTask(id: string, nodes: DbNode[], forecasts: ReadonlyMap<st
 }
 
 /** Several forecasts as one; null when none of them knows anything. */
-export function leftIn(list: NodeForecast[]): { hours: number; unknown: number } | null {
+export function leftIn(list: NodeForecast[]): { hours: number; unknown: number; later: number } | null {
   if (list.every((f) => f.hoursLeft === null)) return null;
-  return { hours: list.reduce((a, f) => a + (f.hoursLeft ?? 0), 0), unknown: list.reduce((a, f) => a + f.unknown, 0) };
+  return { hours: list.reduce((a, f) => a + (f.hoursLeft ?? 0), 0), unknown: list.reduce((a, f) => a + f.unknown, 0), later: list.reduce((a, f) => a + f.later, 0) };
 }
 
 /** Hours as a person would say them: "45 min", "2.5h", "29h". */
@@ -509,4 +554,11 @@ export function forecastWhy(f: NodeForecast): string {
   else return "Nothing to go by yet. Finish a similar task with the timer running, or type an estimate.";
   if (f.since >= MIN_HOURS) parts.push(`${aboutHours(f.since)} since you last said how far you are, counted at the usual speed`);
   return `${parts.join(". ")}.`;
+}
+
+/** What is counted beyond the list, in words. */
+export function forecastLater(later: number, from: number): string {
+  if (from === 0) return "Only tasks that are in your list count. Once you finish a project, work that turns up along the way is allowed for.";
+  const projects = `${from} finished ${from === 1 ? "project" : "projects"}`;
+  return later > 0 ? `On top come about ${aboutHours(later)} for tasks that usually turn up along the way, as in your ${projects}.` : `Going by your ${projects}, little more will turn up.`;
 }
