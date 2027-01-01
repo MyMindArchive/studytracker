@@ -52,7 +52,7 @@ export function sessionShare(t: { mode: "countup" | "single" | "cycle"; elapsed:
   return Math.floor(clamp(share) * 1000) / 1000;
 }
 
-/** One per project: how far it is, then how much further the pace takes it by its own deadline. */
+/** One per project: how far it is, then how much further it gets by its own deadline. */
 export function projectMeasures(rows: VelocityRow[]): Measure[] {
   return rows.map((v) => {
     const color = projectColor(v.color);

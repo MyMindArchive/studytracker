@@ -181,6 +181,7 @@ dueLine.ts  the line above the Focus list in the Paris skin: dueLine (tasks by t
             hours due in seven days against the daily target), fitting (which slanted names have room)
 outlook.ts  outlookSummary: the dashboard's headline, from the projects with a
             deadline of their own, worst first; byOutlook puts all projects in that order;
+            byHours: the verdict of each project from the plan of the day instead of its pace;
             behindProjects: those the headline counts as behind, with the work left in them
 findings.ts the words after the title of each screen and dashboard card: what it found
 pace.ts     pacePanels: one chart per project on shared axes (done, projected, needed)

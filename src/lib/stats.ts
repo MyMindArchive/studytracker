@@ -288,9 +288,9 @@ export interface VelocityRow {
 export type VelocityStatus = "done" | "stalled" | "ok";
 
 /**
- *  on-track  the current pace lands on 100 by the deadline
- *  tight     it lands just short — a bad period decides it
- *  behind    it lands well short; the pace has to change
+ *  on-track  all of it is done by the deadline
+ *  tight     by pace: it lands just short; by hours: it fits at the daily target, but not at the hours of the last weeks
+ *  behind    by pace: it lands well short; by hours: it does not fit even at the daily target
  *  overdue   the date has passed with work still open
  *  done      finished, whatever the date says
  */
@@ -313,9 +313,22 @@ export interface DeadlineOutlook {
   daysLeft: number;
   /** percentage points per period needed from here to finish on time; null once the date has passed */
   needed: number | null;
-  /** where the current pace lands on the day, 0..100 */
+  /** where the current pace lands on the day, 0..100; by hours once `byHours` has looked at it */
   projectedPct: number;
+  /** always where the pace lands, for the chart of the pace */
+  pacePct: number;
   verdict: DeadlineVerdict;
+  /** what the verdict rests on when it goes by hours (see outlook.ts); missing when it goes by the pace */
+  hours?: {
+    /** hours that do not fit by the deadline at the daily target */
+    short: number;
+    /** the daily target, the study days a week, and the hours on one of them lately */
+    target: number;
+    studyDays: number;
+    recent: number | null;
+    /** where the hours of the last weeks get it, 0..100; null when there are too few days to go by */
+    latelyPct: number | null;
+  };
 }
 
 /**
@@ -427,10 +440,10 @@ function outlookFor(
   const daysLeft = differenceInCalendarDays(date, startOfDay(now));
 
   if (currentPct >= 100) {
-    return { date, inherited: deadline.inherited, daysLeft, needed: 0, projectedPct: 100, verdict: "done" };
+    return { date, inherited: deadline.inherited, daysLeft, needed: 0, projectedPct: 100, pacePct: 100, verdict: "done" };
   }
   if (daysLeft < 0) {
-    return { date, inherited: deadline.inherited, daysLeft, needed: null, projectedPct: currentPct, verdict: "overdue" };
+    return { date, inherited: deadline.inherited, daysLeft, needed: null, projectedPct: currentPct, pacePct: currentPct, verdict: "overdue" };
   }
   // Due today still leaves today: a whole day's worth of "needed" rather than
   // a division by zero, which is also the honest reading — finish it today.
@@ -438,7 +451,7 @@ function outlookFor(
   const needed = (100 - currentPct) / periodsLeft;
   const projectedPct = Math.min(100, Math.max(0, currentPct + Math.max(0, pace) * periodsLeft));
   const verdict: DeadlineVerdict = projectedPct >= 100 ? "on-track" : projectedPct >= TIGHT_PCT ? "tight" : "behind";
-  return { date, inherited: deadline.inherited, daysLeft, needed, projectedPct, verdict };
+  return { date, inherited: deadline.inherited, daysLeft, needed, projectedPct, pacePct: projectedPct, verdict };
 }
 
 export function velocity(

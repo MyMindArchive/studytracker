@@ -181,7 +181,9 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
   const shared = new Map<string, number>();
   /** hours on a parent that nothing in it was said to have moved by: work, but on which task is not known */
   const pending = new Map<string, number>();
+  // as they are before this: what one group adds must not change what the next one reads
   const start = new Map(first);
+  const lateBefore = new Set(late);
   for (const [id, list] of work) {
     if (leaves.has(id)) continue;
     const inside = leavesOf(id);
@@ -197,7 +199,7 @@ export function forecast({ nodes, sessions, history, estimatesSince }: ForecastI
     const mostly = hours > inside.reduce((a, l) => a + l.h, 0);
     const moveOf = (l: Leaf) => {
       const at = mostly ? Math.min(from, start.get(l.node.id) ?? Infinity) : (start.get(l.node.id) ?? Infinity);
-      return typedLate || late.has(l.node.id) ? l.pct : l.pct - pctAt(l.node.id, at);
+      return typedLate || lateBefore.has(l.node.id) ? l.pct : l.pct - pctAt(l.node.id, at);
     };
     const parts = hours < MIN_HOURS ? [] : inside.map((l) => ({ l, move: moveOf(l) })).filter((x) => x.move >= MIN_MOVE && (mostly || x.l.h >= MIN_HOURS));
     const moved = parts.reduce((a, x) => a + x.move, 0);
@@ -410,6 +412,36 @@ export interface PlanStop {
   room: number;
 }
 
+/** Study days from tomorrow until a date, that one included. */
+const daysAfterToday = (days: number, studyDays: number) => Math.ceil((Math.max(0, days) * studyDays) / 7);
+
+/** Hours on a study day over the last weeks, without today, which is not over. */
+export function recentHours(sessions: Session[], now: Date, studyDays = studyDaysPerWeek(sessions, now)): number | null {
+  const today = startOfDay(now);
+  let hours = 0;
+  let oldest = 0;
+  for (const s of sessions) {
+    if (!(s.actual_seconds > 0)) continue;
+    const ago = differenceInCalendarDays(today, fromIso(s.started_at));
+    if (!(ago > 0)) continue;
+    oldest = Math.max(oldest, ago);
+    if (ago <= WEEKS_READ * 7) hours += s.actual_seconds / 3600;
+  }
+  return oldest < MIN_DAYS_READ ? null : hours / ((Math.min(oldest, WEEKS_READ * 7) * studyDays) / 7);
+}
+
+/** How much of a project with a deadline of its own is done by then, when everything is done in the order it is due. */
+export interface ProjectFit {
+  /** hours of it that do not fit at the daily target; 0 when all of it does */
+  short: number;
+  /** how much of its open work is done by then at the daily target, 0..1 */
+  share: number;
+  /** the same at the hours of the last weeks; null when there are too few days to go by */
+  lately: number | null;
+  /** some of its tasks have no forecast, so it can only be worse */
+  unknown: boolean;
+}
+
 export interface DayPlan {
   /** every deadline with open work, the earliest first */
   stops: PlanStop[];
@@ -425,6 +457,10 @@ export interface DayPlan {
   /** hours in the stops for work that usually turns up and is in no task yet, and how many finished projects say so */
   later: number;
   laterFrom: number;
+  /** hours on a study day in the last weeks; null when there are too few days to go by */
+  recent: number | null;
+  /** by the id of the project */
+  projects: Map<string, ProjectFit>;
 }
 
 /**
@@ -444,7 +480,14 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   let later = 0;
   let laterFrom = 0;
   const laterOn = new Map<string, number>();
+  /** the hours of each project on each date */
+  const blocks = new Map<string, Map<string, number>>();
+  const vague = new Set<string>();
+  let root = "";
   const put = (at: { date: string; node: DbNode }, hours: number) => {
+    const block = blocks.get(at.date) ?? new Map<string, number>();
+    block.set(root, (block.get(root) ?? 0) + hours);
+    blocks.set(at.date, block);
     const on = open.get(at.date) ?? new Map<DbNode, number>();
     on.set(at.node, (on.get(at.node) ?? 0) + hours);
     open.set(at.date, on);
@@ -466,10 +509,16 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
       return inside.forEach((c) => visit(c, at));
     }
     if (!at || !f || f.hoursLeft === 0) return;
-    if (f.hoursLeft === null) unknown++;
+    if (f.hoursLeft === null) {
+      unknown++;
+      vague.add(root);
+    }
     put(at, f.hoursLeft ?? 0);
   };
-  for (const root of kids.get(null) ?? []) visit(root, null);
+  for (const r of kids.get(null) ?? []) {
+    root = r.id;
+    visit(r, null);
+  }
 
   let studied = 0;
   let onDated = 0;
@@ -497,7 +546,7 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
     const days = differenceInCalendarDays(fromIso(date), startOfDay(now));
     // Whole days, and today is one whatever weekday it is: whoever reads this is here. Which day is free is not known,
     // so a deadline tomorrow has tomorrow.
-    const later = Math.ceil((Math.max(0, days) * studyDays) / 7);
+    const later = daysAfterToday(days, studyDays);
     const stop = { date, days, node: on[0][0], work, later: turnsUp, room: days < 0 ? 0 : roomToday + later * target };
     stops.push(stop);
     if (days < 0) {
@@ -510,7 +559,38 @@ export function dayPlan(input: { nodes: DbNode[]; rollup?: ReadonlyMap<string, N
   }
   // what is overdue cannot be on time any more: as much of it as a day holds
   if (late > 0) perDay = Math.max(perDay, target > 0 ? Math.min(target, late + onDated) : late + onDated);
-  return { stops, perDay, today: Math.max(0, perDay - onDated), short, unknown, studyDays, later, laterFrom };
+
+  const recent = recentHours(sessions, now, studyDays);
+  /** hours a day at most, and what is done of each project by its own date; on a date that is too full all get as far */
+  const reach = (perDay: number) => {
+    const out = new Map<string, { share: number; short: number }>();
+    for (const r of kids.get(null) ?? []) {
+      const own = due.get(r.id);
+      if (!own) continue;
+      const days = differenceInCalendarDays(fromIso(own.date), startOfDay(now));
+      const room = days < 0 ? 0 : Math.max(0, perDay - studied) + daysAfterToday(days, studyDays) * perDay;
+      let before = 0;
+      let all = 0;
+      let done = 0;
+      for (const date of [...blocks.keys()].sort()) {
+        if (date > own.date) break;
+        const block = [...blocks.get(date)!.values()].reduce((a, h) => a + h, 0);
+        const mine = blocks.get(date)!.get(r.id) ?? 0;
+        all += mine;
+        if (block > 0) done += mine * Math.min(1, Math.max(0, (room - before) / block));
+        before += block;
+      }
+      const fits = all === 0 || before - room < MIN_SHORT || all - done < 0.05;
+      out.set(r.id, fits ? { share: 1, short: 0 } : { share: done / all, short: all - done });
+    }
+    return out;
+  };
+  const projects = new Map<string, ProjectFit>();
+  if (target > 0) {
+    const real = recent === null ? null : reach(Math.min(recent, target));
+    for (const [id, f] of reach(target)) projects.set(id, { ...f, lately: real?.get(id)?.share ?? null, unknown: vague.has(id) });
+  }
+  return { stops, perDay, today: Math.max(0, perDay - onDated), short, unknown, studyDays, later, laterFrom, recent, projects };
 }
 
 /** The first task to sit down to inside what the Focus list puts first: a parent is not something to work on. */

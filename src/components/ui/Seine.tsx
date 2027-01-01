@@ -204,7 +204,7 @@ export const Seine = memo(function Seine({ lanes, overall, label, active, quiet 
       <p className="quay text-xs">
         {ways.some((w) => w.lands > w.now) && (
           <>
-            <i className="lane-flag" /> where your pace gets you by the deadline
+            <i className="lane-flag" /> where you get by the deadline
           </>
         )}
         {ways.length > 0 && <span className="river-finish">finished</span>}

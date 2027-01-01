@@ -6,6 +6,8 @@ import * as repo from "../db/repo";
 import { aboutHours, dayPlan, firstTask, forecast, forecastLater, forecastWhy, studyDaysPerWeek } from "../lib/forecast";
 import { computeRollup, rootTotals } from "../lib/rollup";
 import { focusItems } from "../lib/focus";
+import { behindProjects, byHours, byOutlook, outlookSummary } from "../lib/outlook";
+import { velocity } from "../lib/stats";
 import { useApp } from "../store/app";
 
 const NOW = new Date(2026, 9, 14, 12); // Wed 14 Oct 2026, noon
@@ -670,5 +672,127 @@ describe("what is stored for it", () => {
     await app().restoreBackup(data);
     expect(app().settings.estimates_since).not.toBe("");
     expect(app().forecast.get(app().nodes.find((n) => n.name === "old")!.id)!.hoursLeft).toBeNull();
+  });
+});
+
+describe("the dashboard by hours", () => {
+  const board = (w: ReturnType<typeof world>, target = 4) => {
+    const f = w.read();
+    const nodes = [...w.nodes];
+    const plan = dayPlan({ nodes, rollup: computeRollup(nodes), sessions: w.sessions, forecast: f, dailyTargetHours: target, now: NOW });
+    const rows = byOutlook(byHours(velocity(nodes, w.history, w.sessions, NOW), plan, target));
+    return { plan, rows, of: (id: string) => rows.find((r) => r.subjectId === id)!.outlook!, sum: outlookSummary(rows, plan.short), late: behindProjects(rows, nodes, NOW, f) };
+  };
+  const project = (w: ReturnType<typeof world>, id: string, hours: number, deadline: string) => {
+    w.add(id, null, { deadline });
+    w.add(`${id} work`, id, { est_effort: hours });
+  };
+  /** so many hours on each of the last days */
+  const habit = (w: ReturnType<typeof world>, hours: number, days = 27) => {
+    for (let i = 1; i <= days; i++) w.log(null, hours, i);
+  };
+
+  it("does not call a project behind that was not begun and fits", () => {
+    const w = world();
+    project(w, "Essay", 8, "2026-10-20");
+    const b = board(w);
+    expect(b.of("Essay")).toMatchObject({ verdict: "on-track", projectedPct: 100, pacePct: 0 });
+    expect(b.sum.title).toBe("On schedule for your deadline");
+    expect(b.late).toHaveLength(0);
+  });
+
+  it("counts what is due earlier in other projects first", () => {
+    const w = world();
+    project(w, "First", 10, "2026-10-16");
+    project(w, "Second", 10, "2026-10-17");
+    // 12h until the 16th and 16h until the 17th: 6h are left for ten
+    const b = board(w);
+    expect(b.of("First").verdict).toBe("on-track");
+    expect(b.of("Second")).toMatchObject({ verdict: "behind" });
+    expect(b.of("Second").hours!.short).toBeCloseTo(4);
+    expect(b.of("Second").projectedPct).toBeCloseTo(60);
+    expect(b.sum).toMatchObject({ title: "1 of 2 projects is behind schedule", detail: "The widest gap is Second: about 4h too much by Oct 17, at 4h a day." });
+    expect(b.late[0].why).toBe("4h short by the deadline");
+  });
+
+  it("lets projects due on the same day get equally far", () => {
+    const w = world();
+    project(w, "A", 12, "2026-10-16");
+    project(w, "B", 12, "2026-10-16");
+    const b = board(w);
+    expect(b.of("A").projectedPct).toBeCloseTo(50);
+    expect(b.of("B").projectedPct).toBeCloseTo(50);
+  });
+
+  it("says when it fits at the target, but not at the hours of the last weeks", () => {
+    const w = world();
+    project(w, "Law", 20, "2026-10-20");
+    habit(w, 1.5);
+    const b = board(w);
+    expect(b.plan.recent).toBeCloseTo(1.5);
+    expect(b.of("Law")).toMatchObject({ verdict: "tight", projectedPct: 100 });
+    expect(b.of("Law").hours!.latelyPct).toBeCloseTo((7 * 1.5 * 100) / 20);
+    expect(b.sum.title).toBe("Law fits only at 4h a day");
+    expect(b.sum.detail).toBe("Lately it was about 1.5h a study day. At that rate Law gets to 52% by its deadline.");
+    expect(b.late).toHaveLength(0);
+    const keen = world();
+    project(keen, "Law", 20, "2026-10-20");
+    habit(keen, 6);
+    expect(board(keen).of("Law").verdict).toBe("on-track");
+  });
+
+  it("names a chapter that does not make its own date though the project does", () => {
+    const w = world();
+    project(w, "Law", 5, "2026-10-30");
+    w.add("Chapter 1", "Law", { est_effort: 12, deadline: "2026-10-14" });
+    const b = board(w);
+    expect(b.of("Law").verdict).toBe("on-track");
+    expect(b.sum.detail).toBe("The work of all projects fits at 4h a day. But about 8h too much is due by Oct 14, with Chapter 1 the largest part.");
+  });
+
+  it("stays with the pace where nothing says how long the work takes, and without a target", () => {
+    const w = world();
+    w.add("p", null, { deadline: "2026-10-20" });
+    w.add("a", "p");
+    expect(board(w).of("p").hours).toBeUndefined();
+    const v = world();
+    project(v, "q", 8, "2026-10-20");
+    expect(board(v, 0).of("q").hours).toBeUndefined();
+  });
+
+  it("leaves a date that has passed and finished work as they are", () => {
+    const w = world();
+    project(w, "late", 2, "2026-10-10");
+    project(w, "done", 2, "2026-10-20");
+    w.say("done work", 100, 1);
+    const b = board(w);
+    expect(b.of("late").verdict).toBe("overdue");
+    expect(b.of("done").verdict).toBe("done");
+  });
+
+  it("never disagrees with the line for today, whatever the projects are", () => {
+    let seed = Number(process.env.SEED ?? 1) * 104729;
+    const r = (n: number) => (seed = (seed * 16807) % 2147483647) % n;
+    let early = 0;
+    for (let t = 0; t < 150; t++) {
+      const w = world();
+      for (let p = 0; p < 1 + r(5); p++) {
+        project(w, `p${p}`, 1 + r(t % 2 ? 40 : 8), `2026-10-${14 + r(17)}`);
+        w.add(`p${p} more`, `p${p}`, { est_effort: 1 + r(9), deadline: r(3) ? null : `2026-10-${14 + r(17)}` });
+      }
+      if (r(2)) habit(w, 0.5 + r(60) / 10);
+      if (r(2)) w.log("p0 work", 1 + r(5), 0);
+      const b = board(w);
+      expect(b.late.length > 0 || b.sum.detail.includes("too much")).toBe(b.plan.short !== null);
+      if (b.late.length === 0 && b.plan.short) early++;
+      for (const v of b.rows) {
+        const o = v.outlook!;
+        expect(o.projectedPct).toBeGreaterThanOrEqual(v.currentPct);
+        expect(o.projectedPct).toBeLessThanOrEqual(100);
+        expect(o.hours!.short > 0).toBe(o.verdict === "behind");
+        if (o.hours!.latelyPct !== null) expect(o.hours!.latelyPct).toBeLessThanOrEqual(o.projectedPct + 1e-9);
+      }
+    }
+    if (!process.env.SEED) expect(early).toBeGreaterThan(0);
   });
 });

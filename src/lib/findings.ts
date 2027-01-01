@@ -77,12 +77,14 @@ export function paceFinding(rows: VelocityRow[]): string {
   const own = rows.filter((v) => ownDeadline(v) !== null);
   if (own.length === 0) return rows.some((v) => v.status !== "done") ? "no project deadline to measure against" : "";
   const late = own.find((v) => v.outlook!.verdict === "overdue");
-  const slow = own.filter((v) => v.outlook!.needed !== null && v.outlook!.verdict !== "on-track");
+  // this card is about points a day only; whether the hours fit is for the headline to say
+  const slow = own.filter((v) => v.outlook!.needed !== null && v.outlook!.pacePct < 100);
   const still = slow.find((v) => v.velocity <= 0);
   if (still) return `${still.name} is not moving`;
   const [worst] = slow.map((v) => ({ v, ratio: v.outlook!.needed! / v.velocity })).sort((a, b) => b.ratio - a.ratio);
   if (worst) return `${worst.v.name} needs ${times(worst.ratio)} times its pace`;
   if (late) return `${late.name} is past its deadline`;
+  if (own.some((v) => v.outlook!.verdict === "behind")) return "";
   return own.length === 1 ? "fast enough for the deadline" : "fast enough for every deadline";
 }
 

@@ -69,7 +69,7 @@ export function pacePanels(rows: VelocityRow[], now = new Date()): PacePanels {
       const open = deadline !== null && deadline > nowMs;
       const end = open ? Math.min(deadline, toMs) : toMs;
       const share = open ? (end - nowMs) / (deadline - nowMs) : 1;
-      const lands = open ? row.outlook!.projectedPct : row.currentPct + (row.velocity * (toMs - nowMs)) / (row.periodDays * DAY_MS);
+      const lands = open ? row.outlook!.pacePct : row.currentPct + (row.velocity * (toMs - nowMs)) / (row.periodDays * DAY_MS);
       const to = (y: number) => ({ x: x(end), y: Math.min(100, row.currentPct + (y - row.currentPct) * share) });
       return {
         row,

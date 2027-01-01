@@ -3,6 +3,7 @@ import { useApp } from "../../store/app";
 import { wallOf } from "../../lib/paintings";
 import { projectMeasures, type Part } from "../../lib/measure";
 import { outlookSummary } from "../../lib/outlook";
+import type { DayPlan } from "../../lib/forecast";
 import type { VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
 import { fmtDate } from "../../lib/time";
@@ -22,13 +23,13 @@ const MAX_SHOWN = 10;
 const FLEET = 7;
 
 /** The top of the dashboard: will the deadlines be met, and what to do next. Takes the projects in byOutlook order. */
-export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
+export function Outlook({ velocity, short }: { velocity: VelocityRow[]; /** the date that is too full, from the plan of the day */ short: DayPlan["short"] }) {
   const overall = useApp((s) => s.root.pct);
   const nodes = useApp((s) => s.nodes);
   const skin = useApp((s) => s.settings.skin);
   const wall = useMemo(() => wallOf(nodes), [nodes]);
   const [active, setActive] = useState<string | null>(null);
-  const { title, detail } = useMemo(() => outlookSummary(velocity), [velocity]);
+  const { title, detail } = useMemo(() => outlookSummary(velocity, short), [velocity, short]);
   const shown = useMemo(() => velocity.filter((v) => v.status !== "done").slice(0, MAX_SHOWN), [velocity]);
   /** The street has room for finished work too, behind what is still open. */
   const fleet = useMemo(() => [...shown, ...velocity.filter((v) => v.status === "done").slice(0, Math.max(0, FLEET - shown.length))], [shown, velocity]);
@@ -66,7 +67,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
               <tr>
                 <th className="pb-1 font-normal">Project</th>
                 <th className="pb-1 pl-3 text-right font-normal">Now</th>
-                <th className="pb-1 pl-3 text-right font-normal" title="Where your recent pace takes it by the deadline">
+                <th className="pb-1 pl-3 text-right font-normal" title="How far it gets by the deadline when you study your daily target">
                   By deadline
                 </th>
                 <th className="pb-1 pl-3 text-right font-normal">Deadline</th>
@@ -82,7 +83,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
         {shown.length > 0 && (
           <p className="crossing-key text-xs text-muted">
             <span className="crossing-key-done">done</span>
-            <span className="crossing-key-steps">where your pace gets by the deadline</span>
+            <span className="crossing-key-steps">where you get by the deadline</span>
             <span className="crossing-key-sea">still missing by then</span>
           </p>
         )}
@@ -94,7 +95,7 @@ export function Outlook({ velocity }: { velocity: VelocityRow[] }) {
   );
 }
 
-/** What is done and, paler, where the pace gets by the deadline, on a track of one length for every row. For the skin that shows it; the row says the same in numbers. */
+/** What is done and, paler, how far it gets by the deadline, on a track of one length for every row. For the skin that shows it; the row says the same in numbers. */
 function PaceBar({ parts, color }: { parts: Part[]; color: string }) {
   const now = parts.find((p) => !p.soft)?.to ?? 0;
   const lands = parts.at(-1)?.to ?? 0;

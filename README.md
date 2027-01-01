@@ -255,7 +255,7 @@ inherited by everything beneath it.
   list turns into the control that assigns them. Badge appears
   when untagged time exceeds the threshold setting. Assigning and deleting can be undone.
 * **Dashboard**: opens with whether the deadlines will be met: one canvas (or avenue, or boat on the Seine,
-  or the bicycle of a flower seller, depending on the skin) per project with what is done and, lighter, where the pace lands
+  or the bicycle of a flower seller, depending on the skin) per project with what is done and, lighter, where it lands
   it by its own deadline, the same numbers as a table, and the next three tasks with a
   Start button. Every card below names its subject and then what it found: the projects that
   are behind with the hours and the largest tasks left in them, and open tasks that need attention, drawn from the day they were started, pale since they went quiet, the first
@@ -294,7 +294,10 @@ inherited by everything beneath it.
 * For the day, the work of all projects is added up in the order it is due and held against the daily target on the
   usual number of study days, five to seven a week, read from the last four weeks. A project at 100% asks for nothing more.
 
-The pace below is separate: it goes by percent per day and not by hours, so the two can disagree.
+The dashboard goes by the same plan (`byHours` in `src/lib/outlook.ts`): a project is *behind* when its work does not fit
+before its own deadline at the daily target, after all that is due earlier. It *fits only at the target* when the hours of
+the last four weeks would not do. *By deadline* is how far it gets at the target. Where nothing says how long the work
+takes, the verdict goes by the pace. The pace below is a separate figure, in percent per day.
 
 ### Pace & finish
 
@@ -329,7 +332,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 
 * **Louvre** (the default): a wall in the red picture galleries (by lamplight in the dark theme), courtyard stone and slate, headings in
   Garamond. Each project is a canvas in a gilt frame on its way from a chalk drawing to a painting: painted from the foot up is
-  what is done, laid in with brown is where the pace gets it by the deadline, bare chalk is what is still missing then. The large
+  what is done, laid in with brown is how far it gets by the deadline, bare chalk is what is still missing then. The large
   one, the court with the pyramid, is all work together. Point at a canvas to see which painting in the Louvre it is after. Up to ten
   projects hang there, each with a painting of its own. A few visitors keep it company; they stand for nothing and never move. The menu is one walk through the museum, a room for every screen:
   * *Tree, the plan*: a wing for every open project, a room for every task, coloured as far as it is done, and a dotted line to
@@ -345,7 +348,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
   A project keeps the same painting in all rooms. In a narrow or low window the plan and the stairs give way to the lists.
   Today's hours are a glass pyramid of 100 panes at the foot of the menu, one lit pane for each percent. Priority runs from light to dark slate.
 * **Kyoto**: the city as a woodblock print, in Prussian blue, straw and moss on paper, by day or by night, headings in Noto Serif. Each
-  project is an avenue: clear with its shops and people as far as it is done, misty as far as the pace gets it by the
+  project is an avenue: clear with its shops and people as far as it is done, misty as far as it gets by the
   deadline, under a cloud where something is still missing then; at night lit, only outlined, and black. The festival float stands where the work is. The pagoda is all work
   together, printed in colour up to the share that is done. The menu leads through one house, a place for every screen:
   * *Tree, the chest*: a step for every open project, a drawer for every task, dyed as far as it is done. Point at a drawer to light up its row in the list, click it to go there.
@@ -378,7 +381,7 @@ Four skins restyle the whole app without touching layout or data, each in light 
 * **Paris**: a zinc grey page with a fair day on the Seine painted at the top of the dashboard (its evening
   in the dark theme), and headings in Bricolage Grotesque. The Eiffel Tower in the middle turns gold up to the share of
   all work that is done. Each project is a sailing boat, in a softer tone of its own colour, on its way to the pier where it is
-  finished, with a flag where its pace gets it by the deadline. Red appears only for a project past its deadline; a late task is
+  finished, with a flag where it gets by the deadline. Red appears only for a project past its deadline; a late task is
   filled amber, one due soon is plain amber. A few people and animals keep the scene company; they stand for nothing and never move.
   The tree is a map of the Métro: a project is a line, a task a station, a group a branch. A tick is a finished station, the wide ring
   is the task to do next.
