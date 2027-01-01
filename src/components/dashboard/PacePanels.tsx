@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "../../lib/cn";
+import { aboutHours } from "../../lib/forecast";
 import { ownDeadline, pacePanels, type PacePanel, type PacePoint } from "../../lib/pace";
 import type { DeadlineOutlook, DeadlineVerdict, VelocityRow } from "../../lib/stats";
 import { projectColor } from "../../lib/projectColor";
@@ -98,7 +99,7 @@ function Panel({ panel, today, from }: { panel: PacePanel; today: number; from: 
           {projected && <path className="pace-line" data-kind="projected" d={path(projected)} style={{ stroke: color }} />}
           {/* the gap itself, on the day it counts */}
           {goal && landing && !cut && goal.y - landing.y > 0.5 && (
-            <line className={cn("pace-gap", row.outlook && TONE[row.outlook.verdict])} x1={goal.x * 100} x2={goal.x * 100} y1={100 - goal.y} y2={100 - landing.y} />
+            <line className={cn("pace-gap", row.outlook && "text-muted")} x1={goal.x * 100} x2={goal.x * 100} y1={100 - goal.y} y2={100 - landing.y} />
           )}
         </svg>
         <span className="pace-full" aria-hidden>
@@ -130,9 +131,10 @@ function Verdict({ v }: { v: VelocityRow }) {
   const o = ownDeadline(v) ? v.outlook : null;
   if (!o) return <span className="text-xs text-muted">no deadline</span>;
   const short = 100 - Math.round(o.projectedPct);
+  const byHours = o.hours && (o.verdict === "behind" ? `${aboutHours(o.hours.short)} short` : o.verdict === "tight" ? `fits at ${o.hours.target}h a day` : "fits");
   return (
     <span className={cn("whitespace-nowrap text-xs font-medium", TONE[o.verdict])}>
-      {o.verdict === "overdue" ? "past its deadline" : short < 1 ? "makes it" : `${short} point${short === 1 ? "" : "s"} short`}
+      {o.verdict === "overdue" ? "past its deadline" : byHours ? byHours : short < 1 ? "makes it" : `${short} point${short === 1 ? "" : "s"} short`}
     </span>
   );
 }
@@ -209,5 +211,6 @@ function deadlineWhy(v: VelocityRow, o: DeadlineOutlook): string {
   if (o.verdict === "overdue") return `The deadline ${when} has passed with ${(100 - v.currentPct).toFixed(0)} points still open.`;
   if (o.inherited) return `The project has no deadline of its own. Its next task is due ${when}.`;
   const days = o.daysLeft === 0 ? "today" : `in ${o.daysLeft} day${o.daysLeft === 1 ? "" : "s"}`;
-  return `Due ${when}, ${days}. At this pace it reaches ${o.projectedPct.toFixed(0)}%.`;
+  const fits = !o.hours ? "" : o.verdict === "behind" ? ` About ${aboutHours(o.hours.short)} too much at ${o.hours.target}h a day.` : ` The work fits at ${o.hours.target}h a day.`;
+  return `Due ${when}, ${days}.${fits} At this pace it reaches ${o.pacePct.toFixed(0)}%.`;
 }

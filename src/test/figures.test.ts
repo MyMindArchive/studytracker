@@ -40,7 +40,7 @@ function row(name: string, currentPct: number, outlook: Partial<DeadlineOutlook>
     confidence: "good",
     status: "ok",
     startedAt: null,
-    outlook: outlook && { date: new Date(2026, 9, 20), inherited: false, daysLeft: 10, needed: 1, projectedPct: 50, verdict: "behind", ...outlook },
+    outlook: outlook && { date: new Date(2026, 9, 20), inherited: false, daysLeft: 10, needed: 1, projectedPct: 50, verdict: "behind", pacePct: outlook.projectedPct ?? 60, ...outlook },
   };
 }
 
@@ -416,7 +416,7 @@ describe("the boats on the Seine", () => {
     const html = draw([part(0, 0.4), part(0.4, 0.7, true)]);
     expect(html).toContain("--way:#123456;--now:0.4;--lands:0.7");
     expect(html).toContain(">40%<");
-    expect(html).toContain("where your pace gets you by the deadline");
+    expect(html).toContain("where you get by the deadline");
   });
 
   it("plants no flag, and explains none, when nothing says where the pace leads", () => {

@@ -32,7 +32,8 @@ import {
   studyFinding,
   weekFinding,
 } from "../../lib/findings";
-import { behindProjects, byOutlook, type BehindRow } from "../../lib/outlook";
+import { dayPlan } from "../../lib/forecast";
+import { behindProjects, byHours, byOutlook, type BehindRow } from "../../lib/outlook";
 import { dayKey, fmtDate, fmtDuration, fmtHours, fmtKeyShort } from "../../lib/time";
 import type { SessionSource } from "../../types";
 import { cn } from "../../lib/cn";
@@ -81,7 +82,8 @@ export function DashboardView() {
   const week = useMemo(() => thisWeekBySubject(nodes, sessions, now), [nodes, sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const series = useMemo(() => timeBySubject(nodes, sessions, period, now), [nodes, sessions, period]); // eslint-disable-line react-hooks/exhaustive-deps
   const pva = useMemo(() => plannedVsActual(nodes, sessions, rollup), [nodes, sessions, rollup]);
-  const vel = useMemo(() => byOutlook(velocity(nodes, history, sessions, now, undefined, undefined, periodDays)), [nodes, history, sessions, periodDays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => dayPlan({ nodes, rollup, sessions, forecast, dailyTargetHours: dailyTarget, now }), [nodes, rollup, sessions, forecast, dailyTarget]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vel = useMemo(() => byOutlook(byHours(velocity(nodes, history, sessions, now, undefined, undefined, periodDays), plan, dailyTarget)), [nodes, history, sessions, periodDays, plan, dailyTarget]); // eslint-disable-line react-hooks/exhaustive-deps
   const stats = useMemo(() => sessionStats(sessions, now), [sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   const aging = useMemo(() => agingWip(nodes, history, sessions, statusHistory, now), [nodes, history, sessions, statusHistory]); // eslint-disable-line react-hooks/exhaustive-deps
   const behindNow = useMemo(() => behindProjects(vel, nodes, now, forecast), [vel, nodes, forecast]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,7 +123,7 @@ export function DashboardView() {
   return (
     <div className="dash h-full overflow-y-auto p-5">
       <div className="dash-grid grid grid-cols-12 gap-4">
-        <Outlook velocity={vel} />
+        <Outlook velocity={vel} short={plan.short} />
 
         <section className="card col-span-12 xl:col-span-7">
           <CardTitle finding={attentionFinding(aging, behindNow.length)}>Needs attention</CardTitle>
@@ -176,7 +178,8 @@ export function DashboardView() {
               <Explainer>
                 Pace is the points you gained divided by the days it took, counted from the day a project started (at most {PACE_WINDOW_PERIODS} periods of {periodDays} days back; the
                 period length is in Settings). A project starts when it was created or at its first logged session, whichever came first, so filling in hours you already put in corrects
-                the pace. What the deadline needs is the pace that would take the project from today to 100% on the day.
+                the pace. What the deadline needs is the pace that would take the project from today to 100% on the day. Whether a project is behind does not go by this
+                pace but by hours: the work of all projects, held against your daily target.
               </Explainer>
             </>
           )}

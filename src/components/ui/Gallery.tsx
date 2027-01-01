@@ -43,7 +43,7 @@ export const Gallery = memo(function Gallery({ works, overall, active, wall = ha
           })}
           <p className="gallery-key text-xs">
             <span className="key-paint">painted: done</span>
-            <span className="key-wash">brown: where your pace gets by the deadline</span>
+            <span className="key-wash">brown: where you get by the deadline</span>
             <span className="key-chalk">chalk: still missing by then</span>
           </p>
         </div>

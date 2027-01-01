@@ -92,7 +92,7 @@ data to show: they are the table of contents of that page.
 * **Louvre**: Garamond, and a wall in the red rooms, by day under the glass roof and in the dark theme by lamplight.
   * *A canvas on its way.* In Paris a project sails to the pier. Here it goes the way of a painting: a drawing in chalk, laid in
     with brown, then painted. That is how pictures were made, and it is the same three things the app knows about a
-    project: what is still missing at the deadline, where the pace gets it by then, and what is done. Nothing had
+    project: what is still missing at the deadline, how far it gets by then, and what is done. Nothing had
     to be invented to tell them apart, and they differ in texture as well as in colour. (Baxandall, Norman)
   * *The picture is the chart.* A canvas is painted from the foot up, so its level is its percentage. All canvases have one size
     and hang on one line, so they compare by height. The edge is rough like a brush leaves it, but on average it lies exactly on
@@ -176,7 +176,7 @@ data to show: they are the table of contents of that page.
     It has four flat inks and lines, and no glow: the words stand on plain paper, and the only other thing that is strong there is the button.
     The hills of an autumn night have inks of their own, in moonlight: turned down like all the others, their ochre was mud.
   * *A project is an avenue.* The avenues of the old city are numbered from north to south, from Ichijo to Jujo, which makes ten, as many as the
-    table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what the pace still reaches by the
+    table shows. All have one length, so they compare by position. The done part lies in clear view with its people, mist lies over what is still reached by the
     deadline, and a cloud hides what is missing then. The festival float stands where the work is, and only the cloth
     on the houses and the float has the project's colour. (Tufte, Bertin, Cleveland and McGill)
     By night the three parts are three steps of light, or they ran into one another: the done houses are lit, the ones to come are only lines, and what is missing is black. (Itten)
@@ -326,8 +326,8 @@ data to show: they are the table of contents of that page.
     share that is done. Its number stands at that height, left of the mast, and from 60% on its right, where
     the headline leaves the sky free. Each boat is one project. They all start from one line and the way
     to the pier is equally long for each, so they compare by position. The wake is as long as what is done, and a
-    boat is read at its bow: the one that touches the pier is finished. The flag ahead is where the
-    pace gets it by the deadline. The bridge that was here before filled its arches with water, and
+    boat is read at its bow: the one that touches the pier is finished. The flag ahead is where it
+    gets by the deadline. The bridge that was here before filled its arches with water, and
     four areas are harder to compare than four positions. The tower at the foot of the menu is
     today against the daily target. The basin in the timer's clock is today too. (Tufte, Bertin, Cleveland and McGill)
   * *A few people, and only a few.* Without anyone the bank looked like a stage before the play. Painters have
@@ -423,7 +423,7 @@ data to show: they are the table of contents of that page.
   * *A brush, not a filter.* Every stroke is laid by itself, with a dry edge and a tone of its own. Shadows are plain shapes in violet and ochre. There is no
     glow, no gloss and no gradient, and few things on each screen, none of them stamped twice. (Edwards, Jones)
   * *A flower in any colour.* The bunches and lilies of a project were painted once without a colour, and the app lays the project's own under
-    the paint. Comparing two projects is what the bars in the table are for, all on one scale: full for done, pale to where the pace gets by the
+    the paint. Comparing two projects is what the bars in the table are for, all on one scale: full for done, pale to how far it gets by the
     deadline. (Cleveland and McGill)
   * *The words have a ground of their own.* On the dashboard they stand on the white wash of the wall by day and on the shore by night, never on the picture.
     Where the window is too narrow for both, the picture goes under them. (Few)
